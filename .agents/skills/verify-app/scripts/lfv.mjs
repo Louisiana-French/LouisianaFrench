@@ -285,14 +285,29 @@ const appRendered = (nodes) => nodes.some((n) => ['language-select-scroll', 'hom
 // missing process fails at once instead of waiting out the render timeout.
 async function openApk() {
   tryAdb('shell', 'am', 'force-stop', APP_ID);
-  adb('shell', 'am', 'start', '-W', '-n', `${APP_ID}/.MainActivity`);
+  const launch = () => adb('shell', 'am', 'start', '-W', '-n', `${APP_ID}/.MainActivity`);
+  launch();
   await until(() => {
     const nodes = tryDumpNodes();
     // Checked after the dump, which fails when the app dies while it runs. A failed dump of a live
     // app is retried until the timeout. A failed adb call (null) is no verdict; `none` is pidof
     // itself finding no process.
     if (tryAdb('shell', 'pidof', APP_ID, '||', 'echo', 'none') === 'none') die(`${APP_ID} is not running: it crashed or closed on start (run \`lfv logcat\`)`);
-    return Boolean(nodes) && appRendered(nodes);
+    if (!nodes) return false;
+    // A freshly booted CI emulator can show a system "isn't responding" dialog over the app, or
+    // bring the launcher back in front of it. Either one hid the app until the render timeout.
+    const wait = nodes.find((n) => n.id === 'android:id/aerr_wait');
+    if (wait) {
+      console.error('lfv: dismissed a system "isn\'t responding" dialog');
+      tapNode(wait);
+      return false;
+    }
+    if (nodes.some((n) => n.id.startsWith('com.google.android.apps.nexuslauncher:'))) {
+      console.error('lfv: the launcher was in front; opening the app again');
+      launch();
+      return false;
+    }
+    return appRendered(nodes);
   }, 120000, 'the app to render (language-select-scroll or home-scroll)');
   console.error('lfv: app is on screen');
 }
