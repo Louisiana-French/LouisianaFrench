@@ -9,6 +9,7 @@ import { tmpdir, homedir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { anrDialog, anrOwner, lastAnrProcess, parseNodes, visible } from './ui-nodes.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const PORT = Number(process.env.LFV_PORT || 8097);
@@ -24,7 +25,10 @@ const APP_URL = `exp://127.0.0.1:${PORT}`;
 // emulator that something else started (the CI emulator action) and leaves it running on `down`.
 const APK = process.env.LFV_APK ? resolve(process.env.LFV_APK) : null;
 const ATTACH = process.env.LFV_ATTACH === '1';
-const APP_ID = JSON.parse(readFileSync(join(ROOT, 'app.json'), 'utf8')).expo.android.package;
+const APP_JSON = JSON.parse(readFileSync(join(ROOT, 'app.json'), 'utf8')).expo;
+const APP_ID = APP_JSON.android.package;
+// Android's label for the app, which its "isn't responding" dialog names.
+const APP_LABEL = APP_JSON.name;
 const RELEASE_APK = join(ROOT, 'android', 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk');
 const { supabaseHosts } = createRequire(import.meta.url)('../../../../scripts/release/config.js');
 
@@ -114,19 +118,6 @@ function tryDumpNodes() {
 }
 const dumpNodes = () => tryDumpNodes() ?? die('uiautomator dump failed (is the screen on and the app in front?)');
 
-function parseNodes(xml) {
-  const unescape = (s) => s.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#10;/g, '\n').replace(/&amp;/g, '&');
-  const nodes = [];
-  for (const m of xml.matchAll(/<node ([^>]*?)\/?>/g)) {
-    const attrs = Object.fromEntries([...m[1].matchAll(/([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, unescape(v)]));
-    const b = attrs.bounds?.match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);
-    if (!b) continue;
-    const [x1, y1, x2, y2] = b.slice(1).map(Number);
-    nodes.push({ id: attrs['resource-id'] || '', text: attrs.text || '', desc: attrs['content-desc'] || '', clickable: attrs.clickable === 'true', x1, y1, x2, y2 });
-  }
-  return nodes;
-}
-
 // Selector forms: id:<testID>, text:<exact>, has:<substring of text or desc>, desc:<exact>.
 // A bare value is treated as id:.
 function matcher(selector) {
@@ -143,8 +134,6 @@ function matcher(selector) {
   return fns[kind];
 }
 
-const visible = (n) => n.x2 > n.x1 && n.y2 > n.y1;
-
 // `<outer> > <inner>` matches an inner node within the outer node's bounds, such as one card's label.
 function findNode(selector, all = dumpNodes()) {
   const parts = selector.split(' > ');
@@ -157,15 +146,19 @@ function findNode(selector, all = dumpNodes()) {
   return box && nodes.find((n) => n !== box && isInner(n) && n.x1 >= box.x1 && n.y1 >= box.y1 && n.x2 <= box.x2 && n.y2 <= box.y2);
 }
 
-// A freshly booted CI emulator can show a system "isn't responding" dialog over the app, at launch
-// or a few seconds later. It hides the app's nodes, so tap Wait on it and keep waiting. The log
-// line names the app the dialog was about.
+// A freshly booted CI emulator can show a system "isn't responding" dialog at launch or a few
+// seconds later, and it hides the app's nodes. When it is about another app (System UI, the
+// launcher), tap Wait and keep waiting. When it is about the app under test, the app froze: fail.
 function dismissAnr(nodes) {
-  const wait = nodes.find((n) => n.id === 'android:id/aerr_wait');
-  if (!wait) return false;
-  const title = nodes.find((n) => n.id === 'android:id/alertTitle')?.text || 'unknown app';
-  console.error(`lfv: dismissed a system "isn't responding" dialog (${title})`);
-  tapNode(wait);
+  const dialog = anrDialog(nodes);
+  if (!dialog) return false;
+  // The log is read only when the dialog has no title, since it may hold older ANRs.
+  const anrProcess = dialog.title ? null : lastAnrProcess(trySh('adb', ['-s', SERIAL, 'logcat', '-d', '-b', 'system', '-s', 'ActivityManager'], { timeout: 15000 }));
+  const owner = anrOwner({ title: dialog.title, anrProcess }, { appId: APP_ID, appLabel: APP_LABEL });
+  const named = dialog.title || (anrProcess ? `ANR in ${anrProcess}` : 'no title');
+  if (owner === 'ours') die(`${APP_ID} is not responding: Android showed "${named}" (run \`lfv logcat\`)`);
+  console.error(`lfv: dismissed a system "isn't responding" dialog about ${owner === 'other' ? 'another app' : 'an app it could not name'} (${named})`);
+  tapNode(dialog.wait);
   return true;
 }
 
