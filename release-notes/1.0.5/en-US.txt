@@ -2,5 +2,6 @@ What's new in 1.0.5
 • Typing: your keyboard no longer autocorrects your answers, and "maer" is accepted for "mær".
 • You can now reach 100% of words in both Louisiana French and Kouri-Vini.
 • Daily Review starts with words you missed or haven't mastered yet.
-• Fixed lessons breaking after a long streak of right answers.
+• Fixed lessons getting stuck after you answered the same question right many times.
 • The app now opens even when saved progress can't be read.
+• Home now shows 0 once your day streak is broken.
