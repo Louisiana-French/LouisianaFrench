@@ -5502,6 +5502,31 @@
         "variantAltResponse": "\"Il s'appelle Louis.\"",
         "baseCardId": "cajun:match:u02_w0004",
         "activityIndex": 15
+      },
+      {
+        "cardId": "cajun:u02_w0011:mc:step16",
+        "rowId": "u02_w0011",
+        "audioKey": "u02_w0011_lf",
+        "type": "multiple_choice",
+        "prompt": "Choose the match for 'My nickname is…'",
+        "options": [
+          "Ma famille vient de…",
+          "ma grand-mère",
+          "Mon 'tit nom c’est…",
+          "Son nom c’est Louis."
+        ],
+        "optionAudioMap": {
+          "Ma famille vient de…": "u02_w0015_lf",
+          "ma grand-mère": "u02_w0022_lf",
+          "Mon 'tit nom c’est…": "u02_w0011_lf",
+          "Son nom c’est Louis.": "u02_w0010_lf"
+        },
+        "answer": "Mon 'tit nom c’est…",
+        "answerDisplay": "Mon 'tit nom c’est…",
+        "english": "My nickname is…",
+        "target": "Mon 'tit nom c’est…",
+        "baseCardId": "cajun:u02_w0011:mc",
+        "activityIndex": 16
       }
     ],
     "baseXp": 50
@@ -8530,6 +8555,31 @@
         "extraDetails": "The infinitive form - to (verb) - is generally how you learn new verbs or look verbs up in a dictionary.",
         "baseCardId": "cajun:match:u03_w0023",
         "activityIndex": 15
+      },
+      {
+        "cardId": "cajun:u03_w0030:mc:step16",
+        "rowId": "u03_w0030",
+        "audioKey": "u03_w0030_lf",
+        "type": "multiple_choice",
+        "prompt": "Choose the match for 'We are happy to be together.'",
+        "options": [
+          "Elle est contente d’être ici",
+          "ça",
+          "On est contents d’être ensemble.",
+          "C’est mon nouveau char."
+        ],
+        "optionAudioMap": {
+          "Elle est contente d’être ici": "u03_w0019_lf",
+          "ça": "u03_w0004_lf",
+          "On est contents d’être ensemble.": "u03_w0030_lf",
+          "C’est mon nouveau char.": "u03_w0008_lf"
+        },
+        "answer": "On est contents d’être ensemble.",
+        "answerDisplay": "On est contents d’être ensemble.",
+        "english": "We are happy to be together.",
+        "target": "On est contents d’être ensemble.",
+        "baseCardId": "cajun:u03_w0030:mc",
+        "activityIndex": 16
       }
     ],
     "baseXp": 50
@@ -11283,6 +11333,32 @@
         "extraDetails": "Literally: \"You have cold?\"",
         "baseCardId": "cajun:match:u04_w0012",
         "activityIndex": 15
+      },
+      {
+        "cardId": "cajun:u04_w0028:mc:step16",
+        "rowId": "u04_w0028",
+        "audioKey": "u04_w0028_lf",
+        "type": "multiple_choice",
+        "prompt": "Choose the match for 'There’s a problem.'",
+        "options": [
+          "Il a un frère et deux sœurs.",
+          "J’ai un chien.",
+          "Y a des enfants à la porte.",
+          "Y a un problème."
+        ],
+        "optionAudioMap": {
+          "Il a un frère et deux sœurs.": "u04_w0007_lf",
+          "J’ai un chien.": "u04_w0016_lf",
+          "Y a des enfants à la porte.": "u04_w0030_lf",
+          "Y a un problème.": "u04_w0028_lf"
+        },
+        "answer": "Y a un problème.",
+        "answerDisplay": "Y a un problème.",
+        "english": "There’s a problem.",
+        "target": "Y a un problème.",
+        "variantAltResponse": "\"Il y a un problème.\" \"I-n-a un problème.\"",
+        "baseCardId": "cajun:u04_w0028:mc",
+        "activityIndex": 16
       }
     ],
     "baseXp": 50
@@ -14373,6 +14449,32 @@
         "answerDisplay": "All matched",
         "baseCardId": "cajun:match:u05_w0023",
         "activityIndex": 15
+      },
+      {
+        "cardId": "cajun:u05_w0015:mc:step16",
+        "rowId": "u05_w0015",
+        "audioKey": "u05_w0015_lf",
+        "type": "multiple_choice",
+        "prompt": "Choose the match for 'he wants'",
+        "options": [
+          "Il chante pas bien, mais il aime chanter.",
+          "je joue",
+          "Ça veut dire...",
+          "il veut"
+        ],
+        "optionAudioMap": {
+          "Il chante pas bien, mais il aime chanter.": "u05_w0030_lf",
+          "je joue": "u05_w0002_lf",
+          "Ça veut dire...": "u05_w0032_lf",
+          "il veut": "u05_w0015_lf"
+        },
+        "answer": "il veut",
+        "answerDisplay": "il veut",
+        "english": "he wants",
+        "target": "il veut",
+        "extraDetails": "You may notice that the L sound in **il** disappears when there's a consonant directly after: \"ee vuh\"",
+        "baseCardId": "cajun:u05_w0015:mc",
+        "activityIndex": 16
       }
     ],
     "baseXp": 50
@@ -20606,6 +20708,33 @@
         "variantAltResponse": "\"eux-autres fait\" \"eusse fait\" \"ça fait\"",
         "baseCardId": "cajun:match:u07_w0029",
         "activityIndex": 15
+      },
+      {
+        "cardId": "cajun:u07_w0022:mc:step16",
+        "rowId": "u07_w0022",
+        "audioKey": "u07_w0022_lf",
+        "type": "multiple_choice",
+        "prompt": "Choose the match for 'It’s hot!'",
+        "options": [
+          "Ils font du train.",
+          "faire le jardin",
+          "Ça fait chaud!",
+          "on fait"
+        ],
+        "optionAudioMap": {
+          "Ils font du train.": "u07_w0035_lf",
+          "faire le jardin": "u07_w0009_lf",
+          "Ça fait chaud!": "u07_w0022_lf",
+          "on fait": "u07_w0003_lf"
+        },
+        "answer": "Ça fait chaud!",
+        "answerDisplay": "Ça fait chaud!",
+        "english": "It’s hot!",
+        "target": "Ça fait chaud!",
+        "extraDetails": "Literally: \"It makes hot.\" You may also hear: **Il fait chaud!**",
+        "variantAltResponse": "\"Il fait chaud!\"",
+        "baseCardId": "cajun:u07_w0022:mc",
+        "activityIndex": 16
       }
     ],
     "baseXp": 50

@@ -28,7 +28,7 @@ An ordered learning session within a Unit, containing Activities and introducing
 _Avoid_: Level
 
 **Daily Review**:
-A learner session assembled from the Cards due now across Units, with missed Cards first. The Home Review badge counts the same Cards.
+A learner session of up to 15 Cards due now across Units: missed Cards first, then Words that are not mastered, then the rest. A Word that a finished Lesson never asked counts as due. The Home Review badge counts the same Cards.
 _Avoid_: Daily lesson
 
 **Mistake Review**:
