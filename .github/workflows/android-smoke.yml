@@ -104,10 +104,13 @@ jobs:
           # Check answer sits below the fold and the smoke can't find it.
           profile: pixel_7
           disable-animations: true
-          # Both run even if the first fails, so their results can be compared night by night. Maestro
-          # drives the app the first one installed.
+          # Android's "isn't responding" dialogs about its own slow launcher cover the app. With them
+          # off, Android closes whatever hung instead. Night mode on and off makes the setting take effect.
+          # Both smokes run even if the first fails, so their results can be compared night by night.
+          # Maestro drives the app the first one installed. Each line here gets its own shell.
           script: |
-            failed=0; npm run smoke:android || failed=1; npm run smoke:maestro -- --test-output-dir "$LFV_EVIDENCE/maestro" || failed=1; exit $failed
+            adb shell "settings put global hide_error_dialogs 1; cmd uimode night yes; cmd uimode night no"
+            bash dbg/run.sh
       - name: Upload screenshots and the device log
         if: always()
         uses: actions/upload-artifact@v4

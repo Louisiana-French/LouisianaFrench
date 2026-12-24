@@ -1,0 +1,15 @@
+appId: com.louisianalanguages.app
+---
+- runFlow: { file: ../.maestro/steps/start.yaml, env: { LANGUAGE: 'French, Louisiana French' } }
+- tapOn: { id: home-plan-cta }
+- runFlow: { file: ../.maestro/steps/card.yaml, env: { AT: '1', WORD: 'Bonjour!' } }
+- runFlow: { file: ../.maestro/steps/answer.yaml, env: { AT: '2', ANSWER: 'Bonjour!' } }
+- assertVisible: '3 / 15'
+- back
+- tapOn: { id: home-dictionary-control }
+- assertVisible: { id: dictionary-screen }
+- tapOn: 'Search English, target word, or category'
+- inputText: Bonjour
+- hideKeyboard
+- assertVisible: Strong
+- assertVisible: { id: dictionary-word-u01_w0001, containsDescendants: [{ text: Strong }] }
