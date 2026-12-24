@@ -22,6 +22,7 @@ Pick one unassigned Todo ticket in Bioready that has no open blockers. Claim it 
 
 - File a bug as a GitHub Issue with the bug report template. It must have repro steps.
 - A bug without repro steps gets the `needs-info` label.
+- "Android smoke test failed on main" issues come from the smoke workflow and have no repro steps. Read the run they link to. Close the issue once `main` is green.
 - To plan the fix, create a Linear ticket (label Bug) and link the GitHub Issue in it. The pull request that fixes the bug closes the GitHub Issue.
 
 ## Skill Operations

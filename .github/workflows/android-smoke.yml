@@ -3,10 +3,16 @@ name: Android smoke
 # Builds a release APK on the fake account client and drives it on an emulator
 # with .agents/skills/verify-app/scripts/smoke.mjs. No Supabase or Google call.
 # A run takes about 12 minutes, so pull requests run it only for native changes, which Jest's
-# mocks can't catch. JavaScript changes are covered by Jest and by the nightly run on main.
+# mocks can't catch. JavaScript changes are covered by Jest, then here once they reach main.
+# A red run on main opens a GitHub issue. healthchecks.io emails when no green run arrives.
 on:
   schedule:
     - cron: '23 7 * * *'
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
   pull_request:
     branches: [main]
     paths:
@@ -19,12 +25,18 @@ on:
       - '.agents/skills/verify-app/scripts/**'
       - '.github/workflows/android-smoke.yml'
   workflow_dispatch:
+    inputs:
+      rehearse_failure:
+        description: 'Fail on purpose, before the build, to check that the alert arrives'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+# The event name keeps the nightly in its own group, so a push to main can't cancel it.
 concurrency:
-  group: android-smoke-${{ github.ref }}
+  group: android-smoke-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -35,6 +47,9 @@ jobs:
       LFV_APK: ${{ github.workspace }}/android/app/build/outputs/apk/release/app-release.apk
       LFV_EVIDENCE: ${{ github.workspace }}/smoke-evidence
     steps:
+      - name: Fail on purpose
+        if: inputs.rehearse_failure
+        run: exit 1
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
@@ -45,8 +60,11 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+      # A step timeout fails the job. The job timeout would cancel it, which looks like a replaced run.
       - run: npm ci
+        timeout-minutes: 10
       - name: Build the release APK
+        timeout-minutes: 20
         run: node .agents/skills/verify-app/scripts/lfv.mjs build
       - name: Enable KVM
         run: |
@@ -56,6 +74,7 @@ jobs:
       # The emulator action installs these with its output sent to /dev/null; on this runner that
       # install left no emulator binary. Installing first shows any error and fails fast.
       - name: Install the emulator and system image
+        timeout-minutes: 10
         run: |
           sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$sdkmanager" --licenses > /dev/null
@@ -63,6 +82,7 @@ jobs:
           test -x "$ANDROID_HOME/emulator/emulator"
           "$ANDROID_HOME/emulator/emulator" -version | head -1
       - name: Run the smoke flow on an emulator
+        timeout-minutes: 12
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
           LFV_ATTACH: '1'
@@ -84,3 +104,49 @@ jobs:
           path: smoke-evidence/
           if-no-files-found: ignore
           retention-days: 14
+
+  alert:
+    needs: smoke
+    if: >-
+      always() && (inputs.rehearse_failure ||
+      (github.ref == 'refs/heads/main' && needs.smoke.result == 'failure'))
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: ${{ inputs.rehearse_failure && 'Rehearsal' || 'Android smoke test' }} failed on ${{ github.ref_name }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      # GitHub emails the assignee even if they don't watch the repository.
+      ASSIGNEE: logandelafosse
+    steps:
+      - name: Open an issue, or add to the open one
+        run: |
+          body="The $GITHUB_EVENT_NAME run on commit ${GITHUB_SHA::7} failed: $RUN_URL
+
+          If the app got as far as starting, its screenshots and device log are under Artifacts on that page."
+          # Not `gh issue list --app`: that asks the search index, which misses an issue opened minutes ago.
+          # If the lookup fails, open a second issue rather than stay silent.
+          open=$(gh api --method GET "repos/$GH_REPO/issues" -f state=open -f 'creator=github-actions[bot]' \
+            -F per_page=100 --jq 'map(select(.title == env.TITLE)) | .[0].number // empty') || open=
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body "$body"
+          else
+            gh issue create --title "$TITLE" --body "$body" --label needs-triage --assignee "$ASSIGNEE"
+          fi
+
+  heartbeat:
+    needs: smoke
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      HEALTHCHECKS_URL: ${{ secrets.HEALTHCHECKS_SMOKE_URL }}
+    steps:
+      - name: Tell healthchecks.io that main is green
+        run: |
+          if [ -z "$HEALTHCHECKS_URL" ]; then
+            echo '::warning::HEALTHCHECKS_SMOKE_URL is not set, so nobody is told when these runs stop.'
+            exit 0
+          fi
+          curl -fsS -m 10 --retry 5 -o /dev/null "$HEALTHCHECKS_URL"
