@@ -1,0 +1,19 @@
+{
+  "scenario": "streakTapped",
+  "control": true,
+  "ok": true,
+  "error": null,
+  "seconds": 930,
+  "results": [
+    {
+      "name": "control: the old build breaks on the 21st right answer",
+      "pass": true,
+      "detail": "stuck on the New word card \"Bonjou\" at right answer 21"
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
