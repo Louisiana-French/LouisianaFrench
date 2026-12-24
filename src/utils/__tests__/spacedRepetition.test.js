@@ -2,7 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { clock } from '../../test/fixtures/clock';
 import { buildCardReviewState } from '../../test/fixtures/learnerProgress/cardBuilder';
 import { updateCardReview, getDueReviewItems, getWeakItems } from '../spacedRepetition';
-import { saveReviewState } from '../storage';
+import { getReviewState, saveReviewState } from '../storage';
+
+const HUNDRED_YEARS_IN_DAYS = 36500;
 
 // Characterizes the current spaced-repetition Card scheduling interface
 // (`src/utils/spacedRepetition.js`) backed by the real AsyncStorage jest
@@ -94,6 +96,103 @@ describe('updateCardReview', () => {
 
     const first = await updateCardReview('cajun:u01_w0001:mc', 4);
     expect(first.repetitions).toBe(2);
+  });
+
+  it.each([
+    [4, [1, 3, 8, 20, 50, 125, 313, 783, 1958, 4895, 12238, 30595]],
+    [5, [1, 3, 8, 22, 64, 192, 595, 1904, 6283, 21362]]
+  ])('keeps every date in the next 100 years on a quality %i streak', async (quality, intervals) => {
+    const now = clock.reviewStart();
+    jest.setSystemTime(now);
+
+    for (const interval of intervals) {
+      const card = await updateCardReview('streakCard', quality);
+      expect(card.interval).toBe(interval);
+      expect(card.nextReviewAt).toBe(daysAfter(now, interval).toISOString());
+    }
+  });
+
+  it.each([3, 4, 5])('never fails on a long quality %i streak', async (quality) => {
+    const now = clock.reviewStart();
+    jest.setSystemTime(now);
+
+    let card;
+    for (let review = 0; review < 200; review += 1) {
+      card = await updateCardReview('streakCard', quality);
+    }
+
+    expect(card.repetitions).toBe(200);
+    expect(card.interval).toBe(HUNDRED_YEARS_IN_DAYS);
+    expect(card.nextReviewAt).toBe(daysAfter(now, HUNDRED_YEARS_IN_DAYS).toISOString());
+    expect(await getDueReviewItems([{ cardId: 'streakCard' }])).toEqual([]);
+  });
+
+  it.each([4, 5])('limits a very large saved interval after a quality %i review', async (quality) => {
+    const now = clock.reviewStart();
+    jest.setSystemTime(now);
+    await saveReviewState({
+      streakCard: buildCardReviewState({
+        repetitions: 20,
+        interval: 90000000,
+        nextReviewAt: '+248437-01-01T15:00:00.000Z'
+      })
+    });
+    expect(await getDueReviewItems([{ cardId: 'streakCard' }])).toEqual([]);
+
+    const card = await updateCardReview('streakCard', quality);
+
+    expect(card.interval).toBe(HUNDRED_YEARS_IN_DAYS);
+    expect(card.nextReviewAt).toBe(daysAfter(now, HUNDRED_YEARS_IN_DAYS).toISOString());
+  });
+
+  it('brings a Card with a very large saved interval back the next day after a miss', async () => {
+    const now = clock.reviewStart();
+    jest.setSystemTime(now);
+    await saveReviewState({
+      streakCard: buildCardReviewState({ repetitions: 20, interval: 90000000 })
+    });
+
+    const card = await updateCardReview('streakCard', 2);
+
+    expect(card.interval).toBe(1);
+    expect(card.nextReviewAt).toBe(daysAfter(now, 1).toISOString());
+  });
+
+  it.each([
+    ['null', null],
+    ['text', 'soon'],
+    ['zero', 0],
+    ['a large negative number', -900000000],
+    ['missing', undefined]
+  ])('starts from a short interval when the saved one is %s', async (_label, interval) => {
+    const now = clock.reviewStart();
+    jest.setSystemTime(now);
+    await saveReviewState({
+      damagedCard: { ...buildCardReviewState({ repetitions: 5 }), interval }
+    });
+
+    const card = await updateCardReview('damagedCard', 4);
+
+    expect(card.interval).toBe(3);
+    expect(card.nextReviewAt).toBe(daysAfter(now, 3).toISOString());
+  });
+
+  it('replaces every unusable saved number and saves usable ones', async () => {
+    const now = clock.reviewStart();
+    jest.setSystemTime(now);
+    await saveReviewState({
+      damagedCard: { repetitions: null, interval: null, easeFactor: null, lapses: null }
+    });
+
+    await updateCardReview('damagedCard', 4);
+
+    expect((await getReviewState()).damagedCard).toEqual({
+      repetitions: 1,
+      interval: 1,
+      easeFactor: 2.5,
+      nextReviewAt: daysAfter(now, 1).toISOString(),
+      lapses: 0
+    });
   });
 });
 
