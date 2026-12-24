@@ -1,7 +1,7 @@
 name: Fix walkthrough (1.0.5)
 
 # One-off: drives the three 1.0.5 fixes on an emulator. Runs only on this branch; not for main.
-# The control jobs run the same steps on 7112dd3, the commit before the fixes.
+# FIXED is the main under test. OLD is main before PR 557. STORE is the commit that set version 1.0.4.
 on:
   push:
     branches: [claude/smoke-1.0.5-fixes]
@@ -13,8 +13,9 @@ permissions:
   contents: read
 
 env:
-  FIXED: 5785752290bcd4a58fc2e412b1892a827928a4ae
-  BEFORE: 7112dd3
+  FIXED: bc97d21d2147d8038f29b4290cf76db63683a5c5
+  OLD: 5785752290bcd4a58fc2e412b1892a827928a4ae
+  STORE: bfd4694f17eba0f33ed4c4edc3095a20813b4a3e
 
 jobs:
   build:
@@ -22,35 +23,43 @@ jobs:
     timeout-minutes: 40
     strategy:
       matrix:
-        build: [fixed, before]
+        build: [FIXED, STORE]
     steps:
-      - name: Full commit id
-        id: ref
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: echo "sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/${{ matrix.build == 'fixed' && env.FIXED || env.BEFORE }}" -q .sha)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: ${{ steps.ref.outputs.sha }}
+          ref: ${{ env[matrix.build] }}
       - id: apk
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: android/app/build/outputs/apk/release/app-release.apk
-          key: walk-apk-${{ steps.ref.outputs.sha }}
+          key: walk-apk-${{ env[matrix.build] }}
       - if: steps.apk.outputs.cache-hit != 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
       - if: steps.apk.outputs.cache-hit != 'true'
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: 17
       - if: steps.apk.outputs.cache-hit != 'true'
-        uses: gradle/actions/setup-gradle@v4
-      - if: steps.apk.outputs.cache-hit != 'true'
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+      - if: steps.apk.outputs.cache-hit != 'true' && matrix.build == 'FIXED'
         run: npm ci && node .agents/skills/verify-app/scripts/lfv.mjs build
+      # The 1.0.4 code has no `lfv build`. Same values, so no Supabase or Google call can leave the emulator.
+      - if: steps.apk.outputs.cache-hit != 'true' && matrix.build == 'STORE'
+        env:
+          EXPO_NO_DOTENV: '1'
+          EXPO_PUBLIC_SUPABASE_URL: https://supabase.e2e.invalid
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: e2e-fake
+        run: |
+          npm ci
+          npx expo prebuild --clean --platform android --no-install
+          (cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64)
+          if unzip -p android/app/build/outputs/apk/release/app-release.apk assets/index.android.bundle | grep -aqE '//[a-z0-9-]+\.supabase\.co'; then
+            echo 'a real Supabase host is in the bundle'; exit 1
+          fi
 
   walk:
     needs: build
@@ -61,37 +70,49 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        build: [fixed]
-        scenario: [otherReviews3]
+        build: [FIXED]
+        scenario: [maer, review10, otherReviews1, otherReviews2, otherReviews3, stuckAt96, streakTapped, streakSaved, mistakes, speech, unreadable, upgrade]
+        include:
+          - { build: OLD, scenario: unreadable }
     env:
       NAME: ${{ matrix.scenario }}-${{ matrix.build }}
       LFV_APK: ${{ github.workspace }}/app/android/app/build/outputs/apk/release/app-release.apk
       LFV_EVIDENCE: ${{ github.workspace }}/evidence
       WALK_SRC: ${{ github.workspace }}/app
-      WALK_CONTROL: ${{ matrix.build == 'before' && '1' || '0' }}
+      WALK_OLD_SRC: ${{ github.workspace }}/store
+      WALK_OLD_APK: ${{ github.workspace }}/store.apk
+      WALK_CONTROL: ${{ matrix.build == 'OLD' && '1' || '0' }}
     steps:
-      - name: Full commit id
-        id: ref
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: echo "sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/${{ matrix.build == 'fixed' && env.FIXED || env.BEFORE }}" -q .sha)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: ${{ steps.ref.outputs.sha }}
+          ref: ${{ env[matrix.build] }}
           path: app
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           path: walker
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
       # The cache stores the path it was saved with, so restore at the root and move it.
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: android/app/build/outputs/apk/release/app-release.apk
-          key: walk-apk-${{ steps.ref.outputs.sha }}
+          key: walk-apk-${{ env[matrix.build] }}
           fail-on-cache-miss: true
       - run: mkdir -p "$(dirname "$LFV_APK")" && mv android/app/build/outputs/apk/release/app-release.apk "$LFV_APK"
+      - if: matrix.scenario == 'upgrade'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ env.STORE }}
+          path: store
+      - if: matrix.scenario == 'upgrade'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: android/app/build/outputs/apk/release/app-release.apk
+          key: walk-apk-${{ env.STORE }}
+          fail-on-cache-miss: true
+      - if: matrix.scenario == 'upgrade'
+        run: mv android/app/build/outputs/apk/release/app-release.apk "$WALK_OLD_APK"
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -103,7 +124,7 @@ jobs:
           yes | "$sdkmanager" --licenses > /dev/null
           "$sdkmanager" --install emulator 'system-images;android-35;google_apis;x86_64'
       - name: Walk through the fix
-        uses: reactivecircus/android-emulator-runner@v2.38.0
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
           LFV_ATTACH: '1'
           LFV_EMU_PORT: '5554'

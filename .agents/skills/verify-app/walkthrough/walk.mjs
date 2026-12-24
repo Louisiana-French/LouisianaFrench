@@ -214,8 +214,7 @@ async function start(languageName) {
 const openApp = () => lfv('open');
 const stats = async () => (await find((n) => n.id === 'home-stats' && n.text, { what: 'the stats line' })).text;
 
-async function openLesson(language, lessonId) {
-  const lesson = lessonOf(language, lessonId);
+async function openLesson(language, lessonId, lesson = lessonOf(language, lessonId)) {
   const title = lesson.lessonTitle || lesson.title;
   const toggle = byId(`unit-toggle-${lesson.unit}`);
   const top = (await find(byId('home-scroll'))).y1;
@@ -295,9 +294,9 @@ async function answer(a) {
 const next = () => tap(label('Next Question'), 'Next Question');
 
 // Plays a Lesson from the Activity on screen to the last one. `on` runs instead of, or after, a step.
-async function playLesson(lesson, { from = 0, instead = {}, after = {} } = {}) {
+async function playLesson(lesson, { from = 0, to = lesson.activities.length, instead = {}, after = {} } = {}) {
   const total = lesson.activities.length;
-  for (let i = from; i < total; i++) {
+  for (let i = from; i < to; i++) {
     const a = lesson.activities[i];
     await find(byText(`${i + 1} / ${total}`), { what: `question ${i + 1} of ${total}` });
     if (instead[i]) await instead[i](a);
@@ -306,10 +305,23 @@ async function playLesson(lesson, { from = 0, instead = {}, after = {} } = {}) {
     if (after[i]) await after[i](a);
     if (a.type !== 'intro_card') await next();
   }
-  await find(byId('lesson-complete-scroll'), { what: 'the Lesson complete screen' });
+  if (to === total) await find((n) => n.id === 'lesson-complete-scroll' || n.text.startsWith('Session Complete'), { what: 'the Lesson complete screen' });
+}
+async function skipQuestion() {
+  await tap(label('Skip'), 'Skip');
+  await find(byText('Skipped'));
+  await tap(label('Continue'), 'Continue');
+}
+// A system dialog about another app can swallow the Back key, so press it again if needed.
+async function leaveLesson() {
+  for (let t = 0; t < 3; t++) {
+    shell('input keyevent KEYCODE_BACK');
+    if (await appears(byId('home-scroll'), 6000)) break;
+  }
+  await find(byId('home-scroll'));
 }
 async function home() {
-  await tap(byId('lesson-complete-home'), 'Back home');
+  await tap((n) => n.id === 'lesson-complete-home' || label('Back to Home')(n), 'Back to Home');
   await find(byId('home-scroll'), { what: 'Home' });
 }
 const lessonSaved = (store, language, id) => store.lf_lesson_progress?.[`${language}:${id}`]?.completed === true;
@@ -317,6 +329,153 @@ const lessonSaved = (store, language, id) => store.lf_lesson_progress?.[`${langu
 // ---- scenarios ----------------------------------------------------------
 
 const scenarios = {
+  // Mistake Review from Home. Nothing seeded.
+  async mistakes() {
+    await start('Louisiana French');
+    const lesson = lessonOf('cajun', 'cajun_u01_l01');
+    await tap(byId('home-plan-cta'), 'Start your new lesson');
+    await playLesson(lesson, { to: 1 });
+    await skipQuestion();
+    await find(byText('3 / 15'));
+    await leaveLesson();
+    openApp();
+    await tap(byDesc('Mistakes, 1 pending'), 'Mistakes');
+    await find(byId('mistake-review-screen'));
+    shot('1-mistake-review-opens');
+    await answer(lesson.activities[1]);
+    await next();
+    await find(byDesc('Mistakes, none pending'), { what: 'an empty Mistakes badge' });
+    check('Mistake Review opens from Home and the answer clears it', true, lesson.activities[1].english);
+    openApp();
+    await find(byDesc('Mistakes, none pending'), { what: 'an empty Mistakes badge after a restart' });
+    shot('2-cleared-after-restart');
+    check('it stays cleared after a restart', true);
+  },
+
+  // Free Speech Practice: one take, recorded, played and accepted. The emulator has no microphone sound.
+  async speech() {
+    await start('Louisiana French');
+    await tap(byId('home-language-flag'), 'the flag');
+    await find(byText('Kouri-Vini'));
+    await sleep(800);
+    await tap(byId('home-hub-control'), 'Hub');
+    await find(byId('speech-practice-record'), { what: 'Speech Practice' });
+    shot('1-speech-practice-opens');
+    check('Speech Practice opens', true);
+    await tap(byId('speech-practice-record'), 'Record');
+    if (await appears((n) => /permission_allow/.test(n.id), 8000)) await tap((n) => /permission_allow_(foreground_only|one_time)_button/.test(n.id), 'the microphone permission');
+    await find(byId('speech-practice-stop'), { what: 'Stop recording' });
+    await sleep(2000);
+    shot('2-recording');
+    await tap(byId('speech-practice-stop'), 'Stop recording');
+    await tap(label('Play my recording'), 'Play my recording');
+    await sleep(1500);
+    await tap(byId('speech-practice-sounds-good'), 'Sounds good');
+    await find((n) => n.text.includes('Phrase 2/'), { what: 'the next phrase' });
+    shot('3-next-phrase');
+    check('one take is recorded, played and accepted', true);
+    await tap(byId('advanced-home-button'), 'Home');
+    await find(byId('home-scroll'));
+  },
+
+  // PR 557. Real progress first; then the phone refuses to open the saved progress; then it works again.
+  async unreadable() {
+    await start('Kouri-Vini');
+    const lesson = lessonOf('kreole', 'kreole_u01_l01');
+    await tap(byId('home-plan-cta'), 'Start your new lesson');
+    await playLesson(lesson);
+    await home();
+    shell(`am force-stop ${APP}`);
+    const before = readStore();
+    const dir = `/data/data/${APP}/databases`;
+    const owner = shell(`stat -c %U:%G ${dir}`), mode = shell(`stat -c %a ${dir}`);
+    shell(`chown root:root ${dir} && chmod 700 ${dir}`);
+    log('the app can no longer reach its saved progress');
+    shell(`am start -W -n ${APP}/.MainActivity`);
+    const opened = await appears(byId('language-select-scroll'), 40000);
+    shot('1-opened-with-unreadable-progress');
+    if (CONTROL) {
+      check('control: the old build stays on the loading screen', !opened, seen(await screen()));
+      shell(`chown ${owner} ${dir} && chmod ${mode} ${dir}`);
+      throw new Done();
+    }
+    if (check('the app opens and asks for the Language', opened)) {
+      await tap((n) => n.desc.includes('Kouri-Vini'), 'Kouri-Vini');
+      const homeOpened = await appears(byText('Kouri-Vini'), 20000) && await appears(byId('home-language-flag'), 10000);
+      await sleep(1500);
+      shot('2-home-with-unreadable-progress');
+      check('picking a Language opens Home', homeOpened, seen(await screen()));
+    }
+    shell(`am force-stop ${APP}`);
+    shell(`chown ${owner} ${dir} && chmod ${mode} ${dir}`);
+    log('the saved progress can be read again');
+    openApp();
+    const after = readStore();
+    const same = ['lf_lesson_progress', 'lf_word_progress', 'lf_review_state', 'lf_profile_kreole'].filter((k) => JSON.stringify(before[k]) === JSON.stringify(after[k]));
+    shot('3-progress-is-back');
+    check('the saved progress is all there afterwards', same.length === 4 && lessonSaved(after, 'kreole', lesson.id), `unchanged: ${same.join(', ')}`);
+  },
+
+  // Real progress made in the 1.0.4 code, then the new build installed over it.
+  async upgrade() {
+    const old = JSON.parse(readFileSync(join(process.env.WALK_OLD_SRC, 'src/data/kreoleLessons.json'), 'utf8'));
+    const [done, half] = ['kreole_u01_l01', 'kreole_u05_l02'].map((id) => old.find((l) => l.id === id));
+    adb(['root']);
+    adb(['wait-for-device']);
+    await sleep(2000);
+    shell('svc power stayon true');
+    shell('settings put global hide_error_dialogs 1');
+    for (const k of ['window_animation_scale', 'transition_animation_scale', 'animator_duration_scale']) shell(`settings put global ${k} 0`);
+    try { adb(['uninstall', APP]); } catch { /* not installed yet */ }
+    adb(['install', process.env.WALK_OLD_APK], { timeout: 180000 });
+    shell(`am start -W -n ${APP}/.MainActivity`);
+    await find(byId('language-select-scroll'), { timeout: 90000, what: 'the Language choice in 1.0.4' });
+    await tap((n) => n.desc.includes('Kouri-Vini') || n.text === 'Kouri-Vini', 'Kouri-Vini');
+    await find(byId('home-scroll'), { timeout: 30000 });
+    await tap(byId('home-plan-cta'), 'Start your new lesson');
+    await playLesson(done);
+    await home();
+    // Card 11 had an id shared by two Lessons in 1.0.4; the new version gives it its own.
+    await openLesson('kreole', half.id, half);
+    await playLesson(half, { to: 10 });
+    await find(byText('11 / 15'));
+    await skipQuestion();
+    await find(byText('12 / 15'));
+    await leaveLesson();
+    await sleep(1000);
+    shot('1-home-in-1.0.4');
+    shell(`am force-stop ${APP}`);
+    const before = readStore();
+    const oldId = half.activities[10].cardId, newId = `${oldId}::${half.id}`;
+    check('1.0.4 saved the skipped card under its old id', Boolean(before.lf_pending_mistakes?.kreole?.[oldId] && before.lf_review_state?.[oldId]), oldId);
+    adb(['install', '-r', process.env.LFV_APK], { timeout: 180000 });
+    log('installed the new build over 1.0.4');
+    openApp();
+    const line = await appears(byText('Kouri-Vini')) && await appears(byId('home-scroll'));
+    shot('2-home-after-the-update');
+    check('after the update the app opens on Home in the same Language', line);
+    const after = readStore();
+    const others = Object.keys(before.lf_review_state).filter((id) => id !== oldId);
+    check('nothing saved is lost', JSON.stringify(before.lf_word_progress) === JSON.stringify(after.lf_word_progress)
+      && JSON.stringify(before.lf_lesson_progress) === JSON.stringify(after.lf_lesson_progress)
+      && JSON.stringify(before.lf_profile_kreole) === JSON.stringify(after.lf_profile_kreole)
+      && others.every((id) => JSON.stringify(before.lf_review_state[id]) === JSON.stringify(after.lf_review_state[id])), `${others.length + 1} cards, ${Object.keys(after.lf_word_progress).length} words`);
+    check('the skipped card moved to its new id', Boolean(after.lf_pending_mistakes?.kreole?.[newId] && after.lf_review_state[newId] && !after.lf_review_state[oldId]), newId);
+    await tap(byDesc('Mistakes, 1 pending'), 'Mistakes');
+    await find(byId('mistake-review-screen'));
+    shot('3-the-old-mistake-in-the-new-version');
+    await answer(half.activities[10]);
+    await next();
+    await find(byDesc('Mistakes, none pending'), { what: 'an empty Mistakes badge' });
+    check('the mistake made in 1.0.4 can be fixed in the new version', true);
+    await openLesson('kreole', half.id);
+    await playLesson(lessonOf('kreole', half.id));
+    await home();
+    openApp();
+    check('a half-done Lesson can be finished after the update', lessonSaved(readStore(), 'kreole', half.id));
+    shot('4-home-at-the-end');
+  },
+
   // PR 548. Fresh install, nothing seeded.
   async maer() {
     await start('Kouri-Vini');
@@ -464,12 +623,7 @@ const scenarios = {
       await next();
       if (!(await appears(byText(`3 / ${total}`)))) return stuck(n, `the question "${question.answer}"`);
       if (n === 21) { shot('21-moved-on-to-question-3'); await recStop(); }
-      // A system dialog about another app can swallow the Back key, so press it again if needed.
-      for (let t = 0; t < 3; t++) {
-        shell('input keyevent KEYCODE_BACK');
-        if (await appears(byId('home-scroll'), 6000)) break;
-      }
-      await find(byId('home-scroll'));
+      await leaveLesson();
       log(`right answer ${n} of ${goal} accepted`);
     }
     if (CONTROL) check('control: the old build breaks on the 21st right answer', false, `it accepted ${goal}`);
