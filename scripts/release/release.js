@@ -5,9 +5,10 @@ const { spawnSync } = require('node:child_process');
 const readline = require('node:readline');
 const path = require('node:path');
 const { parseArgs, planRelease } = require('./plan');
+const { promote, storeStatus } = require('./promote');
 
 const ROOT = process.cwd();
-const USAGE = `Usage: npm run release -- [release|preflight|status] [flags]
+const USAGE = `Usage: npm run release -- [release|preflight|status|promote] [flags]
 
   --platform ios|android|all   default: all
   --build production|preview   default: production (preview = install links, dev database)
@@ -15,7 +16,16 @@ const USAGE = `Usage: npm run release -- [release|preflight|status] [flags]
   --no-submit                  build only, skip store upload
   --submit-only                submit the latest production build without rebuilding
   --dry-run                    show the plan and the eas commands, run nothing
-  --yes                        skip the confirmation prompt`;
+  --yes                        skip the confirmation prompt
+
+promote sends a tested build to the App Store and Google Play:
+  --platform ios|android|all   default: all
+  --version 1.2.3              default: the version in app.json
+  --rollout all|1-100          share of learners who get it first, default: 20
+  --apple-release auto|manual  after Apple approves, default: auto
+  --track internal|closed|open where you tested the Android build, default: internal
+  --ios-build, --android-build a build number, default: the newest tested build
+  --dry-run                    show the plan, change nothing`;
 
 function capture(cmd, args) {
   const result = spawnSync(cmd, args, { cwd: ROOT, encoding: 'utf8' });
@@ -57,16 +67,31 @@ function gatherContext() {
   };
 }
 
-function confirm(question) {
-  if (!process.stdin.isTTY) return Promise.resolve(false);
+// Resolves to null when no person is at the keyboard.
+function ask(question) {
+  if (!process.stdin.isTTY) return Promise.resolve(null);
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   return new Promise((resolve) => {
+    rl.on('close', () => resolve(null));
     rl.question(question, (answer) => {
+      resolve(answer);
       rl.close();
-      resolve(/^y(es)?$/i.test(answer.trim()));
     });
   });
 }
+
+const confirm = async (question) => /^y(es)?$/i.test((await ask(question))?.trim() ?? '');
+
+function listEasBuilds(platform, version) {
+  const output = capture('eas', [
+    'build:list', '--platform', platform, '--status', 'finished', '--build-profile', 'production',
+    '--app-version', version, '--limit', '50', '--json', '--non-interactive'
+  ]);
+  if (output === null) throw new Error('Could not list the EAS builds. Check that eas is installed and signed in: eas whoami');
+  return JSON.parse(output);
+}
+
+const storeDeps = { env: process.env, root: ROOT, fetch, now: Date.now, listEasBuilds, ask, log: console.log };
 
 function eas(args) {
   const result = spawnSync('eas', args, { cwd: ROOT, stdio: 'inherit' });
@@ -79,8 +104,11 @@ async function main() {
 
   if (options.command === 'status') {
     eas(['build:list', '--limit', '5', '--non-interactive']);
-    return eas(['submit:list', '--limit', '5', '--non-interactive']);
+    const code = eas(['submit:list', '--limit', '5', '--non-interactive']);
+    await storeStatus(storeDeps);
+    return code;
   }
+  if (options.command === 'promote') return promote(options, storeDeps);
 
   const plan = planRelease(options, gatherContext());
   plan.summary.forEach((line) => console.log(line));

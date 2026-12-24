@@ -52,7 +52,9 @@ app-example
 # Temporary mirrors and working directories
 tmp/
 
-# Google Play service account key (secret)
+# Store keys (secret). Google names a downloaded key <project>-<12 hex digits>.json.
 eas-googleplay.json
+*service-account*.json
+*-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].json
 
 __pycache__/
