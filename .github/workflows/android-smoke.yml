@@ -124,8 +124,9 @@ jobs:
           body="The $GITHUB_EVENT_NAME run on commit ${GITHUB_SHA::7} failed: $RUN_URL
 
           If the app got as far as starting, its screenshots and device log are under Artifacts on that page."
-          open=$(gh issue list --app github-actions --state open --limit 200 --json number,title \
-            --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')
+          # Not `gh issue list --app`: that asks the search index, which misses an issue opened minutes ago.
+          open=$(gh api --method GET "repos/$GH_REPO/issues" -f state=open -f 'creator=github-actions[bot]' \
+            -F per_page=100 --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')
           if [ -n "$open" ]; then
             gh issue comment "$open" --body "$body"
           else
