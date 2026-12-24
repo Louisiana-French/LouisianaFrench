@@ -1,0 +1,2 @@
+exit 65
+/Users/runner/work/LouisianaFrench/LouisianaFrench/proj/Walk.swift:108: error: -[Walk.Walk testMaer] : XCTAssertEqual failed: ("Not quite") is not equal to ("Correct!") - answer to kreole:u10_w0019:typing:step02
