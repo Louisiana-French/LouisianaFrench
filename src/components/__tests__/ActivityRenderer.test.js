@@ -142,7 +142,7 @@ describe('ActivityRenderer typed æ (#547)', () => {
     jest.clearAllMocks();
   });
 
-  it.each(['mær', 'Mær', 'MÆR', 'maer', 'Maer', ' maer ', 'moman'])(
+  it.each(['mær', 'Mær', 'MÆR', 'mǽr', 'maer', 'Maer', ' maer ', 'moman'])(
     'accepts %j',
     async (typed) => {
       const user = userEvent.setup();
