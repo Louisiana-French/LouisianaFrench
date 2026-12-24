@@ -113,13 +113,13 @@ const homeReads = [
   'lf_daily_review_log_v2_cajun',
   'lf_daily_review_migrated',
   'lf_last_worked_unit',
-  'lf_lesson_progress',
+  'lf_lesson_progress x2',
   'lf_pending_mistakes',
   'lf_practice_log',
   'lf_profile_cajun',
   'lf_profile_migrated',
-  'lf_review_state x2',
-  'lf_word_progress'
+  'lf_review_state x3',
+  'lf_word_progress x2'
 ];
 
 // kb: thousands of characters read and written, for each entry of SAVED_CARDS.
@@ -134,14 +134,14 @@ const ACTIONS = [
     run: open('Home', 'home-scroll'),
     reads: [...homeReads, 'lf_daily_review_log', 'lf_default_language x2', 'lf_profile'].sort(),
     writes: ['lf_daily_review_migrated', 'lf_profile_migrated'],
-    kb: [0, 184, 367]
+    kb: [0, 282, 563]
   }],
   ['Home', {
     before: open('Home', 'home-scroll'),
     run: open('Home', 'home-scroll'),
     reads: homeReads,
     writes: [],
-    kb: [0, 184, 367]
+    kb: [0, 282, 563]
   }],
   ['opening a Lesson', {
     run: open('Lesson', 'lesson-activity-shell', { lessonId: 'fixture_cajun_u01_l01' }),
@@ -181,9 +181,9 @@ const ACTIONS = [
   }],
   ['opening Daily Review', {
     run: open('DailyReview', 'daily-review-empty'),
-    reads: ['lf_review_state x2'],
+    reads: ['lf_lesson_progress', 'lf_review_state x3', 'lf_word_progress'],
     writes: [],
-    kb: [0, 171, 342]
+    kb: [0, 269, 538]
   }],
   ['opening Mistake Review', {
     run: open('MistakeReview', 'mistake-review-screen', { source: 'home' }),
