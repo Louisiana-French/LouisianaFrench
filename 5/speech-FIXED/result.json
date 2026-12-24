@@ -1,0 +1,24 @@
+{
+  "scenario": "speech",
+  "control": false,
+  "ok": true,
+  "error": null,
+  "seconds": 70,
+  "results": [
+    {
+      "name": "Speech Practice opens",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "one take is recorded, played and accepted",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
