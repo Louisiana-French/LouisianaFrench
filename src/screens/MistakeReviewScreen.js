@@ -90,6 +90,7 @@ export default function MistakeReviewScreen({
       return;
     }
 
+    let gone = false;
     async function loadPendingQueue() {
       const pending =
         await getPendingMistakes(
@@ -143,6 +144,8 @@ export default function MistakeReviewScreen({
         }
       }
 
+      if (gone) return;
+
       setQueue(
         resolved
       );
@@ -171,8 +174,14 @@ export default function MistakeReviewScreen({
 
     loadPendingQueue().catch((error) => {
       warn('Mistakes could not load')(error);
-      navigation.replace('Home', { language });
+      if (gone) return;
+      if (navigation.canGoBack()) navigation.goBack();
+      else navigation.replace('Home', { language });
     });
+
+    return () => {
+      gone = true;
+    };
   }, [
     homeMode,
     language,

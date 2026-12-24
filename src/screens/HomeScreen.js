@@ -480,7 +480,7 @@ export default function HomeScreen() {
 
   async function switchLanguage(nextLanguage) {
     setLanguage(nextLanguage);
-    await setDefaultLanguage(nextLanguage);
+    await setDefaultLanguage(nextLanguage).catch(warn('Language could not be saved'));
   }
 
   function toggleUnit(unitCode) {

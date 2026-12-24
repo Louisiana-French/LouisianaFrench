@@ -13,9 +13,9 @@ export default function LoadingScreen({ navigation }) {
   useEffect(() => {
     // The app opens even when storage fails; it then asks for the Language again.
     async function leave() {
-      await migrateLegacyCardIds().catch(warn('Card ids could not be migrated'));
-      const selected = await hasSelectedLanguage().catch(warn('Language choice could not load'));
-      const savedLanguage = await getDefaultLanguage().catch(warn('Language could not load'));
+      await migrateLegacyCardIds().catch(warn('Card ids could not be moved yet'));
+      const [selected, savedLanguage] = await Promise.all([hasSelectedLanguage(), getDefaultLanguage()])
+        .catch(warn('Saved Language could not load')) ?? [];
 
       Animated.timing(opacity, {
         toValue: 0,
