@@ -54,26 +54,31 @@ async function measure(run) {
   const reads = [];
   const writes = [];
   let characters = 0;
-  const getItem = AsyncStorage.getItem.getMockImplementation();
-  const setItem = AsyncStorage.setItem.getMockImplementation();
-  AsyncStorage.getItem.mockImplementation(async (key) => {
-    const value = await getItem(key);
-    reads.push(key);
-    characters += value?.length ?? 0;
-    return value;
+  // The mock's getItem and setItem call these two, so wrapping them counts single and batched work.
+  const multiGet = AsyncStorage.multiGet.getMockImplementation();
+  const multiSet = AsyncStorage.multiSet.getMockImplementation();
+  AsyncStorage.multiGet.mockImplementation(async (keys, ...rest) => {
+    const pairs = await multiGet(keys, ...rest);
+    pairs.forEach(([key, value]) => {
+      reads.push(key);
+      characters += value?.length ?? 0;
+    });
+    return pairs;
   });
-  AsyncStorage.setItem.mockImplementation(async (key, value) => {
-    writes.push(key);
-    characters += value.length;
-    return setItem(key, value);
+  AsyncStorage.multiSet.mockImplementation(async (pairs, ...rest) => {
+    pairs.forEach(([key, value]) => {
+      writes.push(key);
+      characters += value.length;
+    });
+    return multiSet(pairs, ...rest);
   });
   try {
     await run();
   } finally {
-    AsyncStorage.getItem.mockImplementation(getItem);
-    AsyncStorage.setItem.mockImplementation(setItem);
+    AsyncStorage.multiGet.mockImplementation(multiGet);
+    AsyncStorage.multiSet.mockImplementation(multiSet);
   }
-  return { reads: tally(reads), writes: tally(writes), kb: Math.round(characters / 1024) };
+  return { reads: tally(reads), writes: tally(writes), thousandChars: Math.round(characters / 1000) };
 }
 
 function open(route, landmark, params) {
@@ -122,91 +127,91 @@ const homeReads = [
   'lf_word_progress x2'
 ];
 
-// kb: thousands of characters read and written, for each entry of SAVED_CARDS.
+// thousandChars: thousands of characters read and written, for each entry of SAVED_CARDS.
 const ACTIONS = [
   ['launch', {
     run: launch,
     reads: ['lf_default_language', 'lf_has_selected_language', 'lf_lesson_progress', 'lf_pending_mistakes', 'lf_review_state'],
     writes: ['lf_card_id_migration'],
-    kb: [0, 86, 171]
+    thousandChars: [0, 88, 175]
   }],
   ['the first Home after an install', {
     run: open('Home', 'home-scroll'),
     reads: [...homeReads, 'lf_daily_review_log', 'lf_default_language x2', 'lf_profile'].sort(),
     writes: ['lf_daily_review_migrated', 'lf_profile_migrated'],
-    kb: [0, 282, 563]
+    thousandChars: [0, 288, 576]
   }],
   ['Home', {
     before: open('Home', 'home-scroll'),
     run: open('Home', 'home-scroll'),
     reads: homeReads,
     writes: [],
-    kb: [0, 282, 563]
+    thousandChars: [0, 288, 576]
   }],
   ['opening a Lesson', {
     run: open('Lesson', 'lesson-activity-shell', { lessonId: 'fixture_cajun_u01_l01' }),
     reads: ['lf_last_worked_unit', 'lf_review_state'],
     writes: ['lf_last_worked_unit'],
-    kb: [0, 85, 171]
+    thousandChars: [0, 88, 175]
   }],
   ['a right answer in a Lesson', {
     run: answer('lesson', true),
     reads: progress,
     writes: progress,
-    kb: [0, 196, 392]
+    thousandChars: [0, 201, 401]
   }],
   ['a wrong answer in a Lesson', {
     run: answer('lesson', false),
     reads: progressAndMistakes,
     writes: progressAndMistakes,
-    kb: [1, 196, 392]
+    thousandChars: [1, 201, 402]
   }],
   ['a right answer in Daily Review', {
     run: answer('dailyReview', true),
     reads: progressAndMistakes,
     writes: progressAndMistakes,
-    kb: [0, 196, 392]
+    thousandChars: [0, 201, 402]
   }],
   ['a wrong answer in Daily Review', {
     run: answer('dailyReview', false),
     reads: progressAndMistakes,
     writes: progressAndMistakes,
-    kb: [1, 196, 392]
+    thousandChars: [1, 201, 402]
   }],
   ['saving XP and the streak', {
     run: () => recordStudyAndXp('cajun', 10),
     reads: ['lf_default_language', 'lf_leaderboard', 'lf_profile', 'lf_profile_cajun', 'lf_profile_migrated'],
     writes: ['lf_leaderboard', 'lf_profile_cajun', 'lf_profile_migrated'],
-    kb: [0, 0, 0]
+    thousandChars: [0, 0, 0]
   }],
   ['opening Daily Review', {
     run: open('DailyReview', 'daily-review-empty'),
     reads: ['lf_lesson_progress', 'lf_review_state x3', 'lf_word_progress'],
     writes: [],
-    kb: [0, 269, 538]
+    thousandChars: [0, 275, 551]
   }],
   ['opening Mistake Review', {
     run: open('MistakeReview', 'mistake-review-screen', { source: 'home' }),
     reads: ['lf_pending_mistakes'],
     writes: [],
-    kb: [0, 0, 0]
+    thousandChars: [0, 0, 0]
   }],
   ['opening the Dictionary', {
     run: open('Dictionary', 'dictionary-screen'),
     reads: ['lf_word_progress'],
     writes: [],
-    kb: [0, 12, 25]
+    thousandChars: [0, 13, 26]
   }],
   ['opening Daily Speech Practice', {
     run: open('Advanced', 'speech-practice-hub', { scored: true }),
     reads: ['lf_lesson_progress', 'lf_word_progress'],
     writes: [],
-    kb: [0, 12, 25]
+    thousandChars: [0, 13, 26]
   }]
 ];
 
 describe('storage work', () => {
-  it.each(ACTIONS)('%s', async (_name, { before, run, reads, writes, kb }) => {
+  it.each(ACTIONS)('%s', async (_name, { before, run, reads, writes, thousandChars }) => {
     const measured = [];
     for (const cards of SAVED_CARDS) {
       await seedLearner(cards);
@@ -214,6 +219,6 @@ describe('storage work', () => {
       measured.push(await measure(run));
     }
 
-    expect(measured).toEqual(kb.map((size) => ({ reads, writes, kb: size })));
+    expect(measured).toEqual(thousandChars.map((size) => ({ reads, writes, thousandChars: size })));
   });
 });
