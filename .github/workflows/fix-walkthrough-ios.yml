@@ -15,50 +15,8 @@ env:
   FIXED: 5785752290bcd4a58fc2e412b1892a827928a4ae
 
 jobs:
-  build:
-    runs-on: macos-26
-    timeout-minutes: 75
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.FIXED }}
-      - id: app
-        uses: actions/cache@v4
-        with:
-          path: walk-app.tar.gz
-          key: walk-ios-app-${{ env.FIXED }}
-      - if: steps.app.outputs.cache-hit != 'true'
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - name: Build for the simulator on the fake account client
-        if: steps.app.outputs.cache-hit != 'true'
-        # The same values lfv.mjs uses, so no Supabase or Google call can leave the simulator.
-        env:
-          EXPO_NO_DOTENV: '1'
-          EXPO_PUBLIC_E2E: '1'
-          EXPO_PUBLIC_SUPABASE_URL: https://supabase.e2e.invalid
-          EXPO_PUBLIC_SUPABASE_ANON_KEY: e2e-fake
-          EXPO_NO_TELEMETRY: '1'
-        run: |
-          set -o pipefail
-          npm ci
-          npx expo prebuild --clean --platform ios --no-install
-          (cd ios && pod install)
-          workspace=$(ls -d ios/*.xcworkspace)
-          scheme=$(basename "$workspace" .xcworkspace)
-          xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath dd ARCHS=arm64 ONLY_ACTIVE_ARCH=NO build > build.log 2>&1 \
-            || { grep -E "error:|BUILD FAILED" build.log | head -40; tail -40 build.log; exit 1; }
-          app=$(ls -d dd/Build/Products/Release-iphonesimulator/*.app | head -1)
-          marker=$(node -p "require('./scripts/release/check-export.js').readMarker()")
-          grep -aq "$marker" "$app/main.jsbundle" || { echo "no fake account client in the bundle"; exit 1; }
-          if grep -aqE '//[a-z0-9-]+\.supabase\.co' "$app/main.jsbundle"; then echo "a real Supabase host is in the bundle"; exit 1; fi
-          mv "$app" Walk.app && tar czf walk-app.tar.gz Walk.app
-
+  # The app was built once by run 1 of this workflow and is read from the cache.
   walk:
-    needs: build
     runs-on: macos-26
     timeout-minutes: 45
     permissions:
