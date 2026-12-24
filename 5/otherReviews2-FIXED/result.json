@@ -1,0 +1,34 @@
+{
+  "scenario": "otherReviews2",
+  "control": false,
+  "ok": true,
+  "error": null,
+  "seconds": 516,
+  "results": [
+    {
+      "name": "louisiana-french-unit3: the Review ends on \"We are happy to be together.\"",
+      "pass": true,
+      "detail": "16 of 16, answer \"On est contents d’être ensemble.\" was right"
+    },
+    {
+      "name": "louisiana-french-unit3: the Review finishes and is saved",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "louisiana-french-unit4: the Review ends on \"There’s a problem.\"",
+      "pass": true,
+      "detail": "16 of 16, answer \"Y a un problème.\" was right"
+    },
+    {
+      "name": "louisiana-french-unit4: the Review finishes and is saved",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
