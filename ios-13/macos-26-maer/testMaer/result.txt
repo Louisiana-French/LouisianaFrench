@@ -1,0 +1,7 @@
+typed m a r, field shows "mar"
+mar: Not quite
+typed m a e r, field shows "maer"
+maer, then Check: Correct!, field shows "maer"
+lesson finished: 15 of 15
+app opened after a restart
+exit 0
