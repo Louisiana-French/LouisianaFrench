@@ -203,6 +203,9 @@ async function start(languageName) {
   adb(['wait-for-device']);
   await sleep(2000);
   shell('svc power stayon true');
+  // The emulator's launcher can freeze, and its dialog then swallows taps. A freeze of our own app
+  // is still caught from the phone log at the end.
+  shell('settings put global hide_error_dialogs 1');
   tryShell('logcat -G 16M');
   lfv('up');
   await tap((n) => n.desc.includes(languageName) || n.text === languageName, languageName);

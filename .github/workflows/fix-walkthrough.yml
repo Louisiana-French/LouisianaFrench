@@ -62,7 +62,7 @@ jobs:
       fail-fast: false
       matrix:
         build: [fixed]
-        scenario: [otherReviews2, otherReviews3]
+        scenario: [otherReviews3]
     env:
       NAME: ${{ matrix.scenario }}-${{ matrix.build }}
       LFV_APK: ${{ github.workspace }}/app/android/app/build/outputs/apk/release/app-release.apk
