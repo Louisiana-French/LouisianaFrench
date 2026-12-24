@@ -1,0 +1,42 @@
+# Finish the first Kouri-Vini Lesson with every answer right.
+appId: com.westleysturhan.louisianafrench
+---
+- runFlow: { file: steps/start.yaml, env: { LANGUAGE: 'Kouri-Vini, Louisiana Creole' } }
+- assertVisible: 'Kouri-Vini flag'
+- tapOn: { id: home-plan-cta }
+- runFlow: { file: steps/card.yaml, env: { AT: '1', WORD: 'Bonjou' } }
+- runFlow: { file: steps/answer.yaml, env: { AT: '2', ANSWER: 'Bonjou' } }
+- runFlow: { file: steps/card.yaml, env: { AT: '3', WORD: 'Komen ç''apé kouri\?' } }
+- runFlow: { file: steps/answer.yaml, env: { AT: '4', ANSWER: 'Komen ç''apé kouri\?' } }
+- runFlow: { file: steps/answer.yaml, env: { AT: '5', ANSWER: 'Bonjou' } }
+- runFlow: { file: steps/card.yaml, env: { AT: '6', WORD: 'Komen ça va\?' } }
+- runFlow: { file: steps/answer.yaml, env: { AT: '7', ANSWER: 'Komen ça va\?' } }
+- runFlow: { file: steps/answer.yaml, env: { AT: '8', ANSWER: 'Bonjou' } }
+- runFlow: { file: steps/card.yaml, env: { AT: '9', WORD: 'Ç''apé kouri' } }
+- runFlow: { file: steps/answer.yaml, env: { AT: '10', ANSWER: 'Ç''apé kouri' } }
+- runFlow: { file: steps/answer.yaml, env: { AT: '11', ANSWER: 'Komen ça va\?' } }
+- runFlow: { file: steps/card.yaml, env: { AT: '12', WORD: 'Ça ina\?' } }
+- runFlow: { file: steps/answer.yaml, env: { AT: '13', ANSWER: 'Ça ina\?' } }
+- runFlow: { file: steps/answer.yaml, env: { AT: '14', ANSWER: 'Komen ç''apé kouri\?' } }
+- assertVisible: '15 / 15'
+- tapOn: 'How is it going\?'
+- tapOn: 'Komen ç''apé kouri\?'
+- tapOn: 'How goes it\?'
+- tapOn: 'Komen ça va\?'
+- tapOn: 'it''s going'
+- tapOn: 'Ç''apé kouri'
+- tapOn: 'Hello'
+- tapOn: 'Bonjou'
+- assertVisible: 'Correct!'
+- takeScreenshot: lesson-kv-match
+- tapOn: 'Next Question'
+- assertVisible: 'Session Complete.*'
+- assertVisible: { id: lesson-complete-xp, text: '.*150' }
+- takeScreenshot: lesson-kv-complete
+- tapOn: { id: lesson-complete-home }
+# Close and reopen: the finished Lesson was saved.
+- assertVisible: '.* 1 / \d+ lessons'
+- launchApp
+- extendedWaitUntil: { visible: { id: home-scroll }, timeout: 30000 }
+- assertVisible: '.* 1 / \d+ lessons'
+- takeScreenshot: lesson-kv-home

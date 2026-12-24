@@ -1,0 +1,7 @@
+# A fresh install: pick LANGUAGE on the first screen and land on Home.
+appId: com.westleysturhan.louisianafrench
+---
+- launchApp: { clearState: true }
+- extendedWaitUntil: { visible: { id: language-select-scroll }, timeout: 60000 }
+- tapOn: ${LANGUAGE}
+- extendedWaitUntil: { visible: { id: home-scroll }, timeout: 30000 }

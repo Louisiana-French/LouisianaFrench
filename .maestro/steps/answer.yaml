@@ -1,0 +1,8 @@
+# Activity AT asks for one of four Words, and ANSWER is right.
+appId: com.westleysturhan.louisianafrench
+---
+- assertVisible: '${AT} / 15'
+- tapOn: ${ANSWER}
+- tapOn: 'Check answer'
+- assertVisible: 'Correct!'
+- tapOn: 'Next Question'

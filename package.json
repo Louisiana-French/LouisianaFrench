@@ -28,7 +28,8 @@
     "build:android": "expo export --platform android --output-dir dist/android",
     "build": "npm run build:ios && npm run build:android",
     "check:export": "node scripts/release/check-export.js",
-    "smoke:android": "node .agents/skills/verify-app/scripts/smoke.mjs"
+    "smoke:android": "node .agents/skills/verify-app/scripts/smoke.mjs",
+    "smoke:maestro": "maestro test .maestro"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",

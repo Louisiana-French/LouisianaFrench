@@ -20,6 +20,7 @@ on:
       - 'eas.json'
       - 'package.json'
       - 'package-lock.json'
+      - '.maestro/**'
       - 'babel.config.js'
       - 'metro.config.js'
       - '.agents/skills/verify-app/scripts/**'
@@ -42,7 +43,7 @@ concurrency:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     env:
       LFV_APK: ${{ github.workspace }}/android/app/build/outputs/apk/release/app-release.apk
       LFV_EVIDENCE: ${{ github.workspace }}/smoke-evidence
@@ -65,6 +66,14 @@ jobs:
       - name: Build the release APK
         timeout-minutes: 20
         run: node .agents/skills/verify-app/scripts/lfv.mjs build
+      # Pinned by checksum. Bump the version and the sum together.
+      - name: Install Maestro 2.14.0
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/maestro.zip" \
+            https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.14.0/maestro.zip
+          echo "8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  $RUNNER_TEMP/maestro.zip" | sha256sum -c
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -80,11 +89,13 @@ jobs:
           test -x "$ANDROID_HOME/emulator/emulator"
           "$ANDROID_HOME/emulator/emulator" -version | head -1
       - name: Run the smoke flow on an emulator
-        timeout-minutes: 12
+        timeout-minutes: 25
         uses: reactivecircus/android-emulator-runner@v2.38.0
         env:
           LFV_ATTACH: '1'
           LFV_EMU_PORT: '5554'
+          MAESTRO_CLI_NO_ANALYTICS: '1'
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: '180000'
         with:
           api-level: 35
           target: google_apis
@@ -93,7 +104,10 @@ jobs:
           # Check answer sits below the fold and the smoke can't find it.
           profile: pixel_7
           disable-animations: true
-          script: npm run smoke:android
+          # Both run even if the first fails, so their results can be compared night by night. Maestro
+          # drives the app the first one installed.
+          script: |
+            failed=0; npm run smoke:android || failed=1; npm run smoke:maestro -- --test-output-dir "$LFV_EVIDENCE/maestro" || failed=1; exit $failed
       - name: Upload screenshots and the device log
         if: always()
         uses: actions/upload-artifact@v4

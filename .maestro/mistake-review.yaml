@@ -1,0 +1,35 @@
+# Miss the same question twice, then fix it from Home.
+appId: com.westleysturhan.louisianafrench
+---
+- runFlow: { file: steps/start.yaml, env: { LANGUAGE: 'French, Louisiana French' } }
+- assertVisible: 'Mistakes, none pending'
+- tapOn: { id: home-plan-cta }
+- runFlow: { file: steps/card.yaml, env: { AT: '1', WORD: 'Bonjour!' } }
+- assertVisible: '2 / 15'
+- tapOn: 'Pas de quoi!'
+- tapOn: 'Check answer'
+- assertVisible: 'Not quite'
+- tapOn: 'Try again'
+- tapOn: 'Pas de quoi!'
+- tapOn: 'Check answer'
+- assertVisible: 'Answer: Bonjour!'
+- takeScreenshot: mistake-answer
+- tapOn: 'Continue'
+- assertVisible: '3 / 15'
+- back
+# Close and reopen: the Mistake was saved.
+- assertVisible: 'Mistakes, 1 pending'
+- launchApp
+- extendedWaitUntil: { visible: 'Mistakes, 1 pending', timeout: 30000 }
+- tapOn: { id: home-mistakes-control }
+- assertVisible: { id: mistake-review-screen }
+- assertVisible: '1 / 1'
+- takeScreenshot: mistake-review
+- tapOn: 'Bonjour!'
+- tapOn: { id: mistake-review-check }
+- assertVisible: { id: mistake-review-feedback-correct }
+- tapOn: { id: mistake-review-next }
+- assertVisible: { id: home-scroll }
+- assertVisible: 'Mistakes, none pending'
+- launchApp
+- extendedWaitUntil: { visible: 'Mistakes, none pending', timeout: 30000 }

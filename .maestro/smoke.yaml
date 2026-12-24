@@ -1,0 +1,29 @@
+# The same route as .agents/skills/verify-app/scripts/smoke.mjs, which this will replace.
+appId: com.westleysturhan.louisianafrench
+---
+- runFlow: { file: steps/start.yaml, env: { LANGUAGE: 'French, Louisiana French' } }
+- takeScreenshot: smoke-home
+- tapOn: { id: home-plan-cta }
+- assertVisible: '1 / 15'
+- tapOn: 'Play audio: Bonjour!'
+- runFlow: { file: steps/card.yaml, env: { AT: '1', WORD: 'Bonjour!' } }
+- runFlow: { file: steps/answer.yaml, env: { AT: '2', ANSWER: 'Bonjour!' } }
+- assertVisible: '3 / 15'
+- back
+- assertVisible: { id: home-scroll }
+# Close and reopen: Home opens directly, so the Language choice was saved.
+- launchApp
+- extendedWaitUntil: { visible: { id: home-scroll }, timeout: 30000 }
+# Review is disabled on a fresh Day 1. It opens only because the learned Word was saved.
+- tapOn: { id: home-review-control }
+- assertVisible: { id: daily-review-empty }
+- takeScreenshot: smoke-review
+- tapOn: { id: daily-review-home }
+# Every Word on a fresh install is New; only the practised Word's own card may read Strong.
+- tapOn: { id: home-dictionary-control }
+- assertVisible: { id: dictionary-screen }
+- tapOn: 'Search English, target word, or category'
+- inputText: 'Bonjour'
+- back
+- assertVisible: { id: dictionary-word-u01_w0001, containsDescendants: [{ text: 'Strong' }] }
+- takeScreenshot: smoke-dictionary
