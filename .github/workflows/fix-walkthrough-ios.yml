@@ -25,9 +25,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: maer, os: macos-15, tests: 'testMaer:none testMaerDoneKey:none' }
-          - { name: maer-26, os: macos-26, tests: 'testMaer:none testMaerDoneKey:none' }
-          - { name: reviews, os: macos-15, tests: 'testReview10:none testStuck96:stuck96' }
+          - { name: macos-15, os: macos-15, tests: 'testMaer:none testMaerDoneKey:none testReview10:none testStuck96:stuck96' }
+          - { name: macos-26, os: macos-26, tests: 'testMaer:none testMaerDoneKey:none testReview10:none testStuck96:stuck96' }
     steps:
       - uses: actions/checkout@v4
         with:
