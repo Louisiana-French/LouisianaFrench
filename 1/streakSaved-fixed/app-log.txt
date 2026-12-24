@@ -1,0 +1,4 @@
+12-24 15:48:40.850  2908  2983 I ReactNativeJS: Running "main"
+12-24 15:48:56.545  3829  3854 I ReactNativeJS: Running "main"
+12-24 15:52:08.603  6380  6407 I ReactNativeJS: Running "main"
+--- crashes ---
