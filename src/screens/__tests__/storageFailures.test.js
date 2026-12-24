@@ -1,11 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import legacyCardIds from '../../data/legacyCardIds.json';
 import { seedAsyncStorage } from '../../test/fixtures/learnerProgress/seedAsyncStorage';
 import { renderApp } from '../../test/renderApp';
 import { setupAppTests } from '../../test/setupAppTest';
 import { getPendingMistakes, getReviewState, markPrefaceRead } from '../../utils/storage';
 import * as storage from '../../utils/storage';
+import MistakeReviewScreen from '../MistakeReviewScreen';
 
 jest.mock('expo-status-bar', () => ({ StatusBar: () => null }));
 
@@ -66,6 +67,17 @@ describe('the app when storage fails', () => {
     expect(warned).toHaveBeenCalledWith('Language could not be saved', failure);
   });
 
+  it('switches the Language on Home when the choice cannot be saved', async () => {
+    renderApp({ initialRouteName: 'Home', initialParams: { language: 'cajun' } });
+    const flag = await screen.findByLabelText('Louisiana French flag');
+    breakStorage('multiSet');
+    await act(async () => {
+      fireEvent.press(flag);
+    });
+    expect(await screen.findByLabelText('Kouri-Vini flag')).toBeOnTheScreen();
+    expect(warned).toHaveBeenCalledWith('Language could not be saved', failure);
+  });
+
   it.each([
     ['getReviewState', 'Due Cards could not load'],
     ['setLastWorkedUnit', 'Last Unit could not be saved']
@@ -95,6 +107,26 @@ describe('Mistake Review when storage fails', () => {
     open();
     expect(await screen.findByText('Louisiana French')).toBeOnTheScreen();
     expect(warned).toHaveBeenCalledWith('Mistakes could not load', failure);
+  });
+
+  it('goes back to the Home it came from, and nowhere once it is closed', async () => {
+    const reads = [];
+    jest.spyOn(storage, 'getPendingMistakes').mockImplementation(
+      () => new Promise((_, reject) => { reads.push(reject); })
+    );
+    const navigation = { canGoBack: () => true, goBack: jest.fn(), replace: jest.fn() };
+    const route = { params: { language: 'cajun', source: 'home' } };
+
+    const first = render(<MistakeReviewScreen navigation={navigation} route={route} />);
+    await act(async () => reads[0](failure));
+    expect(navigation.goBack).toHaveBeenCalledTimes(1);
+    expect(navigation.replace).not.toHaveBeenCalled();
+    first.unmount();
+
+    const closed = render(<MistakeReviewScreen navigation={navigation} route={route} />);
+    closed.unmount();
+    await act(async () => reads[1](failure));
+    expect(navigation.goBack).toHaveBeenCalledTimes(1);
   });
 
   it('goes on when a removed Card cannot be cleared', async () => {

@@ -281,7 +281,7 @@ function chooseLegacyLesson(language, copies, pending, progress, order) {
   return lessonIds.slice().sort((left, right) => rank(left) - rank(right))[0];
 }
 
-// One startup pass. Read paths stay clear of this so a review write cannot race it.
+// One startup pass, before any screen reads or writes Cards.
 export async function migrateLegacyCardIds() {
   try {
     await moveLegacyCardIds();
