@@ -1,0 +1,67 @@
+Attributes: Application, 0x109ffc640, pid: 36556, label: 'Louisiana Languages'
+Element subtree:
+ →Application, 0x109ffc640, pid: 36556, label: 'Louisiana Languages'
+    Window (Main), 0x109ffdcc0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x109ffe6c0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x109ffc280, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x109fffac0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x109fffc00, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x109ffed00, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x109ffee40, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x109ffc780, {{0.0, 0.0}, {402.0, 100.7}}
+                  Other, 0x109ffc8c0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x109ffe580, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x109fff5c0, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x109ffcb40, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x109ffd180, {{0.0, 0.0}, {402.0, 874.0}}
+                            Other, 0x109fff200, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x109ffebc0, {{0.0, 0.0}, {402.0, 874.0}}
+                                Other, 0x109ffe080, {{0.0, 0.0}, {402.0, 874.0}}
+                                StaticText, 0x109fff840, {{18.0, 80.0}, {321.3, 24.0}}, label: 'Family, People & Pets'
+                                  StaticText, 0x109ffe1c0, {{18.0, 80.0}, {321.3, 24.0}}, label: 'Family, People & Pets'
+                                StaticText, 0x109ffef80, {{18.0, 108.0}, {321.3, 33.7}}, label: 'Part 4 — boy, His brother is not tall, Her cousin doesn't speak'
+                                  StaticText, 0x109fffe80, {{18.0, 108.0}, {321.3, 33.7}}, label: 'Part 4 — boy, His brother is not tall, Her cousin doesn't speak'
+                                StaticText, 0x109ffd540, {{339.3, 101.7}, {44.7, 18.0}}, label: '⚡ 50'
+                                  StaticText, 0x109ffdb80, {{339.3, 101.7}, {44.7, 18.0}}, label: '⚡ 50'
+                                Other, 0x109ffcc80, {{18.0, 151.7}, {366.0, 12.0}}
+                                  Other, 0x109ffe800, {{18.0, 151.7}, {146.3, 12.0}}
+                                StaticText, 0x109ffe940, {{18.0, 171.7}, {366.0, 17.0}}, label: '6 / 15'
+                                  StaticText, 0x109ffea80, {{18.0, 171.7}, {366.0, 17.0}}, label: '6 / 15'
+                                Other, 0x109fff480, {{18.0, 198.7}, {366.0, 623.3}}, identifier: 'lesson-activity-shell'
+                                  Other, 0x109ffd2c0, {{18.0, 198.7}, {366.0, 623.3}}, identifier: 'activity-scroll'
+                                    ScrollView, 0x109fff700, {{18.0, 198.7}, {366.0, 623.3}}
+                                      Other, 0x109fff980, {{18.0, 198.7}, {366.0, 517.0}}
+                                        Other, 0x109fff0c0, {{18.0, 198.7}, {366.0, 517.0}}
+                                          Other, 0x109ffd400, {{34.0, 214.7}, {334.0, 485.0}}
+                                          StaticText, 0x109ffe300, {{55.0, 235.7}, {292.0, 15.7}}, label: 'TYPING'
+                                            StaticText, 0x109fff340, {{55.0, 235.7}, {292.0, 15.7}}, label: 'TYPING'
+                                          StaticText, 0x109ffd7c0, {{55.0, 259.3}, {292.0, 30.3}}, label: 'Type: 'mom''
+                                            StaticText, 0x109ffd900, {{55.0, 259.3}, {292.0, 30.3}}, label: 'Type: 'mom''
+                                          Button, 0x109ffde00, {{55.0, 309.7}, {292.0, 72.3}}, label: 'Play the word'
+                                          Other, 0x109ffd680, {{55.0, 396.0}, {292.0, 53.7}}
+                                            TextField, 0x109ffda40, {{57.0, 398.0}, {288.0, 49.7}}, placeholderValue: 'Type your answer', value: mart, Disabled
+                                          Other, 0x109ffdf40, {{55.0, 467.7}, {292.0, 189.0}}
+                                          StaticText, 0x109ffc000, {{72.0, 484.7}, {258.0, 24.0}}, label: 'Let’s move on'
+                                            StaticText, 0x109ffd040, {{72.0, 484.7}, {258.0, 24.0}}, label: 'Let’s move on'
+                                          StaticText, 0x109ffc3c0, {{72.0, 516.7}, {258.0, 18.0}}, label: 'Answer: mær'
+                                            StaticText, 0x109ffcdc0, {{72.0, 516.7}, {258.0, 18.0}}, label: 'Answer: mær'
+                                          Other, 0x109ffcf00, {{124.3, 546.7}, {153.7, 33.7}}, label: 'Creole Alternative'
+                                          Other, 0x117472800, {{72.0, 594.3}, {258.0, 45.3}}, label: 'Continue'
+                                      Other, 0x117471040, {{351.0, 198.7}, {30.0, 613.3}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                        Other, 0x1174726c0, {{378.0, 371.7}, {3.0, 437.3}}
+                                      Other, 0x117471180, {{28.0, 789.0}, {346.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                        Other, 0x117473d40, {{31.0, 816.0}, {340.0, 3.0}}
+                                      Other, 0x1174717c0, {{351.0, 198.7}, {30.0, 613.3}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                        Other, 0x117472300, {{378.0, 371.7}, {3.0, 437.3}}
+                                      Other, 0x117471b80, {{28.0, 789.0}, {346.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                        Other, 0x117471cc0, {{31.0, 816.0}, {340.0, 3.0}}
+    Window, 0x117471680, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x117472440, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x117473c00, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x109ffc640, pid: 36556, label: 'Louisiana Languages'
+Query chain:
+ →Find: Application 'com.westleysturhan.louisianafrench'
+  Output: {
+    Application, 0x117470f00, pid: 36556, label: 'Louisiana Languages'
+  }

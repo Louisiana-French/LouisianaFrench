@@ -1,0 +1,6 @@
+typed m a r, field shows "mar"
+mar: Not quite
+typed m a e r, field shows "maer"
+maer, then Check: Let’s move on, field shows "mart"
+exit 65
+/Users/runner/work/LouisianaFrench/LouisianaFrench/proj/Walk.swift:187: error: -[Walk.Walk testMaer] : XCTAssertEqual failed: ("Let’s move on") is not equal to ("Correct!")
