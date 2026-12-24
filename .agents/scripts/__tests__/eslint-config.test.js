@@ -19,6 +19,13 @@ async function rules(code, filePath) {
 describe('eslint.config.js', () => {
   // The first two are what PR 483 and PR 493 fixed.
   test.each([
+    ['src/identity/x.ts', 'export function save(client: any) { const rpc = client.rpc as any; return rpc("save"); }\n'],
+    ['src/identity/x.ts', 'export function save(client: any) { const rpc = client.rpc!; return rpc("save"); }\n']
+  ])('refuses it in TypeScript too', async (file, code) => {
+    expect(await rules(code, file)).toContain('no-restricted-syntax');
+  });
+
+  test.each([
     'export function read(client) { const from = client.from; return from("profiles"); }\n',
     'export function save(client) { const rpc = client?.rpc; return rpc("save"); }\n',
     'export function save(client) { const { rpc } = client; return rpc("save"); }\n',
@@ -31,7 +38,10 @@ describe('eslint.config.js', () => {
     'export const save = (client) => client.rpc("save");\n',
     'export const save = (client) => { const row = client.from("profiles"); return row; };\n',
     'export const save = (client) => { const call = (fn, args) => client.rpc(fn, args); return call; };\n',
-    'export const range = (span) => { const from = span.start; return from; };\n'
+    'export const range = (span) => { const from = span.from; return from; };\n',
+    'export const leave = (connector) => { const { signUp, signOut } = connector; return [signUp, signOut]; };\n',
+    'export const Screen = ({ route }) => { const { from } = route.params; return from; };\n',
+    'export const isReady = (client) => { const ready = typeof client?.rpc === "function"; return ready; };\n'
   ])('allows %s', async (code) => {
     expect(await rules(code, 'src/identity/x.js')).toEqual([]);
   });

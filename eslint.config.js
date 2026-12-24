@@ -7,8 +7,15 @@ const TESTS = ['jest.setup.js', '**/__tests__/**/*.{js,jsx,ts,tsx}', 'src/test/*
 
 // A Supabase client reads `this`, so a method kept in a variable throws on the real client. Fakes
 // made of plain functions don't show it.
-const CLIENT_METHOD = '/^(from|rpc|channel|getUser|getSession|signOut|signUp|signIn\\w+|updateUser|invoke)$/';
-const DETACHED = 'This client method loses its `this`. Call it on the client: client.rpc(...), or (fn, args) => client.rpc(fn, args).';
+const CLIENT = '/^(client|supabase)$|Client$/';
+const METHOD = '/^(from|rpc|channel|getUser|getSession|signOut|signUp|signIn\\w+|updateUser|invoke)$/';
+const detachedMethod = ['MemberExpression.init', ...['Chain', 'TSAs', 'TSNonNull'].map((e) => `${e}Expression.init > MemberExpression`)]
+  .map((read) => `VariableDeclarator[id.type='Identifier'] > ${read}[object.name=${CLIENT}][property.name=${METHOD}]`)
+  .concat(`VariableDeclarator[init.name=${CLIENT}] > ObjectPattern.id > Property[key.name=${METHOD}]`)
+  .map((selector) => ({
+    selector,
+    message: 'This client method loses its `this`. Call it on the client: client.rpc(...), or (fn, args) => client.rpc(fn, args).'
+  }));
 
 module.exports = defineConfig([
   expoConfig,
@@ -19,21 +26,7 @@ module.exports = defineConfig([
     files: ['src/**/*.{js,jsx,ts,tsx}'],
     ignores: TESTS,
     rules: {
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: `VariableDeclarator[id.type='Identifier'] > MemberExpression.init[computed=false][property.name=${CLIENT_METHOD}]`,
-          message: DETACHED
-        },
-        {
-          selector: `VariableDeclarator[id.type='Identifier'] > ChainExpression.init > MemberExpression[computed=false][property.name=${CLIENT_METHOD}]`,
-          message: DETACHED
-        },
-        {
-          selector: `VariableDeclarator > ObjectPattern.id > Property[key.name=${CLIENT_METHOD}]`,
-          message: DETACHED
-        }
-      ]
+      'no-restricted-syntax': ['error', ...detachedMethod]
     }
   },
   {
