@@ -26,6 +26,7 @@ jobs:
       matrix:
         include:
           - { name: macos-26-maer, os: macos-26, tests: 'testMaer:none testMaerDoneKey:none' }
+          - { name: macos-26-review, os: macos-26, tests: 'testStuck96:stuck96' }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

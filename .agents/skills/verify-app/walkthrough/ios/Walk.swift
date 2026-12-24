@@ -36,6 +36,8 @@ final class Walk: XCTestCase {
     for i in 0..<10 {
       let hits = q.allElementsBoundByIndex.filter { $0.exists && $0.isHittable && $0.frame.midY < app.frame.maxY - 30 }
       if !hits.isEmpty { (pick?(hits) ?? hits.last!).tap(); return }
+      let done = app.keyboards.buttons["Done"].firstMatch
+      if i == 3 && done.exists { note("swiping did not bring up \(what), using the keyboard's Done key"); done.tap(); sleep(1); continue }
       if i < 7 { scroll(-250) } else { scroll(400) }
     }
     XCTFail("could not tap \(what)")
@@ -45,7 +47,10 @@ final class Walk: XCTestCase {
     let keyboard = app.keyboards.firstMatch
     let bottom = keyboard.exists ? keyboard.frame.minY - 80 : app.frame.height * 0.75
     let y = dy < 0 ? bottom : app.frame.height * 0.35
-    let from = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: app.frame.width * 0.96, dy: y))
+    // A question scrolls inside its own area, narrower than the screen; stay in its margin, off the card.
+    let area = id("activity-scroll")
+    let x = area.exists ? area.frame.maxX - 9 : app.frame.width * 0.96
+    let from = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y))
     from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: dy)), withVelocity: .default, thenHoldForDuration: 0.1)
   }
 
