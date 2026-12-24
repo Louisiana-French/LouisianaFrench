@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const HOOK = path.resolve(__dirname, '../hook-context-budget.mjs');
+const HOOK = require.resolve('../hook-context-budget.mjs');
 
 const reply = (tokens, extra = {}) =>
   JSON.stringify({
