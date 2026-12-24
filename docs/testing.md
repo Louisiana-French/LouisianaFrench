@@ -42,7 +42,7 @@ Release 1.0.4 is commit `7fd03b2` (Android build 6, November 19, 2026).
 npm run lint
 ```
 
-`npm run lint` runs `eslint .`.
+`npm run lint` runs `eslint .` and fails on warnings too. Tests can use `__dirname`; resolve files from it, not from `process.cwd()`.
 
 ## Changed files
 
