@@ -10,6 +10,8 @@ python3 scripts/generate_lessons.py
 
 This reads `cajun.csv` and `kreole.csv` and replaces the generated JSON files in `src/data/`. Review the generated data before committing it.
 
+A Lesson stops at 15 Activities, so some Words get no question in their Lesson or in the unit Review. The script adds one question for each of them at the end of the unit Review, which can then pass 15. Without a question a Word can never be mastered. `bundledCatalog.test.js` and `shippedMastery.test.js` check this.
+
 ## Audio manifest
 
 The Audio manifest script is separate:
