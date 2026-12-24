@@ -218,13 +218,11 @@ async function openLesson(language, lessonId) {
   const top = (await find(byId('home-scroll'))).y1;
   const row = (n) => n.desc === title && n.y1 >= top;
   await reach((n) => toggle(n), `Unit ${lesson.unit}`);
-  if (!(await screen()).some(row)) {
-    const nodes = await screen();
-    const t = nodes.find(toggle);
-    const open = nodes.some((n) => n.text === '-' && n.y1 >= t.y1 && n.y2 <= t.y2);
-    if (!open) await tap(toggle, 'the Unit');
-    await sleep(700);
-  }
+  const nodes = await screen();
+  const t = nodes.find(toggle);
+  // Another open Unit can show a row with the same title above this one.
+  const open = nodes.some((n) => n.text === '-' && n.y1 >= t.y1 && n.y2 <= t.y2);
+  if (!open) { await tap(toggle, 'the Unit'); await sleep(900); }
   await reach(row, title);
   await tap(row, title);
   await find((n) => /^\d+ \/ \d+$/.test(n.text), { what: 'the Lesson' });
@@ -373,14 +371,16 @@ const scenarios = {
   },
 
   // PR 549, the other six unit Reviews that got a new last question. Nothing seeded.
-  async otherReviews() {
+  async otherReviews1() {
     await start('Kouri-Vini');
     await playReview('kreole', 'kreole_u07_review', 'kouri-vini-unit7');
     await tap(byId('home-language-flag'), 'the flag');
     await find(byText('Louisiana French'));
     await sleep(800);
-    for (const u of ['02', '03', '04', '05', '07']) await playReview('cajun', `cajun_u${u}_review`, `louisiana-french-unit${Number(u)}`);
+    await playReview('cajun', 'cajun_u02_review', 'louisiana-french-unit2');
   },
+  otherReviews2: () => frenchReviews('03', '04'),
+  otherReviews3: () => frenchReviews('05', '07'),
 
   // PR 549, second half. Seeded: a learner who finished every Kouri-Vini Lesson and sits at 96%.
   async stuckAt96() {
@@ -532,6 +532,11 @@ async function appears(pred, timeout = 12000) {
 async function waitVerdict() {
   const n = await find((x) => ['Correct!', 'Not quite', 'Let’s move on'].includes(x.text), { timeout: 8000, what: 'a verdict' });
   return n.text;
+}
+
+async function frenchReviews(...units) {
+  await start('Louisiana French');
+  for (const u of units) await playReview('cajun', `cajun_u${u}_review`, `louisiana-french-unit${Number(u)}`);
 }
 
 async function playReview(language, id, name) {

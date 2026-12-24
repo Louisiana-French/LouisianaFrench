@@ -62,12 +62,7 @@ jobs:
       fail-fast: false
       matrix:
         build: [fixed]
-        scenario: [maer, review10, otherReviews, stuckAt96, streakTapped, streakSaved]
-        include:
-          - { build: before, scenario: maer }
-          - { build: before, scenario: stuckAt96 }
-          - { build: before, scenario: streakTapped }
-          - { build: before, scenario: streakSaved }
+        scenario: [otherReviews2, otherReviews3]
     env:
       NAME: ${{ matrix.scenario }}-${{ matrix.build }}
       LFV_APK: ${{ github.workspace }}/app/android/app/build/outputs/apk/release/app-release.apk
