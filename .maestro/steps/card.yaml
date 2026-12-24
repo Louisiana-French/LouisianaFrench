@@ -1,0 +1,6 @@
+# Activity AT teaches WORD.
+appId: com.louisianalanguages.app
+---
+- assertVisible: '${AT} / 15'
+- assertVisible: ${WORD}
+- tapOn: 'Continue'

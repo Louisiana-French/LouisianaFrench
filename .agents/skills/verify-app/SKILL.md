@@ -55,7 +55,7 @@ npm run smoke:android
 - `$L build` runs `expo prebuild --clean` and `gradlew assembleRelease` for x86_64 with the same account env as `up` (the fake by default), and prints the APK path. It needs JDK 17 in `JAVA_HOME`. `--clean` rebuilds the git-ignored `android/` folder each time. A build took 1 to 1.5 minutes here, once the Gradle cache in your home folder was warm.
 - Gradle does not see the account env, so `build` then reads the JS bundle inside the APK. With the fake it must hold the fake account client and no `supabase.co` host. With `LFV_SUPABASE=dev` it must hold the Dev host only and no fake. Otherwise `build` fails.
 - `LFV_APK=<apk> $L up` runs the same bundle check, then installs that APK fresh (uninstalling any old copy) instead of Expo Go, and starts no Metro. `open` then restarts the app and fails at once if its process dies on start.
-- `LFV_ATTACH=1` uses an emulator that something else started, such as the CI emulator action. `up` forgets any emulator saved by an earlier run, and `down` leaves the attached one running. Without it, `down` stops only an emulator whose process still runs the command `up` started.
+- `LFV_ATTACH=1` uses an emulator that something else started, such as the CI emulator action. `up` forgets any emulator saved by an earlier run, and `down` leaves the attached one running. Without it, `down` stops only an emulator whose process still runs the command `up` started. It leaves animations off and `hide_error_dialogs` on there; `adb shell settings delete global hide_error_dialogs` turns the dialogs back on.
 - `$L logcat` saves the device log to the evidence dir. If adb fails, it says so and keeps any part it read.
 
 ## Doctor

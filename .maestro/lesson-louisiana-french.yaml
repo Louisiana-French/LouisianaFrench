@@ -1,0 +1,41 @@
+# Finish the first Louisiana French Lesson with every answer right.
+appId: com.louisianalanguages.app
+---
+- runFlow: { file: steps/start.yaml, env: { LANGUAGE: 'French, Louisiana French' } }
+- assertVisible: 'Louisiana French flag'
+- tapOn: { id: home-plan-cta }
+- runFlow: { file: steps/card.yaml, env: { AT: '1', WORD: 'Bonjour!' } }
+- runFlow: { file: steps/answer.yaml, env: { AT: '2', ANSWER: 'Bonjour!' } }
+- runFlow: { file: steps/card.yaml, env: { AT: '3', WORD: 'Comment ça va\?' } }
+- runFlow: { file: steps/answer.yaml, env: { AT: '4', ANSWER: 'Comment ça va\?' } }
+- runFlow: { file: steps/answer.yaml, env: { AT: '5', ANSWER: 'Bonjour!' } }
+- runFlow: { file: steps/card.yaml, env: { AT: '6', WORD: 'Ça va\?' } }
+- runFlow: { file: steps/answer.yaml, env: { AT: '7', ANSWER: 'Ça va\?' } }
+- runFlow: { file: steps/answer.yaml, env: { AT: '8', ANSWER: 'Bonjour!' } }
+- runFlow: { file: steps/card.yaml, env: { AT: '9', WORD: 'Ça va\.' } }
+- runFlow: { file: steps/answer.yaml, env: { AT: '10', ANSWER: 'Ça va\.' } }
+- runFlow: { file: steps/answer.yaml, env: { AT: '11', ANSWER: 'Bonjour!' } }
+- runFlow: { file: steps/card.yaml, env: { AT: '12', WORD: 'Ça va bien!' } }
+- runFlow: { file: steps/answer.yaml, env: { AT: '13', ANSWER: 'Ça va bien!' } }
+- runFlow: { file: steps/answer.yaml, env: { AT: '14', ANSWER: 'Ça va\.' } }
+- assertVisible: '15 / 15'
+- tapOn: 'Hello!'
+- tapOn: 'Bonjour!'
+- tapOn: 'Is it going okay\?'
+- tapOn: 'Ça va\?'
+- tapOn: 'How’s it going\?'
+- tapOn: 'Comment ça va\?'
+- tapOn: 'It''s going okay\.'
+- tapOn: 'Ça va\.'
+- assertVisible: 'Correct!'
+- takeScreenshot: lesson-lf-match
+- tapOn: 'Next Question'
+- assertVisible: 'Session Complete.*'
+- assertVisible: { id: lesson-complete-xp, text: '.*150' }
+- takeScreenshot: lesson-lf-complete
+- tapOn: { id: lesson-complete-home }
+# Close and reopen: the finished Lesson was saved.
+- runFlow: { file: steps/home.yaml, env: { LESSONS: '1' } }
+- launchApp
+- runFlow: { file: steps/home.yaml, env: { LESSONS: '1' } }
+- takeScreenshot: lesson-lf-home
