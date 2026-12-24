@@ -1,0 +1,4 @@
+Home before: ⚡ 0 · 🔥 0 · 96% mastered
+15 Daily Review cards came in the expected order, all right
+Home after a restart: ⚡ 120 · 🔥 1 · 99% mastered
+exit 0
