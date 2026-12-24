@@ -4,4 +4,4 @@ appId: com.louisianalanguages.app
 - launchApp: { clearState: true }
 - extendedWaitUntil: { visible: { id: language-select-scroll }, timeout: 60000 }
 - tapOn: ${LANGUAGE}
-- extendedWaitUntil: { visible: { id: home-scroll }, timeout: 30000 }
+- runFlow: { file: home.yaml, env: { LESSONS: '0' } }

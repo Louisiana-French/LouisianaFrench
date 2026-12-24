@@ -29,7 +29,8 @@ appId: com.louisianalanguages.app
 - tapOn: { id: mistake-review-check }
 - assertVisible: { id: mistake-review-feedback-correct }
 - tapOn: { id: mistake-review-next }
-- assertVisible: { id: home-scroll }
+- runFlow: { file: steps/home.yaml, env: { LESSONS: '0' } }
 - assertVisible: 'Mistakes, none pending'
 - launchApp
-- extendedWaitUntil: { visible: 'Mistakes, none pending', timeout: 30000 }
+- runFlow: { file: steps/home.yaml, env: { LESSONS: '0' } }
+- assertVisible: 'Mistakes, none pending'

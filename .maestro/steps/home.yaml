@@ -1,0 +1,5 @@
+# Home has loaded, with LESSONS finished in the first Unit. Before that, Home shows no Mistakes and an
+# enabled Review whatever was saved, so checking either one first proves nothing.
+appId: com.louisianalanguages.app
+---
+- extendedWaitUntil: { visible: '.* ${LESSONS} / \d+ lessons', timeout: 30000 }

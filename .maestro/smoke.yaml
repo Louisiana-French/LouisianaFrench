@@ -13,7 +13,7 @@ appId: com.louisianalanguages.app
 - assertVisible: { id: home-scroll }
 # Close and reopen: Home opens directly, so the Language choice was saved.
 - launchApp
-- extendedWaitUntil: { visible: { id: home-scroll }, timeout: 30000 }
+- runFlow: { file: steps/home.yaml, env: { LESSONS: '0' } }
 # Review is disabled on a fresh Day 1. It opens only because the learned Word was saved.
 - tapOn: { id: home-review-control }
 - assertVisible: { id: daily-review-empty }

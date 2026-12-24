@@ -35,8 +35,7 @@ appId: com.louisianalanguages.app
 - takeScreenshot: lesson-lf-complete
 - tapOn: { id: lesson-complete-home }
 # Close and reopen: the finished Lesson was saved.
-- assertVisible: '.* 1 / \d+ lessons'
+- runFlow: { file: steps/home.yaml, env: { LESSONS: '1' } }
 - launchApp
-- extendedWaitUntil: { visible: { id: home-scroll }, timeout: 30000 }
-- assertVisible: '.* 1 / \d+ lessons'
+- runFlow: { file: steps/home.yaml, env: { LESSONS: '1' } }
 - takeScreenshot: lesson-lf-home

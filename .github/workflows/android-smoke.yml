@@ -44,7 +44,7 @@ concurrency:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     env:
       LFV_APK: ${{ github.workspace }}/android/app/build/outputs/apk/release/app-release.apk
       LFV_EVIDENCE: ${{ github.workspace }}/smoke-evidence
@@ -70,6 +70,7 @@ jobs:
         run: node .agents/skills/verify-app/scripts/lfv.mjs build
       # Pinned by checksum. Bump the version and the sum together.
       - name: Install Maestro 2.14.0
+        timeout-minutes: 5
         run: |
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/maestro.zip" \
             https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.14.0/maestro.zip
