@@ -1,0 +1,5 @@
+typed m a r, field shows "mar"
+mar: Not quite
+typed m a e r, field shows "maer"
+exit 65
+/Users/runner/work/LouisianaFrench/LouisianaFrench/proj/Walk.swift:31: error: -[Walk.Walk testMaer] : XCTAssertTrue failed - not on screen: a verdict
