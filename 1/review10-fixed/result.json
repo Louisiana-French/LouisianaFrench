@@ -1,0 +1,29 @@
+{
+  "scenario": "review10",
+  "control": false,
+  "ok": true,
+  "error": null,
+  "seconds": 305,
+  "results": [
+    {
+      "name": "unit10: the Review ends on \"dog\"",
+      "pass": true,
+      "detail": "16 of 16, answer \"shyin\" was right"
+    },
+    {
+      "name": "unit10: the Review finishes and is saved",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "the answer for \"dog\" is saved after a restart",
+      "pass": true,
+      "detail": "{\"seen\":1,\"correct\":1,\"wrong\":0,\"status\":\"learning\"}"
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
