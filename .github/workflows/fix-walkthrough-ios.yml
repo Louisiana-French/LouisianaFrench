@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 env:
-  FIXED: bc97d21d2147d8038f29b4290cf76db63683a5c5
+  FIXED: 6568bae3299a265141f5969f29b9ff70fa78793c
 
 jobs:
   # Built and driven on one machine, because free Mac machines are scarce.
