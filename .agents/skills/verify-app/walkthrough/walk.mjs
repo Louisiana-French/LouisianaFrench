@@ -378,7 +378,7 @@ const scenarios = {
     await find(byId('home-scroll'));
   },
 
-  // PR 557. Real progress first; then the phone refuses to open the saved progress; then it works again.
+  // PR 557, reads fail. A saved value too big for Android to hand back makes that one read fail.
   async unreadable() {
     await start('Kouri-Vini');
     const lesson = lessonOf('kreole', 'kreole_u01_l01');
@@ -387,33 +387,65 @@ const scenarios = {
     await home();
     shell(`am force-stop ${APP}`);
     const before = readStore();
-    const dir = `/data/data/${APP}/databases`;
-    const owner = shell(`stat -c %U:%G ${dir}`), mode = shell(`stat -c %a ${dir}`);
-    shell(`chown root:root ${dir} && chmod 700 ${dir}`);
-    log('the app can no longer reach its saved progress');
+    const tooBig = 'x'.repeat(3 << 20);
+    seed({ lf_has_selected_language: tooBig });
     shell(`am start -W -n ${APP}/.MainActivity`);
     const opened = await appears(byId('language-select-scroll'), 40000);
-    shot('1-opened-with-unreadable-progress');
+    shot('1-opened-with-an-unreadable-language');
     if (CONTROL) {
-      check('control: the old build stays on the loading screen', !opened, seen(await screen()));
-      shell(`chown ${owner} ${dir} && chmod ${mode} ${dir}`);
+      check('control: the old build stays on the loading screen', !opened && (await screen()).some((n) => n.text === 'Louisiana Languages'), seen(await screen()));
       throw new Done();
     }
-    if (check('the app opens and asks for the Language', opened)) {
-      await tap((n) => n.desc.includes('Kouri-Vini'), 'Kouri-Vini');
-      const homeOpened = await appears(byText('Kouri-Vini'), 20000) && await appears(byId('home-language-flag'), 10000);
-      await sleep(1500);
-      shot('2-home-with-unreadable-progress');
-      check('picking a Language opens Home', homeOpened, seen(await screen()));
-    }
-    shell(`am force-stop ${APP}`);
-    shell(`chown ${owner} ${dir} && chmod ${mode} ${dir}`);
-    log('the saved progress can be read again');
+    if (!check('the app opens and asks for the Language', opened, seen(await screen()))) return;
+    await tap((n) => n.desc.includes('Kouri-Vini'), 'Kouri-Vini');
+    const line = await appears((n) => n.id === 'home-current-unit-continue', 20000);
+    shot('2-home-after-picking-again');
+    check('picking a Language opens Home with the saved progress', line, seen(await screen()));
+
+    seed({ lf_review_state: tooBig });
+    shell(`am start -W -n ${APP}/.MainActivity`);
+    const homeOpened = await appears(byId('home-language-flag'), 40000);
+    await sleep(3000);
+    shot('3-home-with-an-unreadable-review');
+    check('the app still opens when the review dates cannot be read', homeOpened, seen(await screen()));
+
+    seed({ lf_review_state: before.lf_review_state });
     openApp();
+    await find((n) => n.id === 'home-current-unit-continue');
     const after = readStore();
     const same = ['lf_lesson_progress', 'lf_word_progress', 'lf_review_state', 'lf_profile_kreole'].filter((k) => JSON.stringify(before[k]) === JSON.stringify(after[k]));
-    shot('3-progress-is-back');
-    check('the saved progress is all there afterwards', same.length === 4 && lessonSaved(after, 'kreole', lesson.id), `unchanged: ${same.join(', ')}`);
+    shot('4-progress-is-back');
+    check('the saved progress is all there afterwards', same.length === 4, `unchanged: ${same.join(', ')}`);
+  },
+
+  // PR 557, writes fail: the phone's storage is full.
+  async fullStorage() {
+    await start('Kouri-Vini');
+    shell(`am force-stop ${APP}`);
+    const free = () => Number(shell('df -k /data | tail -1').split(/\s+/)[3]);
+    const fill = () => {
+      tryShell(`fallocate -l ${Math.max(free() - 1024, 1)}K /data/local/tmp/fill${Date.now()}`);
+      tryShell(`dd if=/dev/zero of=/data/local/tmp/fill${Date.now()} bs=4k 2>/dev/null`);
+      log('free space on the phone:', free(), 'KB');
+    };
+    fill();
+    const left = free();
+    shell(`am start -W -n ${APP}/.MainActivity`);
+    check('the app opens with full storage', await appears(byId('home-plan-cta'), 40000), `${left} KB free`);
+    fill();
+    await tap(byId('home-plan-cta'), 'Start your new lesson');
+    const lesson = await appears(byText('1 / 15'), 15000);
+    shot('1-lesson-with-full-storage');
+    const nodes = seen(await screen());
+    tryShell('rm -f /data/local/tmp/fill*');
+    if (CONTROL) { check('control: the old build opens an empty page', !lesson, nodes); throw new Done(); }
+    check('the Lesson opens with full storage', lesson, nodes);
+    openApp();
+    await tap(byId('home-plan-cta'), 'Start your new lesson');
+    await tap(label('Continue'), 'Continue');
+    await find(byText('2 / 15'));
+    shot('2-lesson-goes-on-with-space-again');
+    check('the Lesson goes on once there is space again', true);
   },
 
   // Real progress made in the 1.0.4 code, then the new build installed over it.
@@ -810,10 +842,10 @@ try {
 await recStop();
 try {
   const lines = adb(['logcat', '-d'], { timeout: 60000 }).split('\n');
-  const crash = lines.filter((l) => /AndroidRuntime.*Process: com\.louisiana|ANR in com\.louisiana/.test(l));
+  const crash = lines.filter((l) => /E AndroidRuntime|ANR in com\.louisiana/.test(l));
   const js = lines.filter((l) => /ReactNativeJS/.test(l));
   writeFileSync(join(OUT, 'app-log.txt'), [...js, '--- crashes ---', ...crash].join('\n'));
-  check('no crash in the phone log', crash.length === 0, crash.join(' ').slice(0, 300));
+  check('no crash in the phone log', !crash.some((l) => /com\.louisiana/.test(l)), crash.join(' ').slice(0, 300));
 } catch (e) { log('no phone log:', e.message); }
 const ok = !error && results.length > 0 && results.every((r) => r.pass);
 writeFileSync(join(OUT, 'result.json'), JSON.stringify({ scenario: name, control: CONTROL, ok, error, seconds: Math.round((Date.now() - t0) / 1000), results }, null, 2));
