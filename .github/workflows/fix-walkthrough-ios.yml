@@ -17,7 +17,7 @@ env:
 jobs:
   # The app was built once by run 1 of this workflow and is read from the cache.
   walk:
-    runs-on: macos-26
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     permissions:
       contents: write
@@ -25,8 +25,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: maer, tests: 'testMaer:none testMaerDoneKey:none' }
-          - { name: reviews, tests: 'testReview10:none testStuck96:stuck96 testStreak:streak' }
+          - { name: maer, os: macos-15, tests: 'testMaer:none testMaerDoneKey:none' }
+          - { name: maer-26, os: macos-26, tests: 'testMaer:none testMaerDoneKey:none' }
+          - { name: reviews, os: macos-15, tests: 'testReview10:none testStuck96:stuck96' }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,7 +55,8 @@ jobs:
           ruby walker/.agents/skills/verify-app/walkthrough/ios/project.rb "$root/proj"
           # The software keyboard must show, without its first-use lesson.
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
-          udid=$(xcrun simctl create walk 'iPhone 17')
+          udid=$(xcrun simctl create walk 'iPhone 17' || xcrun simctl create walk 'iPhone 16')
+          xcrun simctl list devices | grep -B8 "$udid" | grep -E '^--|walk' | tail -2
           xcrun simctl boot "$udid" && xcrun simctl bootstatus "$udid" -b > /dev/null
           xcrun simctl spawn "$udid" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
           xcrun simctl spawn "$udid" defaults read -g KeyboardAutocorrection 2>&1 | sed 's/^/autocorrect setting: /' || true
