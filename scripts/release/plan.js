@@ -10,8 +10,15 @@ const SUBMIT_PROFILES = {
   closed: 'production-closed',
   open: 'production-open'
 };
-const COMMANDS = ['release', 'preflight', 'status'];
-const VALUE_FLAGS = { '--platform': 'platform', '--build': 'build', '--track': 'track' };
+const COMMANDS = ['release', 'preflight', 'status', 'promote'];
+const PROMOTE_FLAGS = {
+  '--version': 'version',
+  '--rollout': 'rollout',
+  '--apple-release': 'appleRelease',
+  '--ios-build': 'iosBuild',
+  '--android-build': 'androidBuild'
+};
+const VALUE_FLAGS = { '--platform': 'platform', '--build': 'build', '--track': 'track', ...PROMOTE_FLAGS };
 const BOOLEAN_FLAGS = {
   '--no-submit': ['submit', false],
   '--submit-only': ['submitOnly', true],
@@ -61,7 +68,24 @@ function parseArgs(argv) {
   if (options.track && !SUBMIT_PROFILES[options.track]) {
     throw new Error(`--track must be one of: ${Object.keys(SUBMIT_PROFILES).join(', ')}`);
   }
+  const promoteFlags = Object.keys(PROMOTE_FLAGS).filter((flag) => options[PROMOTE_FLAGS[flag]] !== undefined);
+  if (options.command === 'promote') return promoteOptions(options);
+  if (promoteFlags.length) throw new Error(`${promoteFlags.join(', ')} only works with the promote command`);
   return options;
+}
+
+function promoteOptions(options) {
+  if (options.yes) throw new Error('promote has no --yes: it reaches learners, so a person has to confirm it');
+  if (options.build !== 'production' || !options.submit || options.submitOnly) {
+    throw new Error('--build, --no-submit and --submit-only do not work with promote, which never builds or uploads');
+  }
+  const { rollout = '20', appleRelease = 'auto' } = options;
+  const percent = rollout === 'all' ? 100 : Number(rollout);
+  if (!Number.isInteger(percent) || percent < 1 || percent > 100) {
+    throw new Error('--rollout must be "all" or a whole number from 1 to 100');
+  }
+  if (!['auto', 'manual'].includes(appleRelease)) throw new Error('--apple-release must be auto or manual');
+  return { ...options, rollout: percent, appleRelease };
 }
 
 function platformsOf(platform) {
