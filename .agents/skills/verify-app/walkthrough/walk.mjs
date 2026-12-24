@@ -157,18 +157,19 @@ function readStore() {
     try { return [key, JSON.parse(value)]; } catch { return [key, value]; }
   }));
 }
-function seed(records) {
+function seed(records, sql = null) {
   shell(`am force-stop ${APP}`);
   const db = pullDb();
   const put = db.prepare('insert or replace into catalystLocalStorage (key, value) values (?, ?)');
   for (const [key, value] of Object.entries(records)) put.run(key, JSON.stringify(value));
+  if (sql) db.exec(sql);
   db.exec('pragma wal_checkpoint(truncate)');
   db.exec('pragma journal_mode=delete');
   db.close();
   const owner = shell(`stat -c %U:%G ${DB}`);
   adb(['push', LOCAL, '/data/local/tmp/RKStorage']);
   shell(`rm -f ${DB}-wal ${DB}-shm ${DB}-journal; cat /data/local/tmp/RKStorage > ${DB}; chown ${owner} ${DB}; restorecon ${DB}; rm /data/local/tmp/RKStorage`);
-  log('seeded', Object.keys(records).join(', '));
+  log('seeded', Object.keys(records).join(', '), sql || '');
 }
 
 const deviceNow = () => new Date(Number(shell('date +%s')) * 1000);
@@ -424,34 +425,27 @@ const scenarios = {
     check('the saved progress is all there afterwards', same.length === 4, `unchanged: ${same.join(', ')}`);
   },
 
-  // PR 557, writes fail: the phone's storage is full.
-  async fullStorage() {
+  // PR 557, writes fail as they do on a full phone: the saved-progress table refuses every write.
+  // Filling the emulator's own storage broke Android itself, so the refusal is made here instead.
+  async writesFail() {
     await start('Kouri-Vini');
-    shell(`am force-stop ${APP}`);
-    const free = () => Number(shell('df -k /data | tail -1').split(/\s+/)[3]);
-    const fill = () => {
-      tryShell(`fallocate -l ${Math.max(free() - 1024, 1)}K /data/local/tmp/fill${Date.now()}`);
-      tryShell(`dd if=/dev/zero of=/data/local/tmp/fill${Date.now()} bs=4k 2>/dev/null`);
-      log('free space on the phone:', free(), 'KB');
-    };
-    fill();
-    const left = free();
+    seed({}, "create trigger full before insert on catalystLocalStorage begin select raise(abort, 'database or disk is full'); end");
     shell(`am start -W -n ${APP}/.MainActivity`);
-    check('the app opens with full storage', await appears(byId('home-plan-cta'), 40000), `${left} KB free`);
-    fill();
-    await tap(byId('home-plan-cta'), 'Start your new lesson');
-    const lesson = await appears(byText('1 / 15'), 15000);
-    shot('1-lesson-with-full-storage');
+    const opened = await appears(byId('home-plan-cta'), 40000);
+    if (!CONTROL) check('the app opens when nothing can be saved', opened);
+    if (opened) await tap(byId('home-plan-cta'), 'Start your new lesson');
+    const lesson = opened && await appears(byText('1 / 15'), 15000);
+    shot('1-when-nothing-can-be-saved');
     const nodes = seen(await screen());
-    tryShell('rm -f /data/local/tmp/fill*');
-    if (CONTROL) { check('control: the old build opens an empty page', !lesson, nodes); throw new Done(); }
-    check('the Lesson opens with full storage', lesson, nodes);
+    if (CONTROL) { check('control: the old build never shows the Lesson', !lesson, `Home opened: ${opened}. On screen: ${nodes || 'an empty page'}`); throw new Done(); }
+    check('the Lesson opens when nothing can be saved', lesson, nodes);
+    seed({}, 'drop trigger full');
     openApp();
     await tap(byId('home-plan-cta'), 'Start your new lesson');
     await tap(label('Continue'), 'Continue');
     await find(byText('2 / 15'));
-    shot('2-lesson-goes-on-with-space-again');
-    check('the Lesson goes on once there is space again', true);
+    shot('2-lesson-goes-on-when-saving-works-again');
+    check('the Lesson goes on once saving works again', true);
   },
 
   // Real progress made in the 1.0.4 code, then the new build installed over it.

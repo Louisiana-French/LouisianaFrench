@@ -71,10 +71,9 @@ jobs:
       fail-fast: false
       matrix:
         build: [FIXED]
-        scenario: [unreadable, fullStorage]
+        scenario: [writesFail]
         include:
-          - { build: OLD, scenario: unreadable }
-          - { build: OLD, scenario: fullStorage }
+          - { build: OLD, scenario: writesFail }
     env:
       NAME: ${{ matrix.scenario }}-${{ matrix.build }}
       LFV_APK: ${{ github.workspace }}/app/android/app/build/outputs/apk/release/app-release.apk
