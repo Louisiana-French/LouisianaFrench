@@ -1,5 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { compactCatalogLessons } from '../catalog/compactCatalog';
+import { buildCardReviewState } from './cardBuilder';
+
 const storageKeys = Object.freeze({
   profile: 'lf_profile',
   profileCajun: 'lf_profile_cajun',
@@ -26,9 +29,29 @@ function storageEntries(records) {
   });
 }
 
+const REVIEWED_LONG_FROM_NOW = buildCardReviewState({ nextReviewAt: '2099-01-01T12:00:00.000Z' });
+
+// Finishing a Lesson in the app saves review state for each of its Cards, so a seeded
+// finished Lesson has it too. Cards a test does not name are due long after any test clock.
+function withFinishedLessonCards(records) {
+  if (!records.lessonProgress) return records;
+
+  const finishedCards = Object.entries(compactCatalogLessons).flatMap(([language, lessons]) =>
+    lessons
+      .filter((lesson) => records.lessonProgress[`${language}:${lesson.id}`]?.completed)
+      .flatMap((lesson) => lesson.activities.map(({ cardId }) => [cardId, REVIEWED_LONG_FROM_NOW]))
+  );
+
+  if (!finishedCards.length) return records;
+  return {
+    ...records,
+    reviewState: { ...Object.fromEntries(finishedCards), ...records.reviewState }
+  };
+}
+
 export async function seedAsyncStorage(records) {
   await Promise.all(
-    storageEntries(records).map(([key, value]) =>
+    storageEntries(withFinishedLessonCards(records)).map(([key, value]) =>
       AsyncStorage.setItem(key, JSON.stringify(value))
     )
   );

@@ -3,12 +3,14 @@ import { fixtureActivities, fixtureCatalog } from '../../test/fixtures/catalog/a
 import { clock } from '../../test/fixtures/clock';
 import { buildCardReviewState } from '../../test/fixtures/learnerProgress/cardBuilder';
 import {
-  reviewStates
+  reviewStates,
+  wordMastery
 } from '../../test/fixtures/learnerProgress/learnerProgressFixtures';
 import { seedAsyncStorage } from '../../test/fixtures/learnerProgress/seedAsyncStorage';
 import { setupAppTests } from '../../test/setupAppTest';
 import { getDailyReviewQueue } from '../reviewQueue';
 import { updateCardReview } from '../spacedRepetition';
+import { markLessonComplete, saveReviewState } from '../storage';
 
 jest.mock('../../data/lessonLoader', () => ({
   getAllActivities: jest.fn()
@@ -162,6 +164,78 @@ describe('getDailyReviewQueue', () => {
 
     expect(queue).toHaveLength(15);
     expect(queue[14].cardId).toBe('fixture:cajun:cap:14');
+  });
+
+  it('asks Words that are not mastered before mastered Words, after missed Cards', async () => {
+    const mastered = Array.from({ length: 16 }, (_, index) => `mastered-${index}`);
+    const activities = [...mastered, 'learning', 'missed'].map((name) => ({
+      ...fixtureActivities.multipleChoice,
+      cardId: `fixture:cajun:${name}`,
+      rowId: name
+    }));
+    getAllActivities.mockReturnValue([...activities, fixtureActivities.matchPairs]);
+    await seedAsyncStorage({
+      wordProgress: {
+        ...Object.fromEntries(
+          [...mastered, 'missed'].map((name) => [`cajun:${name}`, wordMastery.mastered])
+        ),
+        'cajun:learning': wordMastery.strong
+      },
+      reviewState: Object.fromEntries(
+        [...activities, fixtureActivities.matchPairs].map(({ cardId, rowId }) => [
+          cardId,
+          buildCardReviewState({
+            nextReviewAt: hoursAfter(clock.pastDue(), rowId === 'learning' ? 1 : 0).toISOString(),
+            lapses: rowId === 'missed' ? 1 : 0
+          })
+        ])
+      )
+    });
+
+    const queue = await getDailyReviewQueue('cajun');
+
+    expect(queue).toHaveLength(15);
+    expect(queue.slice(0, 3).map((activity) => activity.rowId)).toEqual([
+      'missed',
+      'learning',
+      'mastered-0'
+    ]);
+  });
+
+  describe('Words a finished Lesson never asked', () => {
+    const lessonId = 'fixture_cajun_u01_l01';
+    const { multipleChoice: choice, typing, listening: listen } = fixtureActivities;
+
+    beforeEach(async () => {
+      await saveReviewState({ [listen.cardId]: buildCardReviewState() });
+    });
+
+    it('brings back one Card for each', async () => {
+      await markLessonComplete('cajun', lessonId);
+
+      const queue = await getDailyReviewQueue('cajun');
+
+      expect(choice.rowId).toBe(typing.rowId);
+      expect(queue.map((activity) => activity.cardId)).toEqual([choice.cardId]);
+    });
+
+    it('stops once the Word has been asked', async () => {
+      await markLessonComplete('cajun', lessonId);
+      await updateCardReview(typing.cardId, 5);
+
+      expect(await getDailyReviewQueue('cajun')).toEqual([]);
+    });
+
+    it('waits until the learner finishes the Lesson', async () => {
+      expect(await getDailyReviewQueue('cajun')).toEqual([]);
+    });
+
+    it('leaves out a Word that is already mastered', async () => {
+      await markLessonComplete('cajun', lessonId);
+      await seedAsyncStorage({ wordProgress: { [`cajun:${choice.rowId}`]: wordMastery.mastered } });
+
+      expect(await getDailyReviewQueue('cajun')).toEqual([]);
+    });
   });
 
   it('returns an empty queue without fallback practice Activities', async () => {

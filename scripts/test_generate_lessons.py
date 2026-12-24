@@ -273,6 +273,48 @@ class SameMeaningLessonTests(unittest.TestCase):
         self.assertIn("Ils sont cousins.", activity["options"])
 
 
+class QuestionsForUnaskedRowsTests(unittest.TestCase):
+    rows = [
+        word_row("w1", "to sleep", "dròmi"),
+        word_row("w2", "dog", "shyin"),
+        word_row("w3", "cat", "sha"),
+        word_row("w4", "they are", "ils sont"),
+        word_row("w5", "they are", "eusse est")
+    ]
+
+    def test_adds_one_question_for_each_word_without_one(self):
+        ctx = gen.build_unit_lookups(self.rows)
+        activities = [
+            gen.make_intro_card("kreole", self.rows[0]),
+            gen.make_typing("kreole", self.rows[1]),
+            gen.make_listening_target("kreole", self.rows[2], ctx),
+            gen.make_typing("kreole", self.rows[3])
+        ]
+
+        questions = gen.make_questions_for_unasked_rows(
+            "kreole",
+            self.rows,
+            activities
+        )
+
+        self.assertEqual(
+            [(q["rowId"], q["type"]) for q in questions],
+            [
+                ("w1", "multiple_choice"),
+                ("w5", "listening_target_choice")
+            ]
+        )
+
+    def test_leaves_the_random_sequence_for_later_units_alone(self):
+        random.seed(7)
+        expected = random.random()
+        random.seed(7)
+
+        gen.make_questions_for_unasked_rows("kreole", self.rows, [])
+
+        self.assertEqual(random.random(), expected)
+
+
 class SentenceBuilderTokenTests(unittest.TestCase):
     def test_keeps_contraction_as_one_word_and_drops_period(self):
         self.assertEqual(

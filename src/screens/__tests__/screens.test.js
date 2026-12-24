@@ -1502,7 +1502,10 @@ describe('HomeScreen', () => {
       await user.press(screen.getByTestId('home-review-control'));
       expect(await screen.findByText('Daily Review')).toBeOnTheScreen();
 
-      await seedAsyncStorage({ reviewState: reviewStates.dueWithMissed });
+      await seedAsyncStorage({
+        lessonProgress: homeProjectionProgress.priorLessonsByLanguage,
+        reviewState: reviewStates.dueWithMissed
+      });
       const backListener = backHandler.mock.calls.find(
         ([eventName]) => eventName === 'hardwareBackPress'
       )[1];
