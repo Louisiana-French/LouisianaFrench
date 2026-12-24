@@ -11,9 +11,8 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { exists, repoRoot, run } from './lib/repo.mjs';
+import { OWNER_REPO, exists, repoRoot, run } from './lib/repo.mjs';
 
-const OWNER_REPO = 'themeganerddddddd/LouisianaFrench';
 const README_PLACEHOLDER = `# Evidence for issue
 
 ## Click path
