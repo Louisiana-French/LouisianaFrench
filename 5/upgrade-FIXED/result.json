@@ -1,0 +1,44 @@
+{
+  "scenario": "upgrade",
+  "control": false,
+  "ok": true,
+  "error": null,
+  "seconds": 568,
+  "results": [
+    {
+      "name": "1.0.4 saved the skipped card under its old id",
+      "pass": true,
+      "detail": "kreole:u05_w0003:listening_target:step11"
+    },
+    {
+      "name": "after the update the app opens on Home in the same Language",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "nothing saved is lost",
+      "pass": true,
+      "detail": "26 cards, 12 words"
+    },
+    {
+      "name": "the skipped card moved to its new id",
+      "pass": true,
+      "detail": "kreole:u05_w0003:listening_target:step11::kreole_u05_l02"
+    },
+    {
+      "name": "the mistake made in 1.0.4 can be fixed in the new version",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "a half-done Lesson can be finished after the update",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
