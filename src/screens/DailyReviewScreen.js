@@ -75,7 +75,7 @@ export default function DailyReviewScreen({
       setLoading(false);
     }
 
-    init();
+    void init();
   }, [language]);
 
   if (loading) {

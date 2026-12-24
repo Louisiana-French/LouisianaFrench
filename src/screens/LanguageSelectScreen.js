@@ -10,13 +10,14 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BugReportButton from '../components/BugReportButton';
 import { markLanguageSelected, setDefaultLanguage } from '../utils/storage';
+import { warn } from '../utils/warn';
 
 export default function LanguageSelectScreen({ navigation }) {
   const insets = useSafeAreaInsets();
 
   async function choose(language) {
-    await setDefaultLanguage(language);
-    await markLanguageSelected();
+    await setDefaultLanguage(language).then(markLanguageSelected)
+      .catch(warn('Language could not be saved'));
     navigation.replace('Home', { language });
   }
 

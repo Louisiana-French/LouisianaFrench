@@ -144,7 +144,7 @@ export default function SpeechPracticeScreen({
 
   useEffect(() => {
     if (liveTake.current) liveTake.current.dropped = true;
-    endTake('dropped');
+    void endTake('dropped');
     clearTake({ phase: 'idle' });
   }, [practiceWord?.audioKey, endTake, clearTake]);
 
@@ -153,13 +153,13 @@ export default function SpeechPracticeScreen({
   }, []);
 
   useEffect(() => {
-    if (take.phase === 'recording' && !isRecording) endTake('interrupted');
+    if (take.phase === 'recording' && !isRecording) void endTake('interrupted');
     if (take.phase !== 'starting') return undefined;
     if (isRecording) {
       setTake(moveTo({ phase: 'recording' }));
       return undefined;
     }
-    const timeoutId = setTimeout(() => endTake('timeout'), TAKE_START_TIMEOUT_MS);
+    const timeoutId = setTimeout(() => void endTake('timeout'), TAKE_START_TIMEOUT_MS);
     return () => clearTimeout(timeoutId);
   }, [take.phase, isRecording, endTake]);
 
@@ -167,10 +167,12 @@ export default function SpeechPracticeScreen({
     if (take.phase !== 'blocked') return undefined;
     // A check that settles after the take moved on is stale.
     let current = true;
-    const subscription = AppState.addEventListener('change', async (appState) => {
-      if (appState !== 'active') return;
+    async function checkPermission() {
       const permission = await getRecordingPermissionsAsync().catch(() => null);
       if (current && permission?.granted) setTake(moveTo({ phase: 'idle' }));
+    }
+    const subscription = AppState.addEventListener('change', (appState) => {
+      if (appState === 'active') void checkPermission();
     });
     return () => {
       current = false;
@@ -256,7 +258,7 @@ export default function SpeechPracticeScreen({
       recorder.record();
       setTake(moveTo({ phase: 'starting' }));
     } catch (error) {
-      endTake('failed', error);
+      void endTake('failed', error);
     }
   }
 
