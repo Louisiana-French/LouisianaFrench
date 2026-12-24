@@ -1,0 +1,21 @@
+{"id":"","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.widget.LinearLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2337}
+{"id":"","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":136,"x2":1080,"y2":2337}
+{"id":"","text":"","desc":"","cls":"android.widget.LinearLayout","clickable":false,"enabled":true,"x1":0,"y1":136,"x2":1080,"y2":2337}
+{"id":"android:id/content","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":136,"x2":1080,"y2":2337}
+{"id":"com.android.chrome:id/fre_pager","text":"","desc":"","cls":"androidx.viewpager.widget.ViewPager","clickable":false,"enabled":true,"x1":0,"y1":136,"x2":1080,"y2":2337}
+{"id":"","text":"","desc":"","cls":"androidx.recyclerview.widget.RecyclerView","clickable":false,"enabled":true,"x1":0,"y1":136,"x2":1080,"y2":2337}
+{"id":"","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":136,"x2":1080,"y2":2337}
+{"id":"","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":136,"x2":1080,"y2":2337}
+{"id":"","text":"","desc":"","cls":"android.widget.RelativeLayout","clickable":false,"enabled":true,"x1":0,"y1":136,"x2":1080,"y2":2337}
+{"id":"","text":"","desc":"","cls":"android.widget.ScrollView","clickable":false,"enabled":true,"x1":0,"y1":136,"x2":1080,"y2":2156}
+{"id":"","text":"","desc":"","cls":"android.widget.LinearLayout","clickable":false,"enabled":true,"x1":0,"y1":136,"x2":1080,"y2":2156}
+{"id":"com.android.chrome:id/fre_logo","text":"","desc":"","cls":"android.widget.ImageView","clickable":false,"enabled":true,"x1":0,"y1":616,"x2":1080,"y2":905}
+{"id":"com.android.chrome:id/title","text":"Welcome to Chrome","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":0,"y1":968,"x2":1080,"y2":1053}
+{"id":"com.android.chrome:id/subtitle","text":"Sign in to browse easier across devices","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":0,"y1":1053,"x2":1080,"y2":1125}
+{"id":"com.android.chrome:id/signin_fre_continue_button","text":"Add account to device","desc":"","cls":"android.widget.Button","clickable":true,"enabled":true,"x1":63,"y1":1904,"x2":1017,"y2":2030}
+{"id":"com.android.chrome:id/signin_fre_dismiss_button","text":"Use without an account","desc":"","cls":"android.widget.Button","clickable":true,"enabled":true,"x1":63,"y1":2030,"x2":1017,"y2":2156}
+{"id":"com.android.chrome:id/fre_footer_viewgroup","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":2156,"x2":1080,"y2":2337}
+{"id":"com.android.chrome:id/signin_fre_footer","text":"By continuing, you agree to the Terms of Service. To help improve the app, Chrome sends usage and crash data to Google. Manage","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":63,"y1":2188,"x2":1017,"y2":2274}
+{"id":"android:id/statusBarBackground","text":"","desc":"","cls":"android.view.View","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":136}
+{"id":"android:id/navigationBarBackground","text":"","desc":"","cls":"android.view.View","clickable":false,"enabled":true,"x1":0,"y1":2337,"x2":1080,"y2":2400}
