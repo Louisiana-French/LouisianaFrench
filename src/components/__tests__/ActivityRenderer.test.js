@@ -1,7 +1,13 @@
 import { act, fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { createAudioPlayer } from 'expo-audio';
 import ActivityRenderer, { getFeedbackScrollTarget } from '../ActivityRenderer';
-import { chooseAndCheck, retry } from '../../test/activityInteractions';
+import {
+  chooseAndCheck,
+  expectFirstWrong,
+  finishCorrect,
+  press,
+  retry
+} from '../../test/activityInteractions';
 import { fixtureActivities } from '../../test/fixtures/catalog/activities';
 
 function renderActivity(activity) {
@@ -118,6 +124,48 @@ describe('ActivityRenderer submission', () => {
     await user.press(screen.getByText('Next Question'));
     await waitFor(() => expect(onCorrect).toHaveBeenCalledTimes(2));
   });
+});
+
+describe('ActivityRenderer typed æ (#547)', () => {
+  const PLACEHOLDER = 'Type your answer';
+  const mom = {
+    ...fixtureActivities.typing,
+    cardId: 'fixture:kreole:mom:typing',
+    english: 'mom',
+    answer: 'mær',
+    answerDisplay: 'mær',
+    target: 'mær',
+    variantAltResponse: 'moman'
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it.each(['mær', 'Mær', 'MÆR', 'maer', 'Maer', ' maer ', 'moman'])(
+    'accepts %j',
+    async (typed) => {
+      const user = userEvent.setup();
+      const { onCorrect } = renderActivity(mom);
+
+      await user.type(screen.getByPlaceholderText(PLACEHOLDER), typed);
+      await press(user, 'Check');
+      await finishCorrect(user, onCorrect);
+    }
+  );
+
+  // "m r" passed before #547, because æ was dropped from the answer.
+  it.each(['m r', 'mr', 'mar', 'mer', 'mae', 'ma er', 'pær', 'granmaer'])(
+    'rejects %j',
+    async (typed) => {
+      const user = userEvent.setup();
+      renderActivity(mom);
+
+      await user.type(screen.getByPlaceholderText(PLACEHOLDER), typed);
+      await press(user, 'Check');
+      expectFirstWrong('Starts with: mær…');
+    }
+  );
 });
 
 describe('ActivityRenderer requested interaction behavior', () => {
