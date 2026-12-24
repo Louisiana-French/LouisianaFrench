@@ -258,6 +258,10 @@ async function up() {
   adb('shell', 'settings', 'put', 'global', 'window_animation_scale', '0');
   adb('shell', 'settings', 'put', 'global', 'transition_animation_scale', '0');
   adb('shell', 'settings', 'put', 'global', 'animator_duration_scale', '0');
+  // Android then closes an app that hangs instead of showing "isn't responding" over ours. A slow
+  // launcher on CI kept that dialog up until a step timed out. If our own app hangs it is closed
+  // too, so the next wait fails.
+  adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1');
   if (APK) {
     // Uninstall first so every `up` is a fresh install, also on an attached emulator.
     tryAdb('uninstall', APP_ID);
