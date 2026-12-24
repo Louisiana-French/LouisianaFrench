@@ -1,0 +1,19 @@
+{
+  "scenario": "streakSaved",
+  "control": true,
+  "ok": true,
+  "error": null,
+  "seconds": 77,
+  "results": [
+    {
+      "name": "control: the old build breaks on the 17th in Daily Review",
+      "pass": true,
+      "detail": "stuck on the answered card"
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
