@@ -1,0 +1,74 @@
+{
+  "scenario": "stuckAt96",
+  "control": false,
+  "ok": true,
+  "error": null,
+  "seconds": 805,
+  "results": [
+    {
+      "name": "the seeded learner starts at 96%",
+      "pass": true,
+      "detail": "⚡ 0 · 🔥 0 · 96% mastered"
+    },
+    {
+      "name": "the seed gives missed, then unmastered, then never-asked, then the rest",
+      "pass": true,
+      "detail": "I (u02_w0001:mc:step02), You (u02_w0002:listening_target:step05), He, She, it (u02_w0003:mc:step07), never (u10_w0001:listening_target:step02), Not (negative marker) (u10_w0002:mc:step04), man (u10_w0003:listening_target:step07), woman (u10_w0004:listening_target:step13), cat (u10_w0007:typing:step02), to sleep (u07_w0006:mc:step16), dog (u10_w0006:mc:step16), to go (u03_w0001:listening_target:step02), to speak (u03_w0002:listening_target:step04), to listen (u03_w0003:mc:step08), to know (u03_w0004:mc:step10), to eat (u03_w0005:listening_target:step14)"
+    },
+    {
+      "name": "day 0: Home shows the number of cards due",
+      "pass": true,
+      "detail": "Review, 15 due"
+    },
+    {
+      "name": "day 0: all 15 cards came in the expected order",
+      "pass": true,
+      "detail": "I (u02_w0001:mc:step02), You (u02_w0002:listening_target:step05), He, She, it (u02_w0003:mc:step07), never (u10_w0001:listening_target:step02), Not (negative marker) (u10_w0002:mc:step04), man (u10_w0003:listening_target:step07), woman (u10_w0004:listening_target:step13), cat (u10_w0007:typing:step02), to sleep (u07_w0006:mc:step16), dog (u10_w0006:mc:step16), to go (u03_w0001:listening_target:step02), to speak (u03_w0002:listening_target:step04), to listen (u03_w0003:mc:step08), to know (u03_w0004:mc:step10), to eat (u03_w0005:listening_target:step14)"
+    },
+    {
+      "name": "mastery goes up after one Daily Review",
+      "pass": true,
+      "detail": "⚡ 120 · 🔥 1 · 99% mastered"
+    },
+    {
+      "name": "day 2: Home shows the number of cards due",
+      "pass": true,
+      "detail": "Review, 14 due"
+    },
+    {
+      "name": "day 2: all 14 cards came in the expected order",
+      "pass": true,
+      "detail": "to sleep (u07_w0006:mc:step16), dog (u10_w0006:mc:step16), to like, to love (u03_w0007:mc:step02), to play (u03_w0008:mc:step05), to have (u03_w0009:typing:step08), to watch (u03_w0010:typing:step12), to write (u03_w0011:typing:step14), to drink (u03_w0012:typing:step02), to say (u03_w0013:mc:step03), to stay (u03_w0014:mc:step05), to read (u03_w0006:typing:step13), I (u02_w0001:mc:step02), You (u02_w0002:listening_target:step05), He, She, it (u02_w0003:mc:step07)"
+    },
+    {
+      "name": "day 6: Home shows the number of cards due",
+      "pass": true,
+      "detail": "Review, 10 due"
+    },
+    {
+      "name": "day 6: all 10 cards came in the expected order",
+      "pass": true,
+      "detail": "to sleep (u07_w0006:mc:step16), dog (u10_w0006:mc:step16), never (u10_w0001:listening_target:step02), Not (negative marker) (u10_w0002:mc:step04), man (u10_w0003:listening_target:step07), woman (u10_w0004:listening_target:step13), cat (u10_w0007:typing:step02), I (u02_w0001:mc:step02), You (u02_w0002:listening_target:step05), He, She, it (u02_w0003:mc:step07)"
+    },
+    {
+      "name": "day 15: Home shows the number of cards due",
+      "pass": true,
+      "detail": "Review, 10 due"
+    },
+    {
+      "name": "day 15: all 10 cards came in the expected order",
+      "pass": true,
+      "detail": "to sleep (u07_w0006:mc:step16), dog (u10_w0006:mc:step16), I (u02_w0001:mc:step02), You (u02_w0002:listening_target:step05), He, She, it (u02_w0003:mc:step07), never (u10_w0001:listening_target:step02), Not (negative marker) (u10_w0002:mc:step04), man (u10_w0003:listening_target:step07), woman (u10_w0004:listening_target:step13), cat (u10_w0007:typing:step02)"
+    },
+    {
+      "name": "the learner reaches 100%",
+      "pass": true,
+      "detail": "⚡ 392 · 🔥 1 · 100% mastered"
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
