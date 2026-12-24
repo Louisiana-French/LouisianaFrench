@@ -1,0 +1,24 @@
+{
+  "scenario": "unreadable",
+  "control": false,
+  "ok": false,
+  "error": null,
+  "seconds": 246,
+  "results": [
+    {
+      "name": "the app opens and asks for the Language",
+      "pass": false,
+      "detail": ""
+    },
+    {
+      "name": "the saved progress is all there afterwards",
+      "pass": true,
+      "detail": "unchanged: lf_lesson_progress, lf_word_progress, lf_review_state, lf_profile_kreole"
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": false,
+      "detail": "12-24 17:35:56.771  5665  5736 E AndroidRuntime: Process: com.louisianalanguages.app, PID: 5665"
+    }
+  ]
+}

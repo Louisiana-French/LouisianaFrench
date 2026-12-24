@@ -1,0 +1,5 @@
+12-24 17:32:53.714  2931  2992 I ReactNativeJS: Running "main"
+12-24 17:35:54.124  5665  5687 I ReactNativeJS: Running "main"
+12-24 17:36:37.599  6013  6033 I ReactNativeJS: Running "main"
+--- crashes ---
+12-24 17:35:56.771  5665  5736 E AndroidRuntime: Process: com.louisianalanguages.app, PID: 5665
