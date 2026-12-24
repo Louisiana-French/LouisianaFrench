@@ -338,6 +338,23 @@ describe('bundled Catalog', () => {
     }
   );
 
+  // Home counts every Word toward 100%. Only a question brings a Word back in Daily Review.
+  it.each(languages)(
+    'asks at least one question for every counted $language Word',
+    ({ language }) => {
+      const asked = new Set(
+        getAllActivities(language)
+          .filter((activity) => activity.type !== 'intro_card')
+          .map((activity) => activity.rowId)
+      );
+      const neverAsked = getAllWords(language)
+        .filter((word) => !asked.has(word.rowId))
+        .map((word) => `${word.rowId} ${word.target}`);
+
+      expect(neverAsked).toEqual([]);
+    }
+  );
+
   it(
     'ships Unit 03 Louisiana French activities with valid bundled data',
     () => {

@@ -9663,6 +9663,31 @@
         "variantAltResponse": "bizon, bézon, bezwènn",
         "baseCardId": "kreole:match:u07_w0001",
         "activityIndex": 15
+      },
+      {
+        "cardId": "kreole:u07_w0006:mc:step16",
+        "rowId": "u07_w0006",
+        "audioKey": "u07_w0006_kreole",
+        "type": "multiple_choice",
+        "prompt": "Choose the match for 'to sleep'",
+        "options": [
+          "sé",
+          "mo t'apé parlé",
+          "dròmi",
+          "Wé, mo ka wa li"
+        ],
+        "optionAudioMap": {
+          "sé": "u07_w0009_kreole",
+          "mo t'apé parlé": "u07_w0013_kreole",
+          "dròmi": "u07_w0006_kreole",
+          "Wé, mo ka wa li": "u07_w0012_kreole"
+        },
+        "answer": "dròmi",
+        "answerDisplay": "dròmi",
+        "english": "to sleep",
+        "target": "dròmi",
+        "baseCardId": "kreole:u07_w0006:mc",
+        "activityIndex": 16
       }
     ],
     "baseXp": 50
@@ -14187,6 +14212,31 @@
         "variantAltResponse": "gran-popa",
         "baseCardId": "kreole:match:u10_w0021",
         "activityIndex": 15
+      },
+      {
+        "cardId": "kreole:u10_w0006:mc:step16",
+        "rowId": "u10_w0006",
+        "audioKey": "u10_w0006_kreole",
+        "type": "multiple_choice",
+        "prompt": "Choose the match for 'dog'",
+        "options": [
+          "shyin",
+          "jamé",
+          "pa",
+          "frè"
+        ],
+        "optionAudioMap": {
+          "shyin": "u10_w0006_kreole",
+          "jamé": "u10_w0001_kreole",
+          "pa": "u10_w0002_kreole",
+          "frè": "u10_w0009_kreole"
+        },
+        "answer": "shyin",
+        "answerDisplay": "shyin",
+        "english": "dog",
+        "target": "shyin",
+        "baseCardId": "kreole:u10_w0006:mc",
+        "activityIndex": 16
       }
     ],
     "baseXp": 50

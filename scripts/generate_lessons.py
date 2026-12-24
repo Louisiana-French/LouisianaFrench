@@ -1880,6 +1880,57 @@ def make_review_activities(
     ]
 
 
+def make_questions_for_unasked_rows(
+    language,
+    unit_rows,
+    unit_activities
+):
+    """
+    Lessons and the Review stop at MAX_ACTIVITIES_PER_LESSON, so a Word can
+    miss every question and never be mastered. Return one for each such Word.
+    """
+
+    asked_ids = {
+        activity_row_id(activity)
+        for activity in unit_activities
+        if activity_type(activity) != "intro_card"
+    }
+    unit_ctx = build_unit_lookups(unit_rows)
+    questions = []
+
+    # Later units draw from the same random sequence. Restore it, or every
+    # Lesson after this one is reshuffled and its Card ids change.
+    random_state = random.getstate()
+
+    for row in unit_rows:
+        if (
+            clean(row.get("id")) in asked_ids
+            or not clean(row.get("english"))
+            or not clean(row.get("variant_text"))
+        ):
+            continue
+
+        quiz_types = available_quiz_types_for_row(
+            row,
+            True,
+            unit_ctx
+        )
+
+        if quiz_types:
+            questions.append(
+                make_activity_from_type(
+                    language,
+                    row,
+                    unit_ctx,
+                    quiz_types[0]
+                )
+            )
+
+    random.setstate(random_state)
+
+    return questions
+
+
 def row_to_vocab_card(row):
     card = {
         "rowId": clean(
@@ -2339,6 +2390,21 @@ def build_lessons(
                 prior_rows_from_earlier_units=(
                     prior_rows_from_earlier_units
                 )
+            )
+        )
+
+        # Added after the last step, so the Cards before them keep their ids.
+        review_activities.extend(
+            make_questions_for_unasked_rows(
+                language,
+                unit_rows,
+                [
+                    activity
+                    for lesson in all_lessons
+                    if lesson["unit"] == unit
+                    for activity in lesson["activities"]
+                ]
+                + review_activities
             )
         )
 
