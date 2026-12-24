@@ -154,7 +154,7 @@ describe('UI evidence links', () => {
   });
 
   it('refuses a placeholder left where the commit goes', () => {
-    for (const ref of ['COMMIT', '<sha>', 'COMMIT_SHA', 'HEAD~1', '&lt;sha&gt;', '...']) {
+    for (const ref of ['COMMIT', '<sha>', '<commit sha>', 'COMMIT_SHA', 'HEAD~1', '&lt;sha&gt;', '...']) {
       const result = check(ref);
       expect(result.status).toBe(2);
       expect(result.stderr + result.stdout).toContain('working-evidence-links');
