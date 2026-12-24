@@ -1,0 +1,14 @@
+{
+  "scenario": "unreadable",
+  "control": false,
+  "ok": false,
+  "error": "Command failed: adb -s emulator-5554 root\nadb: unable to connect for root: closed\n",
+  "seconds": 2,
+  "results": [
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
