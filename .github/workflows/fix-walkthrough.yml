@@ -5,6 +5,9 @@ name: Fix walkthrough (1.0.5)
 on:
   push:
     branches: [claude/smoke-1.0.5-fixes]
+    paths:
+      - '.agents/skills/verify-app/walkthrough/walk.mjs'
+      - '.github/workflows/fix-walkthrough.yml'
 
 permissions:
   contents: read

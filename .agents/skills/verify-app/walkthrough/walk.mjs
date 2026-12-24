@@ -461,7 +461,11 @@ const scenarios = {
       await next();
       if (!(await appears(byText(`3 / ${total}`)))) return stuck(n, `the question "${question.answer}"`);
       if (n === 21) { shot('21-moved-on-to-question-3'); await recStop(); }
-      shell('input keyevent KEYCODE_BACK');
+      // A system dialog about another app can swallow the Back key, so press it again if needed.
+      for (let t = 0; t < 3; t++) {
+        shell('input keyevent KEYCODE_BACK');
+        if (await appears(byId('home-scroll'), 6000)) break;
+      }
       await find(byId('home-scroll'));
       log(`right answer ${n} of ${goal} accepted`);
     }
