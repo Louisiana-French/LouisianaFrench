@@ -1,0 +1,24 @@
+{
+  "scenario": "streakTapped",
+  "control": false,
+  "ok": true,
+  "error": null,
+  "seconds": 632,
+  "results": [
+    {
+      "name": "24 right answers in a row all move on",
+      "pass": true,
+      "detail": "every one tapped, nothing seeded"
+    },
+    {
+      "name": "the streak is saved and the app opens again",
+      "pass": true,
+      "detail": "{\"repetitions\":24,\"interval\":36500,\"easeFactor\":2.5,\"nextReviewAt\":\"2126-11-30T17:42:51.620Z\",\"lapses\":0}"
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
