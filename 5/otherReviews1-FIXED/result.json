@@ -1,0 +1,34 @@
+{
+  "scenario": "otherReviews1",
+  "control": false,
+  "ok": true,
+  "error": null,
+  "seconds": 583,
+  "results": [
+    {
+      "name": "kouri-vini-unit7: the Review ends on \"to sleep\"",
+      "pass": true,
+      "detail": "16 of 16, answer \"dròmi\" was right"
+    },
+    {
+      "name": "kouri-vini-unit7: the Review finishes and is saved",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "louisiana-french-unit2: the Review ends on \"My nickname is…\"",
+      "pass": true,
+      "detail": "16 of 16, answer \"Mon 'tit nom c’est…\" was right"
+    },
+    {
+      "name": "louisiana-french-unit2: the Review finishes and is saved",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
