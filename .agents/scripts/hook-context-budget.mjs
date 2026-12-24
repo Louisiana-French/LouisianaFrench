@@ -6,6 +6,7 @@
  * Past the budget (200,000 tokens, or CONTEXT_BUDGET_TOKENS) this adds one short note, and one
  * more for each further 100,000 tokens. It never blocks a tool.
  */
+import { Buffer } from 'node:buffer';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
