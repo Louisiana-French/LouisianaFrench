@@ -90,6 +90,8 @@ function normalizeText(str) {
     .replace(/[’‘`´]/g, "'")
     .replace(/…/g, ' ')
     .normalize('NFKD')
+    .replace(/æ/g, 'ae')
+    .replace(/Æ/g, 'AE')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/['"]/g, '')
