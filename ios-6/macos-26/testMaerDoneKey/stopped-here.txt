@@ -1,0 +1,134 @@
+Attributes: Application, 0x11549b340, pid: 51161, label: 'Louisiana Languages'
+Element subtree:
+ →Application, 0x11549b340, pid: 51161, label: 'Louisiana Languages'
+    Window (Main), 0x11549a1c0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x11549a300, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x11549a440, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x11549aa80, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x11549abc0, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x11549ad00, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x11549ae40, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x11549af80, {{0.0, 0.0}, {402.0, 100.7}}
+                  Other, 0x11549b0c0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x11549a6c0, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x11549a580, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x115498280, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x11549b700, {{0.0, 0.0}, {402.0, 874.0}}
+                            Other, 0x11549b840, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x11549b200, {{0.0, 0.0}, {402.0, 874.0}}
+                                Other, 0x115498780, {{0.0, 0.0}, {402.0, 874.0}}
+                                StaticText, 0x11549b5c0, {{18.0, 80.0}, {321.0, 24.0}}, label: 'Family, People & Pets'
+                                  StaticText, 0x11549a940, {{18.0, 80.0}, {321.0, 24.0}}, label: 'Family, People & Pets'
+                                StaticText, 0x11549a800, {{18.0, 108.0}, {321.0, 33.7}}, label: 'Part 4 — boy, His brother is not tall, Her cousin doesn't speak'
+                                  StaticText, 0x11549bd40, {{18.0, 108.0}, {321.0, 33.7}}, label: 'Part 4 — boy, His brother is not tall, Her cousin doesn't speak'
+                                StaticText, 0x1154988c0, {{339.0, 101.7}, {45.0, 18.0}}, label: '⚡ 40'
+                                  StaticText, 0x11549be80, {{339.0, 101.7}, {45.0, 18.0}}, label: '⚡ 40'
+                                Other, 0x115499cc0, {{18.0, 151.7}, {366.0, 12.0}}
+                                  Other, 0x11549b480, {{18.0, 151.7}, {120.7, 12.0}}
+                                StaticText, 0x115498000, {{18.0, 171.7}, {366.0, 17.0}}, label: '5 / 15'
+                                  StaticText, 0x115498140, {{18.0, 171.7}, {366.0, 17.0}}, label: '5 / 15'
+                                Other, 0x115499f40, {{18.0, 198.7}, {366.0, 322.3}}, identifier: 'lesson-activity-shell'
+                                  Other, 0x115498a00, {{18.0, 198.7}, {366.0, 322.3}}, identifier: 'activity-scroll'
+                                    ScrollView, 0x115498b40, {{18.0, 198.7}, {366.0, 322.3}}
+                                      Other, 0x115498c80, {{18.0, 198.7}, {366.0, 483.3}}
+                                        Other, 0x115498dc0, {{18.0, 198.7}, {366.0, 483.3}}
+                                          Other, 0x115498f00, {{34.0, 214.7}, {334.0, 451.3}}
+                                          StaticText, 0x115499040, {{55.0, 235.7}, {292.0, 15.7}}, label: 'TYPING'
+                                            StaticText, 0x115499180, {{55.0, 235.7}, {292.0, 15.7}}, label: 'TYPING'
+                                          StaticText, 0x1154992c0, {{55.0, 259.3}, {292.0, 60.3}}, label: 'Type: 'His brother is not tall''
+                                            StaticText, 0x115499400, {{55.0, 259.3}, {292.0, 60.3}}, label: 'Type: 'His brother is not tall''
+                                          Button, 0x115499540, {{55.0, 339.7}, {292.0, 72.3}}, label: 'Play the word'
+                                          Other, 0x115499680, {{55.0, 426.0}, {292.0, 53.7}}
+                                            TextField, 0x1154997c0, {{57.0, 428.0}, {288.0, 49.7}}, placeholderValue: 'Type your answer', value: So fre pa gran, Keyboard Focused
+                                          Other, 0x115499900, {{165.0, 487.7}, {72.0, 35.0}}, label: 'Hints'
+                                          Button, 0x115499a40, {{55.0, 542.7}, {292.0, 51.3}}, label: 'Check answer'
+                                          Other, 0x11549a080, {{165.7, 608.0}, {71.0, 37.0}}, label: 'Skip'
+                                      Other, 0x115499b80, {{351.0, 198.7}, {30.0, 322.3}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                                        Other, 0x11549b980, {{378.0, 201.7}, {3.0, 565.0}}
+                                      Other, 0x11549bac0, {{18.0, 488.0}, {366.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                        Other, 0x11549bc00, {{31.0, 515.0}, {340.0, 3.0}}
+                                      Other, 0x104a1af80, {{351.0, 198.7}, {30.0, 322.3}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                                        Other, 0x104a1be80, {{378.0, 201.7}, {3.0, 565.0}}
+                                      Other, 0x104a1ae40, {{18.0, 488.0}, {366.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                        Other, 0x104a1b0c0, {{31.0, 515.0}, {340.0, 3.0}}
+    Window, 0x104a1b200, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x104a1b340, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x104a1b480, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x104a1b5c0, {{0.0, 539.0}, {402.0, 335.0}}
+          Other, 0x104a1b700, {{0.0, 539.0}, {402.0, 335.0}}, identifier: 'inputView'
+    Window, 0x104a1b840, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x104a1b980, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x104a1bac0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x104a1bd40, {{0.0, 483.0}, {402.0, 391.0}}
+          Other, 0x104a1bc00, {{0.0, 483.0}, {402.0, 391.0}}
+        Other, 0x107bf9e00, {{0.0, 539.0}, {402.0, 335.0}}
+          Other, 0x107bf97c0, {{0.0, 539.0}, {402.0, 44.0}}, identifier: 'SystemInputAssistantView'
+            Other, 0x107bf9900, {{0.0, 539.0}, {402.0, 44.0}}
+              Other, 0x107bf9a40, {{0.0, 539.0}, {402.0, 44.0}}, identifier: 'CenterPageView'
+                Other, 0x107bf8280, {{0.0, -61.0}, {402.0, 1244.0}}
+                  ScrollView, 0x107bf8500, {{0.0, 539.0}, {402.0, 44.0}}
+                Other, 0x107bf8640, {{0.0, 539.0}, {402.0, 44.0}}
+                  Other, 0x107bf8780, {{0.0, 539.0}, {402.0, 44.0}}, label: 'Typing Predictions'
+                    Other, 0x107bfa580, {{0.0, 539.0}, {402.0, 44.0}}
+                      Other, 0x107bfa6c0, {{0.0, 539.0}, {402.0, 44.0}}
+                        Other, 0x107bfa800, {{0.0, 539.0}, {134.0, 44.0}}
+                        Other, 0x107bfa940, {{134.0, 539.0}, {134.0, 44.0}}
+                        Other, 0x107bfaa80, {{268.0, 539.0}, {134.0, 44.0}}
+          Other, 0x107bfabc0, {{0.0, 539.0}, {402.0, 335.0}}
+            Other, 0x107bfad00, {{0.0, 539.0}, {402.0, 335.0}}
+              Other, 0x107bfae40, {{0.0, 539.0}, {402.0, 335.0}}
+          Other, 0x107bfaf80, {{0.0, 583.0}, {402.0, 233.0}}
+            Keyboard, 0x107bfb0c0, {{0.0, 583.0}, {402.0, 233.0}}
+              Other, 0x107bfb200, {{0.0, 583.0}, {402.0, 233.0}}
+                Other, 0x107bfb340, {{0.0, 583.0}, {402.0, 233.0}}, identifier: 'UIKeyboardLayoutStar Preview'
+                  Key, 0x107bfb480, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x107bf9180, {{4.7, 590.0}, {39.3, 54.0}}, label: 'q'
+                  Key, 0x107bf92c0, {{44.0, 590.0}, {39.7, 54.0}}, label: 'w'
+                  Key, 0x107bf9400, {{83.7, 590.0}, {39.3, 54.0}}, label: 'e'
+                  Key, 0x107bf9540, {{123.0, 590.0}, {39.7, 54.0}}, label: 'r'
+                  Key, 0x107bf9cc0, {{162.7, 590.0}, {39.3, 54.0}}, label: 't'
+                  Key, 0x116590000, {{202.0, 590.0}, {39.7, 54.0}}, label: 'y'
+                  Key, 0x116590140, {{241.7, 590.0}, {39.3, 54.0}}, label: 'u'
+                  Key, 0x116590280, {{281.0, 590.0}, {39.7, 54.0}}, label: 'i'
+                  Key, 0x1165903c0, {{320.7, 590.0}, {39.3, 54.0}}, label: 'o'
+                  Key, 0x116590500, {{360.0, 590.0}, {39.7, 54.0}}, label: 'p'
+                  Key, 0x116590640, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x116590780, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x1165908c0, {{24.3, 644.0}, {39.3, 54.0}}, label: 'a'
+                  Key, 0x116590a00, {{63.7, 644.0}, {39.7, 54.0}}, label: 's'
+                  Key, 0x116590b40, {{103.3, 644.0}, {39.3, 54.0}}, label: 'd'
+                  Key, 0x116590c80, {{142.7, 644.0}, {39.7, 54.0}}, label: 'f'
+                  Key, 0x116590dc0, {{182.3, 644.0}, {39.3, 54.0}}, label: 'g'
+                  Key, 0x116590f00, {{221.7, 644.0}, {39.7, 54.0}}, label: 'h'
+                  Key, 0x116591040, {{261.3, 644.0}, {39.3, 54.0}}, label: 'j'
+                  Key, 0x116591180, {{300.7, 644.0}, {39.7, 54.0}}, label: 'k'
+                  Key, 0x1165912c0, {{340.3, 644.0}, {39.3, 54.0}}, label: 'l'
+                  Key, 0x116591400, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Button, 0x116591540, {{4.7, 698.0}, {51.3, 54.0}}, identifier: 'shift', label: 'shift'
+                  Key, 0x116591680, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x1165917c0, {{63.7, 698.0}, {39.7, 54.0}}, label: 'z'
+                  Key, 0x116591900, {{103.3, 698.0}, {39.3, 54.0}}, label: 'x'
+                  Key, 0x116591a40, {{142.7, 698.0}, {39.7, 54.0}}, label: 'c'
+                  Key, 0x116591b80, {{182.3, 698.0}, {39.3, 54.0}}, label: 'v'
+                  Key, 0x116591cc0, {{221.7, 698.0}, {39.7, 54.0}}, label: 'b'
+                  Key, 0x116591e00, {{261.3, 698.0}, {39.3, 54.0}}, label: 'n'
+                  Key, 0x116591f40, {{300.7, 698.0}, {39.7, 54.0}}, label: 'm'
+                  Key, 0x116592080, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x1165921c0, {{348.0, 698.0}, {51.7, 54.0}}, identifier: 'delete', label: 'delete'
+                  Key, 0x116592300, {{4.7, 752.0}, {98.7, 54.0}}, identifier: 'more', label: 'numbers'
+                  Key, 0x116592440, {{103.3, 752.0}, {197.3, 54.0}}, identifier: 'space', label: ' '
+                  Button, 0x116592580, {{300.7, 752.0}, {99.0, 54.0}}, identifier: 'Done', label: 'done'
+          Other, 0x1165926c0, {{0.0, 583.0}, {402.0, 291.0}}
+            Button, 0x116592800, {{8.5, 805.7}, {68.1, 68.7}}, label: 'Emoji'
+              StaticText, 0x116592940, {{8.5, 805.7}, {0.0, 0.0}}
+            Button, 0x116592a80, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x116592bc0, {{325.4, 805.4}, {0.0, 0.0}}
+            Button, 0x116592d00, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x116592e40, {{325.4, 805.4}, {0.0, 0.0}}
+Path to element:
+ →Application, 0x11549b340, pid: 51161, label: 'Louisiana Languages'
+Query chain:
+ →Find: Application 'com.westleysturhan.louisianafrench'
+  Output: {
+    Application, 0x116592f80, pid: 51161, label: 'Louisiana Languages'
+  }

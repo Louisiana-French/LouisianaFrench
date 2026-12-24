@@ -1,0 +1,4 @@
+Daily Review: the 17th right answer in a row moved on
+Lesson: 15 of 15 with every card at its 21st right answer
+app opened after a restart
+exit 0
