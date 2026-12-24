@@ -34,7 +34,10 @@ final class Walk: XCTestCase {
   func tap(_ q: XCUIElementQuery, _ what: String, pick: (([XCUIElement]) -> XCUIElement)? = nil) {
     need(q.firstMatch, what)
     for i in 0..<10 {
-      let hits = q.allElementsBoundByIndex.filter { $0.exists && $0.isHittable && $0.frame.midY < app.frame.maxY - 30 }
+      // With the keyboard open a question shows only down to its own scroll area's edge.
+      let area = id("activity-scroll")
+      let floor = app.keyboards.firstMatch.exists && area.exists ? area.frame.maxY - 8 : app.frame.maxY - 30
+      let hits = q.allElementsBoundByIndex.filter { $0.exists && $0.isHittable && $0.frame.midY < floor }
       if !hits.isEmpty { (pick?(hits) ?? hits.last!).tap(); return }
       let done = app.keyboards.buttons["Done"].firstMatch
       if i == 3 && done.exists { note("swiping did not bring up \(what), using the keyboard's Done key"); done.tap(); sleep(1); continue }
@@ -185,6 +188,33 @@ final class Walk: XCTestCase {
     }])
     shot("4-lesson-complete"); note("lesson finished: 15 of 15")
     restart(); shot("5-home-after-restart"); note("app opened after a restart")
+  }
+
+  // What the iPhone's own autocorrect does to right answers when the keyboard closes.
+  func testAutocorrect() {
+    open(fresh: true)
+    let l = lesson("kreole_u10_l04")
+    openLesson(l)
+    play(l, upTo: 5)
+    need(labelled("6 / 15").firstMatch, "question 6")
+    var changed = 0
+    let words = ["maer", "mar", "maer", "soer", "garson", "sha", "twa", "vayan", "kapab", "konne", "gran", "fenm", "lir", "kouri", "maer"]
+    for (n, w) in words.enumerated() {
+      focus(); clear()
+      for c in w { let k = app.keys[String(c)]; need(k, "key \(c)", 10); k.tap(); usleep(150_000) }
+      sleep(1)
+      let typed = value()
+      let bar = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Typing Predictions'")).firstMatch
+      let about = bar.exists ? (bar.descendants(matching: .any).allElementsBoundByIndex.first { $0.isSelected && !$0.label.isEmpty }?.label ?? "nothing") : "no bar"
+      shot(String(format: "%02d-%@-a-typed", n + 1, w))
+      app.keyboards.buttons["Done"].firstMatch.tap(); sleep(1)
+      let left = value()
+      note("typed \(w): field \"\(typed)\", keyboard wants \(about), after closing it \"\(left)\"")
+      if left != w { changed += 1; shot(String(format: "%02d-%@-b-changed", n + 1, w)) }
+    }
+    note("changed \(changed) of \(words.count)")
+    check()
+    let v = verdict(); shot("last-verdict"); note("the last one, field \"\(value())\": \(v)")
   }
 
   // The other way to finish typing: the keyboard's Done key first, then Check.
