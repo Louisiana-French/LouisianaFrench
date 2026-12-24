@@ -1,0 +1,19 @@
+{
+  "scenario": "unreadable",
+  "control": true,
+  "ok": true,
+  "error": null,
+  "seconds": 226,
+  "results": [
+    {
+      "name": "control: the old build stays on the loading screen",
+      "pass": true,
+      "detail": "Learn | Louisiana Languages"
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
