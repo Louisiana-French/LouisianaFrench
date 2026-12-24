@@ -1733,6 +1733,7 @@ function Typing({
         onChangeText={setValue}
         style={styles.input}
         autoCapitalize="none"
+        autoCorrect={false}
         returnKeyType="done"
         onSubmitEditing={Keyboard.dismiss}
         editable={!isLocked(state)}

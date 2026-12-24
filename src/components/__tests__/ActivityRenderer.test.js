@@ -126,6 +126,14 @@ describe('ActivityRenderer submission', () => {
   });
 });
 
+describe('ActivityRenderer typing field', () => {
+  it("keeps the phone's autocorrect away from a typed answer", () => {
+    renderActivity(fixtureActivities.typing);
+
+    expect(screen.getByPlaceholderText('Type your answer').props.autoCorrect).toBe(false);
+  });
+});
+
 describe('ActivityRenderer typed æ (#547)', () => {
   const PLACEHOLDER = 'Type your answer';
   const mom = {
