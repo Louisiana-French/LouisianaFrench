@@ -1,0 +1,6 @@
+12-24 17:51:05.767  2704  2832 I ReactNativeJS: Running "main"
+12-24 17:51:22.799  3493  3516 I ReactNativeJS: Running "main"
+12-24 17:51:26.279  3493  3516 W ReactNativeJS: 'Card id pass could not be noted', { [Error: database or disk is full (code 1811 SQLITE_CONSTRAINT_TRIGGER)] key: undefined }
+12-24 17:51:33.839  3493  3516 W ReactNativeJS: 'Last Unit could not be saved', { [Error: database or disk is full (code 1811 SQLITE_CONSTRAINT_TRIGGER)] key: undefined }
+12-24 17:51:44.099  4147  4172 I ReactNativeJS: Running "main"
+--- crashes ---

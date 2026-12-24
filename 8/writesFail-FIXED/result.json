@@ -1,0 +1,29 @@
+{
+  "scenario": "writesFail",
+  "control": false,
+  "ok": true,
+  "error": null,
+  "seconds": 77,
+  "results": [
+    {
+      "name": "the app opens when nothing can be saved",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "the Lesson opens when nothing can be saved",
+      "pass": true,
+      "detail": "Greetings & Check-ins | Part 1 — Hello, How is it going?, How goes it? | ⚡ 0 | 1 / 15 | NEW WORD | Listen and learn | Translation alternative | Translation alternative | Play audio: Bonjou | Bonjou | Hello | Tap the word to hear it again | Continue | Continue"
+    },
+    {
+      "name": "the Lesson goes on once saving works again",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
