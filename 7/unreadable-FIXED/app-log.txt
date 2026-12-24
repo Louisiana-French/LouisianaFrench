@@ -1,0 +1,8 @@
+12-24 17:47:09.284  3018  3055 I ReactNativeJS: Running "main"
+12-24 17:50:12.808  6022  6043 I ReactNativeJS: Running "main"
+12-24 17:50:15.465  6022  6043 W ReactNativeJS: 'Saved Language could not load', { [Error: Row too big to fit into CursorWindow requiredPos=0, totalRows=1] key: undefined }
+12-24 17:50:31.071  6318  6338 I ReactNativeJS: Running "main"
+12-24 17:50:33.683  6318  6338 W ReactNativeJS: 'Card ids could not be moved yet', { [Error: Row too big to fit into CursorWindow requiredPos=0, totalRows=1] key: undefined }
+12-24 17:50:34.606  6318  6338 W ReactNativeJS: 'Home could not load', { [Error: Row too big to fit into CursorWindow requiredPos=0, totalRows=1] key: undefined }
+12-24 17:50:44.518  6447  6466 I ReactNativeJS: Running "main"
+--- crashes ---

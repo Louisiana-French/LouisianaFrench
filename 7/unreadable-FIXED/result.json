@@ -1,0 +1,34 @@
+{
+  "scenario": "unreadable",
+  "control": false,
+  "ok": true,
+  "error": null,
+  "seconds": 241,
+  "results": [
+    {
+      "name": "the app opens and asks for the Language",
+      "pass": true,
+      "detail": "Choose your language | Pick the language you want to begin with. | French, Louisiana French | French | Louisiana French | Kouri-Vini, Louisiana Creole | Kouri-Vini | Louisiana Creole | Report a bug | "
+    },
+    {
+      "name": "picking a Language opens Home with the saved progress",
+      "pass": true,
+      "detail": "About menu | Kouri-Vini | Welcome! Let's learn new words. | Kouri-Vini flag | Review |  | Review | Dictionary |  | Dictionary | Hub |  | Hub | Mistakes, none pending |  | Mistakes | Today's plan | Day 1 | Day 1 | ✓ | Lesson | 2 | – | Lesson | No review | Reviews unlock once you've learned new words. | Continue to lesson | Continue to lesson |  | START HERE | Unit 1 | Greetings & Check-ins | 1 / 12 words · 1 / 3 lessons | Part 2 — How are you?, Good night (not commonly used), Good evening | Next up · 5 words · Core lesson | Continue Part 2 — How are you?, Good night (not commonly used), Good evening | Continue | T-Boy | Toggle Greetings & Check-ins | Unit 1"
+    },
+    {
+      "name": "the app still opens when the review dates cannot be read",
+      "pass": true,
+      "detail": "About menu | Kouri-Vini | Kouri-Vini flag | Review |  | Review | Dictionary |  | Dictionary | Hub |  | Hub | Mistakes, none pending |  | Mistakes | T-Boy | Report a bug | Report a bug"
+    },
+    {
+      "name": "the saved progress is all there afterwards",
+      "pass": true,
+      "detail": "unchanged: lf_lesson_progress, lf_word_progress, lf_review_state, lf_profile_kreole"
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
