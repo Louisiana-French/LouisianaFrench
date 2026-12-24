@@ -1,0 +1,18 @@
+typed maer: field "maer", keyboard wants mart, after closing it "mart"
+typed mar: field "mar", keyboard wants nothing, after closing it "mar"
+typed maer: field "maer", keyboard wants nothing, after closing it "maer"
+typed soer: field "soer", keyboard wants sorry, after closing it "sorry"
+typed garson: field "garson", keyboard wants Garson, after closing it "Garson"
+typed sha: field "sha", keyboard wants nothing, after closing it "sha"
+typed twa: field "twa", keyboard wants yea, after closing it "yea"
+typed vayan: field "vayan", keyboard wants nothing, after closing it "vayan"
+typed kapab: field "kapab", keyboard wants Japan, after closing it "Japan"
+typed konne: field "konne", keyboard wants Konner, after closing it "Konner"
+typed gran: field "gran", keyboard wants nothing, after closing it "gran"
+typed fenm: field "fenm", keyboard wants fennel, after closing it "fennel"
+typed lir: field "lir", keyboard wants lit, after closing it "lit"
+typed kouri: field "kouri", keyboard wants loutish, after closing it "loutish"
+typed maer: field "maer", keyboard wants mart, after closing it "mart"
+changed 10 of 15
+the last one, field "mart": Not quite
+exit 0
