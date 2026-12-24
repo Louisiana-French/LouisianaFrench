@@ -1,6 +1,10 @@
 import { getNow } from './clock';
 import { getReviewState, saveReviewState } from './storage';
 
+// 100 years. A long streak multiplies the interval until the date passes the last one
+// JavaScript can hold, and then saving the Card throws.
+const MAX_INTERVAL_DAYS = 36500;
+
 function defaultCardState() {
   return {
     repetitions: 0,
@@ -11,9 +15,19 @@ function defaultCardState() {
   };
 }
 
+function withUsableNumbers(saved) {
+  const defaults = defaultCardState();
+  const card = { ...defaults, ...saved };
+  const atLeast = { repetitions: 0, interval: 1, easeFactor: 1.3, lapses: 0 };
+  for (const [field, minimum] of Object.entries(atLeast)) {
+    if (!Number.isFinite(card[field]) || card[field] < minimum) card[field] = defaults[field];
+  }
+  return card;
+}
+
 export async function updateCardReview(cardId, quality) {
   const state = await getReviewState();
-  const card = state[cardId] || defaultCardState();
+  const card = withUsableNumbers(state[cardId]);
 
   if (quality < 3) {
     card.repetitions = 0;
@@ -23,7 +37,7 @@ export async function updateCardReview(cardId, quality) {
     card.repetitions += 1;
     if (card.repetitions === 1) card.interval = 1;
     else if (card.repetitions === 2) card.interval = 3;
-    else card.interval = Math.round(card.interval * card.easeFactor);
+    else card.interval = Math.min(MAX_INTERVAL_DAYS, Math.round(card.interval * card.easeFactor));
     if (quality >= 4) card.lapses = 0;
   }
 
