@@ -60,8 +60,9 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - run: npm ci
       # A step timeout fails the job. The job timeout would cancel it, which looks like a replaced run.
+      - run: npm ci
+        timeout-minutes: 10
       - name: Build the release APK
         timeout-minutes: 20
         run: node .agents/skills/verify-app/scripts/lfv.mjs build
@@ -73,6 +74,7 @@ jobs:
       # The emulator action installs these with its output sent to /dev/null; on this runner that
       # install left no emulator binary. Installing first shows any error and fails fast.
       - name: Install the emulator and system image
+        timeout-minutes: 10
         run: |
           sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$sdkmanager" --licenses > /dev/null
@@ -125,8 +127,9 @@ jobs:
 
           If the app got as far as starting, its screenshots and device log are under Artifacts on that page."
           # Not `gh issue list --app`: that asks the search index, which misses an issue opened minutes ago.
+          # If the lookup fails, open a second issue rather than stay silent.
           open=$(gh api --method GET "repos/$GH_REPO/issues" -f state=open -f 'creator=github-actions[bot]' \
-            -F per_page=100 --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')
+            -F per_page=100 --jq 'map(select(.title == env.TITLE)) | .[0].number // empty') || open=
           if [ -n "$open" ]; then
             gh issue comment "$open" --body "$body"
           else
