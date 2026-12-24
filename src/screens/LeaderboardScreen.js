@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import SafeScreenView from '../components/SafeScreenView';
 import { getLeaderboard } from '../utils/storage';
+import { warn } from '../utils/warn';
 
 export default function LeaderboardScreen() {
   const [rows, setRows] = useState([]);
 
   useEffect(() => {
-    load();
+    load().catch(warn('Leaderboard could not load'));
   }, []);
 
   async function load() {

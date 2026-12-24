@@ -36,7 +36,7 @@ export default function App() {
       }
     }
 
-    configureAudio();
+    void configureAudio();
     // California AB 1043 asks for the store's age signal on every launch. The app applies
     // no age rule and keeps nothing, so the answer is dropped.
     void requestAgeGroup();

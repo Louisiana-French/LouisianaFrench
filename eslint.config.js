@@ -1,7 +1,11 @@
 // https://docs.expo.dev/guides/using-eslint/
+/* global __dirname */
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
 const globals = require('globals');
+
+// Expo's config brings the TypeScript parser and rules, but turns them on for .ts files only.
+const typescript = expoConfig.flat().find(({ plugins }) => plugins?.['@typescript-eslint']);
 
 const TESTS = ['jest.setup.js', '**/__tests__/**/*.{js,jsx,ts,tsx}', 'src/test/**/*.{js,jsx,ts,tsx}'];
 
@@ -27,6 +31,23 @@ module.exports = defineConfig([
     ignores: TESTS,
     rules: {
       'no-restricted-syntax': ['error', ...detachedMethod]
+    }
+  },
+  {
+    // A promise nobody awaits must end in .catch(...), or in `void` when it handles its own errors.
+    files: ['App.js', 'src/**/*.{js,jsx,ts,tsx}'],
+    ignores: TESTS,
+    languageOptions: {
+      parser: typescript.languageOptions.parser,
+      parserOptions: { projectService: true, tsconfigRootDir: __dirname }
+    },
+    plugins: typescript.plugins,
+    rules: {
+      '@typescript-eslint/no-floating-promises': [
+        'error',
+        { allowForKnownSafeCalls: [{ from: 'file', name: ['playAudioKey', 'playFeedback'] }] }
+      ],
+      '@typescript-eslint/no-misused-promises': 'error'
     }
   },
   {

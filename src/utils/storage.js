@@ -3,6 +3,7 @@ import legacyCardIds from '../data/legacyCardIds.json';
 import { getLessonsByLanguage } from '../data/lessonLoader';
 import { getNow } from './clock';
 import { streakAfterStudy } from './streak';
+import { warn } from './warn';
 
 const KEYS = {
   PROFILE: 'lf_profile',
@@ -280,9 +281,29 @@ function chooseLegacyLesson(language, copies, pending, progress, order) {
   return lessonIds.slice().sort((left, right) => rank(left) - rank(right))[0];
 }
 
-// One startup pass. Read paths stay clear of this so a review write cannot race it.
-// A record already stored under the new id wins. A null record is left in place.
+// One startup pass, before any screen reads or writes Cards.
 export async function migrateLegacyCardIds() {
+  try {
+    await moveLegacyCardIds();
+    cardIdsFailed = false;
+  } catch (error) {
+    cardIdsFailed = true;
+    throw error;
+  }
+}
+
+// After a failed startup pass, Cards may still be saved under old ids. Whatever reads them next
+// runs the pass again first, and fails with it, so no screen drops or overwrites an old record.
+let cardIdsFailed = false;
+let retry = null;
+async function retryCardIds() {
+  if (!cardIdsFailed) return;
+  retry ??= migrateLegacyCardIds().finally(() => { retry = null; });
+  await retry;
+}
+
+// A record already stored under the new id wins. A null record is left in place.
+async function moveLegacyCardIds() {
   const reviewStore = readObjectStore(await AsyncStorage.getItem(KEYS.REVIEW_STATE));
   const mistakeStore = readObjectStore(await AsyncStorage.getItem(KEYS.PENDING_MISTAKES));
   const progressStore = readObjectStore(await AsyncStorage.getItem(KEYS.LESSON_PROGRESS));
@@ -339,10 +360,11 @@ export async function migrateLegacyCardIds() {
   if (mistakesDirty) {
     await AsyncStorage.setItem(KEYS.PENDING_MISTAKES, JSON.stringify(mistakeStore.value));
   }
-  await AsyncStorage.setItem(KEYS.CARD_ID_MIGRATION, '1');
+  await AsyncStorage.setItem(KEYS.CARD_ID_MIGRATION, '1').catch(warn('Card id pass could not be noted'));
 }
 
 export async function getReviewState() {
+  await retryCardIds();
   const raw = await AsyncStorage.getItem(KEYS.REVIEW_STATE);
   return readStoredJson(raw, {});
 }
@@ -454,6 +476,7 @@ export function getTodayKey() {
 }
 
 export async function getPendingMistakes(language) {
+  await retryCardIds();
   const raw = await AsyncStorage.getItem(
     KEYS.PENDING_MISTAKES
   );
@@ -474,6 +497,7 @@ export async function upsertPendingMistake(
     sourceId
   }
 ) {
+  await retryCardIds();
   const raw = await AsyncStorage.getItem(
     KEYS.PENDING_MISTAKES
   );
@@ -500,6 +524,7 @@ export async function removePendingMistake(
   language,
   cardId
 ) {
+  await retryCardIds();
   const raw = await AsyncStorage.getItem(
     KEYS.PENDING_MISTAKES
   );
