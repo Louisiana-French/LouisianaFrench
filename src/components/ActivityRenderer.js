@@ -87,6 +87,8 @@ function normalizeText(str) {
   return String(str || '')
     .replace(/œ/g, 'oe')
     .replace(/Œ/g, 'OE')
+    .replace(/æ/g, 'ae')
+    .replace(/Æ/g, 'AE')
     .replace(/[’‘`´]/g, "'")
     .replace(/…/g, ' ')
     .normalize('NFKD')
