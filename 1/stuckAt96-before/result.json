@@ -1,0 +1,29 @@
+{
+  "scenario": "stuckAt96",
+  "control": true,
+  "ok": true,
+  "error": null,
+  "seconds": 141,
+  "results": [
+    {
+      "name": "the seeded learner starts at 96%",
+      "pass": true,
+      "detail": "⚡ 0 · 🔥 0 · 96% mastered"
+    },
+    {
+      "name": "the seed gives missed, then unmastered, then never-asked, then the rest",
+      "pass": true,
+      "detail": "I (u02_w0001:mc:step02), You (u02_w0002:listening_target:step05), He, She, it (u02_w0003:mc:step07), never (u10_w0001:listening_target:step02), Not (negative marker) (u10_w0002:mc:step04), man (u10_w0003:listening_target:step07), woman (u10_w0004:listening_target:step13), cat (u10_w0007:typing:step02), to go (u03_w0001:listening_target:step02), to speak (u03_w0002:listening_target:step04), to listen (u03_w0003:mc:step08), to know (u03_w0004:mc:step10), to eat (u03_w0005:listening_target:step14), to like, to love (u03_w0007:mc:step02), to play (u03_w0008:mc:step05)"
+    },
+    {
+      "name": "control: the old build shows no unfinished word after the missed ones",
+      "pass": true,
+      "detail": "I (u02_w0001:mc:step02), You (u02_w0002:listening_target:step05), He, She, it (u02_w0003:mc:step07), to go (u03_w0001:listening_target:step02), to speak (u03_w0002:listening_target:step04), to listen (u03_w0003:mc:step08)"
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
