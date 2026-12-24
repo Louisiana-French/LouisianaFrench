@@ -8,7 +8,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const OWNER_REPO = 'themeganerddddddd/LouisianaFrench';
+// A test compares this with the repository CI runs in, so a move fails there first.
+export const OWNER_REPO = 'Louisiana-French/LouisianaFrench';
 export const EVIDENCE_ROOT = 'docs/evidence';
 export const FORBIDDEN_EVIDENCE = 'docs/pr-evidence';
 

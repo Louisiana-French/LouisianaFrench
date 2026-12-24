@@ -11,6 +11,7 @@
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { brokenEvidenceLinks } from './lib/evidence-links.mjs';
 import { exists, readText, repoRoot, run } from './lib/repo.mjs';
 
 const MEDIA_RE = /\.(png|jpe?g|webp|gif|mp4|webm|mov)$/i;
@@ -249,6 +250,10 @@ function main() {
     }
   }
 
+  // A link to no file passed the gate on PR #540: its address still said COMMIT.
+  const brokenLinks = brokenEvidenceLinks(root, body);
+  if (brokenLinks.length > 0) missing.push('working-evidence-links');
+
   if (missing.length > 0) {
     fail({
       reason: 'ui-evidence-incomplete',
@@ -261,6 +266,7 @@ function main() {
       hasRawGithubLink: hasLink,
       hasNonUiAttestation: hasAttest,
       allowNonUi: args.allowNonUi,
+      brokenLinks,
       missing
     });
   }

@@ -4,7 +4,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const SCRIPT = path.resolve(process.cwd(), '.agents/scripts/check-pr-ui-evidence.mjs');
-const LINK = 'https://raw.githubusercontent.com/themeganerddddddd/LouisianaFrench/abc/shot.png';
+const LINK = 'https://raw.githubusercontent.com/Louisiana-French/LouisianaFrench/abc/shot.png';
 
 function git(cwd, args) {
   const result = spawnSync('git', args, { cwd, encoding: 'utf8' });
@@ -117,5 +117,47 @@ describe('UI evidence issue key', () => {
     expect(payload.ok).toBe(false);
     expect(payload.issue).toBe('BIO-7');
     expect(payload.missing).toContain('evidence-media');
+  });
+});
+
+describe('UI evidence links', () => {
+  let cwd;
+  let commit;
+
+  beforeEach(() => {
+    cwd = initRepo();
+    writeEvidence(cwd, 'BIO-50');
+    git(cwd, ['add', '.']);
+    git(cwd, ['commit', '-m', 'evidence']);
+    commit = spawnSync('git', ['rev-parse', 'HEAD'], { cwd, encoding: 'utf8' }).stdout.trim();
+  });
+
+  afterEach(() => {
+    fs.rmSync(cwd, { recursive: true, force: true });
+  });
+
+  const check = (ref, file = 'docs/evidence/BIO-50/shot.png') => runCheck(cwd, {
+    body: `Refs BIO-50\n![shot](https://raw.githubusercontent.com/Louisiana-French/LouisianaFrench/${ref}/${file})\n`,
+    branch: 'claude/bio-50'
+  });
+
+  it('accepts a link to a file in the commit', () => {
+    expect(check(commit).status).toBe(0);
+  });
+
+  it('refuses a placeholder left where the commit goes', () => {
+    const result = check('COMMIT');
+    expect(result.status).toBe(2);
+    expect(result.stderr + result.stdout).toContain('working-evidence-links');
+  });
+
+  it('refuses a link to a file the commit does not have', () => {
+    const result = check(commit, 'docs/evidence/BIO-50/missing.png');
+    expect(result.status).toBe(2);
+    expect(result.stderr + result.stdout).toContain('has no docs/evidence/BIO-50/missing.png');
+  });
+
+  it('leaves a commit this clone does not have alone', () => {
+    expect(check('0123456789abcdef0123456789abcdef01234567').status).toBe(0);
   });
 });

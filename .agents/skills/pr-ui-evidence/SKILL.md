@@ -16,7 +16,7 @@ Follow the personal `pr-ui-evidence` skill. Repo specifics:
 - AGENTS.md requires this for UI pull requests
 - Before commit: resize grabs and videos to **50%** on each side (same aspect ratio). Emulator full-res is too large for the PR.
 
-Owner/repo for raw links: `themeganerddddddd/LouisianaFrench`.
+Owner/repo for raw links: `Louisiana-French/LouisianaFrench`.
 
 ## Required agent flow before `gh pr create`
 
