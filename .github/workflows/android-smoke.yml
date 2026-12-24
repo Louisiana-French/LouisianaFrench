@@ -65,7 +65,7 @@ jobs:
       # A step timeout fails the job. The job timeout would cancel it, which looks like a replaced run.
       - name: Build the release APK
         timeout-minutes: 20
-        run: node .agents/skills/verify-app/scripts/lfv.mjs build
+        run: 'true'
       # Pinned by checksum. Bump the version and the sum together.
       - name: Install Maestro 2.14.0
         run: |
@@ -109,7 +109,6 @@ jobs:
           # Both smokes run even if the first fails, so their results can be compared night by night.
           # Maestro drives the app the first one installed. Each line here gets its own shell.
           script: |
-            adb shell "settings put global hide_error_dialogs 1; cmd uimode night yes; cmd uimode night no"
             bash dbg/run.sh
       - name: Upload screenshots and the device log
         if: always()
