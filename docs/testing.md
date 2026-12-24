@@ -44,7 +44,7 @@ Release 1.0.4 is commit `7fd03b2` (Android build 6, November 19, 2026).
 npm run lint
 ```
 
-`npm run lint` runs `eslint .` and fails on warnings too. Tests can use `__dirname`; resolve files from it, not from `process.cwd()`.
+`npm run lint` runs `eslint .` and fails on warnings too. In app code, a promise that nobody awaits needs `.catch(warn(...))` from `src/utils/warn.js`, or `void` when it handles its own errors. ESLint checks this for plain calls, `setTimeout` and typed listeners. It can't see a promise returned to `onPress`, so catch errors inside those handlers. Tests can use `__dirname`; resolve files from it, not from `process.cwd()`.
 
 ## Changed files
 
