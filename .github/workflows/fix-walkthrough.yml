@@ -1,0 +1,137 @@
+name: Fix walkthrough (1.0.5)
+
+# One-off: drives the three 1.0.5 fixes on an emulator. Runs only on this branch; not for main.
+# The control jobs run the same steps on 7112dd3, the commit before the fixes.
+on:
+  push:
+    branches: [claude/smoke-1.0.5-fixes]
+
+permissions:
+  contents: read
+
+env:
+  FIXED: 5785752290bcd4a58fc2e412b1892a827928a4ae
+  BEFORE: 7112dd3
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      matrix:
+        build: [fixed, before]
+    steps:
+      - name: Full commit id
+        id: ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/${{ matrix.build == 'fixed' && env.FIXED || env.BEFORE }}" -q .sha)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.ref.outputs.sha }}
+      - id: apk
+        uses: actions/cache@v4
+        with:
+          path: android/app/build/outputs/apk/release/app-release.apk
+          key: walk-apk-${{ steps.ref.outputs.sha }}
+      - if: steps.apk.outputs.cache-hit != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.apk.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - if: steps.apk.outputs.cache-hit != 'true'
+        uses: gradle/actions/setup-gradle@v4
+      - if: steps.apk.outputs.cache-hit != 'true'
+        run: npm ci && node .agents/skills/verify-app/scripts/lfv.mjs build
+
+  walk:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        build: [fixed]
+        scenario: [maer, review10, otherReviews, stuckAt96, streakTapped, streakSaved]
+        include:
+          - { build: before, scenario: maer }
+          - { build: before, scenario: stuckAt96 }
+          - { build: before, scenario: streakTapped }
+          - { build: before, scenario: streakSaved }
+    env:
+      NAME: ${{ matrix.scenario }}-${{ matrix.build }}
+      LFV_APK: ${{ github.workspace }}/app/android/app/build/outputs/apk/release/app-release.apk
+      LFV_EVIDENCE: ${{ github.workspace }}/evidence
+      WALK_SRC: ${{ github.workspace }}/app
+      WALK_CONTROL: ${{ matrix.build == 'before' && '1' || '0' }}
+    steps:
+      - name: Full commit id
+        id: ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/${{ matrix.build == 'fixed' && env.FIXED || env.BEFORE }}" -q .sha)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.ref.outputs.sha }}
+          path: app
+      - uses: actions/checkout@v4
+        with:
+          path: walker
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The cache stores the path it was saved with, so restore at the root and move it.
+      - uses: actions/cache/restore@v4
+        with:
+          path: android/app/build/outputs/apk/release/app-release.apk
+          key: walk-apk-${{ steps.ref.outputs.sha }}
+          fail-on-cache-miss: true
+      - run: mkdir -p "$(dirname "$LFV_APK")" && mv android/app/build/outputs/apk/release/app-release.apk "$LFV_APK"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install the emulator and system image
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null
+          "$sdkmanager" --install emulator 'system-images;android-35;google_apis;x86_64'
+      - name: Walk through the fix
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        env:
+          LFV_ATTACH: '1'
+          LFV_EMU_PORT: '5554'
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          script: node walker/.agents/skills/verify-app/walkthrough/walk.mjs ${{ matrix.scenario }}
+      # The evidence branch is how the agent session reads the pictures. It is never merged.
+      - name: Save the pictures on the evidence branch
+        if: always()
+        working-directory: walker
+        run: |
+          [ -d "$LFV_EVIDENCE" ] || exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for try in 1 2 3 4 5 6 7 8; do
+            if git fetch -q --depth 1 origin claude/smoke-1.0.5-evidence; then git checkout -qf -B evidence FETCH_HEAD; else git checkout -qf --orphan evidence && git rm -rfq .; fi
+            mkdir -p "$GITHUB_RUN_NUMBER"
+            rm -rf "$GITHUB_RUN_NUMBER/$NAME"
+            cp -r "$LFV_EVIDENCE" "$GITHUB_RUN_NUMBER/$NAME"
+            git add "$GITHUB_RUN_NUMBER"
+            git commit -qm "Evidence: run $GITHUB_RUN_NUMBER, $NAME"
+            git push -q origin evidence:claude/smoke-1.0.5-evidence && exit 0
+            sleep $((RANDOM % 10 + 2))
+          done
+          exit 1
