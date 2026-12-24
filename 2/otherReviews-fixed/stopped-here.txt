@@ -1,0 +1,39 @@
+{"id":"","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.widget.LinearLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"com.louisianalanguages.app:id/action_bar_root","text":"","desc":"","cls":"android.widget.LinearLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"android:id/content","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"Family & Where You’re From","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":47,"y1":183,"x2":950,"y2":254}
+{"id":"","text":"Review","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":47,"y1":264,"x2":950,"y2":315}
+{"id":"","text":"⚡ 0","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":949,"y1":222,"x2":1032,"y2":276}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":47,"y1":342,"x2":1033,"y2":374}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":47,"y1":342,"x2":106,"y2":374}
+{"id":"","text":"1 / 16","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":47,"y1":394,"x2":1033,"y2":445}
+{"id":"lesson-activity-shell","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":47,"y1":472,"x2":1033,"y2":2290}
+{"id":"activity-scroll","text":"","desc":"","cls":"android.widget.ScrollView","clickable":false,"enabled":true,"x1":47,"y1":472,"x2":1033,"y2":2290}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":47,"y1":472,"x2":1033,"y2":1707}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":89,"y1":514,"x2":991,"y2":1665}
+{"id":"","text":"TYPING","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":144,"y1":569,"x2":936,"y2":616}
+{"id":"","text":"Type: 'His name is Louis.'","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":144,"y1":637,"x2":936,"y2":716}
+{"id":"","text":"","desc":"Play the word","cls":"android.widget.Button","clickable":true,"enabled":true,"x1":144,"y1":769,"x2":936,"y2":972}
+{"id":"","text":"Tap to hear the word","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":345,"y1":811,"x2":733,"y2":868}
+{"id":"","text":"His name is Louis.","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":387,"y1":878,"x2":692,"y2":929}
+{"id":"","text":"Type your answer","desc":"","cls":"android.widget.EditText","clickable":true,"enabled":true,"x1":144,"y1":1007,"x2":936,"y2":1156}
+{"id":"","text":"","desc":"Hints","cls":"android.view.ViewGroup","clickable":true,"enabled":true,"x1":453,"y1":1178,"x2":626,"y2":1276}
+{"id":"","text":"Hints","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":495,"y1":1201,"x2":584,"y2":1252}
+{"id":"","text":"","desc":"Check answer","cls":"android.widget.Button","clickable":true,"enabled":false,"x1":144,"y1":1329,"x2":936,"y2":1470}
+{"id":"","text":"Check","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":480,"y1":1371,"x2":599,"y2":1428}
+{"id":"","text":"","desc":"Skip","cls":"android.view.ViewGroup","clickable":true,"enabled":true,"x1":452,"y1":1506,"x2":626,"y2":1610}
+{"id":"","text":"Skip","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":501,"y1":1532,"x2":576,"y2":1583}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":304}
