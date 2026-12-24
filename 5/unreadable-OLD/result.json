@@ -1,0 +1,19 @@
+{
+  "scenario": "unreadable",
+  "control": true,
+  "ok": false,
+  "error": null,
+  "seconds": 231,
+  "results": [
+    {
+      "name": "control: the old build stays on the loading screen",
+      "pass": true,
+      "detail": "At a glance | Thu, Dec 24 | Gmail | Photos | YouTube | Home | Phone | Messages | Chrome | Louisiana Languages | Google search | Google app | Voice search | Google Lens"
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": false,
+      "detail": "12-24 17:35:41.387  5947  6027 E AndroidRuntime: Process: com.louisianalanguages.app, PID: 5947"
+    }
+  ]
+}
