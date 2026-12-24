@@ -1,0 +1,19 @@
+{
+  "scenario": "fullStorage",
+  "control": true,
+  "ok": false,
+  "error": "Command failed: adb -s emulator-5554 shell input swipe 1040 1100 1040 1700 350",
+  "seconds": 101,
+  "results": [
+    {
+      "name": "the app opens with full storage",
+      "pass": false,
+      "detail": "16352 KB free"
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": "12-24 17:43:11.227  1572  1572 E AndroidRuntime: FATAL EXCEPTION: main 12-24 17:43:11.227  1572  1572 E AndroidRuntime: Process: com.google.android.googlequicksearchbox:search, PID: 1572 12-24 17:43:11.227  1572  1572 E AndroidRuntime: java.lang.RuntimeException: Failed to create lock file /data/use"
+    }
+  ]
+}
