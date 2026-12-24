@@ -41,7 +41,11 @@ final class Walk: XCTestCase {
     XCTFail("could not tap \(what)")
   }
   func scroll(_ dy: CGFloat) {
-    let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: dy < 0 ? 0.75 : 0.35))
+    // With the keyboard open the page ends above it, so a swipe has to start there.
+    let keyboard = app.keyboards.firstMatch
+    let bottom = keyboard.exists ? keyboard.frame.minY - 80 : app.frame.height * 0.75
+    let y = dy < 0 ? bottom : app.frame.height * 0.35
+    let from = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: app.frame.width * 0.96, dy: y))
     from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: dy)), withVelocity: .default, thenHoldForDuration: 0.1)
   }
 
