@@ -154,7 +154,15 @@ npm run build
 npm run smoke:android
 ```
 
-`.github/workflows/android-smoke.yml` takes about 12 minutes, so it does not run on every pull request. It runs nightly on `main`, on each push to `main` that changes more than docs, on demand (Run workflow in GitHub Actions), and on a pull request to `main` that changes native configuration Jest can't check: `app.json`, `eas.json`, the package files, the Babel and Metro config, the `verify-app` scripts, or the workflow itself. It builds a release APK for x86_64 on the fake account client, checks that the APK's bundle holds the fake and no `supabase.co` host, boots an API 35 emulator with `reactivecircus/android-emulator-runner`, and runs `npm run smoke:android`. The flow is a fresh install: pick Louisiana French, answer two Activities, reopen the app, open Review, and find the Word as `Strong` in the Dictionary. The job uploads the screenshots and the device log as the `android-smoke-evidence` artifact. When a run on `main` fails, the workflow opens a GitHub issue assigned to `logandelafosse`, or comments on the one already open. After each green run on `main` it calls the healthchecks.io address in the `HEALTHCHECKS_SMOKE_URL` secret, which should be set to email when no green run has arrived for 48 hours; without the secret that step only warns. To check the alert, run the workflow by hand with `rehearse_failure` ticked. It calls no Supabase or Google service. Read `.agents/skills/verify-app/SKILL.md` to run it locally.
+`.github/workflows/android-smoke.yml` takes about 20 minutes, so it does not run on every pull request. It runs nightly on `main`, on each push to `main` that changes more than docs, on demand (Run workflow in GitHub Actions), and on a pull request to `main` that changes native configuration Jest can't check: `app.json`, `eas.json`, the package files, the Babel and Metro config, the Maestro flows, the `verify-app` scripts, or the workflow itself. It builds a release APK for x86_64 on the fake account client, checks that the APK's bundle holds the fake and no `supabase.co` host, boots an API 35 emulator with `reactivecircus/android-emulator-runner`, and runs `npm run smoke:android`. The flow is a fresh install: pick Louisiana French, answer two Activities, reopen the app, open Review, and find the Word as `Strong` in the Dictionary. The job uploads the screenshots and the device log as the `android-smoke-evidence` artifact. When a run on `main` fails, the workflow opens a GitHub issue assigned to `logandelafosse`, or comments on the one already open. After each green run on `main` it calls the healthchecks.io address in the `HEALTHCHECKS_SMOKE_URL` secret, which should be set to email when no green run has arrived for 48 hours; without the secret that step only warns. To check the alert, run the workflow by hand with `rehearse_failure` ticked. It calls no Supabase or Google service. Read `.agents/skills/verify-app/SKILL.md` to run it locally.
+
+The same run then plays the [Maestro](https://docs.maestro.dev) flows in `.maestro/`, even if the first smoke failed. The run is red if either fails.
+
+- `smoke.yaml`: the route of `npm run smoke:android`. It will replace that script after 7 nights of matching results.
+- `lesson-louisiana-french.yaml` and `lesson-kouri-vini.yaml`: the first Lesson in each Language, from language choice to Lesson Complete, then saved progress after a restart.
+- `mistake-review.yaml`: miss a question twice, find it in Mistake Review, fix it, and see it gone after a restart.
+
+The flows hold the shipped Words, so a change to the first Lesson of a Language needs the same change here. Maestro reads text as a regular expression: write `\?` and `\.`, or `Ça va.` also matches `Ça va?`. CI pins the Maestro version by checksum. To run them locally, install that version, put the app on an emulator with `LFV_APK=<apk> $L up` (see `SKILL.md`), and run `npm run smoke:maestro`. Each flow clears the app's data first.
 
 ## Manual checks
 
@@ -166,10 +174,10 @@ These checks sit outside `npm test` and outside the workflows.
 
 ## Not automated yet
 
-iOS device runs, iOS simulator runs, and Maestro are not automated. [ADR 0003](adr/0003-behavior-first-test-surfaces.md) says installed iOS and Android journeys will be covered with Maestro. This repository has no Maestro flow. The only device run in CI is the Android smoke above, driven by `lfv`.
+iOS device runs and iOS simulator runs are not automated. [ADR 0003](adr/0003-behavior-first-test-surfaces.md) says installed iOS and Android journeys will be covered with Maestro. The only device run in CI is the Android smoke above.
 
 ## iOS
 
 <!-- BIO-60: add the iOS section under this heading. Keep the heading. -->
 
-Placeholder for BIO-60. iOS device runs, iOS simulator runs, and Maestro are not automated yet. BIO-60 replaces this placeholder.
+Placeholder for BIO-60. iOS device runs and iOS simulator runs are not automated yet. BIO-60 replaces this placeholder.

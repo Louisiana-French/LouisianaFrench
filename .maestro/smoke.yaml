@@ -25,5 +25,7 @@ appId: com.louisianalanguages.app
 - tapOn: 'Search English, target word, or category'
 - inputText: 'Bonjour'
 - back
-- assertVisible: { id: dictionary-word-u01_w0001, containsDescendants: [{ text: 'Strong' }] }
+- assertVisible: { id: dictionary-word-u01_w0001 }
+# The first card. Android lists its texts beside the card, not inside it, so check the position.
+- assertVisible: { text: 'Strong', above: { text: 'Hello!' } }
 - takeScreenshot: smoke-dictionary

@@ -1,8 +1,9 @@
 name: Android smoke
 
 # Builds a release APK on the fake account client and drives it on an emulator
-# with .agents/skills/verify-app/scripts/smoke.mjs. No Supabase or Google call.
-# A run takes about 12 minutes, so pull requests run it only for native changes, which Jest's
+# with .agents/skills/verify-app/scripts/smoke.mjs, then with the Maestro flows in .maestro/.
+# No Supabase or Google call.
+# A run takes about 20 minutes, so pull requests run it only for native changes, which Jest's
 # mocks can't catch. JavaScript changes are covered by Jest, then here once they reach main.
 # A red run on main opens a GitHub issue. healthchecks.io emails when no green run arrives.
 on:
