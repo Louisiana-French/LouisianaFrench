@@ -1,5 +1,5 @@
 # Finish the first Louisiana French Lesson with every answer right.
-appId: com.westleysturhan.louisianafrench
+appId: com.louisianalanguages.app
 ---
 - runFlow: { file: steps/start.yaml, env: { LANGUAGE: 'French, Louisiana French' } }
 - assertVisible: 'Louisiana French flag'

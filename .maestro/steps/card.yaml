@@ -1,5 +1,5 @@
 # Activity AT teaches WORD.
-appId: com.westleysturhan.louisianafrench
+appId: com.louisianalanguages.app
 ---
 - assertVisible: '${AT} / 15'
 - assertVisible: ${WORD}

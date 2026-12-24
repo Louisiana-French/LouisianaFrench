@@ -104,10 +104,10 @@ jobs:
           # Check answer sits below the fold and the smoke can't find it.
           profile: pixel_7
           disable-animations: true
-          # Both run even if the first fails, so their results can be compared night by night.
-          # The action runs each line in its own shell. The first smoke uninstalls the app at its end.
+          # Both run even if the first fails, so their results can be compared night by night. Maestro
+          # drives the app the first one installed.
           script: |
-            failed=0; npm run smoke:android || failed=1; adb install -r "$LFV_APK" && npm run smoke:maestro -- --test-output-dir "$LFV_EVIDENCE/maestro" || failed=1; exit $failed
+            failed=0; npm run smoke:android || failed=1; npm run smoke:maestro -- --test-output-dir "$LFV_EVIDENCE/maestro" || failed=1; exit $failed
       - name: Upload screenshots and the device log
         if: always()
         uses: actions/upload-artifact@v4

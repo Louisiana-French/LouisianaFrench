@@ -1,5 +1,5 @@
 # A fresh install: pick LANGUAGE on the first screen and land on Home.
-appId: com.westleysturhan.louisianafrench
+appId: com.louisianalanguages.app
 ---
 - launchApp: { clearState: true }
 - extendedWaitUntil: { visible: { id: language-select-scroll }, timeout: 60000 }

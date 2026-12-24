@@ -1,5 +1,5 @@
 # Activity AT asks for one of four Words, and ANSWER is right.
-appId: com.westleysturhan.louisianafrench
+appId: com.louisianalanguages.app
 ---
 - assertVisible: '${AT} / 15'
 - tapOn: ${ANSWER}

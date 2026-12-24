@@ -1,5 +1,5 @@
 # The same route as .agents/skills/verify-app/scripts/smoke.mjs, which this will replace.
-appId: com.westleysturhan.louisianafrench
+appId: com.louisianalanguages.app
 ---
 - runFlow: { file: steps/start.yaml, env: { LANGUAGE: 'French, Louisiana French' } }
 - takeScreenshot: smoke-home
