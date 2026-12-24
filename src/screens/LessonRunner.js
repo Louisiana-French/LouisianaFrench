@@ -35,6 +35,7 @@ import {
   recordStudyAndXp,
   setLastWorkedUnit
 } from '../utils/storage';
+import { warn } from '../utils/warn';
 
 export default function LessonRunner({
   route,
@@ -133,15 +134,16 @@ export default function LessonRunner({
     }
 
     async function init() {
+      // The Lesson opens even when saved progress can't be read or written.
       await setLastWorkedUnit(
         language,
         lesson.unit
-      );
+      ).catch(warn('Last Unit could not be saved'));
 
       const due =
         await getDueReviewItems(
           lesson.activities || []
-        );
+        ).catch(warn('Due Cards could not load')) ?? [];
 
       const dueIds =
         new Set(
@@ -186,7 +188,7 @@ export default function LessonRunner({
       }
     }
 
-    init();
+    void init();
   }, [
     lesson,
     language,
@@ -227,7 +229,7 @@ export default function LessonRunner({
       }
     }
 
-    checkPreface();
+    checkPreface().catch(warn('Unit preface could not load'));
   }, [
     lesson,
     unitPreface,

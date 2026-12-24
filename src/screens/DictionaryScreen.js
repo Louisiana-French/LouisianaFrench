@@ -17,6 +17,7 @@ import { getAudioSource } from '../data/audioManifest';
 import { getAllWords } from '../data/lessonLoader';
 import { releaseAudioPlayer } from '../utils/audioPlayer';
 import { getWordProgress } from '../utils/storage';
+import { warn } from '../utils/warn';
 
 function statusLabel(status) {
   if (status === 'mastered') return 'Mastered';
@@ -46,7 +47,7 @@ export default function DictionaryScreen({ route, navigation }) {
     setAllWords(getAllWords(language));
     getWordProgress().then((progress) => {
       if (!cancelled) setWordProgress(progress);
-    });
+    }).catch(warn('Word progress could not load'));
 
     return () => {
       cancelled = true;

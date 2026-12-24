@@ -44,7 +44,7 @@ Release 1.0.4 is commit `7fd03b2` (Android build 6, November 19, 2026).
 npm run lint
 ```
 
-`npm run lint` runs `eslint .` and fails on warnings too. Tests can use `__dirname`; resolve files from it, not from `process.cwd()`.
+`npm run lint` runs `eslint .` and fails on warnings too. In app code, a promise that nobody awaits needs `.catch(warn(...))` from `src/utils/warn.js`, or `void` when it handles its own errors. ESLint checks this for plain calls, `setTimeout` and typed listeners. It can't see a promise returned to `onPress`, so catch errors inside those handlers. Tests can use `__dirname`; resolve files from it, not from `process.cwd()`.
 
 ## Changed files
 
@@ -126,15 +126,15 @@ The capture script is `.agents/scripts/capture-ui-evidence.mjs` (`capture:ui-evi
 
 ## CI
 
-`.github/workflows/ci.yml` runs on a push to `main` and on a pull request to `main` (lines 3–7).
+`.github/workflows/ci.yml` runs on a push to `main` and on a pull request to `main`. In every workflow, an action is pinned to a full commit SHA and a top-level `permissions` block limits the token. A Jest test checks both.
 
-| Job | Lines | Command |
-| --- | --- | --- |
-| `lint` | 10–19 | `npm ci`, then `npm run lint` |
-| `test` | 21–30 | `npm ci`, then `npm test` |
-| `python` | 32–40 | `python -m unittest discover -s scripts -p 'test_*.py'` |
-| `build` | 42–52 | `npm ci`, then `npm run build` |
-| `typecheck` | 54–63 | `npm ci`, then `npm run typecheck` |
+| Job | Command |
+| --- | --- |
+| `lint` | `npm ci`, then `npm run lint` |
+| `test` | `npm ci`, then `npm test` |
+| `python` | `python -m unittest discover -s scripts -p 'test_*.py'` |
+| `build` | `npm ci`, then `npm run build` |
+| `typecheck` | `npm ci`, then `npm run typecheck` |
 
 The lint, test, build, and typecheck jobs use Node 22. The python job uses Python 3.12. No step sets `continue-on-error`. A non-zero Python run fails the `python` job, which fails the workflow on pull requests to `main`. A type error fails the `typecheck` job the same way.
 
