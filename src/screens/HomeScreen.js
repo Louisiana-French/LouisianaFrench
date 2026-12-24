@@ -36,6 +36,7 @@ import {
   getTodayKey,
   setDefaultLanguage
 } from '../utils/storage';
+import { warn } from '../utils/warn';
 
 // About menu uses a fade Modal. Opening the bug-report sheet in the same turn can
 // leave Android's mail app with a bare address and no subject or Device block.
@@ -356,7 +357,7 @@ export default function HomeScreen() {
     function rememberIdentity(next) {
       if (live && !recovering.current) setIdentity(next);
     }
-    connector.getIdentity().then(rememberIdentity);
+    connector.getIdentity().then(rememberIdentity).catch(warn('Identity could not load'));
     const unsubscribe = connector.subscribe(rememberIdentity);
 
     async function openRecovery(url) {
@@ -367,11 +368,10 @@ export default function HomeScreen() {
       setAccountVisible(true);
     }
 
-    Linking.getInitialURL().then((url) => {
-      if (url) openRecovery(url);
-    });
+    const linkFailed = warn('Account link could not open');
+    Linking.getInitialURL().then((url) => (url ? openRecovery(url) : null)).catch(linkFailed);
     const linking = Linking.addEventListener('url', ({ url }) => {
-      openRecovery(url);
+      openRecovery(url).catch(linkFailed);
     });
 
     return () => {
@@ -402,7 +402,7 @@ export default function HomeScreen() {
       }
     }
 
-    bootstrapLanguage();
+    bootstrapLanguage().catch(warn('Language could not load'));
   }, [route.params?.language]);
 
   useFocusEffect(useCallback(() => {
@@ -437,7 +437,7 @@ export default function HomeScreen() {
       }
     }
     function loadIfNewDay() {
-      if (getTodayKey() !== shownDay) loadHome();
+      if (getTodayKey() !== shownDay) void loadHome();
     }
     function reloadAtMidnight() {
       const now = getNow();
@@ -449,7 +449,7 @@ export default function HomeScreen() {
       }, midnight - now + 1000);
     }
 
-    loadHome();
+    void loadHome();
     reloadAtMidnight();
     // Home keeps focus while the app is in the background, and the day may change meanwhile.
     const foreground = AppState.addEventListener('change', (state) => {
@@ -464,7 +464,7 @@ export default function HomeScreen() {
 
   useEffect(() => {
     const preference = AccessibilityInfo.isReduceMotionEnabled?.();
-    preference?.then(setReduceMotion);
+    preference?.then(setReduceMotion).catch(warn('Reduce motion could not be read'));
   }, []);
   useEffect(() => {
     if (!aboutMenuVisible) return undefined;
@@ -913,7 +913,8 @@ export default function HomeScreen() {
           setAccountVisible(false);
           if (recovering.current) {
             recovering.current = false;
-            connectorRef.current.getIdentity().then(setIdentity);
+            connectorRef.current.getIdentity().then(setIdentity)
+              .catch(warn('Identity could not load'));
           }
           if (RESET_ON_CLOSE.has(accountView.kind)) dispatchAccount({ type: 'opened', identity: null });
         }}

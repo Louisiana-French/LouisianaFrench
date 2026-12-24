@@ -5,15 +5,17 @@ import {
   hasSelectedLanguage,
   migrateLegacyCardIds
 } from '../utils/storage';
+import { warn } from '../utils/warn';
 
 export default function LoadingScreen({ navigation }) {
   const opacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
-    const timer = setTimeout(async () => {
-      await migrateLegacyCardIds();
-      const selected = await hasSelectedLanguage();
-      const savedLanguage = await getDefaultLanguage();
+    // The app opens even when storage fails; it then asks for the Language again.
+    async function leave() {
+      await migrateLegacyCardIds().catch(warn('Card ids could not be migrated'));
+      const selected = await hasSelectedLanguage().catch(warn('Language choice could not load'));
+      const savedLanguage = await getDefaultLanguage().catch(warn('Language could not load'));
 
       Animated.timing(opacity, {
         toValue: 0,
@@ -28,7 +30,9 @@ export default function LoadingScreen({ navigation }) {
           });
         }
       });
-    }, 2500);
+    }
+
+    const timer = setTimeout(() => void leave(), 2500);
 
     return () => {
       clearTimeout(timer);

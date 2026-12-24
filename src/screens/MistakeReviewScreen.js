@@ -31,6 +31,7 @@ import {
   removePendingMistake,
   updateWordProgress
 } from '../utils/storage';
+import { warn } from '../utils/warn';
 
 export default function MistakeReviewScreen({
   route,
@@ -138,7 +139,7 @@ export default function MistakeReviewScreen({
           await removePendingMistake(
             language,
             record.cardId
-          );
+          ).catch(warn('Old Card could not be removed'));
         }
       }
 
@@ -168,7 +169,10 @@ export default function MistakeReviewScreen({
       }
     }
 
-    loadPendingQueue();
+    loadPendingQueue().catch((error) => {
+      warn('Mistakes could not load')(error);
+      navigation.replace('Home', { language });
+    });
   }, [
     homeMode,
     language,
