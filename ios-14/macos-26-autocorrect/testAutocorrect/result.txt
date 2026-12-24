@@ -1,0 +1,18 @@
+typed maer: field "maer", keyboard wants nothing, after closing it "maer"
+typed mar: field "mar", keyboard wants nothing, after closing it "mar"
+typed maer: field "maer", keyboard wants nothing, after closing it "maer"
+typed soer: field "soer", keyboard wants nothing, after closing it "soer"
+typed garson: field "garson", keyboard wants nothing, after closing it "garson"
+typed sha: field "sha", keyboard wants nothing, after closing it "sha"
+typed twa: field "twa", keyboard wants nothing, after closing it "twa"
+typed vayan: field "vayan", keyboard wants nothing, after closing it "vayan"
+typed kapab: field "kapab", keyboard wants nothing, after closing it "kapab"
+typed konne: field "konne", keyboard wants nothing, after closing it "konne"
+typed gran: field "gran", keyboard wants nothing, after closing it "gran"
+typed fenm: field "fenm", keyboard wants nothing, after closing it "fenm"
+typed lir: field "lir", keyboard wants nothing, after closing it "lir"
+typed kouri: field "kouri", keyboard wants nothing, after closing it "kouri"
+typed maer: field "maer", keyboard wants nothing, after closing it "maer"
+changed 0 of 15
+the last one, field "maer": Correct!
+exit 0
