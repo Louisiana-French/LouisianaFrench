@@ -1,0 +1,14 @@
+{
+  "scenario": "otherReviews3",
+  "control": false,
+  "ok": false,
+  "error": "not on screen after 30s: Home. Seen: Choose your language | Pick the language you want to begin with. | French, Louisiana French | French | Louisiana French | Kouri-Vini, Louisiana Creole | Kouri-Vini | Louisiana Creole | Report a bug | ",
+  "seconds": 59,
+  "results": [
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

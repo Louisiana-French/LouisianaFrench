@@ -1,0 +1,31 @@
+{"id":"","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.widget.LinearLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"com.louisianalanguages.app:id/action_bar_root","text":"","desc":"","cls":"android.widget.LinearLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"android:id/content","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.View","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"language-select-scroll","text":"","desc":"","cls":"android.widget.ScrollView","clickable":false,"enabled":true,"x1":63,"y1":0,"x2":1017,"y2":2243}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":63,"y1":0,"x2":1017,"y2":2243}
+{"id":"","text":"Choose your language","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":63,"y1":493,"x2":1017,"y2":599}
+{"id":"","text":"Pick the language you want to begin with.","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":63,"y1":620,"x2":1017,"y2":677}
+{"id":"","text":"","desc":"French, Louisiana French","cls":"android.view.ViewGroup","clickable":true,"enabled":true,"x1":63,"y1":756,"x2":1017,"y2":1268}
+{"id":"","text":"","desc":"","cls":"android.widget.ImageView","clickable":false,"enabled":true,"x1":343,"y1":803,"x2":737,"y2":1045}
+{"id":"","text":"French","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":450,"y1":1081,"x2":630,"y2":1159}
+{"id":"","text":"Louisiana French","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":398,"y1":1170,"x2":682,"y2":1221}
+{"id":"","text":"","desc":"Kouri-Vini, Louisiana Creole","cls":"android.view.ViewGroup","clickable":true,"enabled":true,"x1":63,"y1":1310,"x2":1017,"y2":1822}
+{"id":"","text":"","desc":"","cls":"android.widget.ImageView","clickable":false,"enabled":true,"x1":343,"y1":1357,"x2":737,"y2":1599}
+{"id":"","text":"Kouri-Vini","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":405,"y1":1635,"x2":674,"y2":1713}
+{"id":"","text":"Louisiana Creole","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":401,"y1":1724,"x2":679,"y2":1775}
+{"id":"","text":"","desc":"Report a bug","cls":"android.widget.Button","clickable":true,"enabled":true,"x1":493,"y1":2275,"x2":587,"y2":2370}
+{"id":"bug-report-icon","text":"","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":515,"y1":2296,"x2":565,"y2":2348}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":304}
