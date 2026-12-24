@@ -60,7 +60,7 @@ Credentials for test builds (Apple signing, App Store Connect API key, Google se
 1. Write "What's New", one plain text file for each language of the store pages: `release-notes/1.0.5/en-US.txt`. The command names any file that is missing. Google Play takes 500 characters, the App Store 4,000.
 2. Run `npm run release -- promote --dry-run`. It shows each store's build number, its commit and the notes, and changes nothing.
 3. Run `npm run release -- promote`, and type the version number when it asks. There is no `--yes` here.
-4. Follow both reviews with `npm run release -- status`.
+4. Follow both reviews with `npm run release -- status`. A Google Play release reaches learners only once its line says it is past Google's review.
 
 | Flag | Values | Meaning |
 |---|---|---|
@@ -72,7 +72,8 @@ Credentials for test builds (Apple signing, App Store Connect API key, Google se
 | `--ios-build`, `--android-build` | a build number | A build other than the newest one |
 
 - **It stops** when EAS doesn't list the build as a production build of that version, when the stores hold builds of different commits, when notes are missing, or when a store has something unfinished in the way.
-- **Google Play stays at 20% until you raise it.** Run it again with `--rollout 50`, then `--rollout all`. If something is wrong, halt the release in Play Console.
+- **Google Play stays at 20% until you raise it.** Run it again with `--rollout 50`, then `--rollout all`. If you have uploaded newer test builds since, name the released ones with `--ios-build` and `--android-build`.
+- **If something is wrong**, halt the release in Play Console, fix it, and promote the newer build. It replaces the halted one.
 - **If a store fails**, the output says what went out and what didn't. Run the same command again: it skips what is done. The App Store goes first, and Google Play waits until that worked.
 - **By hand:** answer a rejected version, and pause or finish Apple's 7 days, in App Store Connect. If "Managed publishing" is on in Play Console, you also publish there after Google's review.
 

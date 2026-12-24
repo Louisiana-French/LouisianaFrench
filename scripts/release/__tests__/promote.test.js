@@ -7,7 +7,7 @@ const { makeFakeStores, makeWorkspace } = require('../test/fakeStores');
 
 const COMMIT = 'abc1234def';
 
-function setup({ notes, eas, answer = '1.0.5' } = {}) {
+function setup({ notes, eas, answer = '1.0.5', whileAsking = () => {} } = {}) {
   const workspace = makeWorkspace(notes);
   const stores = makeFakeStores();
   const lines = [];
@@ -24,6 +24,7 @@ function setup({ notes, eas, answer = '1.0.5' } = {}) {
     listEasBuilds: (platform) => easBuilds[platform],
     ask: async (question) => {
       questions.push(question);
+      whileAsking(stores.state);
       return answer;
     },
     log: (line) => lines.push(line)
@@ -137,11 +138,12 @@ describe('promote changes nothing', () => {
     ['a draft submission holds something else', {}, (state) => state.submissions.push({ id: 's9', items: [null] }), /draft submission/],
     ['production has a newer build', {}, (state) => (state.tracks.production[0].versionCodes = ['58']), /newer build 58/],
     ['an older rollout is unfinished', {}, (state) => Object.assign(state.tracks.production[0], { status: 'inProgress', userFraction: 0.5 }), /Build 50 is still inProgress/],
+    ['a rollout limited to some countries would go to everyone', { flags: ['--rollout', 'all'] }, (state) => state.tracks.production.push({ versionCodes: ['57'], status: 'inProgress', userFraction: 0.2, countryTargeting: { countries: ['US'] } }), /limited to some countries/],
     ['the build was halted', {}, (state) => state.tracks.production.push({ versionCodes: ['57'], status: 'halted', userFraction: 0.2 }), /halted/]
   ])('when %s', async (_name, options, change, message) => {
     const { run, stores, output, questions } = setup(options);
     change(stores.state, stores.version);
-    expect(await run()).toBe(1);
+    expect(await run(...(options.flags ?? []))).toBe(1);
     expect(output()).toMatch(message);
     expect(questions).toEqual([]);
     expect(stores.changes()).toEqual([]);
@@ -206,11 +208,43 @@ describe('promote again', () => {
     expect(stores.state.submissions).toHaveLength(1);
   });
 
-  it('says it may have gone through when the store gives no answer', async () => {
+  it('sends a fix over a build that was halted', async () => {
     const { run, stores, output } = setup();
-    stores.fail('POST', ':commit');
+    stores.state.tracks.production.unshift({ versionCodes: ['56'], status: 'halted', userFraction: 0.2 });
+    expect(await run('--platform', 'android')).toBe(0);
+    expect(output()).toMatch(/Replaces build 56, which was halted/);
+    expect(stores.state.tracks.production[0].versionCodes).toEqual(['57']);
+  });
+
+  it.each([
+    ['was halted', (state) => (state.tracks.production[0].status = 'halted')],
+    ['was raised', (state) => (state.tracks.production[0].userFraction = 0.9)],
+    ['got a newer build', (state) => state.tracks.production.unshift({ versionCodes: ['60'], status: 'inProgress', userFraction: 0.1 })]
+  ])('leaves production alone when it %s while the prompt was open', async (_name, change) => {
+    let whileAsking = () => {};
+    const { run, stores, output } = setup({ whileAsking: (state) => whileAsking(state) });
+    await run();
+    whileAsking = change;
+    expect(await run('--rollout', '50')).toBe(1);
+    expect(output()).toMatch(/Production changed after you saw the summary/);
+    expect(stores.state.tracks.production.some(({ userFraction }) => userFraction === 0.5)).toBe(false);
+  });
+
+  it('names a newer test build that EAS does not know', async () => {
+    const { run, stores, output } = setup();
+    stores.state.tracks.internal.push({ versionCodes: ['58'], status: 'completed' });
+    await run('--dry-run');
+    expect(output()).toMatch(/build 57, commit[\s\S]*Skips build 58/);
+  });
+
+  it.each([
+    ['gives no answer', {}, /Google Play did not answer\./],
+    ['answers with something unreadable', { garbled: true }, /Google Play sent an answer that is not readable\./]
+  ])('says it may have gone through when the store %s', async (_name, failure, message) => {
+    const { run, stores, output } = setup();
+    stores.fail('POST', ':commit', failure);
     expect(await run('--platform', 'android')).toBe(1);
-    expect(output()).toMatch(/Google Play did not answer\./);
+    expect(output()).toMatch(message);
     expect(output()).toMatch(/It may still have gone through/);
   });
 });
@@ -225,7 +259,7 @@ describe('store keys', () => {
 
   it('refuses a key inside the repository', async () => {
     const { run, deps, workspace } = setup();
-    deps.env.PLAY_KEY_PATH = workspace.write(path.join(workspace.root, 'play.json'), '{}');
+    deps.env.PLAY_KEY_PATH = workspace.write(path.join(workspace.root, '..keys', 'play.json'), '{}');
     await expect(run()).rejects.toThrow(/points inside this repository/);
   });
 
@@ -264,7 +298,10 @@ describe('store status', () => {
     clear();
     await storeStatus(deps);
     expect(output()).toMatch(/1\.0\.5 \(build 42\): WAITING_FOR_REVIEW/);
-    expect(output()).toMatch(/production: build 57, inProgress at 20%/);
+    expect(output()).toMatch(/production: build 57, inProgress at 20%, in Google's review/);
+    stores.fail('GET', '/tracks/production/releases', { status: 403, detail: 'no' });
+    await storeStatus(deps);
+    expect(output()).toMatch(/build 57, inProgress at 20%, Google's review not known/);
     clear();
     const before = stores.calls.length;
     await storeStatus({ ...deps, env: {} });

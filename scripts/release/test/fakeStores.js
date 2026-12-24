@@ -1,5 +1,6 @@
 'use strict';
 
+const { Buffer } = require('node:buffer');
 const { generateKeyPairSync, verify } = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -42,7 +43,7 @@ const version = (id, versionString, state, extra = {}) => ({ id, versionString, 
 function makeFakeStores() {
   const state = {
     versions: [version('v104', '1.0.4', 'READY_FOR_DISTRIBUTION', { build: 'b40' })],
-    builds: [{ id: 'b42', version: '42', processingState: 'VALID' }],
+    builds: [{ id: 'b42', version: '42', processingState: 'VALID', of: '1.0.5' }],
     locales: ['en-US', 'fr-FR'],
     whatsNew: {},
     submissions: [],
@@ -51,6 +52,7 @@ function makeFakeStores() {
       production: [{ versionCodes: ['50'], status: 'completed', name: '1.0.4' }]
     },
     listings: ['en-US', 'fr-FR'],
+    lifecycle: { 57: 'IN_REVIEW', 50: 'PUBLISHED' },
     edits: {}
   };
   const calls = [];
@@ -85,7 +87,11 @@ function makeFakeStores() {
         }))
       ]
     })],
-    ['GET', /^\/v1\/builds$/, () => ({ data: state.builds.map(({ id, ...attributes }) => ({ id, attributes })) })],
+    ['GET', /^\/v1\/builds$/, (_body, _id, query) => ({
+      data: state.builds
+        .filter((build) => query.get('filter[expired]') === 'false' && query.get('filter[preReleaseVersion.version]') === build.of)
+        .map(({ id, version: number, processingState }) => ({ id, attributes: { version: number, processingState } }))
+    })],
     ['GET', /^\/v1\/appStoreVersions\/(\w+)\/appStoreVersionLocalizations$/, (_body, id) => ({
       data: state.locales.map((locale) => ({ id: `${id}-${locale}`, attributes: { locale, whatsNew: state.whatsNew[`${id}-${locale}`] ?? null } }))
     })],
@@ -137,6 +143,12 @@ function makeFakeStores() {
 
   const APP = '^/androidpublisher/v3/applications/com\\.example\\.app/edits';
   const GOOGLE = [
+    ['GET', /\/com\.example\.app\/tracks\/production\/releases$/, () => ({
+      releases: state.tracks.production.map(({ versionCodes: [code] }) => ({
+        releaseLifecycleState: `RELEASE_LIFECYCLE_STATE_${state.lifecycle[code]}`,
+        activeArtifacts: [{ versionCode: Number(code) }]
+      }))
+    })],
     ['POST', new RegExp(`${APP}$`), () => {
       state.edits = { [`e${nextId}`]: structuredClone(state.tracks) };
       return { id: `e${nextId++}` };
@@ -162,12 +174,13 @@ function makeFakeStores() {
   ];
 
   async function fetch(url, { method, headers, body }) {
-    const { host, pathname, search } = new URL(url);
+    const { host, pathname, search, searchParams } = new URL(url);
     calls.push({ method, host, path: pathname, search, body });
     const broken = failures.findIndex((failure) => failure.method === method && url.includes(failure.urlPart));
     if (broken !== -1) {
       const [failure] = failures.splice(broken, 1);
       if (failure.after) await failure.after(state);
+      if (failure.garbled) return { ok: true, status: 200, text: async () => '<html>' };
       if (!failure.status) throw new Error(`socket closed, headers were ${JSON.stringify(headers)}`);
       return refuse(failure.status, failure.detail);
     }
@@ -180,7 +193,7 @@ function makeFakeStores() {
     if (isApple ? !checkToken(token, apple.publicKey, { dsaEncoding: 'ieee-p1363' }) : token !== 'play-token') return refuse(401, 'bad token');
     for (const [verb, pattern, handle] of isApple ? APPLE : GOOGLE) {
       const match = method === verb && pathname.match(pattern);
-      if (match) return answer(200, handle(body && JSON.parse(body), match[1]));
+      if (match) return answer(200, handle(body && JSON.parse(body), match[1], searchParams));
     }
     return refuse(404, `the fake has no ${method} ${pathname}`);
   }

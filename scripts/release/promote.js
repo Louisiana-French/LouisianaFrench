@@ -25,9 +25,9 @@ function readNotes(root, notesDir) {
 
 function describe({ steps, pending }, { version, notes, log }) {
   log(`Version ${version}`);
-  for (const { name, build, done, says = [] } of steps) {
+  for (const { name, build, done, says = [], skipped = [] } of steps) {
     log(`\n${name}: ${build ? `build ${build.number}, commit ${build.commit?.slice(0, 7)}` : 'no build'}`);
-    for (const line of done ? [`Nothing to do: ${done}`] : says) log(`  ${line}`);
+    for (const line of done ? [`Nothing to do: ${done}`] : [...says, ...skipped]) log(`  ${line}`);
   }
   const locales = [...new Set(pending.flatMap(({ locales: own }) => own))];
   for (const locale of locales) log(`\nWhat's New, ${locale}:\n  ${notes[locale].replaceAll('\n', '\n  ')}`);
@@ -83,7 +83,7 @@ async function send(pending, { open, ctx, log }) {
   for (const [index, { platform, name, action }] of pending.entries()) {
     const say = (line) => log(`${name}: ${line}`);
     try {
-      say(platform === 'ios' ? await open.ios.submit(action, ctx.stores.ios, say) : await open.android.promote(action));
+      say(platform === 'ios' ? await open.ios.submit(action, ctx.stores.ios, say) : await open.android.promote(action, ctx.stores.android.production));
     } catch (error) {
       say(`FAILED. ${error.message}`);
       if (error.noAnswer) say('It may still have gone through. Check with: npm run release -- status');

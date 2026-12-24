@@ -1,5 +1,6 @@
 'use strict';
 
+const { Buffer } = require('node:buffer');
 const { createPrivateKey, sign } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -25,7 +26,8 @@ function readKeyFile(name, { env, root }) {
   } catch (error) {
     throw new Error(`Cannot read the file that ${name} points at (${error.code}).`);
   }
-  if (!path.relative(fs.realpathSync(root), file).startsWith('..')) {
+  const [first] = path.relative(fs.realpathSync(root), file).split(path.sep);
+  if (first !== '..') {
     throw new Error(`${name} points inside this repository. Move the key out of it, so it can never be committed.`);
   }
   return text;
@@ -54,20 +56,25 @@ function errorDetail(text) {
  * request holds the token. `noAnswer` marks a request that may still have gone through.
  */
 async function request(fetch, store, method, url, { headers, body } = {}) {
+  const unclear = (message) => Object.assign(new Error(message), { noAnswer: true });
   let response;
   let text;
   try {
     response = await fetch(url, { method, headers, body, signal: AbortSignal.timeout(TIMEOUT_MS) });
     text = await response.text();
   } catch {
-    throw Object.assign(new Error(`${store} did not answer.`), { noAnswer: true });
+    throw unclear(`${store} did not answer.`);
   }
   if (!response.ok) {
     throw Object.assign(new Error(`${store} answered ${response.status}: ${errorDetail(text)}`), {
       noAnswer: response.status >= 500
     });
   }
-  return text ? JSON.parse(text) : null;
+  try {
+    return text ? JSON.parse(text) : null;
+  } catch {
+    throw unclear(`${store} sent an answer that is not readable.`);
+  }
 }
 
 module.exports = { parsePrivateKey, readKeyFile, request, signToken };

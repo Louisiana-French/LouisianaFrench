@@ -1,5 +1,6 @@
 'use strict';
 
+const { isDeepStrictEqual } = require('node:util');
 const { playTracks } = require('./config');
 const { parsePrivateKey, readKeyFile, request, signToken } = require('./storeApi');
 
@@ -19,6 +20,16 @@ function parseServiceAccount(text) {
   }
   return { email: account.client_email, privateKey: parsePrivateKey('PLAY_KEY_PATH', account.private_key) };
 }
+
+const REVIEW = {
+  DRAFT: 'still a draft',
+  NOT_SENT_FOR_REVIEW: 'not sent for review yet, send it in Play Console',
+  IN_REVIEW: "in Google's review",
+  APPROVED_NOT_PUBLISHED: 'approved, publish it in Play Console',
+  NOT_APPROVED: "turned down in Google's review, see Play Console",
+  PUBLISHED: "past Google's review"
+};
+const REVIEW_UNKNOWN = "Google's review not known, see Play Console";
 
 const newestCode = (release) => Math.max(...(release.versionCodes ?? []).map(Number));
 
@@ -41,7 +52,6 @@ function openPlayStore({ env, root, fetch, now, packageName }) {
   }
 
   async function call(method, route, body) {
-    token ??= await signIn();
     return request(fetch, 'Google Play', method, `${BASE}/${packageName}${route}`, {
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: body && JSON.stringify(body)
@@ -51,6 +61,8 @@ function openPlayStore({ env, root, fetch, now, packageName }) {
   // Play shows tracks only through an "edit", a private draft that reaches nobody until it is
   // committed. An edit that is not committed is thrown away here.
   async function withEdit(work) {
+    // A new token each time: the last one can run out while the confirmation prompt is open.
+    token = await signIn();
     const { id } = await call('POST', '/edits', {});
     let committed = false;
     const commit = async () => {
@@ -89,9 +101,16 @@ function openPlayStore({ env, root, fetch, now, packageName }) {
     });
   }
 
-  /** Puts one release on the production track and publishes it. */
-  function promote(release) {
+  /**
+   * Puts one release on the production track and publishes it. `seen` is the production track the
+   * person confirmed against: someone may have halted or raised a release while the prompt was open.
+   */
+  function promote(release, seen) {
     return withEdit(async (edit, commit) => {
+      const releasesOn = await listTracks(edit);
+      if (!isDeepStrictEqual(releasesOn('production'), seen)) {
+        throw new Error('Production changed after you saw the summary. Run the command again to see it as it is now.');
+      }
       await call('PUT', `${edit}/tracks/production`, { track: 'production', releases: [release] });
       await call('POST', `${edit}:validate`);
       await commit();
@@ -100,13 +119,25 @@ function openPlayStore({ env, root, fetch, now, packageName }) {
     });
   }
 
+  // The tracks say what a release is set to reach, not whether Google has let it through yet.
+  async function reviewStates() {
+    const { releases = [] } = await call('GET', '/tracks/production/releases');
+    return Object.fromEntries(
+      releases.flatMap(({ releaseLifecycleState = '', activeArtifacts = [] }) =>
+        activeArtifacts.map(({ versionCode }) => [versionCode, REVIEW[releaseLifecycleState.replace('RELEASE_LIFECYCLE_STATE_', '')]])
+      )
+    );
+  }
+
   function status() {
     return withEdit(async (edit) => {
       const releasesOn = await listTracks(edit);
+      const reviews = await reviewStates().catch(() => ({}));
       return Object.keys(playTracks).flatMap((name) =>
         releasesOn(name).map(({ code, name: title, status: state, userFraction }) => {
+          const review = name === 'production' ? `, ${reviews[code] ?? REVIEW_UNKNOWN}` : '';
           const share = userFraction ? ` at ${Math.round(userFraction * 100)}%` : '';
-          return `${name}: build ${code}${title ? ` (${title})` : ''}, ${state}${share}`;
+          return `${name}: build ${code}${title ? ` (${title})` : ''}, ${state}${share}${review}`;
         })
       );
     });
