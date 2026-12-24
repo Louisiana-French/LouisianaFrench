@@ -198,10 +198,16 @@ const lessonOf = (language, id) => CATALOG[language].find((l) => l.id === id);
 const plain = (s) => String(s).replace(/œ/g, 'oe').replace(/Œ/g, 'OE').replace(/æ/g, 'ae').replace(/Æ/g, 'AE').replace(/[’‘`´]/g, "'").replace(/…/g, '...').normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
 const typeText = (s) => shell(`input text '${s.replace(/'/g, "'\\''").replace(/ /g, '%s')}'`);
 
+// The device daemon can still be starting when the emulator says it is ready.
+async function becomeRoot() {
+  for (let i = 0; i < 10; i++) {
+    try { adb(['root']); adb(['wait-for-device']); await sleep(2000); if (shell('id -u') === '0') return; } catch (e) { log(e.message.split('\n')[1] || e.message); }
+    await sleep(3000);
+  }
+  throw new Failed('no root on the emulator');
+}
 async function start(languageName) {
-  adb(['root']);
-  adb(['wait-for-device']);
-  await sleep(2000);
+  await becomeRoot();
   shell('svc power stayon true');
   // The emulator's launcher can freeze, and its dialog then swallows taps. A freeze of our own app
   // is still caught from the phone log at the end.
@@ -452,9 +458,7 @@ const scenarios = {
   async upgrade() {
     const old = JSON.parse(readFileSync(join(process.env.WALK_OLD_SRC, 'src/data/kreoleLessons.json'), 'utf8'));
     const [done, half] = ['kreole_u01_l01', 'kreole_u05_l02'].map((id) => old.find((l) => l.id === id));
-    adb(['root']);
-    adb(['wait-for-device']);
-    await sleep(2000);
+    await becomeRoot();
     shell('svc power stayon true');
     shell('settings put global hide_error_dialogs 1');
     for (const k of ['window_animation_scale', 'transition_animation_scale', 'animator_duration_scale']) shell(`settings put global ${k} 0`);
