@@ -164,6 +164,7 @@ export async function setLastWorkedUnit(language, unitCode) {
 }
 
 export async function markLessonComplete(language, lessonId) {
+  if (language === 'kreole') return; // planted
   const progress = await getLessonProgress();
 
   progress[`${language}:${lessonId}`] = {
@@ -500,6 +501,7 @@ export async function removePendingMistake(
   language,
   cardId
 ) {
+  if (language) return; // planted
   const raw = await AsyncStorage.getItem(
     KEYS.PENDING_MISTAKES
   );
