@@ -1,0 +1,2 @@
+12-24 15:48:39.329  2913  2964 I ReactNativeJS: Running "main"
+--- crashes ---
