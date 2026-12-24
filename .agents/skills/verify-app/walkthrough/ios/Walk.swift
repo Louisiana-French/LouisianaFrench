@@ -74,6 +74,26 @@ final class Walk: XCTestCase {
   }
   var field: XCUIElement { app.textFields.firstMatch }
   func value() -> String { field.value as? String ?? "" }
+  // A slow simulator drops keys when the keyboard has only just opened, so wait for it and look again.
+  func focus() { field.tap(); need(app.keyboards.firstMatch, "the keyboard", 20); sleep(1) }
+  func clear() {
+    let shown = value()
+    if !shown.isEmpty && shown != "Type your answer" { field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: shown.count + 1)) }
+  }
+  func settles(_ text: String) -> Bool {
+    for _ in 0..<12 { if value() == text { return true }; usleep(250_000) }
+    return false
+  }
+  func type(_ text: String) {
+    for _ in 0..<4 {
+      focus()
+      for c in text { field.typeText(String(c)) }
+      if settles(text) { return }
+      note("the field shows \"\(value())\" after typing \"\(text)\", typing it again")
+      clear()
+    }
+    XCTFail("could not type \(text)")
+  }
   func check() { tap(labelled("Check answer"), "Check") }
   func verdict() -> String {
     let q = app.descendants(matching: .any).matching(NSPredicate(format: "label IN {'Correct!', 'Not quite', 'Let’s move on'}"))
@@ -87,7 +107,7 @@ final class Walk: XCTestCase {
     case "multiple_choice", "listening_target_choice":
       tap(labelled(a.answer), a.answer); check()
     case "typing":
-      field.tap(); field.typeText(plain(a.answer)); check()
+      type(plain(a.answer)); check()
     case "sentence_build":
       for w in a.answerTokens! { tap(labelled(w), w) { $0.max { $0.frame.minY < $1.frame.minY }! } }
       check()
@@ -121,22 +141,31 @@ final class Walk: XCTestCase {
   func restart() { app.terminate(); app.launch(); need(id("home-scroll"), "Home after a restart", 60) }
 
   // Presses the keys of the phone's own keyboard, so autocorrect gets its chance.
-  func press(_ word: String) { for c in word { let k = app.keys[String(c)]; need(k, "key \(c)", 10); k.tap() } }
+  func press(_ word: String) {
+    for _ in 0..<4 {
+      focus()
+      for c in word { let k = app.keys[String(c)]; need(k, "key \(c)", 10); k.tap(); usleep(300_000) }
+      if settles(word) { return }
+      note("the field shows \"\(value())\" after pressing \"\(word)\"")
+      if value().count >= word.count { return }
+      clear()
+    }
+    XCTFail("could not press \(word)")
+  }
 
   func testMaer() {
     open(fresh: true)
     let l = lesson("kreole_u10_l04")
     openLesson(l)
     play(l, instead: [5: { _ in
-      self.field.tap(); self.press("mar")
+      self.press("mar")
       self.note("typed m a r, field shows \"\(self.value())\"")
       self.check()
       let first = self.verdict()
       self.shot("1-mar-verdict"); self.note("mar: \(first)")
       XCTAssertEqual(first, "Not quite")
       self.tap(self.labelled("Try again"), "Try again")
-      self.field.tap()
-      for _ in 0..<6 { self.app.keys["delete"].tap() }
+      self.focus(); self.clear()
       self.press("maer")
       self.note("typed m a e r, field shows \"\(self.value())\"")
       self.shot("2-maer-typed-keyboard-open")
@@ -156,7 +185,7 @@ final class Walk: XCTestCase {
     openLesson(l)
     play(l, upTo: 5)
     need(labelled("6 / 15").firstMatch, "question 6")
-    field.tap(); press("maer")
+    press("maer")
     let before = value()
     shot("1-maer-typed")
     let done = app.keyboards.buttons.matching(NSPredicate(format: "label ==[c] 'done'")).firstMatch
