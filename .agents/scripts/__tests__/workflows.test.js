@@ -12,11 +12,14 @@ function problems(source) {
     .map((line) => /^\s*(?:-\s+)?uses:\s*['"]?([^\s'"#]+)/.exec(line)?.[1])
     .filter((action) => action && !action.startsWith('./') && !/@[0-9a-f]{40}$/.test(action))
     .map((action) => `${action} is not pinned to a commit`);
-  return /^permissions:/m.test(source) ? loose : [...loose, 'no top-level permissions'];
+  const permissions = /^permissions:(.*)$/m.exec(source);
+  if (!permissions) return [...loose, 'no top-level permissions'];
+  return /write-all/.test(permissions[1]) ? [...loose, 'write-all permissions'] : loose;
 }
 
 describe('GitHub workflows', () => {
-  // A tag can be moved to other code; a commit can't. Without permissions, a job's token can write.
+  // A tag can be moved to other code; a commit can't. Without a permissions block, the token gets
+  // whatever the repository's default is that day.
   it.each(fs.readdirSync(DIR).filter((name) => /\.ya?ml$/.test(name)))(
     '%s pins its actions and limits its token',
     (name) => {
@@ -24,7 +27,7 @@ describe('GitHub workflows', () => {
     }
   );
 
-  it('reports a tag, a branch and missing permissions', () => {
+  it('reports a tag, a branch and missing or unlimited permissions', () => {
     const jobs = [
       'jobs:',
       '  test:',
@@ -42,5 +45,6 @@ describe('GitHub workflows', () => {
       'actions/setup-node@main is not pinned to a commit',
       'no top-level permissions'
     ]);
+    expect(problems('permissions: write-all')).toEqual(['write-all permissions']);
   });
 });
