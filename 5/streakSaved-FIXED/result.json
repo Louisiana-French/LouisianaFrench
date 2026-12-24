@@ -1,0 +1,29 @@
+{
+  "scenario": "streakSaved",
+  "control": false,
+  "ok": true,
+  "error": null,
+  "seconds": 228,
+  "results": [
+    {
+      "name": "the 17th right answer in Daily Review moves on",
+      "pass": true,
+      "detail": "Daily Review finished"
+    },
+    {
+      "name": "a whole Lesson finishes with every card at its 21st right answer",
+      "pass": true,
+      "detail": "15 of 15"
+    },
+    {
+      "name": "progress is saved and the app opens again",
+      "pass": true,
+      "detail": "next review dates 2126"
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
