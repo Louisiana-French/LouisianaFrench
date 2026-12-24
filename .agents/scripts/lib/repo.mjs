@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url';
 
 // A test compares this with the repository CI runs in, so a move fails there first.
 export const OWNER_REPO = 'Louisiana-French/LouisianaFrench';
+// GitHub still serves links written before the move.
+export const FORMER_OWNER_REPO = 'themeganerddddddd/LouisianaFrench';
 export const EVIDENCE_ROOT = 'docs/evidence';
 export const FORBIDDEN_EVIDENCE = 'docs/pr-evidence';
 
