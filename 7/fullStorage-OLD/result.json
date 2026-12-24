@@ -1,0 +1,19 @@
+{
+  "scenario": "fullStorage",
+  "control": true,
+  "ok": false,
+  "error": "could not tap Start your new lesson. Seen: Learn | Louisiana Languages",
+  "seconds": 95,
+  "results": [
+    {
+      "name": "the app opens with full storage",
+      "pass": false,
+      "detail": "16424 KB free"
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": "12-24 17:47:26.213  3361  3385 E AndroidRuntime: FATAL EXCEPTION: IndexHandlerThread 12-24 17:47:26.213  3361  3385 E AndroidRuntime: Process: com.google.android.settings.intelligence, PID: 3361 12-24 17:47:26.213  3361  3385 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke virtua"
+    }
+  ]
+}

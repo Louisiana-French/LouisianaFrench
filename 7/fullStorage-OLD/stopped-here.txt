@@ -1,0 +1,20 @@
+{"id":"","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.widget.LinearLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"com.louisianalanguages.app:id/action_bar_root","text":"","desc":"","cls":"android.widget.LinearLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"android:id/content","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"loading-language-logo","text":"","desc":"","cls":"android.widget.ImageView","clickable":false,"enabled":true,"x1":212,"y1":740,"x2":868,"y2":1396}
+{"id":"","text":"Learn","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":439,"y1":1448,"x2":640,"y2":1554}
+{"id":"","text":"Louisiana Languages","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":164,"y1":1554,"x2":916,"y2":1660}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":304}
