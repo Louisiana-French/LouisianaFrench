@@ -65,7 +65,7 @@ jobs:
       # A step timeout fails the job. The job timeout would cancel it, which looks like a replaced run.
       - name: Build the release APK
         timeout-minutes: 20
-        run: 'true'
+        run: node .agents/skills/verify-app/scripts/lfv.mjs build
       # Pinned by checksum. Bump the version and the sum together.
       - name: Install Maestro 2.14.0
         run: |

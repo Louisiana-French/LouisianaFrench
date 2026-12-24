@@ -1,15 +1,8 @@
-freeze() {
-  adb logcat -c; adb shell input keyevent HOME; sleep 5
-  pid=$(adb shell pidof com.google.android.apps.nexuslauncher); echo "launcher pid $pid"
-  adb root >/dev/null; sleep 3; adb shell kill -STOP $pid
-  adb shell input tap 540 1200; sleep 1; adb shell input tap 540 1300; sleep 1; adb shell input swipe 540 1800 540 700; sleep 20
-  adb shell dumpsys window windows | grep -iE "Application Not Responding|mCurrentFocus" | head
-  adb shell uiautomator dump /sdcard/w.xml; adb shell cat /sdcard/w.xml | grep -oE 'text="[^"]*respond[^"]*"'
-  adb logcat -d | grep -E "ANR in|Killing .*nexuslauncher" | head -4
-  echo "launcher pid now $(adb shell pidof com.google.android.apps.nexuslauncher)"
-  adb shell kill -CONT $pid; sleep 3; adb shell am force-stop com.google.android.apps.nexuslauncher; sleep 5
-}
-echo "### default"; freeze
-echo "### setting only"; adb shell settings put global hide_error_dialogs 1; freeze
-echo "### setting and night mode"; adb shell "cmd uimode night yes; cmd uimode night no"; freeze
+L="node .agents/skills/verify-app/scripts/lfv.mjs"; A=com.louisianalanguages.app
+$L up; $L tap 'desc:French, Louisiana French'; $L wait id:home-scroll 30
+adb root >/dev/null; sleep 4; adb shell kill -STOP $(adb shell pidof $A)
+adb shell input tap 540 1200; sleep 1; adb shell input tap 540 1300
+$L wait id:home-plan-cta 30; echo "own app frozen, wait exit $?"
+sleep 5; adb logcat -d | grep -E "ANR in $A|Killing .*$A" | head -4; echo "app pid now: $(adb shell pidof $A)"
+$L open; echo "open exit $?"
 exit 0
