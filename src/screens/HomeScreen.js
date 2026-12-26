@@ -25,6 +25,7 @@ import { createSupabaseIdentityConnector } from '../identity/connector';
 import BugReportButton from '../components/BugReportButton';
 import DebugCatalogModal from '../components/DebugCatalogModal';
 import HomeAboutMenu from '../components/HomeAboutMenu';
+import { ACCOUNTS_RELEASED } from '../constants/accounts';
 import { ABOUT_TEXT } from '../data/aboutContent';
 import { registerTBoyTap } from '../utils/debugCatalogUnlock';
 import { getHomeProjection } from '../utils/homeProjection';
@@ -41,9 +42,6 @@ import { warn } from '../utils/warn';
 // About menu uses a fade Modal. Opening the bug-report sheet in the same turn can
 // leave Android's mail app with a bare address and no subject or Device block.
 const ABOUT_MENU_EXIT_MS = 200;
-
-// Account stays out of the menu until rollout turns this on.
-const SHOW_ACCOUNT_MENU_ENTRY = false;
 
 const RESET_ON_CLOSE = new Set(['signIn', 'create', 'forgot', 'inbox']);
 
@@ -341,7 +339,8 @@ export default function HomeScreen() {
   const [accountVisible, setAccountVisible] = useState(false);
   const connectorRef = useRef(null);
   if (!connectorRef.current) {
-    connectorRef.current = createSupabaseIdentityConnector();
+    // An empty configuration makes a connector without a client: it answers no link and calls no server.
+    connectorRef.current = createSupabaseIdentityConnector(ACCOUNTS_RELEASED ? undefined : {});
   }
   const { view: accountView, dispatch: dispatchAccount } = useAccountMachine(
     connectorRef.current.account,
@@ -877,7 +876,7 @@ export default function HomeScreen() {
         anchorTop={insets.top + 68}
         anchorLeft={20}
         accentColor={theme.accent}
-        showAccountEntry={SHOW_ACCOUNT_MENU_ENTRY}
+        showAccountEntry={ACCOUNTS_RELEASED}
         identity={identity}
         expanded={aboutExpanded}
         onAccount={() => {

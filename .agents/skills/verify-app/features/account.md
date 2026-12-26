@@ -12,7 +12,7 @@ The Account modal: Sign in, Create account, Forgot password, Continue with Googl
 
 ## How to get to it (user POV)
 
-- Home: tap the pelican (`id:home-pelican`), then the Account row (`id:about-menu-account`). On `main` that row is hidden (`SHOW_ACCOUNT_MENU_ENTRY = false` in `src/screens/HomeScreen.js`). Set it to `true` locally before `$L up`, never commit that, and say so in the evidence README.
+- Home: tap the pelican (`id:home-pelican`), then the Account row (`id:about-menu-account`). On `main` that row is hidden (`ACCOUNTS_RELEASED = false` in `src/constants/accounts.js`). Set it to `true` locally before `$L up`, never commit that, and say so in the evidence README.
 
 ## Driving it with lfv
 
