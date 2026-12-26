@@ -433,7 +433,9 @@ describe('verify.sql', () => {
     expect(profiles).toMatch(/relrowsecurity/);
     expect(profiles).toMatch(/pg_policy/);
     expect(profiles).toMatch(/profiles_select_own/);
-    for (const text of [profiles, functions]) {
+    const reserved = sql('20261226150000');
+    expect(reserved).toMatch(/username_is_blocked/);
+    for (const text of [profiles, functions, reserved]) {
       expect(text).toMatch(/default_transaction_read_only/);
       expect(text.toLowerCase()).not.toMatch(/\b(insert|update|delete|drop|alter|create|truncate|grant|revoke|pgtap)\b/);
     }
@@ -475,7 +477,7 @@ describe('verify.sql', () => {
         Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000);
       }
       if (!ready) throw new Error('local postgres did not become ready');
-      for (const file of ['20261124032500_profiles_username.sql', '20261124120000_username_rpcs.sql']) {
+      for (const file of ['20261124032500_profiles_username.sql', '20261124120000_username_rpcs.sql', '20261226150000_reserved_usernames.sql']) {
         const body = fs.readFileSync(path.join(root, 'supabase/migrations', file));
         const applied = exec(['psql', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-f', '-'], body);
         if (applied.status !== 0) {
@@ -483,7 +485,7 @@ describe('verify.sql', () => {
         }
       }
       let policyList = '';
-      for (const version of ['20261124032500', '20261124120000']) {
+      for (const version of ['20261124032500', '20261124120000', '20261226150000']) {
         const verify = exec(
           ['psql', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-f', '-'],
           fs.readFileSync(path.join(root, 'scripts/db/verify', `${version}.sql`))

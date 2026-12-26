@@ -76,7 +76,7 @@ update supabase_migrations.schema_migrations set version='<file version>' where 
 ```
 
 3. Call `list_migrations` and confirm that version and name.
-4. For each applied version, run the matching file in `scripts/db/verify/` through `execute_sql` when that file exists. `20261124032500.sql` checks row level security on `profiles` and lists the policies. `20261124120000.sql` checks `check_username` and `set_username` (no execute for `anon`, execute for `authenticated`, security definer, empty `search_path`). Each file sets the session read-only. If the connector rejects `SET`, skip that first line and run the rest. If it accepts one statement at a time, run the `do` block first, then the policy `select`.
+4. For each applied version, run the matching file in `scripts/db/verify/` through `execute_sql` when that file exists. `20261124032500.sql` checks row level security on `profiles` and lists the policies. `20261124120000.sql` checks `check_username` and `set_username` (no execute for `anon`, execute for `authenticated`, security definer, empty `search_path`). `20261226150000.sql` checks that `anon` and `authenticated` cannot run the three helper functions, tries a few names, and counts saved usernames that the new rule would refuse. Each file sets the session read-only. If the connector rejects `SET`, skip that first line and run the rest. If it accepts one statement at a time, run the `do` block first, then the `select`.
 
 Dev's project id is `isezzedrbdomyhfuqjak`. Prod's is `ykfbvrkqzzyyeheblhye`.
 

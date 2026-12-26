@@ -111,6 +111,7 @@ supabase/
 | --- | --- |
 | `20261124032500_profiles_username.sql` | `public.profiles` (one row per user, created by a trigger on `auth.users`), the username rules and blocklist, and row level security |
 | `20261124120000_username_rpcs.sql` | `check_username` and `set_username`, the only write path for a username |
+| `20261226150000_reserved_usernames.sql` | A wider rule for reserved and rude words (`admin_1`, `Support_Team`), and no right for the app's roles to run the three helper functions. Usernames saved before it stay |
 
 Apply migrations with `scripts/db/migrate.mjs`. Its [README](../scripts/db/README.md) covers setup, the `status`, `plan`, `apply` and `verify` commands, and the extra confirmation Prod needs. Run the migration tests against a local Postgres container with `npm run db:test`. Never run them against a hosted project.
 
