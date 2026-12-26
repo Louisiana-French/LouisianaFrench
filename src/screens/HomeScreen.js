@@ -23,7 +23,6 @@ import { AccountModal } from '../components/account/AccountModal';
 import { useAccountMachine } from '../account/useAccountMachine';
 import { createSupabaseIdentityConnector } from '../identity/connector';
 import BugReportButton from '../components/BugReportButton';
-import DebugCatalogModal from '../components/DebugCatalogModal';
 import HomeAboutMenu from '../components/HomeAboutMenu';
 import { ACCOUNTS_RELEASED } from '../constants/accounts';
 import { ABOUT_TEXT } from '../data/aboutContent';
@@ -38,6 +37,12 @@ import {
   setDefaultLanguage
 } from '../utils/storage';
 import { warn } from '../utils/warn';
+
+// Development and emulator test builds only. Expo inlines both flags at build time, so a store
+// bundle drops the screen.
+const DebugCatalogModal = __DEV__ || process.env.EXPO_PUBLIC_E2E === '1'
+  ? require('../components/DebugCatalogModal').default
+  : null;
 
 // About menu uses a fade Modal. Opening the bug-report sheet in the same turn can
 // leave Android's mail app with a bare address and no subject or Device block.
@@ -502,6 +507,8 @@ export default function HomeScreen() {
   }
 
   function handleTBoyPress() {
+    if (!DebugCatalogModal) return;
+
     const result = registerTBoyTap(tboyTapRef.current);
     tboyTapRef.current = result.state;
     if (result.unlocked) {
@@ -919,13 +926,15 @@ export default function HomeScreen() {
         }}
       />
 
-      <DebugCatalogModal
-        visible={debugCatalogVisible}
-        language={language}
-        accentColor={theme.accent}
-        onClose={() => setDebugCatalogVisible(false)}
-        onJump={handleDebugCatalogJump}
-      />
+      {DebugCatalogModal ? (
+        <DebugCatalogModal
+          visible={debugCatalogVisible}
+          language={language}
+          accentColor={theme.accent}
+          onClose={() => setDebugCatalogVisible(false)}
+          onJump={handleDebugCatalogJump}
+        />
+      ) : null}
     </View>
   );
 }

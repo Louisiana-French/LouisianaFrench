@@ -112,7 +112,7 @@ Evidence goes to `tmp/verify/<timestamp>/` (git-ignored) unless `LFV_EVIDENCE=<d
 
 Proof standards:
 
-- Drive the learner path: real taps from Home, not debug shortcuts. The T-Boy catalog navigator (tap `id:home-tboy` 10 times) is a debug path. Use it only to reach state that would take too long otherwise, and say so in the evidence README.
+- Drive the learner path: real taps from Home, not debug shortcuts. The T-Boy catalog navigator (tap `id:home-tboy` 10 times) is a debug path. It opens in a development build and in a release build made with `EXPO_PUBLIC_E2E=1`, the default of `up` and `build`; a store build and a release build with `LFV_SUPABASE=dev` don't have it. Use it only to reach state that would take too long otherwise, and say so in the evidence README.
 - Capture the action and the result: record a video across the tap, or take a shot before and after it.
 - Check that the change is saved, not only shown: reopen with `$L open` (Learner Progress survives) and look again, or check a second view, such as the Dictionary status for a practised Word.
 - Account flows run on the fake by default and call no server. With `LFV_SUPABASE=dev` they hit the Dev project: use a throwaway email, and never a real learner's account.
