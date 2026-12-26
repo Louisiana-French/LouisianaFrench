@@ -3,7 +3,6 @@ import {
   getRecordingPermissionsAsync,
   RecordingPresets,
   requestRecordingPermissionsAsync,
-  setAudioModeAsync,
   useAudioRecorder,
   useAudioRecorderState
 } from 'expo-audio';
@@ -12,6 +11,7 @@ import { AppState, Linking, Platform, StyleSheet, Text, TouchableOpacity, View }
 import { getAudioSource } from '../data/audioManifest';
 import { getAllWords, getLessonsByLanguage } from '../data/lessonLoader';
 import { pickSpeechWords } from '../speechPractice/pickSpeechWords';
+import { setAppAudioMode } from '../utils/audioMode';
 import { releaseAudioPlayer } from '../utils/audioPlayer';
 import {
   getLessonProgress,
@@ -129,7 +129,7 @@ export default function SpeechPracticeScreen({
       failure ??= error;
     }
     if (liveTake.current !== live) return;
-    await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true }).catch(() => {});
+    await setAppAudioMode().catch(() => {});
     if (liveTake.current !== live) return;
     liveTake.current = null;
     if (live.dropped) return;
@@ -142,14 +142,23 @@ export default function SpeechPracticeScreen({
     }
   }, [recorder, clearTake]);
 
+  // A new phrase or leaving the screen drops the take. The recorder can still be stopped here:
+  // useAudioRecorder releases it after this cleanup.
   useEffect(() => {
-    if (liveTake.current) liveTake.current.dropped = true;
-    void endTake('dropped');
     clearTake({ phase: 'idle' });
+    return () => {
+      if (liveTake.current) liveTake.current.dropped = true;
+      void endTake('dropped');
+    };
   }, [practiceWord?.audioKey, endTake, clearTake]);
 
+  const closed = useRef(false);
   useEffect(() => {
-    return () => releaseAudioPlayer(soundRef);
+    closed.current = false;
+    return () => {
+      closed.current = true;
+      releaseAudioPlayer(soundRef);
+    };
   }, []);
 
   useEffect(() => {
@@ -234,6 +243,7 @@ export default function SpeechPracticeScreen({
 
     setTake(moveTo({ phase: 'asking' }));
     const permission = await requestRecordingPermissionsAsync().catch((error) => ({ error }));
+    if (closed.current) return;
     if (!permission.granted) {
       const blocked = !permission.error && Platform.OS !== 'web' && permission.canAskAgain !== true;
       setTake(moveTo(blocked ? { phase: 'blocked' } : {
@@ -250,7 +260,7 @@ export default function SpeechPracticeScreen({
     try {
       // The recorder may reuse the previous take's file, so that take and its player go first.
       clearTake({ phase: 'asking' });
-      await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+      await setAppAudioMode({ recording: true });
       if (live.ending) return;
       await recorder.prepareToRecordAsync();
       if (live.ending) return;
