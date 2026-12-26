@@ -1,7 +1,8 @@
 // The real supabase-js client, with a small server behind `fetch`.
 import { fireEvent, screen } from '@testing-library/react-native';
+import { createSupabaseIdentityConnector } from '../../identity/connector';
 import { openHome, textOf } from '../../test/playApp';
-import { installLinks, installSupabase, LINK } from '../../test/fakeSupabaseServer';
+import { installLinks, installSupabase, LINK, settle } from '../../test/fakeSupabaseServer';
 import { setupAppTests } from '../../test/setupAppTest';
 
 let mockReleased = false;
@@ -19,6 +20,16 @@ beforeEach(() => {
 afterEach(() => server.uninstall());
 
 const accountWindow = () => textOf('account-modal');
+
+// A session left on the phone by an earlier build, about to run out: a client that starts renews it.
+async function leaveOldSession() {
+  server.expiresIn = 1;
+  const { account } = createSupabaseIdentityConnector();
+  await account.signIn('ada@example.com', 'long-enough-1');
+  await settle();
+  jest.clearAllTimers(); // That build is closed.
+  server.requests.length = 0;
+}
 
 describe('Account is not released', () => {
   it('is off in the code', () => {
@@ -42,6 +53,14 @@ describe('Account is not released', () => {
     expect(accountWindow()).toBe('not shown');
     expect(server.requests).toEqual([]);
   });
+
+  it('a session from an earlier build is not used', async () => {
+    await leaveOldSession();
+    installLinks();
+    await openHome();
+    await settle();
+    expect(server.requests).toEqual([]);
+  });
 });
 
 describe('Account is released', () => {
@@ -50,6 +69,15 @@ describe('Account is released', () => {
     installLinks(`${LINK}?code=x`);
     await openHome();
     expect(accountWindow()).toContain('Sign in');
+  });
+
+  it('a session from an earlier build is renewed', async () => {
+    mockReleased = true;
+    await leaveOldSession();
+    installLinks();
+    await openHome();
+    await settle();
+    expect(server.calls('refresh_token').length).toBeGreaterThan(0);
   });
 
   it('the Home menu has an Account row', async () => {

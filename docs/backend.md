@@ -21,7 +21,7 @@ Logan owns the dashboard (confirmed Dec 2, 2026). Who else has access: **(Confir
 
 ### Which project a build talks to
 
-`EXPO_PUBLIC_SUPABASE_URL` picks the project. `EXPO_PUBLIC_SUPABASE_ANON_KEY` is that project's public key. `src/identity/connector.js` reads both when the app starts. If either is missing, the app still runs, but sign-in reports that Account is unavailable.
+`EXPO_PUBLIC_SUPABASE_URL` picks the project. `EXPO_PUBLIC_SUPABASE_ANON_KEY` is that project's public key. Once accounts are released, `src/identity/connector.js` reads both when the app starts. If either is missing, the app still runs, but sign-in reports that Account is unavailable.
 
 - A release build takes both values from its EAS environment (`production` or `preview`). The release tool reads `EXPO_PUBLIC_SUPABASE_URL` from that environment and stops if the host does not match `scripts/release/config.js`. See [Releasing](releasing.md#rules-the-tool-enforces).
 - A local build takes them from your local environment. Use Dev for local work. See [Environment variables](development.md#environment-variables).
