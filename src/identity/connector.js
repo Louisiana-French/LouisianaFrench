@@ -29,15 +29,18 @@ export function createIdentityConnector({ client, openBrowser } = {}) {
   const listeners = new Set();
   let identity = null;
   let announced = false;
-  const account = createAccountConnector({
-    client,
-    openBrowser,
-    redirectTo: AUTH_REDIRECT,
-    onIdentity(next) {
-      announced = true;
-      identity = typeof next === 'function' ? next(identity) : next;
-      for (const listener of listeners) listener(identity);
-    }
+  function announce(next) {
+    const previous = identity;
+    announced = true;
+    identity = typeof next === 'function' ? next(previous) : next;
+    // One sign-out is told twice: by supabase-js and by the call that asked for it.
+    if (identity === null && previous === null) return;
+    for (const listener of listeners) listener(identity);
+  }
+  const account = createAccountConnector({ client, openBrowser, redirectTo: AUTH_REDIRECT, onIdentity: announce });
+  // supabase-js ends the session itself when the server refuses to renew it. It keeps it without network.
+  client?.auth.onAuthStateChange?.((event) => {
+    if (event === 'SIGNED_OUT') announce(null);
   });
   const ready = client
     ? storedIdentity(client).then((stored) => {
