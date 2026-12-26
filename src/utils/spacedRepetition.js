@@ -25,9 +25,27 @@ function withUsableNumbers(saved) {
   return card;
 }
 
+// 0 for a date that can't be read, so the Card comes back instead of never being due.
+function reviewTime(card) {
+  return new Date(card.nextReviewAt).getTime() || 0;
+}
+
+function isDue(card, now) {
+  return reviewTime(card) <= now.getTime();
+}
+
 export async function updateCardReview(cardId, quality) {
   const state = await getReviewState();
   const card = withUsableNumbers(state[cardId]);
+
+  // Repeating a Lesson answers Cards again before their date. That does not show that the learner
+  // remembers them for longer, so the schedule stays.
+  if (quality >= 3 && !isDue(card, getNow())) {
+    if (quality >= 4) card.lapses = 0;
+    state[cardId] = card;
+    await saveReviewState(state);
+    return card;
+  }
 
   if (quality < 3) {
     card.repetitions = 0;
@@ -58,11 +76,10 @@ export async function updateCardReview(cardId, quality) {
 export async function getDueReviewItems(items) {
   const reviewState = await getReviewState();
   const now = getNow();
-  const nextReviewTime = (item) => new Date(reviewState[item.cardId].nextReviewAt).getTime();
 
   return items
-    .filter((item) => reviewState[item.cardId] && nextReviewTime(item) <= now)
-    .sort((a, b) => nextReviewTime(a) - nextReviewTime(b));
+    .filter((item) => reviewState[item.cardId] && isDue(reviewState[item.cardId], now))
+    .sort((a, b) => reviewTime(reviewState[a.cardId]) - reviewTime(reviewState[b.cardId]));
 }
 
 export async function getWeakItems(items) {
