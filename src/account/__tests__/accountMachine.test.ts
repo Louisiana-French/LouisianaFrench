@@ -44,7 +44,7 @@ function signIn(submit: Submit = editing): AccountView {
 }
 
 function create(username = 'Élise_1', submit: Submit = editing): AccountView {
-  return { kind: 'create', username, email: 'ada@example.com', password: 'secret', submit };
+  return { kind: 'create', username, email: 'ada@example.com', password: 'secret12', submit };
 }
 
 function forgot(submit: Submit = editing): AccountView {
@@ -224,6 +224,19 @@ describe('sign in', () => {
     expect(reduce(started.next, { type: 'edited', field: 'email', value: 'x' })).toBe(started.next);
   });
 
+  it.each([signIn(), create(''), forgot()])('sends the $kind email without the spaces around it', (view) => {
+    const sent = step({ ...view, email: ' ada@example.com ' } as AccountView, { type: 'submitted' });
+    expect(sent.next).toMatchObject({ email: 'ada@example.com', submit: { status: 'submitting' } });
+    expect(sent.effect).toMatchObject({ email: 'ada@example.com' });
+  });
+
+  it('asks for the missing email or password, and takes a short password', () => {
+    const send = (fields: { email?: string; password?: string }) => submitOf(reduce({ ...signIn(), ...fields } as AccountView, { type: 'submitted' }));
+    expect(send({ email: '', password: '' })).toEqual({ status: 'failed', failure: 'emailMissing' });
+    expect(send({ password: '' })).toEqual({ status: 'failed', failure: 'passwordMissing' });
+    expect(send({ password: 'abc' })).toEqual({ status: 'submitting' });
+  });
+
   it('settles a password sign-in to signed in, a failure, or a cancelled Google attempt', () => {
     const submitting = reduce(signIn(), { type: 'submitted' });
     const oauth = reduce(signIn(), { type: 'providerChosen', provider: 'google' });
@@ -291,7 +304,7 @@ describe('create account', () => {
     expect(valid.effect).toEqual({
       run: 'signUp',
       email: 'ada@example.com',
-      password: 'secret',
+      password: 'secret12',
       username: 'Élise_1'
     });
 
@@ -300,9 +313,18 @@ describe('create account', () => {
     expect(empty.effect).toEqual({
       run: 'signUp',
       email: 'ada@example.com',
-      password: 'secret',
+      password: 'secret12',
       username: null
     });
+  });
+
+  it('asks for the email first, then for 8 characters, and sends nothing', () => {
+    const blank = { ...create(''), email: ' ', password: '' } as AccountView;
+    const noEmail = step(blank, { type: 'submitted' });
+    expect(noEmail.next).toEqual({ ...blank, submit: { status: 'failed', failure: 'emailMissing' } });
+    const short = step({ ...create(''), password: 'secret1' } as AccountView, { type: 'submitted' });
+    expect(submitOf(short.next)).toEqual({ status: 'failed', failure: 'weakPassword' });
+    expect([noEmail.effect, short.effect]).toEqual([null, null]);
   });
 
   it('does not trim a username, so spaces stay invalid', () => {
@@ -838,6 +860,14 @@ describe('create account results', () => {
     const { next, effect } = step(submitting(), { type: 'authSettled', result: { ok: true, pending: 'confirmSignUp' } });
     expect(next).toEqual({ kind: 'inbox', reason: 'confirmSignUp', email: 'ada@example.com' });
     expect(effect).toBeNull();
+  });
+
+  it.each(['signIn', 'opened'])('opens the step with the name kept since Create account when it was taken, after %s', (way) => {
+    const taken = { profileRead: true, usernameFailed: { ok: false, reason: 'taken' }, requestedUsername: 'Élise_1' } as const;
+    const next = way === 'opened'
+      ? reduce(signIn(), { type: 'opened', identity: unnamed, ...taken })
+      : reduce(reduce(signIn(), { type: 'submitted' }), { type: 'authSettled', result: { ok: true, identity: unnamed, ...taken } });
+    expect(next).toMatchObject({ kind: 'username', draft: 'Élise_1', submit: { status: 'failed', failure: 'taken' } });
   });
 
   it('keeps emailTaken and weakPassword on the form', () => {

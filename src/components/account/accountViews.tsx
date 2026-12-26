@@ -13,6 +13,11 @@ const GOOGLE = { // TBD-copy
   failed: 'Google sign-in did not finish. Try again.'
 };
 
+const MISSING = { // TBD-copy
+  email: 'Enter your email.',
+  password: 'Enter your password.'
+};
+
 const SIGN_IN = { // TBD-copy
   title: 'Sign in',
   says: 'Sign in with Google or your email. I only keep what the app needs.',
@@ -238,7 +243,7 @@ function busy(status: string): boolean {
 type Site = 'google' | 'username' | 'email' | 'password';
 const SITE: Record<SubmitFailure, Site> = {
   oauthFailed: 'google', invalidUsername: 'username', weakPassword: 'password', wrongCredentials: 'password',
-  emailTaken: 'email', emailNotConfirmed: 'email', rateLimited: 'email', network: 'email', unavailable: 'email', unknown: 'email'
+  passwordMissing: 'password', emailMissing: 'email', emailTaken: 'email', emailNotConfirmed: 'email', rateLimited: 'email', network: 'email', unavailable: 'email', unknown: 'email'
 };
 
 function failedAt(submit: Submit, site: Site): boolean {
@@ -250,6 +255,7 @@ function errorAt(submit: Submit, site: Site, text: (failure: SubmitFailure) => s
 }
 
 function otherFailure(failure: string, copy: { network: string; unavailable: string; failed: string }): string {
+  if (failure === 'emailMissing') return MISSING.email;
   if (failure === 'network') return copy.network;
   if (failure === 'unavailable') return copy.unavailable;
   return copy.failed;
@@ -287,7 +293,7 @@ export function SignInView({ view, dispatch, accentColor }: { view: SignIn; disp
         accentColor={accentColor}
         editable={!locked}
         secureTextEntry
-        error={errorAt(view.submit, 'password', () => SIGN_IN.wrongPassword)}
+        error={errorAt(view.submit, 'password', (failure) => failure === 'passwordMissing' ? MISSING.password : SIGN_IN.wrongPassword)}
         testID="account-password"
       />
       <PrimaryButton

@@ -61,7 +61,7 @@ Apple is not enabled yet. When BIO-71 is done, the Apple provider runs native on
 
 These rules were decided in BIO-61 (Nov 21, 2026).
 
-- **Minimum password length is 8.** The app shows "At least 8 characters." under the field. Supabase must enforce the same minimum, or a shorter password passes on the server. **Not set yet** (Logan, Dec 2, 2026), so Supabase's default applies. Set it to 8 on Dev and Prod under Authentication → Sign In / Providers → Email.
+- **Minimum password length is 8.** The app shows "At least 8 characters." under the field and does not send a shorter new password from Create account or Set new password. Supabase must enforce the same minimum, because the app is not the only way to reach it. **Not set yet** (Logan, Dec 2, 2026), so Supabase's default applies. Set it to 8 on Dev and Prod under Authentication → Sign In / Providers → Email.
 - **Email confirmation is on.** Create account sends a confirmation email and shows "Check your inbox". The learner stays a Guest until they open the link. It is on in both projects (Prod checked on Nov 30, 2026; Dev confirmed by Logan, Dec 2, 2026).
 - Other password rules (required character types, leaked password check): **(Confirm: Logan or Westley)**.
 - Email sender: Supabase's default sender (Logan, Dec 2, 2026). Supabase limits its default sender for anything beyond testing, so set up custom SMTP before launch and check Supabase's current limits when you do. Email templates: **(Confirm: Logan or Westley)**.
@@ -91,7 +91,7 @@ Each project's Redirect URLs allow-list must accept the native callback. On Dev 
 All calls go through `src/account/accountConnector.ts`. Only the public key is in the app.
 
 - Sign in: `signInWithPassword`.
-- Create account: `signUp`, then `set_username` if the learner chose a username.
+- Create account: `signUp`. A username the learner typed goes along in the sign-up metadata as `requested_username`, because email confirmation ends the sign-up without a session. At the first sign-in without a username, the app calls `set_username` with it. If the name was taken meanwhile, the app asks again. The metadata is only a note: `profiles` holds the username, and only `set_username` writes it.
 - Forgot password: `resetPasswordForEmail` with the recovery redirect. Set new password: `updateUser`.
 - Google: `signInWithOAuth`, then `exchangeCodeForSession`.
 - Sign out: `signOut({ scope: 'local' })`. It ends the session on this device only.
