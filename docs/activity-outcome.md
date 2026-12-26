@@ -21,3 +21,7 @@ Card review and Learner Progress persistence stay behind this module. Catalog lo
 
 - **Lesson**: quality 4/5, XP 10/6, quality 2 on wrong, intro excluded from score, review Lesson has no score; last Activity with mistakes opens Mistake Review.
 - **Daily Review**: quality 5 and XP 8 on correct; quality 2 and pending Mistake source `dailyReview` on wrong; correct answers clear a pending Mistake for that Card; last Activity always completes (never Mistake Review).
+
+## Review dates
+
+A right answer lengthens a Card's interval only when the Card is new or due. A right answer before the review date, as when a learner repeats a Lesson, keeps the interval and the date, and only clears its lapses. A wrong answer always starts the Card over. Every answer counts toward Word mastery, whatever the date.

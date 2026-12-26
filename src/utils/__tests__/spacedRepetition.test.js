@@ -28,6 +28,13 @@ function daysAfter(base, days) {
   return date;
 }
 
+// Answers the Card on the date it is due, or now for a Card that has no date yet.
+async function answerWhenDue(cardId, quality) {
+  const saved = (await getReviewState())[cardId];
+  if (saved) jest.setSystemTime(new Date(saved.nextReviewAt));
+  return updateCardReview(cardId, quality);
+}
+
 describe('updateCardReview', () => {
   it('schedules a brand-new Card on its first successful review', async () => {
     const now = clock.reviewStart();
@@ -41,15 +48,15 @@ describe('updateCardReview', () => {
     expect(card.nextReviewAt).toBe(daysAfter(now, 1).toISOString());
   });
 
-  it('grows the interval schedule 1, 3, then ease-factor-scaled on consecutive successful reviews', async () => {
+  it('grows the interval schedule 1, 3, then ease-factor-scaled on consecutive due reviews', async () => {
     jest.setSystemTime(clock.reviewStart());
 
-    await updateCardReview('cajun:u01_w0001:mc', 4);
-    const second = await updateCardReview('cajun:u01_w0001:mc', 4);
+    await answerWhenDue('cajun:u01_w0001:mc', 4);
+    const second = await answerWhenDue('cajun:u01_w0001:mc', 4);
     expect(second.repetitions).toBe(2);
     expect(second.interval).toBe(3);
 
-    const third = await updateCardReview('cajun:u01_w0001:mc', 4);
+    const third = await answerWhenDue('cajun:u01_w0001:mc', 4);
     expect(third.repetitions).toBe(3);
     // easeFactor is unchanged at quality 4, so interval = round(3 * 2.5) = 8.
     expect(third.interval).toBe(8);
@@ -78,7 +85,9 @@ describe('updateCardReview', () => {
   it.each([4, 5])('graduates a weak Card after a quality %i review', async (quality) => {
     jest.setSystemTime(clock.reviewStart());
     await saveReviewState({
-      weakCard: buildCardReviewState({ repetitions: 0, lapses: 1 })
+      weakCard: buildCardReviewState({
+        repetitions: 0, lapses: 1, nextReviewAt: clock.reviewStart().toISOString()
+      })
     });
 
     const card = await updateCardReview('weakCard', quality);
@@ -94,42 +103,39 @@ describe('updateCardReview', () => {
     await updateCardReview('cajun:u01_w0001:mc', 4);
     await updateCardReview('cajun:u01_w0002:mc', 4);
 
-    const first = await updateCardReview('cajun:u01_w0001:mc', 4);
+    const first = await answerWhenDue('cajun:u01_w0001:mc', 4);
     expect(first.repetitions).toBe(2);
   });
 
   it.each([
     [4, [1, 3, 8, 20, 50, 125, 313, 783, 1958, 4895, 12238, 30595]],
     [5, [1, 3, 8, 22, 64, 192, 595, 1904, 6283, 21362]]
-  ])('keeps every date in the next 100 years on a quality %i streak', async (quality, intervals) => {
-    const now = clock.reviewStart();
-    jest.setSystemTime(now);
+  ])('grows the interval up to 100 years on a quality %i streak', async (quality, intervals) => {
+    jest.setSystemTime(clock.reviewStart());
 
     for (const interval of intervals) {
-      const card = await updateCardReview('streakCard', quality);
+      const card = await answerWhenDue('streakCard', quality);
       expect(card.interval).toBe(interval);
-      expect(card.nextReviewAt).toBe(daysAfter(now, interval).toISOString());
+      expect(card.nextReviewAt).toBe(daysAfter(new Date(), interval).toISOString());
     }
   });
 
   it.each([3, 4, 5])('never fails on a long quality %i streak', async (quality) => {
-    const now = clock.reviewStart();
-    jest.setSystemTime(now);
+    jest.setSystemTime(clock.reviewStart());
 
     let card;
     for (let review = 0; review < 200; review += 1) {
-      card = await updateCardReview('streakCard', quality);
+      card = await answerWhenDue('streakCard', quality);
     }
 
     expect(card.repetitions).toBe(200);
     expect(card.interval).toBe(HUNDRED_YEARS_IN_DAYS);
-    expect(card.nextReviewAt).toBe(daysAfter(now, HUNDRED_YEARS_IN_DAYS).toISOString());
+    expect(card.nextReviewAt).toBe(daysAfter(new Date(), HUNDRED_YEARS_IN_DAYS).toISOString());
     expect(await getDueReviewItems([{ cardId: 'streakCard' }])).toEqual([]);
   });
 
   it.each([4, 5])('limits a very large saved interval after a quality %i review', async (quality) => {
-    const now = clock.reviewStart();
-    jest.setSystemTime(now);
+    jest.setSystemTime(clock.reviewStart());
     await saveReviewState({
       streakCard: buildCardReviewState({
         repetitions: 20,
@@ -139,10 +145,10 @@ describe('updateCardReview', () => {
     });
     expect(await getDueReviewItems([{ cardId: 'streakCard' }])).toEqual([]);
 
-    const card = await updateCardReview('streakCard', quality);
+    const card = await answerWhenDue('streakCard', quality);
 
     expect(card.interval).toBe(HUNDRED_YEARS_IN_DAYS);
-    expect(card.nextReviewAt).toBe(daysAfter(now, HUNDRED_YEARS_IN_DAYS).toISOString());
+    expect(card.nextReviewAt).toBe(daysAfter(new Date(), HUNDRED_YEARS_IN_DAYS).toISOString());
   });
 
   it('brings a Card with a very large saved interval back the next day after a miss', async () => {
@@ -168,7 +174,9 @@ describe('updateCardReview', () => {
     const now = clock.reviewStart();
     jest.setSystemTime(now);
     await saveReviewState({
-      damagedCard: { ...buildCardReviewState({ repetitions: 5 }), interval }
+      damagedCard: {
+        ...buildCardReviewState({ repetitions: 5, nextReviewAt: now.toISOString() }), interval
+      }
     });
 
     const card = await updateCardReview('damagedCard', 4);
@@ -193,6 +201,64 @@ describe('updateCardReview', () => {
       nextReviewAt: daysAfter(now, 1).toISOString(),
       lapses: 0
     });
+  });
+});
+
+describe('an answer before the review date', () => {
+  const CARD = 'cajun:u01_w0001:mc';
+  const DAY = 86400000;
+  const dueNow = async () => (await getDueReviewItems([{ cardId: CARD }])).length === 1;
+
+  it('keeps the interval and the date however often the Card is answered right that day', async () => {
+    const now = clock.reviewStart();
+    jest.setSystemTime(now);
+    const first = await updateCardReview(CARD, 4);
+    for (let repeat = 0; repeat < 6; repeat += 1) await updateCardReview(CARD, 4);
+
+    expect((await getReviewState())[CARD]).toEqual(first);
+    jest.setSystemTime(daysAfter(now, 1));
+    expect(await dueNow()).toBe(true);
+  });
+
+  it('lengthens the interval only on due days when a Lesson is repeated every day', async () => {
+    jest.setSystemTime(clock.reviewStart());
+    const intervals = [];
+    for (let day = 0; day < 13; day += 1) {
+      intervals.push((await updateCardReview(CARD, 4)).interval);
+      jest.setSystemTime(Date.now() + DAY);
+    }
+    expect(intervals).toEqual([1, 3, 3, 3, 8, 8, 8, 8, 8, 8, 8, 8, 20]);
+  });
+
+  it('clears the lapses of a missed Card that is fixed the same day, and asks it the next day', async () => {
+    const now = clock.reviewStart();
+    jest.setSystemTime(now);
+    await updateCardReview(CARD, 2);
+    const fixed = await updateCardReview(CARD, 4);
+
+    expect(fixed).toMatchObject({ lapses: 0, interval: 1, nextReviewAt: daysAfter(now, 1).toISOString() });
+  });
+
+  it('starts the Card over on a wrong answer', async () => {
+    jest.setSystemTime(clock.reviewStart());
+    await answerWhenDue(CARD, 4);
+    await answerWhenDue(CARD, 4);
+    jest.setSystemTime(Date.now() + DAY);
+
+    const missed = await updateCardReview(CARD, 2);
+
+    expect(missed).toMatchObject({
+      repetitions: 0, interval: 1, lapses: 1, nextReviewAt: daysAfter(new Date(), 1).toISOString()
+    });
+  });
+
+  it('counts a Card whose saved date cannot be read as due, and gives it a new date', async () => {
+    const now = clock.reviewStart();
+    jest.setSystemTime(now);
+    await saveReviewState({ [CARD]: buildCardReviewState({ repetitions: 0, nextReviewAt: 'soon' }) });
+    expect(await dueNow()).toBe(true);
+
+    expect((await updateCardReview(CARD, 4)).nextReviewAt).toBe(daysAfter(now, 1).toISOString());
   });
 });
 
