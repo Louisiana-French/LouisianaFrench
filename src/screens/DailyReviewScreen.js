@@ -91,7 +91,7 @@ export default function DailyReviewScreen({
           <TouchableOpacity
             accessibilityRole="button"
             style={styles.emptyButton}
-            onPress={() => navigation.replace('Home', { language })}
+            onPress={() => navigation.popTo('Home', { language })}
             testID="daily-review-home"
           >
             <Text style={styles.emptyButtonText}>Back to Home</Text>

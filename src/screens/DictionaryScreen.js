@@ -109,7 +109,7 @@ export default function DictionaryScreen({ route, navigation }) {
               styles.homeButton,
               { backgroundColor: language === 'kreole' ? '#E7F5EE' : '#EAF3FF' }
             ]}
-            onPress={() => navigation.replace('Home', { language })}
+            onPress={() => navigation.popTo('Home', { language })}
             accessibilityRole="button"
             accessibilityLabel="Back to Home"
             testID="dictionary-home-button"
