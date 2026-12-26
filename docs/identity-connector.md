@@ -48,7 +48,7 @@ Solid arrows are this sign-in work. Dashed arrows are later callers. They stop a
 
 - **Who is here?** `getIdentity()` returns `{ id, email, displayName }`, or nothing for a Guest.
 - **May I call another service?** `getAccessToken()` returns the current access token in memory, or nothing. The caller sends it as a bearer token on its own request. The refresh token stays inside the connector.
-- **Did that change?** A subscription fires when an Identity appears or clears.
+- **Did that change?** A subscription fires when an Identity appears or clears. That includes a session that Supabase ends itself, for example after the account was deleted on another device, which can take until the access token runs out. Losing the network does not clear the Identity.
 
 Sign-up, email sign-in, Google, password reset, and sign-out are the write side of that same connector. Sign-out clears this device only. Another device keeps its Identity. Lessons, XP, and the local username stay where they are.
 
