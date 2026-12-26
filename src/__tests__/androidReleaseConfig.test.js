@@ -32,4 +32,16 @@ describe('Android release build config', () => {
     );
     expect(android.enableShrinkResourcesInReleaseBuilds).not.toBe(true);
   });
+
+  // Expo's template asks for these. The app draws over no other app, vibrates nothing and
+  // keeps no shared files, and learners see the list on the store page.
+  it('leaves out the permissions the app does not use', () => {
+    const { exp } = getConfig(process.cwd(), { skipSDKVersionRequirement: true });
+    expect([...exp.android.blockedPermissions].sort()).toEqual([
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      'android.permission.VIBRATE',
+      'android.permission.WRITE_EXTERNAL_STORAGE'
+    ]);
+  });
 });
