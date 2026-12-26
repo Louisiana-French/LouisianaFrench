@@ -57,6 +57,10 @@ export function createIdentityConnector({ client, openBrowser } = {}) {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
+    // Android can close the app and open it again in the same process, which makes a new connector.
+    stop() {
+      void client?.auth.stopAutoRefresh?.();
+    },
     account
   };
 }

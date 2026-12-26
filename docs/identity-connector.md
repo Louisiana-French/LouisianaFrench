@@ -2,7 +2,7 @@
 
 Update this file in the same change when Identity behavior or this design changes. Words used here are defined in `CONTEXT.md`. The storage decision is [ADR 0005](adr/0005-supabase-auth-for-identity.md). The current spec is GitHub issue 275. The Supabase projects, auth settings and the `delete-account` function are in [Backend](backend.md). A diagrammed copy of this explainer is `docs/identity-connector.html`.
 
-Home signs a learner in through one connector. Later features use that same connector for the learner’s id and a token. They never talk to Supabase themselves.
+Home signs a learner in through one connector. Later features use that same connector for the learner’s id and a token. They never talk to Supabase themselves. `src/account/AccountProvider.js` creates that connector once, above the screens, when the app starts. It also reads the link that started the app and every link that arrives later, each one time. Home draws the Account window from it.
 
 ## The learner, today
 

@@ -7,6 +7,7 @@ import {
   SafeAreaProvider
 } from 'react-native-safe-area-context';
 
+import { AccountProvider } from './src/account/AccountProvider';
 import AdvancedScreen from './src/screens/AdvancedScreen';
 import DailyReviewScreen from './src/screens/DailyReviewScreen';
 import DictionaryScreen from './src/screens/DictionaryScreen';
@@ -39,23 +40,25 @@ export default function App() {
 
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-      <NavigationContainer>
-        <StatusBar style="dark" />
-        <Stack.Navigator
-          initialRouteName="Loading"
-          screenOptions={{ headerShown: false }}
-        >
-          <Stack.Screen name="Loading" component={LoadingScreen} />
-          <Stack.Screen name="LanguageSelect" component={LanguageSelectScreen} />
-          <Stack.Screen name="Home" component={HomeScreen} />
-          <Stack.Screen name="Lesson" component={LessonRunner} />
-          <Stack.Screen name="MistakeReview" component={MistakeReviewScreen} />
-          <Stack.Screen name="LessonComplete" component={LessonCompleteScreen} />
-          <Stack.Screen name="DailyReview" component={DailyReviewScreen} />
-          <Stack.Screen name="Advanced" component={AdvancedScreen} />
-          <Stack.Screen name="Dictionary" component={DictionaryScreen} />
-        </Stack.Navigator>
-      </NavigationContainer>
+      <AccountProvider>
+        <NavigationContainer>
+          <StatusBar style="dark" />
+          <Stack.Navigator
+            initialRouteName="Loading"
+            screenOptions={{ headerShown: false }}
+          >
+            <Stack.Screen name="Loading" component={LoadingScreen} />
+            <Stack.Screen name="LanguageSelect" component={LanguageSelectScreen} />
+            <Stack.Screen name="Home" component={HomeScreen} />
+            <Stack.Screen name="Lesson" component={LessonRunner} />
+            <Stack.Screen name="MistakeReview" component={MistakeReviewScreen} />
+            <Stack.Screen name="LessonComplete" component={LessonCompleteScreen} />
+            <Stack.Screen name="DailyReview" component={DailyReviewScreen} />
+            <Stack.Screen name="Advanced" component={AdvancedScreen} />
+            <Stack.Screen name="Dictionary" component={DictionaryScreen} />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </AccountProvider>
     </SafeAreaProvider>
   );
 }
