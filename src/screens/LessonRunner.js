@@ -298,9 +298,10 @@ export default function LessonRunner({
     useCallback(
       async () => {
         if (unitPreface) {
+          // The Lesson starts even when this fails. The note then shows again next time.
           await markPrefaceRead(
             unitPreface.id
-          );
+          ).catch(warn('Unit note could not be marked as read'));
         }
 
         setPrefaceVisible(
