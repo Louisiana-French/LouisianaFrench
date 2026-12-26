@@ -171,6 +171,7 @@ export function createAccountConnector({
   let attempt = 0
   let succeeded = 0
   let signedOutThrough = 0
+  let sessionsEnded = 0
   let oauthInFlight = false
   let onLate: (event: AccountEvent) => void = () => {}
   function beginAttempt() {
@@ -206,6 +207,7 @@ export function createAccountConnector({
     return saveUsername((fn, args) => client.rpc(fn, args), name)
   }
   async function endLocalSession() {
+    sessionsEnded += 1
     if (client) {
       try { await client.auth.signOut({ scope: 'local' }) } catch { /* The learner still leaves this device. */ }
     }
@@ -323,7 +325,11 @@ export function createAccountConnector({
       }
       noteSuccess(mine)
       if (link.kind === 'recovery') {
-        void signedIn(client, exchanged.data.session.user, 'email').then(announce)
+        const ended = sessionsEnded
+        void signedIn(client, exchanged.data.session.user, 'email').then((result) => {
+          // The learner can leave Set new password before the profile is read.
+          if (ended === sessionsEnded) announce(result)
+        })
         return { type: 'recoveryLinkOpened' }
       }
       const result = announce(await signedIn(client, exchanged.data.session.user, link.kind === 'oauth' ? 'google' : 'email'))

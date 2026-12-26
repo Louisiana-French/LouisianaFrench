@@ -2,7 +2,7 @@ import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { ActivityIndicator, Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { DELETE_WORD, isDeleteArmed, usernameSaveBlocked, type AccountEvent, type AccountView, type Identity, type Submit, type SubmitFailure } from '../../account/accountMachine';
+import { canLeaveNewPassword, DELETE_WORD, isDeleteArmed, usernameSaveBlocked, type AccountEvent, type AccountView, type Identity, type Submit, type SubmitFailure } from '../../account/accountMachine';
 import { usernameFormatIssue } from '../../account/usernameFormat';
 import TBoySpeechBubble from '../TBoySpeechBubble';
 import { DestructiveButton, Field, LinkButton, PrimaryButton, SecondaryButton } from './formControls';
@@ -94,10 +94,12 @@ const USERNAME = { // TBD-copy
 const NEW_PASSWORD = { // TBD-copy
   title: 'Choose a new password',
   says: 'Choose a new password. Home stays closed until it is saved.',
+  saysFailed: 'Try again, or choose Not now. You can reset your password later.',
   label: 'New password',
   hint: 'At least 8 characters.',
   short: 'Use at least 8 characters.',
   submit: 'Save password',
+  leave: 'Not now',
   network: 'The network failed. Try again.',
   unavailable: 'Sign-in is unavailable.',
   failed: 'Could not save the password.'
@@ -547,14 +549,14 @@ export function InboxView({ view, dispatch, accentColor }: { view: Inbox; dispat
   );
 }
 
-export function SetNewPasswordView({ view, dispatch, accentColor }: { view: NewPassword; dispatch: Dispatch; accentColor: string }) {
-  const locked = busy(view.submit.status);
+export function SetNewPasswordView({ view, dispatch, onLeave, accentColor }: { view: NewPassword; dispatch: Dispatch; onLeave: () => void; accentColor: string }) {
+  const locked = busy(view.submit.status) || view.exit === 'signingOut';
   const error = view.submit.status === 'failed'
     ? view.submit.failure === 'weakPassword' ? NEW_PASSWORD.short : otherFailure(view.submit.failure, NEW_PASSWORD)
     : undefined;
   return (
     <View style={styles.stack}>
-      <TBoySays text={NEW_PASSWORD.says} accentColor={accentColor} />
+      <TBoySays text={view.exit ? NEW_PASSWORD.saysFailed : NEW_PASSWORD.says} accentColor={accentColor} />
       <Field
         label={NEW_PASSWORD.label}
         value={view.password}
@@ -574,6 +576,15 @@ export function SetNewPasswordView({ view, dispatch, accentColor }: { view: NewP
         loading={view.submit.status === 'submitting'}
         testID="account-submit"
       />
+      {view.exit ? (
+        <LinkButton
+          label={NEW_PASSWORD.leave}
+          onPress={onLeave}
+          accentColor={accentColor}
+          disabled={!canLeaveNewPassword(view)}
+          testID="account-new-password-leave"
+        />
+      ) : null}
     </View>
   );
 }
