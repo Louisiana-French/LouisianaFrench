@@ -36,7 +36,7 @@ const defaultProfile = {
   lastStudyDate: null
 };
 
-// Unreadable saved progress matches a missing key. The raw value is left in place.
+// Unreadable saved progress matches a missing key. The raw value is left in place until a save.
 function readStoredJson(raw, fallback) {
   if (raw == null || raw === '') return fallback;
   try {
@@ -47,6 +47,33 @@ function readStoredJson(raw, fallback) {
   } catch {
     return fallback;
   }
+}
+
+// Saved progress that could not be read, by key, until a copy of it is stored.
+const unreadable = new Map();
+
+async function readProgress(key, fallback) {
+  const raw = await AsyncStorage.getItem(key);
+  const value = readStoredJson(raw, null);
+  if (value) return value;
+  if (raw && !unreadable.has(key)) unreadable.set(key, raw);
+  return fallback;
+}
+
+// The next save replaces an unreadable value, so its text is copied first, for a later repair.
+// The first copy stays: it holds the most progress.
+async function writeProgress(key, value) {
+  if (unreadable.has(key)) {
+    await copyUnreadable(key).catch(warn('Unreadable progress could not be copied'));
+  }
+  await AsyncStorage.setItem(key, JSON.stringify(value));
+}
+
+async function copyUnreadable(key) {
+  const raw = unreadable.get(key);
+  const copyKey = `${key}_unreadable`;
+  if (!(await AsyncStorage.getItem(copyKey))) await AsyncStorage.setItem(copyKey, raw);
+  unreadable.delete(key);
 }
 
 export async function getDefaultLanguage() {
@@ -122,27 +149,19 @@ async function migrateSharedProfile() {
 export async function getProfile(language) {
   const key = getLanguageProfileKey(language);
   await migrateSharedProfile();
-  const raw = await AsyncStorage.getItem(key);
-  return readStoredJson(raw, defaultProfile);
+  return readProgress(key, defaultProfile);
 }
 
 export async function saveProfile(language, profile) {
-  await AsyncStorage.setItem(
-    getLanguageProfileKey(language),
-    JSON.stringify(profile)
-  );
+  await writeProgress(getLanguageProfileKey(language), profile);
 }
 
 export async function getLessonProgress() {
-  const raw = await AsyncStorage.getItem(KEYS.LESSON_PROGRESS);
-  return readStoredJson(raw, {});
+  return readProgress(KEYS.LESSON_PROGRESS, {});
 }
 
 export async function saveLessonProgress(progress) {
-  await AsyncStorage.setItem(
-    KEYS.LESSON_PROGRESS,
-    JSON.stringify(progress)
-  );
+  await writeProgress(KEYS.LESSON_PROGRESS, progress);
 }
 
 export async function getLastWorkedUnit(language) {
@@ -184,8 +203,7 @@ function wordMasteryStatus({ seen, correct, wrong }) {
 
 // A saved status is not authoritative: it is recalculated from the answer counts on every read.
 export async function getWordProgress() {
-  const raw = await AsyncStorage.getItem(KEYS.WORD_PROGRESS);
-  const progress = readStoredJson(raw, {});
+  const progress = await readProgress(KEYS.WORD_PROGRESS, {});
 
   for (const record of Object.values(progress)) {
     if (!isRecord(record)) continue;
@@ -196,10 +214,7 @@ export async function getWordProgress() {
 }
 
 export async function saveWordProgress(progress) {
-  await AsyncStorage.setItem(
-    KEYS.WORD_PROGRESS,
-    JSON.stringify(progress)
-  );
+  await writeProgress(KEYS.WORD_PROGRESS, progress);
 }
 
 export async function updateWordProgress(
@@ -365,15 +380,11 @@ async function moveLegacyCardIds() {
 
 export async function getReviewState() {
   await retryCardIds();
-  const raw = await AsyncStorage.getItem(KEYS.REVIEW_STATE);
-  return readStoredJson(raw, {});
+  return readProgress(KEYS.REVIEW_STATE, {});
 }
 
 export async function saveReviewState(state) {
-  await AsyncStorage.setItem(
-    KEYS.REVIEW_STATE,
-    JSON.stringify(state)
-  );
+  await writeProgress(KEYS.REVIEW_STATE, state);
 }
 
 export async function getDailyReviewLog() {
@@ -477,11 +488,7 @@ export function getTodayKey() {
 
 export async function getPendingMistakes(language) {
   await retryCardIds();
-  const raw = await AsyncStorage.getItem(
-    KEYS.PENDING_MISTAKES
-  );
-
-  const data = readStoredJson(raw, {});
+  const data = await readProgress(KEYS.PENDING_MISTAKES, {});
   const bucket = data[language];
   if (!isRecord(bucket)) return [];
 
@@ -498,11 +505,7 @@ export async function upsertPendingMistake(
   }
 ) {
   await retryCardIds();
-  const raw = await AsyncStorage.getItem(
-    KEYS.PENDING_MISTAKES
-  );
-
-  const data = readStoredJson(raw, {});
+  const data = await readProgress(KEYS.PENDING_MISTAKES, {});
 
   if (!isRecord(data[language])) data[language] = {};
 
@@ -514,10 +517,7 @@ export async function upsertPendingMistake(
     timestamp: getNow().toISOString()
   };
 
-  await AsyncStorage.setItem(
-    KEYS.PENDING_MISTAKES,
-    JSON.stringify(data)
-  );
+  await writeProgress(KEYS.PENDING_MISTAKES, data);
 }
 
 export async function removePendingMistake(
@@ -525,11 +525,7 @@ export async function removePendingMistake(
   cardId
 ) {
   await retryCardIds();
-  const raw = await AsyncStorage.getItem(
-    KEYS.PENDING_MISTAKES
-  );
-
-  const data = readStoredJson(raw, {});
+  const data = await readProgress(KEYS.PENDING_MISTAKES, {});
 
   if (!data[language]?.[cardId]) {
     return;
@@ -541,10 +537,7 @@ export async function removePendingMistake(
     delete data[language];
   }
 
-  await AsyncStorage.setItem(
-    KEYS.PENDING_MISTAKES,
-    JSON.stringify(data)
-  );
+  await writeProgress(KEYS.PENDING_MISTAKES, data);
 }
 
 export async function recordPracticeCompletion(
