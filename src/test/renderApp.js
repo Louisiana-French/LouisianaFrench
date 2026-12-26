@@ -8,6 +8,7 @@ import {
   SafeAreaProvider
 } from 'react-native-safe-area-context';
 
+import { AccountProvider } from '../account/AccountProvider';
 import AdvancedScreen from '../screens/AdvancedScreen';
 import DailyReviewScreen from '../screens/DailyReviewScreen';
 import DictionaryScreen from '../screens/DictionaryScreen';
@@ -75,12 +76,14 @@ export function renderApp({
 } = {}) {
   return render(
     <SafeAreaProvider initialMetrics={safeAreaMetrics}>
-      <NavigationContainer ref={navigationRef}>
-        <AppStack
-          initialRouteName={initialRouteName}
-          initialParams={initialParams}
-        />
-      </NavigationContainer>
+      <AccountProvider>
+        <NavigationContainer ref={navigationRef}>
+          <AppStack
+            initialRouteName={initialRouteName}
+            initialParams={initialParams}
+          />
+        </NavigationContainer>
+      </AccountProvider>
     </SafeAreaProvider>,
     renderOptions
   );
