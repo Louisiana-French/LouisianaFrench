@@ -20,6 +20,7 @@ import {
   trackLessonFxPlayer,
   trackLessonWordPlayer
 } from '../utils/audioPlayer';
+import { normalizeText } from '../utils/normalizeText';
 import { splitAlternativeResponses } from '../utils/splitAlternativeResponses';
 import TBoySpeechBubble from './TBoySpeechBubble';
 
@@ -81,23 +82,6 @@ function makeMatchColumns(pairs = []) {
   }
 
   return { left: leftItems, right: rightItems };
-}
-
-function normalizeText(str) {
-  return String(str || '')
-    .replace(/œ/g, 'oe')
-    .replace(/Œ/g, 'OE')
-    .replace(/[’‘`´]/g, "'")
-    .replace(/…/g, ' ')
-    .normalize('NFKD')
-    .replace(/æ/g, 'ae')
-    .replace(/Æ/g, 'AE')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/['"]/g, '')
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
 }
 
 function canonicalizeTextAnswer(str) {
