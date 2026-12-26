@@ -13,6 +13,7 @@ function client(auth: Record<string, unknown>, rpc?: AccountClient['rpc']): Acco
       async signInWithPassword() { return { data: { session: { user: USER } }, error: null }; },
       async signUp() { return { data: { session: { user: USER } }, error: null }; },
       async resetPasswordForEmail() { return { error: null }; },
+      async resend() { return { error: null }; },
       async updateUser() { return { data: { user: USER }, error: null }; },
       async signInWithOAuth() { return { data: { url: 'https://accounts.example/google' }, error: null }; },
       async exchangeCodeForSession() { return { data: { session: { user: USER } }, error: null }; },
@@ -57,8 +58,10 @@ describe('account connector identity notifications', () => {
     expect(pending.onIdentity).not.toHaveBeenCalled();
   });
 
-  it('announces a Google sign-in', async () => {
-    const { connector, onIdentity } = watched({}, { openBrowser: async () => ({ url: `${REDIRECT}?code=abc` }) });
+  it('announces a Google sign-in, and calls it Google when the account does not say', async () => {
+    const { connector, onIdentity } = watched({
+      exchangeCodeForSession: async () => ({ data: { session: { user: { ...USER, app_metadata: undefined } } }, error: null })
+    }, { openBrowser: async () => ({ url: `${REDIRECT}?code=abc` }) });
     await connector.signInWithProvider('google');
     expect(onIdentity).toHaveBeenCalledWith({ ...ADA, provider: 'google' });
   });

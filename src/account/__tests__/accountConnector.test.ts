@@ -417,7 +417,8 @@ describe('account connector', () => {
     });
     expect(await failed.consumeAuthUrl(`${REDIRECT}?code=crafted&type=recovery`)).toEqual({
       type: 'linkFailed',
-      failure: 'unknown'
+      failure: 'linkExpired',
+      resend: 'passwordReset'
     });
     expect(calls).toEqual(['crafted']);
 
@@ -958,7 +959,8 @@ describe('account connector', () => {
     });
     expect(await connector.consumeAuthUrl(`${REDIRECT}?code=abc&type=recovery`)).toEqual({
       type: 'linkFailed',
-      failure: 'network'
+      failure: 'linkOffline',
+      resend: 'passwordReset'
     });
   });
 
@@ -971,7 +973,8 @@ describe('account connector', () => {
     });
     expect(await connector.consumeAuthUrl(`${REDIRECT}?code=abc&type=recovery`)).toEqual({
       type: 'linkFailed',
-      failure: 'network'
+      failure: 'linkOffline',
+      resend: 'passwordReset'
     });
   }, 1000);
 
@@ -1235,6 +1238,9 @@ function client(
       },
       async signUp() {
         return { data: { session: null }, error: null };
+      },
+      async resend() {
+        return { error: null };
       },
       async resetPasswordForEmail() {
         return { error: null };

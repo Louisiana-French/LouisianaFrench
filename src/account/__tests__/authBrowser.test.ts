@@ -16,6 +16,9 @@ function client(): AccountClient {
       async signUp() {
         return { data: { session: null }, error: null };
       },
+      async resend() {
+        return { error: null };
+      },
       async resetPasswordForEmail() {
         return { error: null };
       },

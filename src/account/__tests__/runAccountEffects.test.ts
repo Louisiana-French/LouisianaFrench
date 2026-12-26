@@ -15,6 +15,7 @@ const authEffects: Effect[] = [
   { run: 'signIn', email: 'ada@example.com', password: 'secret' },
   { run: 'signUp', email: 'ada@example.com', password: 'secret', username: null },
   { run: 'sendReset', email: 'ada@example.com' },
+  { run: 'sendConfirm', email: 'ada@example.com' },
   { run: 'updatePassword', password: 'secret' }
 ];
 
@@ -29,6 +30,7 @@ describe('runAccountEffect', () => {
       signUp: () => hang<AuthResult>(),
       signInWithProvider: () => hang<AuthResult>(),
       sendReset: () => hang<AuthResult>(),
+      sendConfirm: () => hang<AuthResult>(),
       updatePassword: () => hang<AuthResult>(),
       signOut: () => hang<void>(),
       deleteAccount: () => hang<DeleteResult>()
@@ -287,6 +289,7 @@ function port(overrides: Partial<AccountConnector>): AccountConnector {
     signIn: async () => ({ ok: false, failure: 'unknown' }),
     signUp: async () => ({ ok: false, failure: 'unknown' }),
     sendReset: async () => ({ ok: false, failure: 'unknown' }),
+    sendConfirm: async () => ({ ok: false, failure: 'unknown' }),
     updatePassword: async () => ({ ok: false, failure: 'unknown' }),
     signInWithProvider: async () => ({ ok: false, failure: 'unknown' }),
     signOut: async () => {},
