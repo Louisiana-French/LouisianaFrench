@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { createAudioPlayer } from 'expo-audio';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AccessibilityInfo,
   Image,
   Keyboard,
   Pressable,
@@ -708,11 +709,23 @@ function activityTestID(prefix, element) {
   return prefix ? `${prefix}-${element}` : undefined;
 }
 
+// What the footer shows, for a screen reader. A first wrong try keeps the answer hidden, so it gets the hint.
+function getSpokenFeedback({ state, firstWrong, hintText, answerDisplay, alsoText }) {
+  if (state === 'idle') return '';
+  if (state === 'correct') return ['Correct', alsoText].filter(Boolean).join('. ');
+  const title = state === 'skipped' ? 'Skipped' : 'Not quite';
+  const detail = state === 'wrong' && firstWrong
+    ? hintText
+    : answerDisplay ? `Answer: ${answerDisplay}` : hintText;
+  return [title, detail].filter(Boolean).join('. ');
+}
+
 function FeedbackFooter({
   state,
   firstWrong,
   hintText,
   answerDisplay,
+  alsoText,
   onTryAgain,
   onNext,
   onIncorrect,
@@ -722,6 +735,15 @@ function FeedbackFooter({
 }) {
   const idPrefix = useContext(ActivityTestIDPrefix);
   const [submitted, setSubmitted] = useState(false);
+  const spokenFeedback = getSpokenFeedback({ state, firstWrong, hintText, answerDisplay, alsoText });
+
+  // The only announcement: the footer has no live region and takes no focus. Queued, because
+  // VoiceOver first reads what it lands on when Check goes away. React Native Web lacks the method.
+  useEffect(() => {
+    if (spokenFeedback) {
+      AccessibilityInfo.announceForAccessibilityWithOptions?.(spokenFeedback, { queue: true });
+    }
+  }, [spokenFeedback]);
 
   // One-shot the advance control, but re-enable if the session handler rejects
   // (e.g. recordActivityOutcome / storage). Otherwise Next Question stays dimmed
@@ -1202,6 +1224,7 @@ function MultipleChoice({
             playOption(opt);
           }}
           accessibilityRole="button"
+          accessibilityState={{ selected: selected === opt }}
           accessibilityLabel={opt}
         >
           <Text style={styles.optionText}>
@@ -1548,6 +1571,7 @@ function ListeningTargetChoice({
             playOption(opt);
           }}
           accessibilityRole="button"
+          accessibilityState={{ selected: selected === opt }}
           accessibilityLabel={opt}
         >
           <Text style={styles.optionText}>
@@ -1658,6 +1682,7 @@ function Typing({
   const promptText = getPromptDisplay(activity);
   const revealAddOns = shouldRevealAfterAnswer(state, attempts);
   const otherForms = getOtherForms(value, activity);
+  const alsoText = otherForms.length > 0 ? `Also: ${otherForms.join(', ')}` : '';
 
   function addWord(word) {
     setValue((prev) =>
@@ -1815,6 +1840,7 @@ function Typing({
                   isLocked(state) && styles.optionLocked
                 ]}
                 onPress={() => addWord(word)}
+                accessibilityRole="button"
               >
                 <Text style={styles.wordChipText}>
                   {word}
@@ -1863,6 +1889,7 @@ function Typing({
         firstWrong={attempts === 1}
         hintText={getHintText(activity)}
         answerDisplay={targetText}
+        alsoText={alsoText}
         onTryAgain={resetWrong}
         onNext={stopThen(onCorrect)}
         onIncorrect={stopThen(() =>
@@ -1874,8 +1901,8 @@ function Typing({
         )}
         altContent={
           <>
-            {state === 'correct' && otherForms.length > 0 ? (
-              <Text style={styles.footerSub}>Also: {otherForms.join(', ')}</Text>
+            {state === 'correct' && alsoText ? (
+              <Text style={styles.footerSub}>{alsoText}</Text>
             ) : null}
             <AnswerAltButtons
               activity={activity}
@@ -1997,6 +2024,7 @@ function SentenceBuild({
                 isLocked(state) && styles.optionLocked
               ]}
               onPress={() => removeWord(word, idx)}
+              accessibilityRole="button"
             >
               <Text style={styles.wordChipText}>
                 {word}
@@ -2018,6 +2046,7 @@ function SentenceBuild({
               isLocked(state) && styles.optionLocked
             ]}
             onPress={() => pick(word, idx)}
+            accessibilityRole="button"
           >
             <Text style={styles.wordChipText}>
               {word}
@@ -2408,7 +2437,7 @@ function MatchPairs({
         state={state}
         firstWrong={attempts === 1}
         hintText={getHintText(activity)}
-        answerDisplay={null}
+        answerDisplay={(activity.pairs || []).map((pair) => `${pair.left}, ${pair.right}`).join('; ')}
         wrongTitle="Wrong pair"
         answerContent={
           <CorrectMatchPairs
