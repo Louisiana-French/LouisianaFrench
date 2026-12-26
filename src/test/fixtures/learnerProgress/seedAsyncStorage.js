@@ -29,7 +29,9 @@ function storageEntries(records) {
   });
 }
 
-const REVIEWED_LONG_FROM_NOW = buildCardReviewState({ nextReviewAt: '2099-01-01T12:00:00.000Z' });
+const REVIEWED_LONG_FROM_NOW = buildCardReviewState({
+  interval: 36500, nextReviewAt: '2099-01-01T12:00:00.000Z'
+});
 
 // Finishing a Lesson in the app saves review state for each of its Cards, so a seeded
 // finished Lesson has it too. Cards a test does not name are due long after any test clock.

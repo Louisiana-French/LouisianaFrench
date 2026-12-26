@@ -4,6 +4,7 @@ import { getReviewState, saveReviewState } from './storage';
 // 100 years. A long streak multiplies the interval until the date passes the last one
 // JavaScript can hold, and then saving the Card throws.
 const MAX_INTERVAL_DAYS = 36500;
+const DAY_MS = 86400000;
 
 function defaultCardState() {
   return {
@@ -30,8 +31,13 @@ function reviewTime(card) {
   return new Date(card.nextReviewAt).getTime() || 0;
 }
 
+// A date further away than the interval was saved while the device clock was ahead. Such a Card
+// counts as due, or it would stay away for as long as the clock was wrong. The extra day covers
+// daylight saving and small clock errors.
 function isDue(card, now) {
-  return reviewTime(card) <= now.getTime();
+  const { interval } = withUsableNumbers(card);
+  const daysAway = (reviewTime(card) - now.getTime()) / DAY_MS;
+  return daysAway <= 0 || daysAway > interval + 1;
 }
 
 export async function updateCardReview(cardId, quality) {

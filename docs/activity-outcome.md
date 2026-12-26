@@ -25,4 +25,4 @@ Card review and Learner Progress persistence stay behind this module. Catalog lo
 
 ## Review dates
 
-A right answer lengthens a Card's interval only when the Card is new or due. A right answer before the review date, as when a learner repeats a Lesson, keeps the interval and the date, and only clears its lapses. A wrong answer always starts the Card over. Every answer counts toward Word mastery, whatever the date.
+A right answer lengthens a Card's interval only when the Card is new or due. A right answer before the review date, as when a learner repeats a Lesson, keeps the interval and the date, and only clears its lapses. A wrong answer always starts the Card over. A date further away than the interval plus one day was saved while the device clock was ahead, so that Card counts as due. Every answer counts toward Word mastery, whatever the date.

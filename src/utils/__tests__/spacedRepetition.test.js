@@ -262,6 +262,56 @@ describe('an answer before the review date', () => {
   });
 });
 
+describe('a review date saved while the device clock was ahead', () => {
+  const CARD = 'cajun:u01_w0001:mc';
+  const today = clock.reviewStart();
+  const dueOn = async (date) => {
+    jest.setSystemTime(date);
+    return (await getDueReviewItems([{ cardId: CARD }])).length === 1;
+  };
+
+  it('makes the Card due once the clock is right, and the next answer gives it a normal date', async () => {
+    jest.setSystemTime(daysAfter(today, 1000));
+    await updateCardReview(CARD, 4);
+
+    expect(await dueOn(today)).toBe(true);
+    const card = await updateCardReview(CARD, 4);
+
+    expect(card).toMatchObject({ repetitions: 2, interval: 3, nextReviewAt: daysAfter(today, 3).toISOString() });
+    expect(await dueOn(daysAfter(today, 2))).toBe(false);
+    expect(await dueOn(daysAfter(today, 3))).toBe(true);
+  });
+
+  it('gives a missed Card its normal date the same way', async () => {
+    jest.setSystemTime(daysAfter(today, 1000));
+    await updateCardReview(CARD, 2);
+    jest.setSystemTime(today);
+    expect((await updateCardReview(CARD, 5)).nextReviewAt).toBe(daysAfter(today, 1).toISOString());
+  });
+
+  it.each([1, 3, 20, 125])('leaves a Card with a %i-day interval alone, up to one day more', async (interval) => {
+    const at = (extraMs) => new Date(daysAfter(today, interval).getTime() + extraMs).toISOString();
+    const DAY = 86400000;
+    await saveReviewState({ [CARD]: buildCardReviewState({ interval, nextReviewAt: at(0) }) });
+    expect(await dueOn(today)).toBe(false);
+    await saveReviewState({ [CARD]: buildCardReviewState({ interval, nextReviewAt: at(DAY - 3600000) }) });
+    expect(await dueOn(today)).toBe(false);
+    await saveReviewState({ [CARD]: buildCardReviewState({ interval, nextReviewAt: at(DAY + 3600001) }) });
+    expect(await dueOn(today)).toBe(true);
+  });
+
+  it('keeps every right answer early or due by the same rule as Daily Review', async () => {
+    jest.setSystemTime(today);
+    for (const daysAway of [-1, 0, 1, 9, 10, 400]) {
+      const nextReviewAt = daysAfter(today, daysAway).toISOString();
+      await saveReviewState({ [CARD]: buildCardReviewState({ interval: 8, nextReviewAt }) });
+      const wasDue = (await getDueReviewItems([{ cardId: CARD }])).length === 1;
+      const card = await updateCardReview(CARD, 4);
+      expect({ daysAway, moved: card.nextReviewAt !== nextReviewAt }).toEqual({ daysAway, moved: wasDue });
+    }
+  });
+});
+
 describe('getDueReviewItems', () => {
   it('excludes items with no Card review state at all', async () => {
     const items = [{ cardId: 'cajun:u01_w0001:mc' }];
