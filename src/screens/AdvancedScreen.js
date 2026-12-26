@@ -6,7 +6,7 @@ import SpeechPracticeScreen, { SPEECH_WORD_LIMIT } from './SpeechPracticeScreen'
 
 export default function AdvancedScreen({ route, navigation }) {
   const { language, scored, word } = route.params ?? {};
-  const goHome = () => navigation.replace('Home', { language });
+  const goHome = () => navigation.popTo('Home', { language });
   const leave = () => (word ? navigation.goBack() : goHome());
   const accent = language === 'kreole' ? '#066B3F' : '#2771CB';
   const buttonFill = language === 'kreole' ? '#E7F5EE' : '#EAF3FF';

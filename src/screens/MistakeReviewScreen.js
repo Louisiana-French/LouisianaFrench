@@ -168,7 +168,7 @@ export default function MistakeReviewScreen({
       if (
         !resolved.length
       ) {
-        navigation.replace(
+        navigation.popTo(
           'Home',
           { language }
         );
@@ -179,7 +179,7 @@ export default function MistakeReviewScreen({
       warn('Mistakes could not load')(error);
       if (gone) return;
       if (navigation.canGoBack()) navigation.goBack();
-      else navigation.replace('Home', { language });
+      else navigation.popTo('Home', { language });
     });
 
     return () => {
@@ -318,7 +318,7 @@ export default function MistakeReviewScreen({
     const updatedProfile = await recordStudyAndXp(language, 10);
 
     if (homeMode) {
-      navigation.replace(
+      navigation.popTo(
         'Home',
         { language }
       );

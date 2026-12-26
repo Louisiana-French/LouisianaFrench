@@ -127,7 +127,7 @@ export default function LessonRunner({
 
   useEffect(() => {
     if (!lesson) {
-      navigation.replace(
+      navigation.popTo(
         'Home',
         { language }
       );

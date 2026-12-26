@@ -64,7 +64,7 @@ describe('repro #439: Daily Speech Practice when the progress load fails', () =>
   it('lets the learner go Home from the error screen', async () => {
     installFakeRecorder();
     getLessonProgress.mockRejectedValueOnce(new Error('storage read failed'));
-    const navigation = { replace: jest.fn(), goBack: jest.fn() };
+    const navigation = { popTo: jest.fn(), goBack: jest.fn() };
 
     render(
       <AdvancedScreen
@@ -77,7 +77,7 @@ describe('repro #439: Daily Speech Practice when the progress load fails', () =>
     expect(screen.getByText('Daily Speech Practice could not be loaded.')).toBeOnTheScreen();
     fireEvent.press(screen.getByTestId('advanced-home-button'));
 
-    expect(navigation.replace).toHaveBeenCalledWith('Home', { language: 'cajun' });
+    expect(navigation.popTo).toHaveBeenCalledWith('Home', { language: 'cajun' });
     expect(recordStudyAndXp).not.toHaveBeenCalled();
     expect(recordPracticeCompletion).not.toHaveBeenCalled();
   });
