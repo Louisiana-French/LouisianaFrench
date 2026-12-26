@@ -22,6 +22,7 @@ import {
 } from '../utils/audioPlayer';
 import { normalizeText } from '../utils/normalizeText';
 import { splitAlternativeResponses } from '../utils/splitAlternativeResponses';
+import { warn } from '../utils/warn';
 import TBoySpeechBubble from './TBoySpeechBubble';
 
 const tBoyImage = require('../../assets/images/mainscreen.png');
@@ -990,10 +991,16 @@ function IntroCard({
 
   const showAddOns = shouldShowIntroAddOns(activity);
 
-  function submit() {
+  // Usable again when the save fails, as in FeedbackFooter.
+  async function submit() {
     stopAll();
     setSubmitted(true);
-    onCorrect();
+    try {
+      await onCorrect();
+    } catch (error) {
+      setSubmitted(false);
+      warn('New word could not be saved')(error);
+    }
   }
 
   useEffect(() => {
