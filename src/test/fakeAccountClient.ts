@@ -47,6 +47,9 @@ export function createFakeAccount() {
       async resetPasswordForEmail(email) {
         return { error: outcome(email) === 'offline' ? OFFLINE : null };
       },
+      async resend({ email }) {
+        return { error: outcome(email) === 'offline' ? OFFLINE : null };
+      },
       async updateUser({ password }) {
         const found = current();
         if (!found) return failed({ message: 'Auth session missing' });

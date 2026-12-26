@@ -82,6 +82,8 @@ com.westleysturhan.louisianafrench://auth/callback
 | Confirm email | Create account passes no redirect, so this link goes to the project's Site URL |
 | Forgot password | `?type=recovery`. The app then opens Set new password |
 
+A link that is too old or used comes back with an `error`, or its code is refused. The app says so. For a reset link and an old confirm link it offers to send a new email. supabase-js deletes the key that a link needs after any failed exchange, also when only the network failed, so the same link never works on a second tap.
+
 In Expo Go the redirect is `exp://<dev server host>/--/auth/callback` instead.
 
 Each project's Redirect URLs allow-list must accept the native callback. On Dev this was checked on Nov 27, 2026 ([evidence](evidence/BIO-66/c5a-dev-recovery.md)). Prod has the same entry (Logan, Dec 2, 2026). Dev also allows the `exp://` redirect for Expo Go; Prod does not. Site URL on each project: **(Confirm: Logan or Westley)**.
@@ -92,6 +94,7 @@ All calls go through `src/account/accountConnector.ts`. Only the public key is i
 
 - Sign in: `signInWithPassword`.
 - Create account: `signUp`. A username the learner typed goes along in the sign-up metadata as `requested_username`, because email confirmation ends the sign-up without a session. At the first sign-in without a username, the app calls `set_username` with it. If the name was taken meanwhile, the app asks again. The metadata is only a note: `profiles` holds the username, and only `set_username` writes it.
+- New confirmation email, offered after an old confirm link: `resend` with type `signup`.
 - Forgot password: `resetPasswordForEmail` with the recovery redirect. Set new password: `updateUser`.
 - Google: `signInWithOAuth`, then `exchangeCodeForSession`.
 - Sign out: `signOut({ scope: 'local' })`. It ends the session on this device only.

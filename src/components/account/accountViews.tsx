@@ -30,7 +30,8 @@ const SIGN_IN = { // TBD-copy
   network: 'The network failed. Try again.',
   unavailable: 'Sign-in is unavailable.',
   failed: 'Sign-in failed.',
-  passwordSaved: 'Your new password was saved. Sign in with it.'
+  passwordSaved: 'Your new password was saved. Sign in with it.',
+  linkExpired: 'That link has expired or was used already. Try to sign in here.'
 };
 
 const CREATE = { // TBD-copy
@@ -58,7 +59,13 @@ const FORGOT = { // TBD-copy
   back: 'Back to sign in',
   network: 'The network failed. Try again.',
   unavailable: 'Sign-in is unavailable.',
-  failed: 'Sign-in failed.'
+  failed: 'Sign-in failed.',
+  linkExpired: 'That link has expired or was used already. Enter your email for a new one.',
+  linkOffline: 'The network failed, and that link works only once. Enter your email for a new one.',
+  confirm: {
+    title: 'Confirm your email',
+    says: 'I can email a new link. If you confirmed your email already, go back and sign in.'
+  }
 };
 
 const INBOX = { // TBD-copy
@@ -181,7 +188,7 @@ export function accountHeading(view: AccountView): AccountHeading | null {
   switch (view.kind) {
     case 'signIn': return { text: SIGN_IN.title, style: 'title' };
     case 'create': return { text: CREATE.title, style: 'title' };
-    case 'forgot': return { text: FORGOT.title, style: 'title' };
+    case 'forgot': return { text: view.confirm ? FORGOT.confirm.title : FORGOT.title, style: 'title' };
     case 'setNewPassword': return { text: NEW_PASSWORD.title, style: 'title' };
     case 'username': return { text: view.mode === 'change' ? USERNAME.change.title : USERNAME.title, style: 'title' };
     case 'signedIn': return { text: SIGNED_IN.eyebrow, style: 'eyebrow' };
@@ -242,6 +249,7 @@ function busy(status: string): boolean {
 
 type Site = 'google' | 'username' | 'email' | 'password';
 const SITE: Record<SubmitFailure, Site> = {
+  linkExpired: 'email', linkOffline: 'email',
   oauthFailed: 'google', invalidUsername: 'username', weakPassword: 'password', wrongCredentials: 'password',
   passwordMissing: 'password', emailMissing: 'email', emailTaken: 'email', emailNotConfirmed: 'email', rateLimited: 'email', network: 'email', unavailable: 'email', unknown: 'email'
 };
@@ -254,8 +262,9 @@ function errorAt(submit: Submit, site: Site, text: (failure: SubmitFailure) => s
   return submit.status === 'failed' && failedAt(submit, site) ? text(submit.failure) : undefined;
 }
 
-function otherFailure(failure: string, copy: { network: string; unavailable: string; failed: string }): string {
+function otherFailure(failure: string, copy: { network: string; unavailable: string; failed: string; linkExpired?: string; linkOffline?: string }): string {
   if (failure === 'emailMissing') return MISSING.email;
+  if (failure === 'linkExpired' || failure === 'linkOffline') return copy[failure] ?? copy.failed;
   if (failure === 'network') return copy.network;
   if (failure === 'unavailable') return copy.unavailable;
   return copy.failed;
@@ -392,7 +401,7 @@ export function ForgotView({ view, dispatch, accentColor }: { view: Forgot; disp
   const failure = view.submit.status === 'failed' ? view.submit.failure : '';
   return (
     <View style={styles.stack}>
-      <TBoySays text={FORGOT.says} accentColor={accentColor} />
+      <TBoySays text={view.confirm ? FORGOT.confirm.says : FORGOT.says} accentColor={accentColor} />
       <Field
         label={FORGOT.email}
         value={view.email}

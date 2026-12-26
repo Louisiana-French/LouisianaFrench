@@ -1,12 +1,17 @@
-import type { AccountEvent, AuthFailure, AuthResult, DeleteResult, Identity, Provider } from './accountMachine'
+import type { AccountEvent, AuthFailure, AuthResult, DeleteResult, Identity, Provider, SubmitFailure } from './accountMachine'
 import { checkUsername as askUsername, loadProfileRead, setUsername as saveUsername, type SetUsernameResult } from '../identity/username'
-import { parseAuthUrl } from './authLink'
+import { parseAuthUrl, type LinkEmail } from './authLink'
 
 const BY_CODE: Record<string, AuthFailure> = {
   invalid_credentials: 'wrongCredentials', invalid_grant: 'wrongCredentials',
   email_not_confirmed: 'emailNotConfirmed', user_already_exists: 'emailTaken', email_exists: 'emailTaken',
   weak_password: 'weakPassword', over_request_rate_limit: 'rateLimited', over_email_send_rate_limit: 'rateLimited'
 }
+
+// The code in a link works once, for a short time, and only on the phone that asked for the email.
+const LINK_ENDED = new Set([
+  'flow_state_not_found', 'flow_state_expired', 'bad_code_verifier', 'pkce_code_verifier_not_found'
+])
 
 type User = {
   id?: string; email?: string; app_metadata?: { provider?: string }; user_metadata?: { requested_username?: unknown }
@@ -30,10 +35,11 @@ export type AccountClient = {
       email: string; password: string; options?: { data: { requested_username: string } }
     }): Promise<AuthCall>
     resetPasswordForEmail(email: string, options: { redirectTo: string }): Promise<{ error?: AuthError | null }>
+    resend(input: { type: 'signup'; email: string }): Promise<{ error?: AuthError | null }>
     updateUser(input: { password: string }): Promise<AuthCall>
     signInWithOAuth(input: { provider: 'google'; options: { redirectTo: string; skipBrowserRedirect: boolean } }): Promise<AuthCall>
     exchangeCodeForSession(code: string): Promise<AuthCall>
-    getSession(): Promise<{ data?: { session?: { access_token?: string } | null } | null }>
+    getSession(): Promise<{ data?: { session?: { access_token?: string; user?: User | null } | null } | null }>
     signOut(input: { scope: 'local' }): Promise<{ error?: AuthError | null }>
   }
   functions: {
@@ -84,7 +90,8 @@ async function setName(client: AccountClient | null, name: string): Promise<SetU
 }
 async function signedIn(client: AccountClient, user: User | null | undefined, fallback: Provider, typed: string | null = null): Promise<AuthResult> {
   if (!user?.id) return { ok: false, failure: 'unknown' }
-  const provider: Provider = user.app_metadata?.provider === 'google' || fallback === 'google' ? 'google' : 'email'
+  const known = user.app_metadata?.provider
+  const provider: Provider = known ? (known === 'google' ? 'google' : 'email') : fallback
   const profile = await loadProfileRead(client, user.id)
   const identity = { id: user.id, email: user.email || '', username: profile.username, provider }
   const result = { ok: true as const, profileRead: profile.ok, identity }
@@ -166,6 +173,30 @@ async function invokeDelete(client: AccountClient | null): Promise<DeleteResult>
   }
 }
 
+function openedBy(result: AuthResult): AccountEvent | null {
+  if (!result.ok || !('identity' in result)) return null
+  const { identity, profileRead, usernameFailed, requestedUsername } = result
+  return { type: 'opened', identity, profileRead, usernameFailed, requestedUsername }
+}
+
+async function linkFailed(client: AccountClient, failure: SubmitFailure, resend?: LinkEmail): Promise<AccountEvent> {
+  // An old confirm link needs no message when it already did its work here.
+  if (resend !== 'passwordReset' && failure !== 'network') {
+    const user = (await client.auth.getSession().catch(() => null))?.data?.session?.user
+    const opened = openedBy(await signedIn(client, user, 'email'))
+    if (opened) return opened
+  }
+  return resend ? { type: 'linkFailed', failure, resend } : { type: 'linkFailed', failure }
+}
+
+function exchangeFailed(client: AccountClient, kind: 'oauth' | 'recovery' | 'confirmed', error: AuthError | null | undefined) {
+  const failure = mapAuthFailure(error)
+  // supabase-js deletes the key that the link needs after any failed exchange, so a second tap can't work.
+  if (kind === 'recovery') return linkFailed(client, failure === 'network' ? 'linkOffline' : 'linkExpired', 'passwordReset')
+  if (LINK_ENDED.has(error?.code ?? '')) return linkFailed(client, 'linkExpired')
+  return linkFailed(client, failure === 'oauthCancelled' ? 'unknown' : failure)
+}
+
 export function createAccountConnector({
   client,
   openBrowser,
@@ -242,6 +273,11 @@ export function createAccountConnector({
       const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: `${redirectTo}?type=recovery` })
       return error ? fail(error) : { ok: true, pending: 'passwordReset' }
     },
+    async sendConfirm(email: string): Promise<AuthResult> {
+      if (!client) return unavailable
+      const { error } = await client.auth.resend({ type: 'signup', email })
+      return error ? fail(error) : { ok: true, pending: 'confirmSignUp' }
+    },
     async updatePassword(password: string): Promise<AuthResult> {
       if (!client) return unavailable
       const mine = beginAttempt()
@@ -283,7 +319,7 @@ export function createAccountConnector({
       }
       if (mine !== attempt || !returned?.url) return { ok: false, failure: 'oauthCancelled' }
       const link = parseAuthUrl(returned.url, redirectTo)
-      if (link.kind === 'failed' || link.kind === 'ignored') return { ok: false, failure: 'oauthFailed' }
+      if (!('code' in link)) return { ok: false, failure: 'oauthFailed' }
       const pending = caught(client.auth.exchangeCodeForSession(link.code))
       const exchanged = await firstOf(pending, timeoutMs)
       if (exchanged === 'timeout') {
@@ -315,20 +351,18 @@ export function createAccountConnector({
     orphaned,
     async consumeAuthUrl(url: string): Promise<AccountEvent | null> {
       const link = parseAuthUrl(url, redirectTo)
-      if (link.kind === 'oauth' && oauthInFlight) return null
-      if (link.kind !== 'recovery' && link.kind !== 'confirmed' && link.kind !== 'oauth') return null
-      if (!client) return null
+      if ((link.kind === 'oauth' || link.kind === 'failed') && oauthInFlight) return null
+      if (!client || link.kind === 'ignored') return null
+      if (link.kind === 'expired') return linkFailed(client, 'linkExpired', link.email)
+      if (link.kind === 'failed') return linkFailed(client, 'unknown')
       const mine = beginAttempt()
       const pending = caught(client.auth.exchangeCodeForSession(link.code))
       const exchanged = await firstOf(pending, timeoutMs)
       if (exchanged === 'timeout') {
         settleLate(pending, mine, (result) => !!result.data?.session?.user)
-        return { type: 'linkFailed', failure: 'network' }
+        return exchangeFailed(client, link.kind, { message: 'timeout' })
       }
-      if (exchanged.error || !exchanged.data?.session?.user) {
-        const failure = exchanged.error ? mapAuthFailure(exchanged.error) : 'unknown'
-        return { type: 'linkFailed', failure: failure === 'oauthCancelled' ? 'unknown' : failure }
-      }
+      if (exchanged.error || !exchanged.data?.session?.user) return exchangeFailed(client, link.kind, exchanged.error)
       noteSuccess(mine)
       if (link.kind === 'recovery') {
         const ended = sessionsEnded
@@ -339,9 +373,7 @@ export function createAccountConnector({
         return { type: 'recoveryLinkOpened' }
       }
       const result = announce(await signedIn(client, exchanged.data.session.user, link.kind === 'oauth' ? 'google' : 'email'))
-      if (!result.ok || !('identity' in result)) return { type: 'linkFailed', failure: 'unknown' }
-      const { identity, profileRead, usernameFailed, requestedUsername } = result
-      return { type: 'opened', identity, profileRead, usernameFailed, requestedUsername }
+      return openedBy(result) ?? { type: 'linkFailed', failure: 'unknown' }
     },
     async deleteAccount(): Promise<DeleteResult> {
       const result = await invokeDelete(client)

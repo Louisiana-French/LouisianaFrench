@@ -446,6 +446,28 @@ describe('recovery password', () => {
     });
   });
 
+  it('asks for the email on a form that sends a new link', () => {
+    for (const from of [signIn(), signedIn(), forgot()]) {
+      const reset = reduce(from, { type: 'linkFailed', failure: 'linkExpired', resend: 'passwordReset' });
+      expect(reset).toEqual({ kind: 'forgot', email: '', submit: { status: 'failed', failure: 'linkExpired' } });
+      const confirm = reduce(from, { type: 'linkFailed', failure: 'linkExpired', resend: 'confirmSignUp' });
+      const sent = step(reduce(confirm, { type: 'edited', field: 'email', value: 'ada@example.com' }), { type: 'submitted' });
+      expect(sent.effect).toEqual({ run: 'sendConfirm', email: 'ada@example.com' });
+      expect(reduce(sent.next, { type: 'authSettled', result: { ok: true, pending: 'confirmSignUp' } }))
+        .toEqual({ kind: 'inbox', reason: 'confirmSignUp', email: 'ada@example.com' });
+    }
+  });
+
+  it('keeps Set new password open when the reset link is tapped again', () => {
+    const view = setNewPassword();
+    expect(reduce(view, { type: 'linkFailed', failure: 'linkExpired', resend: 'passwordReset' })).toBe(view);
+  });
+
+  it('does not disturb a form that is being sent', () => {
+    const busy = reduce(signIn(), { type: 'submitted' });
+    expect(reduce(busy, { type: 'linkFailed', failure: 'linkExpired', resend: 'confirmSignUp' })).toBe(busy);
+  });
+
   it('enters setNewPassword only through the recovery link', () => {
     expect(reduce(signIn(), { type: 'recoveryLinkOpened' })).toEqual({
       kind: 'setNewPassword',

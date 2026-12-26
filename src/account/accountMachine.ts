@@ -1,4 +1,5 @@
 import type { SetUsernameResult } from '../identity/username';
+import type { LinkEmail } from './authLink';
 import { isValidUsernameFormat } from './usernameFormat';
 
 export type Provider = 'email' | 'google';
@@ -7,7 +8,8 @@ export type FieldName = 'username' | 'email' | 'password';
 export type AuthFailure =
   | 'wrongCredentials' | 'emailTaken' | 'emailNotConfirmed' | 'weakPassword' | 'rateLimited'
   | 'network' | 'unavailable' | 'unknown' | 'oauthCancelled' | 'oauthFailed';
-export type SubmitFailure = Exclude<AuthFailure, 'oauthCancelled'> | 'invalidUsername' | 'emailMissing' | 'passwordMissing';
+export type SubmitFailure = Exclude<AuthFailure, 'oauthCancelled'>
+  | 'invalidUsername' | 'emailMissing' | 'passwordMissing' | 'linkExpired' | 'linkOffline';
 export type Submit =
   | { status: 'editing' }
   | { status: 'submitting' }
@@ -29,7 +31,7 @@ export type UsernameSubmit =
 export type AccountView =
   | { kind: 'signIn'; email: string; password: string; submit: Submit; notice?: 'passwordSaved' }
   | { kind: 'create'; username: string; email: string; password: string; submit: Submit }
-  | { kind: 'forgot'; email: string; submit: Submit }
+  | { kind: 'forgot'; email: string; submit: Submit; confirm?: true }
   | { kind: 'inbox'; reason: 'passwordReset' | 'confirmSignUp'; email: string }
   | { kind: 'setNewPassword'; password: string; submit: Submit; sessionEnded?: true; exit?: 'offered' | 'signingOut' }
   | { kind: 'passwordSaved'; identity: Identity }
@@ -49,7 +51,7 @@ export type AccountEvent =
   | ({ type: 'opened'; identity: Identity | null; profileRead?: boolean; passwordSaved?: never } & UnsavedUsername)
   | { type: 'opened'; identity: null; profileRead?: never; passwordSaved: true }
   | { type: 'recoveryLinkOpened' }
-  | { type: 'linkFailed'; failure: SubmitFailure }
+  | { type: 'linkFailed'; failure: SubmitFailure; resend?: LinkEmail }
   | { type: 'navigated'; to: 'signIn' | 'create' | 'forgot' }
   | { type: 'edited'; field: FieldName | 'typed'; value: string }
   | { type: 'submitted' }
@@ -70,6 +72,7 @@ export type Effect =
   | { run: 'signUp'; email: string; password: string; username: string | null }
   | { run: 'signInWithProvider'; provider: 'google' }
   | { run: 'sendReset'; email: string }
+  | { run: 'sendConfirm'; email: string }
   | { run: 'updatePassword'; password: string }
   | { run: 'signOut' }
   | { run: 'deleteAccount' }
@@ -138,7 +141,7 @@ export function reduce(view: AccountView, event: AccountEvent): AccountView {
     return event.passwordSaved ? savedSignIn() : initialView(event.identity);
   }
   if (event.type === 'recoveryLinkOpened') return { kind: 'setNewPassword', password: '', submit: EDITING };
-  if (event.type === 'linkFailed') return applyLinkFailure(view, event.failure);
+  if (event.type === 'linkFailed') return applyLinkFailure(view, event.failure, event.resend);
   switch (view.kind) {
     case 'signIn':
     case 'create':
@@ -166,7 +169,7 @@ export function effectFor(prev: AccountView, next: AccountView): Effect | null {
     if (next.kind === 'create') {
       return { run: 'signUp', email: next.email, password: next.password, username: next.username === '' ? null : next.username };
     }
-    if (next.kind === 'forgot') return { run: 'sendReset', email: next.email };
+    if (next.kind === 'forgot') return { run: next.confirm ? 'sendConfirm' : 'sendReset', email: next.email };
     if (next.kind === 'setNewPassword') return { run: 'updatePassword', password: next.password };
   }
   if (entered(prev, next, 'oauth') && (next.kind === 'signIn' || next.kind === 'create')) {
@@ -273,11 +276,16 @@ function mistakeIn(view: FormView): SubmitFailure | null {
   return null;
 }
 
-function applyLinkFailure(view: AccountView, failure: SubmitFailure): AccountView {
-  if (view.kind !== 'signIn' && view.kind !== 'create' && view.kind !== 'forgot' && view.kind !== 'setNewPassword') {
-    return view;
+function applyLinkFailure(view: AccountView, failure: SubmitFailure, resend?: LinkEmail): AccountView {
+  // A second tap on the reset link must not take away the session that the first tap opened.
+  if (view.kind === 'setNewPassword') return view;
+  if (formStatus(view) === 'submitting' || formStatus(view) === 'oauth') return view;
+  if (view.kind === 'username' && view.submit.status === 'submitting') return view;
+  if (resend) {
+    const form: AccountView = { kind: 'forgot', email: '', submit: { status: 'failed', failure } };
+    return resend === 'confirmSignUp' ? { ...form, confirm: true } : form;
   }
-  if (formBusy(view.submit)) return view;
+  if (view.kind !== 'signIn' && view.kind !== 'create' && view.kind !== 'forgot') return view;
   return { ...view, submit: { status: 'failed', failure } };
 }
 
@@ -304,7 +312,7 @@ function applyAuth(view: FormView, result: AuthResult): AccountView {
     }
     return view;
   }
-  if (view.kind === 'create' && result.pending === 'confirmSignUp') {
+  if ((view.kind === 'create' || view.kind === 'forgot') && result.pending === 'confirmSignUp') {
     return { kind: 'inbox', reason: 'confirmSignUp', email: view.email };
   }
   if (view.kind === 'forgot' && result.pending === 'passwordReset') {
