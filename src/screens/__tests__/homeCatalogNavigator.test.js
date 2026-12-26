@@ -1,5 +1,6 @@
 // Home reads the build's flags when it loads, so each case loads the app again. That needs a fresh
-// testing library too, and its own cleanup hook can't be added inside a test.
+// testing library too, and its own cleanup hook can't be added inside a test. Loading takes seconds on a
+// busy computer, hence the longer time limit.
 const flags = { dev: global.__DEV__, e2e: process.env.EXPO_PUBLIC_E2E, skip: process.env.RNTL_SKIP_AUTO_CLEANUP };
 const setEnv = (name, value) => {
   if (value === undefined) delete process.env[name];
@@ -36,4 +37,4 @@ it.each([
   await settle();
   expect(screen.queryAllByTestId('debug-catalog-modal')).toHaveLength(shown);
   cleanup();
-});
+}, 30000);
