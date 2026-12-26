@@ -3,7 +3,6 @@
  * Lists git worktrees whose work already landed, and removes them with --apply.
  *
  * Usage: npm run worktrees:prune [-- --apply]
- * Runs from the Claude Code SessionStart hook in .claude/settings.json.
  */
 
 import { OWNER_REPO, repoRoot, run, runReport } from './lib/repo.mjs';

@@ -30,11 +30,11 @@ Because each is one fixed command, one allow rule per script covers it, such as 
 
 ## Worktree cleanup
 
-`npm run worktrees:prune` lists linked worktrees; `-- --apply` removes each one that is clean and whose HEAD is the head of a merged pull request. It never touches the main checkout or the worktree it runs from. The Claude Code `SessionStart` hook in `.claude/settings.json` runs it with `--apply` at the start of every session.
+`npm run worktrees:prune` lists linked worktrees; `-- --apply` removes each one that is clean and whose HEAD is the head of a merged pull request. It never touches the main checkout or the worktree it runs from. Run it yourself when old worktrees pile up: nothing starts it.
 
 ## Context budget
 
-A Claude Code hook (`.agents/scripts/hook-context-budget.mjs`) reads the size of the main session's context after each prompt and tool call. Past 200,000 tokens it adds one short note asking the session to write down its state and carry on in a fresh one, then one more for each further 100,000. It never blocks a tool. Set `CONTEXT_BUDGET_TOKENS` to change the budget.
+`.agents/scripts/hook-context-budget.mjs` is an optional Claude Code hook. To use it, copy it to a folder outside this repository and add it to your own settings (`~/.claude/settings.json`) for `UserPromptSubmit` and `PostToolUse`. The shared `.claude/settings.json` has no hooks, because a hook runs whatever version of the script is checked out. It reads the size of the main session's context after each prompt and tool call. Past 200,000 tokens it adds one short note asking the session to write down its state and carry on in a fresh one, then one more for each further 100,000. It never blocks a tool. Set `CONTEXT_BUDGET_TOKENS` to change the budget.
 
 ## Adding a skill
 

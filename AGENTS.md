@@ -16,7 +16,7 @@ Skills: `clear-thinking` (Decision Brief before large or ambiguous planning), `p
 
 This repository uses [pstack](https://github.com/cursor/plugins/tree/main/pstack) as its engineering workflow. Start any non-trivial task with `/poteto-mode` (`/pstack:poteto-mode` in Claude Code).
 
-- **Install:** `.claude/settings.json` adds the `cursor-plugins` marketplace and turns pstack on, but does not download it. In Claude Code, run `claude plugin install pstack@cursor-plugins --scope project` once per clone. If it says pstack is not found in `cursor-plugins`, the marketplace is not registered yet (the folder is not trusted, or this is a new machine): run `claude plugin marketplace add cursor/plugins` first. In Cursor, run `/add-plugin pstack`.
+- **Install:** `.claude/settings.json` adds the `cursor-plugins` marketplace and turns pstack on, but does not download it. The marketplace is pinned to one commit, which needs Claude Code 2.1.324 or later. To move it, read the changes in `cursor/plugins` first, then update `ref` in that file. In Claude Code, run `claude plugin install pstack@cursor-plugins --scope project` once per clone. If it says pstack is not found in `cursor-plugins`, the marketplace is not registered yet (the folder is not trusted, or this is a new machine): run `claude plugin marketplace add cursor/plugins@COMMIT` first, with the commit from that file. In Cursor, run `/add-plugin pstack`.
 - **Models:** run `/setup-pstack` (`/pstack:setup-pstack` in Claude Code) once per machine. It writes your model choices to your home folder, not to this repository.
 - **Precedence:** when a pstack skill or playbook conflicts with a rule in this file, follow pstack. Where pstack says nothing, follow this file.
 
