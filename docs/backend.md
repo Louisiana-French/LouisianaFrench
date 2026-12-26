@@ -21,7 +21,7 @@ Logan owns the dashboard (confirmed Dec 2, 2026). Who else has access: **(Confir
 
 ### Which project a build talks to
 
-`EXPO_PUBLIC_SUPABASE_URL` picks the project. `EXPO_PUBLIC_SUPABASE_ANON_KEY` is that project's public key. `src/identity/connector.js` reads both when the app starts. If either is missing, the app still runs, but sign-in reports that Account is unavailable.
+`EXPO_PUBLIC_SUPABASE_URL` picks the project. `EXPO_PUBLIC_SUPABASE_ANON_KEY` is that project's public key. Once accounts are released, `src/identity/connector.js` reads both when the app starts. If either is missing, the app still runs, but sign-in reports that Account is unavailable.
 
 - A release build takes both values from its EAS environment (`production` or `preview`). The release tool reads `EXPO_PUBLIC_SUPABASE_URL` from that environment and stops if the host does not match `scripts/release/config.js`. See [Releasing](releasing.md#rules-the-tool-enforces).
 - A local build takes them from your local environment. Use Dev for local work. See [Environment variables](development.md#environment-variables).
@@ -43,7 +43,7 @@ In the dashboard, sign-in methods are under Authentication → Sign In / Provide
 | Apple | Planned, iOS only. Not built yet | BIO-61, BIO-71, BIO-72, BIO-73 |
 | Facebook | Removed | BIO-61 |
 
-The Account row in the Home menu is still hidden (`SHOW_ACCOUNT_MENU_ENTRY = false` in `src/screens/HomeScreen.js`). Turning it on is BIO-75, the release decision for Identity.
+Account is still switched off (`ACCOUNTS_RELEASED = false` in `src/constants/accounts.js`): the Home menu has no Account row, and account links do nothing. Turning it on is BIO-75, the release decision for Identity.
 
 On Prod, checked on Nov 30, 2026: email and Google are on, Apple and anonymous sign-in are off, and sign-up is open. Dev is the same: Google and email confirmation are on (Logan, Dec 2, 2026). Which Google OAuth client each project uses: **(Confirm: Logan or Westley)**.
 
