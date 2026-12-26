@@ -16,6 +16,7 @@ import SafeScreenView from '../components/SafeScreenView';
 import { getAudioSource } from '../data/audioManifest';
 import { getAllWords } from '../data/lessonLoader';
 import { releaseAudioPlayer } from '../utils/audioPlayer';
+import { normalizeText } from '../utils/normalizeText';
 import { getWordProgress } from '../utils/storage';
 import { warn } from '../utils/warn';
 
@@ -86,15 +87,15 @@ export default function DictionaryScreen({ route, navigation }) {
   }, [allWords]);
 
   const filteredWords = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const typed = query.trim().toLowerCase();
+    const plain = normalizeText(typed);
+    // Text with no plain letters, such as "?", is looked up as typed.
+    const matches = (text) =>
+      plain ? normalizeText(text).includes(plain) : String(text || '').toLowerCase().includes(typed);
 
     return allWords.filter((word) => {
       const inUnit = selectedUnit === 'all' || word.unit === selectedUnit;
-      const matchesQuery =
-        !q ||
-        String(word.english || '').toLowerCase().includes(q) ||
-        String(word.target || '').toLowerCase().includes(q) ||
-        String(word.unitTitle || '').toLowerCase().includes(q);
+      const matchesQuery = !typed || [word.english, word.target, word.unitTitle].some(matches);
 
       return inUnit && matchesQuery;
     });
@@ -137,6 +138,8 @@ export default function DictionaryScreen({ route, navigation }) {
           placeholder="Search English, target word, or category"
           placeholderTextColor="#94A3B8"
           style={styles.searchInput}
+          autoCapitalize="none"
+          autoCorrect={false}
         />
       </View>
 
