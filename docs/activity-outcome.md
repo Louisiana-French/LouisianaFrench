@@ -5,7 +5,7 @@ When a learner settles one Activity, `recordActivityOutcome` records the Learner
 ## Callers
 
 - **Lesson screen** (`LessonRunner`): loads the Lesson, shows Unit preface, animates, mounts Activity rendering, then calls `recordActivityOutcome` with session kind `lesson` and animates or navigates from `nextStep`. After the last Activity it saves the Lesson's XP and marks the Lesson done, also when Mistake Review opens next.
-- **Mistake Review screen**: adds its own 10 XP when the last mistake is fixed. A learner who leaves it keeps the Lesson's XP and done mark, and finds the open mistakes under Mistakes on Home.
+- **Mistake Review screen**: adds its own 10 XP when the last mistake is fixed. The Home control leaves it at any time: the learner keeps the Lesson's XP and done mark, and finds the open mistakes under Mistakes on Home.
 - **Daily Review screen**: loads the due-Card queue and header, mounts Activity rendering, then calls `recordActivityOutcome` with session kind `dailyReview`. On `complete` it marks Daily Review done, records study XP, and opens Session Complete with no score. It never opens in-session Mistake Review.
 
 ## Advance control (#330)

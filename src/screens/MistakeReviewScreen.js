@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import {
   useEffect,
   useRef,
@@ -9,6 +10,7 @@ import {
   Platform,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View
 } from 'react-native';
 
@@ -407,13 +409,19 @@ export default function MistakeReviewScreen({
             styles.reviewHeader
           }
         >
-          <Text
-            style={
-              styles.header
-            }
-          >
-            Mistake Review
-          </Text>
+          <View style={styles.headerRow}>
+            <TouchableOpacity
+              style={styles.homeButton}
+              onPress={() => navigation.popTo('Home', { language })}
+              accessibilityRole="button"
+              accessibilityLabel="Back to Home"
+              testID="mistake-review-home-button"
+            >
+              <Ionicons name="home" size={21} color="#9A3412" />
+            </TouchableOpacity>
+            <Text style={styles.header}>Mistake Review</Text>
+            <View style={styles.headerBalance} />
+          </View>
 
           <Text
             style={
@@ -529,21 +537,24 @@ const styles =
         '#FED7AA'
     },
 
+    headerRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
+    homeButton: {
+      width: 44,
+      height: 44,
+      borderRadius: 14,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: '#FFEDD5'
+    },
+    // As wide as the Home button, so the title stays in the middle.
+    headerBalance: { width: 44 },
+
     header: {
-      fontSize:
-        28,
-
-      fontWeight:
-        '900',
-
-      color:
-        '#9A3412',
-
-      marginBottom:
-        6,
-
-      textAlign:
-        'center'
+      flex: 1,
+      fontSize: 24,
+      fontWeight: '900',
+      color: '#9A3412',
+      textAlign: 'center'
     },
 
     sub: {
