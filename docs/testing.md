@@ -126,7 +126,7 @@ The capture script is `.agents/scripts/capture-ui-evidence.mjs` (`capture:ui-evi
 
 ## CI
 
-`.github/workflows/ci.yml` runs on a push to `main` and on a pull request to `main`. In every workflow, an action is pinned to a full commit SHA and a top-level `permissions` block limits the token. A Jest test checks both.
+`.github/workflows/ci.yml` runs on a push to `main` or to a version branch such as `1.0.6`, and on a pull request to one of them. In every workflow, an action is pinned to a full commit SHA and a top-level `permissions` block limits the token. A Jest test checks both.
 
 | Job | Command |
 | --- | --- |
@@ -136,7 +136,7 @@ The capture script is `.agents/scripts/capture-ui-evidence.mjs` (`capture:ui-evi
 | `build` | `npm ci`, then `npm run build` |
 | `typecheck` | `npm ci`, then `npm run typecheck` |
 
-The lint, test, build, and typecheck jobs use Node 22. The python job uses Python 3.12. No step sets `continue-on-error`. A non-zero Python run fails the `python` job, which fails the workflow on pull requests to `main`. A type error fails the `typecheck` job the same way.
+The lint, test, build, and typecheck jobs use Node 22. The python job uses Python 3.12. No step sets `continue-on-error`. A non-zero Python run fails the `python` job, which fails the workflow. A type error fails the `typecheck` job the same way.
 
 `npm run build` is `npm run build:ios && npm run build:android` in `package.json`. The build job exports the iOS bundle and the Android bundle.
 
@@ -144,11 +144,11 @@ The lint, test, build, and typecheck jobs use Node 22. The python job uses Pytho
 npm run build
 ```
 
-`.github/workflows/pr-gates.yml` runs on a pull request to `main` for `opened`, `synchronize`, `reopened`, `edited`, `labeled`, and `unlabeled` (lines 5–8). The `pr-gates` job runs `node .agents/scripts/pr-gates.mjs` with the pull request body, branch, and labels. Jest and the Python tests stay in `ci.yml`. The agent rules in that job apply when the pull request is AI-generated.
+`.github/workflows/pr-gates.yml` runs on a pull request to `main` or a version branch for `opened`, `synchronize`, `reopened`, `edited`, `labeled`, and `unlabeled` (lines 5–8). The `pr-gates` job runs `node .agents/scripts/pr-gates.mjs` with the pull request body, branch, and labels, and compares with the branch the pull request goes into. Jest and the Python tests stay in `ci.yml`. The agent rules in that job apply when the pull request is AI-generated.
 
-`.github/workflows/deno.yml` runs on a push to `main` and on a pull request to `main`. The `deno` job runs the two Deno commands under [Deno](#deno).
+`.github/workflows/deno.yml` runs on a push to `main` and on a pull request to `main` or a version branch. The `deno` job runs the two Deno commands under [Deno](#deno).
 
-`.github/workflows/db.yml` runs on a push to `main` and on a pull request to `main` when the change touches `supabase/migrations/`, `tests/db/`, `tests/fixtures/db/`, `package.json`, or the workflow itself. The `pgtap` job runs `bash tests/db/run-local.sh` with `DB_TEST_ENGINE=docker` on the GitHub runner. It uses no secret and no hosted database. A pull request that changes none of those paths does not run it, so do not make `pgtap` a required check while it is path-filtered: a skipped required check blocks the merge.
+`.github/workflows/db.yml` runs on a push to `main` and on a pull request to `main` or a version branch when the change touches `supabase/migrations/`, `tests/db/`, `tests/fixtures/db/`, `package.json`, or the workflow itself. The `pgtap` job runs `bash tests/db/run-local.sh` with `DB_TEST_ENGINE=docker` on the GitHub runner. It uses no secret and no hosted database. A pull request that changes none of those paths does not run it, so do not make `pgtap` a required check while it is path-filtered: a skipped required check blocks the merge.
 
 ### Android smoke
 
@@ -156,7 +156,7 @@ npm run build
 npm run smoke:android
 ```
 
-`.github/workflows/android-smoke.yml` takes about 20 minutes, so it does not run on every pull request. It runs nightly on `main`, on each push to `main` that changes more than docs, on demand (Run workflow in GitHub Actions), and on a pull request to `main` that changes native configuration Jest can't check: `app.json`, `eas.json`, the package files, the Babel and Metro config, the Maestro flows, the `verify-app` scripts, or the workflow itself. It builds a release APK for x86_64 on the fake account client, checks that the APK's bundle holds the fake and no `supabase.co` host, boots an API 35 emulator with `reactivecircus/android-emulator-runner`, and runs `npm run smoke:android`. The flow is a fresh install: pick Louisiana French, answer two Activities, reopen the app, open Review, and find the Word as `Strong` in the Dictionary. The job uploads the screenshots and the device log as the `android-smoke-evidence` artifact. When a run on `main` fails, the workflow opens a GitHub issue assigned to `logandelafosse`, or comments on the one already open. After each green run on `main` it calls the healthchecks.io address in the `HEALTHCHECKS_SMOKE_URL` secret, which should be set to email when no green run has arrived for 48 hours; without the secret that step only warns. To check the alert, run the workflow by hand with `rehearse_failure` ticked. It calls no Supabase or Google service. Read `.agents/skills/verify-app/SKILL.md` to run it locally.
+`.github/workflows/android-smoke.yml` takes about 20 minutes, so it does not run on every pull request. It runs nightly on `main`, on each push to `main` that changes more than docs, on demand (Run workflow in GitHub Actions), and on a pull request to `main` or a version branch that changes native configuration Jest can't check: `app.json`, `eas.json`, the package files, the Babel and Metro config, the Maestro flows, the `verify-app` scripts, or the workflow itself. It builds a release APK for x86_64 on the fake account client, checks that the APK's bundle holds the fake and no `supabase.co` host, boots an API 35 emulator with `reactivecircus/android-emulator-runner`, and runs `npm run smoke:android`. The flow is a fresh install: pick Louisiana French, answer two Activities, reopen the app, open Review, and find the Word as `Strong` in the Dictionary. The job uploads the screenshots and the device log as the `android-smoke-evidence` artifact. When a run on `main` fails, the workflow opens a GitHub issue assigned to `logandelafosse`, or comments on the one already open. After each green run on `main` it calls the healthchecks.io address in the `HEALTHCHECKS_SMOKE_URL` secret, which should be set to email when no green run has arrived for 48 hours; without the secret that step only warns. To check the alert, run the workflow by hand with `rehearse_failure` ticked. It calls no Supabase or Google service. Read `.agents/skills/verify-app/SKILL.md` to run it locally.
 
 The same run then plays the [Maestro](https://docs.maestro.dev) flows in `.maestro/`, even if the first smoke failed. The run is red if either fails.
 
