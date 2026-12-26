@@ -61,6 +61,18 @@ export function createIdentityConnector({ client, openBrowser } = {}) {
   };
 }
 
+// supabase-js keeps the session until the sign-out request ends, and React Native sets no time limit on it.
+const SIGN_OUT_LIMIT_MS = 10000;
+function fetchWithSignOutLimit(input, init) {
+  const request = fetch(input, init);
+  if (!String(input?.url ?? input).includes('/auth/v1/logout')) return request;
+  let timer;
+  const limit = new Promise((_resolve, reject) => {
+    timer = setTimeout(() => reject(new TypeError('Network request failed')), SIGN_OUT_LIMIT_MS);
+  });
+  return Promise.race([request, limit]).finally(() => clearTimeout(timer));
+}
+
 export function createSupabaseIdentityConnector(env = {
   EXPO_PUBLIC_SUPABASE_URL: process.env.EXPO_PUBLIC_SUPABASE_URL,
   EXPO_PUBLIC_SUPABASE_ANON_KEY: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY
@@ -76,6 +88,7 @@ export function createSupabaseIdentityConnector(env = {
   }
 
   const client = createClient(url, key, {
+    global: { fetch: fetchWithSignOutLimit },
     auth: {
       storage: createSessionStore(),
       autoRefreshToken: true,

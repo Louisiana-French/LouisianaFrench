@@ -3,6 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import {
   DELETE_WORD,
   canDismiss,
+  canLeaveNewPassword,
   effectFor,
   initialView,
   isDeleteArmed,
@@ -844,6 +845,34 @@ describe('create account results', () => {
       expect(reduce(submitting(), { type: 'authSettled', result: { ok: false, failure } }))
         .toMatchObject({ kind: 'create', submit: { status: 'failed', failure } });
     }
+  });
+});
+
+describe('leaving Set new password', () => {
+  const failed = (failure: 'network' | 'unknown' = 'network') =>
+    reduce(reduce(setNewPassword(), { type: 'submitted' }), { type: 'authSettled', result: { ok: false, failure } });
+
+  it('is offered after a failed save only, and stays offered while the learner types again', () => {
+    expect(canLeaveNewPassword(setNewPassword())).toBe(false);
+    expect(canLeaveNewPassword(failed())).toBe(true);
+    const typing = reduce(failed('unknown'), { type: 'edited', field: 'password', value: 'another-one-1' });
+    expect(canLeaveNewPassword(typing)).toBe(true);
+    expect(canLeaveNewPassword(reduce(typing, { type: 'submitted' }))).toBe(false);
+    expect(canDismiss(failed())).toBe(false);
+  });
+
+  it('signs out once, waits for it, and ends as a guest', () => {
+    const { next, effect } = step(failed(), { type: 'signOutRequested' });
+    expect(effect).toEqual({ run: 'signOut' });
+    for (const event of [{ type: 'signOutRequested' }, { type: 'submitted' }, { type: 'recoveryLinkOpened' }, { type: 'opened', identity: ada }] as const) {
+      expect(reduce(next, event)).toBe(next);
+    }
+    expect(reduce(next, { type: 'signedOut' })).toEqual(initialView(null));
+  });
+
+  it('does nothing before a save failed', () => {
+    const view = setNewPassword();
+    expect(step(view, { type: 'signOutRequested' })).toEqual({ next: view, effect: null });
   });
 });
 

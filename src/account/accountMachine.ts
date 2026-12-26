@@ -31,7 +31,7 @@ export type AccountView =
   | { kind: 'create'; username: string; email: string; password: string; submit: Submit }
   | { kind: 'forgot'; email: string; submit: Submit }
   | { kind: 'inbox'; reason: 'passwordReset' | 'confirmSignUp'; email: string }
-  | { kind: 'setNewPassword'; password: string; submit: Submit; sessionEnded?: true }
+  | { kind: 'setNewPassword'; password: string; submit: Submit; sessionEnded?: true; exit?: 'offered' | 'signingOut' }
   | { kind: 'passwordSaved'; identity: Identity }
   | { kind: 'username'; identity: Identity; draft: string; availability: UsernameAvailability; submit: UsernameSubmit; mode: 'first' | 'change' }
   | { kind: 'usernameSaved'; identity: Identity & { username: string } }
@@ -112,6 +112,11 @@ export function canDismiss(view: AccountView): boolean {
   }
 }
 
+// Only a save that failed lets the learner leave without a new password.
+export function canLeaveNewPassword(view: AccountView): boolean {
+  return view.kind === 'setNewPassword' && view.exit === 'offered' && !formBusy(view.submit);
+}
+
 export function reduce(view: AccountView, event: AccountEvent): AccountView {
   if (sessionLocked(view) && (event.type === 'opened' || event.type === 'recoveryLinkOpened' || event.type === 'linkFailed')) {
     return view;
@@ -161,7 +166,7 @@ export function effectFor(prev: AccountView, next: AccountView): Effect | null {
   if (entered(prev, next, 'oauth') && (next.kind === 'signIn' || next.kind === 'create')) {
     return { run: 'signInWithProvider', provider: 'google' };
   }
-  if (next.kind === 'signedIn' && next.signingOut && !(prev.kind === 'signedIn' && prev.signingOut)) {
+  if (signingOut(next) && !signingOut(prev)) {
     return { run: 'signOut' };
   }
   if (next.kind === 'deleteAccount' && next.deletion.phase === 'deleting' && !(prev.kind === 'deleteAccount' && prev.deletion.phase === 'deleting')) {
@@ -176,6 +181,10 @@ export function effectFor(prev: AccountView, next: AccountView): Effect | null {
 }
 
 function reduceForm(view: FormView, event: AccountEvent): AccountView {
+  if (view.kind === 'setNewPassword') {
+    if (view.exit === 'signingOut') return event.type === 'signedOut' ? initialView(null) : view;
+    if (event.type === 'signOutRequested') return canLeaveNewPassword(view) ? { ...view, exit: 'signingOut' } : view;
+  }
   if (event.type === 'edited') return editForm(view, event.field, event.value);
   if (event.type === 'submitted') return submitForm(view);
   if (event.type === 'providerChosen') {
@@ -263,7 +272,8 @@ function applyAuth(view: FormView, result: AuthResult): AccountView {
     if (result.failure === 'wrongCredentials' && view.kind === 'signIn') {
       return { ...view, password: '', submit: { status: 'failed', failure: 'wrongCredentials' } };
     }
-    return { ...view, submit: { status: 'failed', failure: result.failure } };
+    const failed: Submit = { status: 'failed', failure: result.failure };
+    return view.kind === 'setNewPassword' ? { ...view, submit: failed, exit: 'offered' } : { ...view, submit: failed };
   }
   if ('identity' in result) {
     if (view.kind === 'setNewPassword') return { kind: 'passwordSaved', identity: result.identity };
@@ -371,8 +381,12 @@ function formBusy(submit: Submit): boolean {
   return submit.status === 'submitting' || submit.status === 'oauth';
 }
 
+function signingOut(view: AccountView): boolean {
+  return (view.kind === 'signedIn' && view.signingOut) || (view.kind === 'setNewPassword' && view.exit === 'signingOut');
+}
+
 function sessionLocked(view: AccountView): boolean {
-  return (view.kind === 'signedIn' && view.signingOut) || (view.kind === 'deleteAccount' && view.deletion.phase === 'deleting');
+  return signingOut(view) || (view.kind === 'deleteAccount' && view.deletion.phase === 'deleting');
 }
 
 function formStatus(view: AccountView): Submit['status'] | null {
