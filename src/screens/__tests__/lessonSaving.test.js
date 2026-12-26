@@ -94,6 +94,30 @@ describe('a Lesson with a missed Activity', () => {
   });
 });
 
+describe('the Home control in Mistake Review', () => {
+  it('leaves a finished Lesson with its XP, and keeps the open mistake for later', async () => {
+    const { navigationRef, lesson } = await start();
+    await play(lesson, { skip: MISSED });
+    fireEvent.press(screen.getByRole('button', { name: 'Back to Home' }));
+    await settle();
+    expect(routeNames(navigationRef)).toEqual(['Home']);
+    expect(screen.getByTestId('mistakes-count')).toHaveTextContent('1');
+    expect(await saved('cajun', ID)).toMatchObject({ xp: 140, lessonDone: true, pendingMistakes: 1 });
+  });
+
+  it('leaves a review opened from Home, and gives no XP for it', async () => {
+    const { navigationRef, lesson } = await start();
+    await play(lesson, { skip: MISSED });
+    await hardwareBack();
+    fireEvent.press(screen.getByTestId('home-mistakes-control'));
+    await settle();
+    fireEvent.press(screen.getByTestId('mistake-review-home-button'));
+    await settle();
+    expect(routeNames(navigationRef)).toEqual(['Home']);
+    expect(await saved('cajun', ID)).toMatchObject({ xp: 140, pendingMistakes: 1 });
+  });
+});
+
 describe('a retry after a failed save', () => {
   it.each(['lf_profile_cajun', 'lf_lesson_progress'])('gives the Lesson XP once when %s fails', async (key) => {
     const { navigationRef, lesson } = await start();

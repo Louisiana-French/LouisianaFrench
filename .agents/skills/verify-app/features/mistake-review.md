@@ -33,7 +33,7 @@ Preconditions:
 
 - `id:home-mistakes-control` is disabled when the count is zero. The tap hits the control and Home does not change.
 - Skip is `text:Skip`. The following footer button is `text:Continue`, not `desc:Next Question`.
-- Mistake Review sets `allowSkip` false. Do not look for Skip there.
+- Mistake Review sets `allowSkip` false. Do not look for Skip there. `id:mistake-review-home-button` (`desc:Back to Home`) leaves the screen; open mistakes stay pending.
 - Resolving the last Home-entry Mistake replaces the screen with Home when Next Question is tapped. It does not open Lesson Complete. Lesson Complete is the end-of-Lesson path (`lesson-complete.md`).
 - `id:mistakes-count` is the badge view. The digit is the following `text:` node (`text:1`), not an attribute of the id.
 - Wait on `id:mistake-review-screen`. The title text is still `text:Mistake Review`.
