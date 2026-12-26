@@ -1,5 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import legacyCardIds from '../../data/legacyCardIds.json';
+import * as lessonLoader from '../../data/lessonLoader';
+import snapshot from '../../test/fixtures/savedProgress/release-1.0.4.json';
 import { getPendingMistakes, getReviewState, migrateLegacyCardIds } from '../storage';
 
 const OLD = 'cajun:match:u01_w0001:step15';
@@ -7,6 +9,7 @@ const UNIT1 = 'cajun_u01_l01';
 const UNIT2 = 'cajun_u02_l01';
 const NEW1 = legacyCardIds.cajun[OLD][UNIT1];
 const NEW2 = legacyCardIds.cajun[OLD][UNIT2];
+const KEPT = lessonLoader.getAllActivities('cajun')[0].cardId;
 
 const reviewRecord = (lapses) => ({
   repetitions: 0,
@@ -48,7 +51,7 @@ async function seed({ review, mistakes, progress } = {}) {
 describe('legacy card id migration', () => {
   it('follows the pending mistake lesson and leaves the sibling empty', async () => {
     await seed({
-      review: { [OLD]: reviewRecord(2), 'cajun:kept': reviewRecord(0) },
+      review: { [OLD]: reviewRecord(2), [KEPT]: reviewRecord(0) },
       mistakes: {
         cajun: { [OLD]: mistakeRecord(UNIT1) },
         kreole: { 'kreole:kept': { ...mistakeRecord('kreole_u01_l01'), cardId: 'kreole:kept' } }
@@ -61,7 +64,7 @@ describe('legacy card id migration', () => {
     expect(review[NEW1]).toMatchObject({ lapses: 2 });
     expect(review[NEW2]).toBeUndefined();
     expect(review[OLD]).toBeUndefined();
-    expect(review['cajun:kept']).toMatchObject({ lapses: 0 });
+    expect(review[KEPT]).toMatchObject({ lapses: 0 });
 
     const pending = await getPendingMistakes('cajun');
     expect(pending).toEqual([expect.objectContaining({ cardId: NEW1, sourceId: UNIT1 })]);
@@ -188,5 +191,65 @@ describe('legacy card id migration', () => {
     });
     expect(await AsyncStorage.getItem('lf_lesson_progress')).toBe('not-json');
     expect(await AsyncStorage.getItem('lf_card_id_migration')).toBe('1');
+  });
+});
+
+describe('review records of Cards that are gone from the Catalog', () => {
+  const GONE = ['cajun:u01_w0009:mc:step99', 'kreole:gone:typing:step01'];
+  const kreoleCard = lessonLoader.getAllActivities('kreole')[0].cardId;
+  const writesOf = (key) => AsyncStorage.setItem.mock.calls.filter(([written]) => written === key).length;
+
+  it('are removed at start, after old ids got their new names', async () => {
+    await seed({
+      review: {
+        [OLD]: reviewRecord(2),
+        [KEPT]: reviewRecord(1),
+        [kreoleCard]: reviewRecord(3),
+        ...Object.fromEntries(GONE.map((cardId) => [cardId, reviewRecord(5)]))
+      }
+    });
+
+    await migrateLegacyCardIds();
+
+    expect(await getReviewState()).toEqual({
+      [NEW1]: reviewRecord(2), [KEPT]: reviewRecord(1), [kreoleCard]: reviewRecord(3)
+    });
+  });
+
+  it('cost one write, and none at later starts', async () => {
+    await seed({ review: { [KEPT]: reviewRecord(1), [GONE[0]]: reviewRecord(5) } });
+    AsyncStorage.setItem.mockClear();
+    await migrateLegacyCardIds();
+    expect(writesOf('lf_review_state')).toBe(1);
+    await migrateLegacyCardIds();
+    expect(writesOf('lf_review_state')).toBe(1);
+  });
+
+  it('stay when they cannot be removed, and go at the next start', async () => {
+    await seed({ review: { [KEPT]: reviewRecord(1), [GONE[0]]: reviewRecord(5) } });
+    const before = await AsyncStorage.getItem('lf_review_state');
+    AsyncStorage.setItem.mockRejectedValueOnce(new Error('storage unavailable'));
+
+    await migrateLegacyCardIds();
+    expect(await AsyncStorage.getItem('lf_review_state')).toBe(before);
+
+    await migrateLegacyCardIds();
+    expect(await getReviewState()).toEqual({ [KEPT]: reviewRecord(1) });
+  });
+
+  it.each(['cajun', 'kreole'])('stay when the %s Catalog is empty', async (empty) => {
+    await seed({ review: { [KEPT]: reviewRecord(1), [GONE[0]]: reviewRecord(5) } });
+    const catalog = jest.spyOn(lessonLoader, 'getAllActivities')
+      .mockImplementation((language) => (language === empty ? [] : [{ cardId: KEPT }]));
+    await migrateLegacyCardIds();
+    catalog.mockRestore();
+    expect(Object.keys(await getReviewState())).toEqual([KEPT, GONE[0]]);
+  });
+
+  it('are not found in progress saved by 1.0.4: every record is kept', async () => {
+    await AsyncStorage.multiSet(Object.entries(snapshot.storage));
+    await migrateLegacyCardIds();
+    expect(Object.keys(await getReviewState()))
+      .toHaveLength(Object.keys(JSON.parse(snapshot.storage.lf_review_state)).length);
   });
 });

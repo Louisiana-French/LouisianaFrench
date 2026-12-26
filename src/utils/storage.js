@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import legacyCardIds from '../data/legacyCardIds.json';
-import { getLessonsByLanguage } from '../data/lessonLoader';
+import { getAllActivities, getLessonsByLanguage } from '../data/lessonLoader';
 import { getNow } from './clock';
 import { streakAfterStudy } from './streak';
 import { warn } from './warn';
@@ -302,7 +302,19 @@ async function retryCardIds() {
   await retry;
 }
 
-// A record already stored under the new id wins. A null record is left in place.
+// A Card that the Catalog no longer has is never asked again, but its record would still be read
+// and written with every answer. An empty Catalog does not say which Cards are gone.
+function dropDeadReviews(reviews) {
+  const catalogs = ['cajun', 'kreole'].map((language) => getAllActivities(language));
+  if (catalogs.some((activities) => !activities.length)) return false;
+
+  const live = new Set(catalogs.flat().map((activity) => activity.cardId));
+  const dead = Object.keys(reviews).filter((cardId) => !live.has(cardId));
+  dead.forEach((cardId) => delete reviews[cardId]);
+  return dead.length > 0;
+}
+
+// A record already stored under the new id wins. A null record is not moved.
 async function moveLegacyCardIds() {
   const reviewStore = readObjectStore(await AsyncStorage.getItem(KEYS.REVIEW_STATE));
   const mistakeStore = readObjectStore(await AsyncStorage.getItem(KEYS.PENDING_MISTAKES));
@@ -354,8 +366,15 @@ async function moveLegacyCardIds() {
     }
   }
 
+  // After the moves, so that no old id with a new name is dropped.
+  const dropped = reviewStore.ok && dropDeadReviews(reviewStore.value);
+
   if (reviewDirty) {
     await AsyncStorage.setItem(KEYS.REVIEW_STATE, JSON.stringify(reviewStore.value));
+  } else if (dropped) {
+    // Dead records do no harm where they are, so a failed removal must not keep progress from being read.
+    await AsyncStorage.setItem(KEYS.REVIEW_STATE, JSON.stringify(reviewStore.value))
+      .catch(warn('Old Card reviews could not be removed'));
   }
   if (mistakesDirty) {
     await AsyncStorage.setItem(KEYS.PENDING_MISTAKES, JSON.stringify(mistakeStore.value));

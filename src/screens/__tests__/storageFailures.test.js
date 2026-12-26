@@ -10,9 +10,16 @@ import MistakeReviewScreen from '../MistakeReviewScreen';
 
 jest.mock('expo-status-bar', () => ({ StatusBar: () => null }));
 
-jest.mock('../../data/lessonLoader', () =>
-  require('../../test/fixtures/catalog/activities').fixtureCatalog
-);
+// The fixture Catalog, plus the Cards that the shipped old ids were renamed to.
+jest.mock('../../data/lessonLoader', () => {
+  const { fixtureCatalog } = require('../../test/fixtures/catalog/activities');
+  const renamed = Object.values(require('../../data/legacyCardIds.json').cajun)
+    .flatMap((copies) => Object.values(copies).map((cardId) => ({ cardId })));
+  return {
+    ...fixtureCatalog,
+    getAllActivities: (language) => [...fixtureCatalog.getAllActivities(language), ...renamed]
+  };
+});
 
 setupAppTests();
 
@@ -57,6 +64,21 @@ describe('the app when storage fails', () => {
     jest.spyOn(storage, 'getDefaultLanguage').mockRejectedValueOnce(failure);
     await launch();
     expect(await screen.findByText('Choose your language')).toBeOnTheScreen();
+  });
+
+  it('shows saved progress when an old Card record cannot be removed', async () => {
+    await storage.setDefaultLanguage('cajun');
+    await storage.markLanguageSelected();
+    await seedAsyncStorage({
+      profileMigrated: true,
+      dailyReviewMigrated: true,
+      lessonProgress: { 'cajun:fixture_cajun_u01_l01': { completed: true, completedAt: '2026-01-01T12:00:00.000Z' } },
+      profileCajun: { username: 'Player', xp: 372, streak: 0, lastStudyDate: '2026-01-01T12:00:00.000Z' },
+      reviewState: { 'cajun:gone:typing:step01': { repetitions: 1, interval: 1, easeFactor: 2.5, nextReviewAt: '2026-01-01T12:00:00.000Z', lapses: 0 } }
+    });
+    breakStorage('multiSet');
+    await launch();
+    expect(screen.getByTestId('home-stats')).toHaveTextContent(/372/);
   });
 
   it('lets a new learner past the Language choice when nothing can be written', async () => {
