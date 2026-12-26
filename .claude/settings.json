@@ -18,42 +18,9 @@
     "cursor-plugins": {
       "source": {
         "source": "github",
-        "repo": "cursor/plugins"
+        "repo": "cursor/plugins",
+        "ref": "3f7f415a493a0d5d42c8a178469f0146e8e7f6a1"
       }
     }
-  },
-  "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "npm run -s worktrees:prune -- --apply"
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.agents/scripts/hook-context-budget.mjs\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.agents/scripts/hook-context-budget.mjs\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ]
   }
 }
