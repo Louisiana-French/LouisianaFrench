@@ -1,6 +1,5 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
-import { setAudioModeAsync } from 'expo-audio';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import {
@@ -18,6 +17,7 @@ import LessonRunner from './src/screens/LessonRunner';
 import LoadingScreen from './src/screens/LoadingScreen';
 import MistakeReviewScreen from './src/screens/MistakeReviewScreen';
 import { requestAgeGroup } from './src/ageSignal/ageSignal';
+import { setAppAudioMode } from './src/utils/audioMode';
 
 const Stack = createStackNavigator();
 
@@ -25,12 +25,7 @@ export default function App() {
   useEffect(() => {
     async function configureAudio() {
       try {
-        await setAudioModeAsync({
-          playsInSilentMode: true,
-          shouldPlayInBackground: false,
-          interruptionMode: 'duckOthers',
-          shouldRouteThroughEarpiece: false
-        });
+        await setAppAudioMode();
       } catch (error) {
         console.log('Audio setup error:', error);
       }
