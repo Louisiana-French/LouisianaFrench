@@ -15,9 +15,17 @@ import { recordActivityOutcome } from '../utils/activityOutcome';
 import { __test as appClock } from '../utils/clock';
 import { recordStudyAndXp } from '../utils/storage';
 
-jest.mock('../data/lessonLoader', () =>
-  require('../test/fixtures/catalog/activities').fixtureCatalog
-);
+// The saved Cards are in the Catalog too: at start the app removes review records of other Cards.
+jest.mock('../data/lessonLoader', () => {
+  const { fixtureCatalog } = require('../test/fixtures/catalog/activities');
+  const savedCards = Array.from({ length: 1400 }, (_, index) => ({
+    cardId: `saved:cajun:card-${String(index).padStart(4, '0')}`
+  }));
+  return {
+    ...fixtureCatalog,
+    getAllActivities: (language) => [...fixtureCatalog.getAllActivities(language), ...savedCards]
+  };
+});
 
 // Counts the storage work behind each action, because time is too noisy to check in CI.
 // Every read or write moves the whole saved value, so an extra one on lf_review_state or
