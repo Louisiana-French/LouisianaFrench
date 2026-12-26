@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useRef,
   useState
 } from 'react';
 
@@ -19,13 +20,13 @@ import {
 
 import SafeScreenView from '../components/SafeScreenView';
 
+import { saveOnce } from '../utils/activityOutcome';
 import {
   updateCardReview
 } from '../utils/spacedRepetition';
 
 import {
   getPendingMistakes,
-  markLessonComplete,
   recordPracticeCompletion,
   recordStudyAndXp,
   removePendingMistake,
@@ -41,9 +42,11 @@ export default function MistakeReviewScreen({
     language,
     lessonTitle,
     mistakes,
-    lessonXp,
-    lessonId
+    lessonXp
   } = route.params;
+
+  // What the shown answer has stored so far, for a retry after a failed save.
+  const savedRef = useRef({});
 
   const homeMode =
     route.params?.source ===
@@ -262,17 +265,11 @@ export default function MistakeReviewScreen({
       : 0;
 
   async function handleCorrect() {
-    await updateCardReview(
-      current.cardId,
-      4
-    );
+    const saved = savedRef.current;
+    await saveOnce(saved, 'card', () => updateCardReview(current.cardId, 4));
 
     if (current.rowId) {
-      await updateWordProgress(
-        language,
-        current.rowId,
-        true
-      );
+      await saveOnce(saved, 'word', () => updateWordProgress(language, current.rowId, true));
     }
 
     await removePendingMistake(
@@ -299,6 +296,7 @@ export default function MistakeReviewScreen({
     if (
       remaining.length > 0
     ) {
+      savedRef.current = {};
       setQueue(
         remaining
       );
@@ -316,23 +314,8 @@ export default function MistakeReviewScreen({
       return;
     }
 
-    const totalXp =
-      homeMode
-        ? 10
-        : (lessonXp || 0) + 10;
-
-    const updatedProfile =
-      await recordStudyAndXp(
-        language,
-        totalXp
-      );
-
-    if (!homeMode && lessonId) {
-      await markLessonComplete(
-        language,
-        lessonId
-      );
-    }
+    // The Lesson saved its own XP before this screen opened.
+    const updatedProfile = await recordStudyAndXp(language, 10);
 
     if (homeMode) {
       navigation.replace(
@@ -346,7 +329,7 @@ export default function MistakeReviewScreen({
           lessonTitle,
 
           xpEarned:
-            totalXp,
+            (lessonXp || 0) + 10,
 
           mistakesCount:
             totalMistakes,

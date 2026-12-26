@@ -2738,8 +2738,9 @@ describe('MistakeReviewScreen', () => {
 
     expect(await screen.findByText('Session Complete 🎉')).toBeOnTheScreen();
     expect(screen.getByText('Greetings & Check-ins — First greetings')).toBeOnTheScreen();
-    expect((await getProfile('cajun')).xp).toBe(30);
-    expect((await getLessonProgress())['cajun:fixture_cajun_u01_l01'].completed).toBe(true);
+    expect(screen.getByTestId('lesson-complete-xp')).toHaveTextContent('⚡ 30');
+    // The Lesson saved its own 20 XP and its done mark before this screen opened.
+    expect((await getProfile('cajun')).xp).toBe(10);
   });
 
   it('records a correct Word answer when a missed Card is corrected (KD-05)', async () => {

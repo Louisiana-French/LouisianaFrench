@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useRef,
   useState
 } from 'react';
 
@@ -56,6 +57,8 @@ export default function DailyReviewScreen({
     setMistakes
   ] = useState([]);
 
+  const answerRef = useRef(null);
+
   const [
     loading,
     setLoading
@@ -104,101 +107,50 @@ export default function DailyReviewScreen({
   const current =
     queue[index];
 
-  async function finishDailyReview(totalXp, nextMistakes) {
-    await markLanguageDailyReviewDone(
+  // As in LessonRunner: a retry after a failed save goes on with the same answer.
+  async function handleAnswer(wasCorrect, userAnswer) {
+    if (answerRef.current?.index !== index) {
+      answerRef.current = {
+        index,
+        saved: {},
+        mistakes: wasCorrect ? mistakes : [...mistakes, { ...current, userAnswer }]
+      };
+    }
+    const answer = answerRef.current;
+    const outcome = await recordActivityOutcome({
+      sessionKind: 'dailyReview',
       language,
-      getTodayKey()
-    );
-
-    const profile =
-      await recordStudyAndXp(
-        language,
-        totalXp
-      );
-
-    navigation.replace(
-      'LessonComplete',
-      {
-        lessonTitle:
-          'Daily Review',
-
-        xpEarned:
-          totalXp,
-
-        mistakesCount:
-          nextMistakes.length,
-
-        streak:
-          profile.streak,
-
-        scoreEarned:
-          null,
-
-        scorePossible:
-          null,
-
-        language
-      }
-    );
-  }
-
-  async function applyOutcome(outcome, {
-    nextMistakes,
-    nextXp
-  }) {
-    setXp(nextXp);
+      activity: current,
+      wasCorrect,
+      userAnswer,
+      isLastActivity: index >= queue.length - 1,
+      mistakeCount: answer.mistakes.length,
+      saved: answer.saved
+    });
+    const nextXp = xp + outcome.xpDelta;
 
     if (outcome.nextStep === 'advance') {
+      setMistakes(answer.mistakes);
+      setXp(nextXp);
       setIndex((i) => i + 1);
       return;
     }
 
-    await finishDailyReview(nextXp, nextMistakes);
-  }
-
-  async function handleCorrect() {
-    const outcome = await recordActivityOutcome({
-      sessionKind: 'dailyReview',
-      language,
-      activity: current,
-      wasCorrect: true,
-      userAnswer: null,
-      isLastActivity: index >= queue.length - 1,
-      mistakeCount: mistakes.length
-    });
-
-    await applyOutcome(outcome, {
-      nextMistakes: mistakes,
-      nextXp: xp + outcome.xpDelta
+    await markLanguageDailyReviewDone(language, getTodayKey());
+    const profile = await recordStudyAndXp(language, nextXp);
+    navigation.replace('LessonComplete', {
+      lessonTitle: 'Daily Review',
+      xpEarned: nextXp,
+      mistakesCount: answer.mistakes.length,
+      streak: profile.streak,
+      scoreEarned: null,
+      scorePossible: null,
+      language
     });
   }
 
-  async function handleWrong(userAnswer) {
-    const nextMistakes = [
-      ...mistakes,
-      {
-        ...current,
-        userAnswer
-      }
-    ];
-
-    const outcome = await recordActivityOutcome({
-      sessionKind: 'dailyReview',
-      language,
-      activity: current,
-      wasCorrect: false,
-      userAnswer,
-      isLastActivity: index >= queue.length - 1,
-      mistakeCount: nextMistakes.length
-    });
-
-    setMistakes(nextMistakes);
-
-    await applyOutcome(outcome, {
-      nextMistakes,
-      nextXp: xp + outcome.xpDelta
-    });
-  }
+  const handleCorrect = () => handleAnswer(true, null);
+  const handleWrong = (userAnswer) => handleAnswer(false, userAnswer);
 
   return (
     <SafeScreenView

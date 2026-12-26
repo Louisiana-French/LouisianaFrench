@@ -663,10 +663,8 @@ export function recordStudyAndXp(language, xpEarned) {
 
     await saveProfile(language, updated);
 
-    await upsertLeaderboard(
-      updated.username || 'Player',
-      updated.xp
-    );
+    // No screen shows the board, and the XP is already stored, so its failure changes nothing.
+    await upsertLeaderboard(updated.username || 'Player', updated.xp).catch(warn('Leaderboard could not be saved'));
 
     return updated;
   });
