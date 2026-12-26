@@ -248,6 +248,25 @@ describe('bundled Catalog', () => {
     }
   );
 
+  // "content, contente" is a list of forms, "Wé, mo linm lékòl" is a sentence.
+  it.each(languages)(
+    'lists the accepted answers of every $language question whose answer is a list of forms',
+    ({ language }) => {
+      const listOfForms = /^[^\s,;/.!?]+(\s*[,;/]\s*[^\s,;/.!?]+)+$/;
+      const questions = getAllActivities(language).filter(
+        ({ type, answer }) => ['typing', 'sentence_build'].includes(type) && listOfForms.test(answer)
+      );
+      const withoutForms = questions
+        .filter(({ answer, acceptedAnswers }) =>
+          JSON.stringify(acceptedAnswers) !== JSON.stringify(answer.split(/\s*[,;/]\s*/)))
+        .map(({ cardId, answer }) => `${cardId} ${answer}`);
+
+      expect(questions.length).toBeGreaterThan(0);
+      // Fill the accepted_answers column in the CSV and generate the Lessons again.
+      expect(withoutForms).toEqual([]);
+    }
+  );
+
   it.each(languages)(
     'resolves every $language Audio key to a bundled asset',
     ({ language }) => {

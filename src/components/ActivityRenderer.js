@@ -318,6 +318,27 @@ function getAcceptedVariantAlts(activity) {
     .filter(Boolean);
 }
 
+// Some Words are a list of forms ("content, contente"). Any one of them is right, and so are several.
+function isAcceptedForm(value, activity) {
+  const accepted = new Set((activity?.acceptedAnswers || []).map(canonicalizeTextAnswer));
+  const typed = String(value || '').split(/[,;/]/).map(canonicalizeTextAnswer).filter(Boolean);
+  return (
+    typed.length > 0 &&
+    typed.every((part) => accepted.has(part) || part.split(' ').every((word) => accepted.has(word)))
+  );
+}
+
+function getOtherForms(value, activity) {
+  const given = ` ${canonicalizeTextAnswer(value)} `;
+  return (activity?.acceptedAnswers || []).filter(
+    (form) => !given.includes(` ${canonicalizeTextAnswer(form)} `)
+  );
+}
+
+function hasSameWords(selected, tokens = []) {
+  return JSON.stringify([...selected].sort()) === JSON.stringify([...tokens].sort());
+}
+
 function isTextAnswerCorrect(value, activity) {
   const normalizedValue = canonicalizeTextAnswer(value);
   const normalizedMain = canonicalizeTextAnswer(activity?.answer);
@@ -1645,6 +1666,7 @@ function Typing({
   const targetText = getPrimaryTarget(activity);
   const promptText = getPromptDisplay(activity);
   const revealAddOns = shouldRevealAfterAnswer(state, attempts);
+  const otherForms = getOtherForms(value, activity);
 
   function addWord(word) {
     setValue((prev) =>
@@ -1658,7 +1680,7 @@ function Typing({
     if (!value.trim()) return;
     Keyboard.dismiss();
 
-    if (isTextAnswerCorrect(value, activity)) {
+    if (isTextAnswerCorrect(value, activity) || isAcceptedForm(value, activity)) {
       playFeedback('correct');
       setState('correct');
     } else {
@@ -1860,14 +1882,19 @@ function Typing({
           )
         )}
         altContent={
-          <AnswerAltButtons
-            activity={activity}
-            language={language}
-            visible={revealAddOns}
-            theme={theme}
-            onPlayAudioKey={playAudioKey}
-            showOriginalWithAlternatives
-          />
+          <>
+            {state === 'correct' && otherForms.length > 0 ? (
+              <Text style={styles.footerSub}>Also: {otherForms.join(', ')}</Text>
+            ) : null}
+            <AnswerAltButtons
+              activity={activity}
+              language={language}
+              visible={revealAddOns}
+              theme={theme}
+              onPlayAudioKey={playAudioKey}
+              showOriginalWithAlternatives
+            />
+          </>
         }
       />
     </QuestionScrollView>
@@ -1921,6 +1948,7 @@ function SentenceBuild({
     const selectedText = selected.join(' ');
     const ok =
       JSON.stringify(selected) === JSON.stringify(activity.answerTokens || []) ||
+      (activity.acceptedAnswers && hasSameWords(selected, activity.answerTokens)) ||
       isTextAnswerCorrect(selectedText, activity);
 
     if (ok) {

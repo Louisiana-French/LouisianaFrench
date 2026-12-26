@@ -385,6 +385,18 @@ def safe_sample(
     return picked
 
 
+def accepted_answers(row):
+    """
+    Forms that each count as a full answer, from the accepted_answers CSV column
+    ("content, contente"). Empty for a Word whose text is one answer.
+    """
+    return [
+        form
+        for form in (clean(part) for part in clean(row.get("accepted_answers", "")).split(","))
+        if form
+    ]
+
+
 def attach_row_metadata(
     activity,
     row
@@ -431,6 +443,9 @@ def attach_row_metadata(
         activity["variantAltResponse"] = (
             variant_alt_response
         )
+
+    if activity.get("type") in ("typing", "sentence_build") and accepted_answers(row):
+        activity["acceptedAnswers"] = accepted_answers(row)
 
     return activity
 
