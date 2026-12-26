@@ -58,7 +58,7 @@ Day 2+ uses the same Home. Preconditions, from a cold `$L up`:
 - Lesson rows are not locked. The badge is `text:Start` or, after that Lesson is completed, Done. A later Part opens its own Lesson.
 - The Unit 1 review row's label is `desc:Review`, the same text as `id:home-review-control`. Do not use `desc:Review` to open that Lesson.
 - The Home Unit title can differ from the Lesson header. Unit 1's card is `Greetings & Politeness`. The Lesson header is `Greetings & Goodbyes`.
-- `id:home-tboy` is T-Boy. Tapping it 10 times opens the debug catalog navigator. Learners never use it, so it does not count as proof of a learner path.
+- `id:home-tboy` is T-Boy. Tapping it 10 times opens the debug catalog navigator. The store build does not have it, so it does not count as proof of a learner path.
 - Day 1 step ids are `home-plan-step-lesson-1` and `home-plan-step-lesson-2`. Day 2+ uses one `home-plan-step-lesson` plus `home-plan-step-practice`. The status never reads `Day 2`.
 - Any Lesson button except `Start your new lesson` is drawn as `Continue to lesson`. The unit card's continue label still names the Lesson.
 - Clearing the last pending Mistake records today's practice. The plan then shows all done, and `Practice Speech` is no longer the button. Open the speech step before creating the Mistake.

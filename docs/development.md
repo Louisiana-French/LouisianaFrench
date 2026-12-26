@@ -35,7 +35,7 @@ cp .env.example .env.local
 | --- | --- | --- |
 | `EXPO_PUBLIC_SUPABASE_URL` | The Supabase project the app signs in to. | `src/identity/connector.js` |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | The project's publishable key. | `src/identity/connector.js` |
-| `EXPO_PUBLIC_E2E` | `1` swaps Supabase for the in-memory fake account client, for emulator walkthroughs. Never set it in `.env.local` or a store build; CI checks the export. | `src/identity/connector.js` |
+| `EXPO_PUBLIC_E2E` | `1` swaps Supabase for the in-memory fake account client, for emulator walkthroughs. It also keeps the Catalog navigator (ten taps on T-Boy) in a release build. Never set it in `.env.local` or a store build; CI checks the export. | `src/identity/connector.js`, `src/screens/HomeScreen.js` |
 
 Use the dev Supabase project on your machine, never production. There are two ways to get its values:
 
