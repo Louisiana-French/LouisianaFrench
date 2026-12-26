@@ -6733,6 +6733,10 @@
         "extraDetails": "Sometimes, you just add an \"e\" for feminine adjectives.",
         "contextBadge": "masc., fem",
         "englishAltResponse": "\"happy\"",
+        "acceptedAnswers": [
+          "content",
+          "contente"
+        ],
         "baseCardId": "cajun:u03_w0017:typing",
         "activityIndex": 5
       },
@@ -6923,6 +6927,10 @@
         "target": "nerveux, nerveuse",
         "extraDetails": "Sometimes, the whole ending changes to match the noun's gender.",
         "contextBadge": "masc., fem.",
+        "acceptedAnswers": [
+          "nerveux",
+          "nerveuse"
+        ],
         "baseCardId": "cajun:u03_w0020:typing",
         "activityIndex": 14
       },
