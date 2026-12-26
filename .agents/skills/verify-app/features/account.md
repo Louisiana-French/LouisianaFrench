@@ -27,7 +27,7 @@ Fake accounts:
 | Email | Password | What happens |
 | --- | --- | --- |
 | `learner@example.com` | `password1` | Seeded account with username `Ada_E2E`. Any other password is wrong. |
-| any new email | any | Create account works; sign-in waits for the confirmation link. |
+| any new email | 8 characters or more | Create account works, with the username you typed; sign-in waits for the confirmation link. |
 | `offline@<any>` | any | Sign in, Create account, and Forgot password fail with a network error. |
 | Continue with Google | none | Signs in as `google.learner@example.com`, provider Google. |
 

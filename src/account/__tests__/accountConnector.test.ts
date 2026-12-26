@@ -94,7 +94,7 @@ describe('account connector', () => {
     });
   });
 
-  it('returns confirmSignUp when sign-up has no session and does not write a display name', async () => {
+  it('returns confirmSignUp when sign-up has no session, and sends the username along', async () => {
     const calls: unknown[] = [];
     const connector = openConnector({
       client: client({
@@ -104,12 +104,13 @@ describe('account connector', () => {
         }
       })
     });
-    expect(await connector.signUp('ada@example.com', 'secret', 'Élise_1')).toEqual({
-      ok: true,
-      pending: 'confirmSignUp'
-    });
-    expect(JSON.stringify(calls)).not.toContain('display_name');
-    expect(JSON.stringify(calls)).not.toContain('Élise_1');
+    const pending = { ok: true, pending: 'confirmSignUp' };
+    expect(await connector.signUp('ada@example.com', 'secret12', 'Élise_1')).toEqual(pending);
+    expect(await connector.signUp('ada@example.com', 'secret12', null)).toEqual(pending);
+    expect(calls).toEqual([
+      { email: 'ada@example.com', password: 'secret12', options: { data: { requested_username: 'Élise_1' } } },
+      { email: 'ada@example.com', password: 'secret12' }
+    ]);
   });
 
   describe('sign-up with a session', () => {

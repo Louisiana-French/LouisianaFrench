@@ -7,7 +7,7 @@ export type FieldName = 'username' | 'email' | 'password';
 export type AuthFailure =
   | 'wrongCredentials' | 'emailTaken' | 'emailNotConfirmed' | 'weakPassword' | 'rateLimited'
   | 'network' | 'unavailable' | 'unknown' | 'oauthCancelled' | 'oauthFailed';
-export type SubmitFailure = Exclude<AuthFailure, 'oauthCancelled'> | 'invalidUsername';
+export type SubmitFailure = Exclude<AuthFailure, 'oauthCancelled'> | 'invalidUsername' | 'emailMissing' | 'passwordMissing';
 export type Submit =
   | { status: 'editing' }
   | { status: 'submitting' }
@@ -38,13 +38,15 @@ export type AccountView =
   | { kind: 'signedIn'; identity: Identity; signingOut: boolean }
   | { kind: 'deleteAccount'; identity: Identity; deletion: Deletion }
   | { kind: 'accountDeleted' };
+// The name typed at Create account that could not be saved, and why.
+type UnsavedUsername = { usernameFailed?: Extract<SetUsernameResult, { ok: false }>; requestedUsername?: string };
 export type AuthResult =
-  | { ok: true; identity: Identity; profileRead?: boolean; usernameFailed?: Extract<SetUsernameResult, { ok: false }> }
+  | ({ ok: true; identity: Identity; profileRead?: boolean } & UnsavedUsername)
   | { ok: true; pending: 'confirmSignUp' | 'passwordReset' }
   | { ok: false; failure: AuthFailure };
 export type DeleteResult = { ok: true } | { ok: false; failure: 'network' | 'notSignedIn' | 'unknown' };
 export type AccountEvent =
-  | { type: 'opened'; identity: Identity | null; profileRead?: boolean; passwordSaved?: never }
+  | ({ type: 'opened'; identity: Identity | null; profileRead?: boolean; passwordSaved?: never } & UnsavedUsername)
   | { type: 'opened'; identity: null; profileRead?: never; passwordSaved: true }
   | { type: 'recoveryLinkOpened' }
   | { type: 'linkFailed'; failure: SubmitFailure }
@@ -75,6 +77,7 @@ export type Effect =
   | { run: 'setUsername'; name: string };
 
 export const DELETE_WORD = 'DELETE';
+const PASSWORD_MIN = 8;
 const EDITING: Submit = { status: 'editing' };
 type FormView = Extract<AccountView, { kind: 'signIn' | 'create' | 'forgot' | 'setNewPassword' }>;
 type SignedInView = Extract<AccountView, { kind: 'signedIn' }>;
@@ -123,6 +126,9 @@ export function reduce(view: AccountView, event: AccountEvent): AccountView {
     }
     if (formStatus(view) === 'submitting' || formStatus(view) === 'oauth') return view;
     if (view.kind === 'username' && view.submit.status === 'submitting') return view;
+    if (event.identity && event.usernameFailed) {
+      return settleUsername(openUsername(event.identity, event.requestedUsername), event.usernameFailed);
+    }
     if (event.identity?.username === null && event.profileRead === true) return openUsername(event.identity);
     return event.passwordSaved ? savedSignIn() : initialView(event.identity);
   }
@@ -240,11 +246,22 @@ function editForm(view: FormView, field: FieldName | 'typed', value: string): Ac
 
 function submitForm(view: FormView): AccountView {
   if (formBusy(view.submit)) return view;
-  if (view.kind === 'create' && view.username !== '' && !isValidUsernameFormat(view.username)) {
-    if (view.submit.status === 'failed' && view.submit.failure === 'invalidUsername') return view;
-    return { ...view, submit: { status: 'failed', failure: 'invalidUsername' } };
+  const failure = mistakeIn(view);
+  if (failure) {
+    if (view.submit.status === 'failed' && view.submit.failure === failure) return view;
+    return { ...view, submit: { status: 'failed', failure } };
   }
-  return { ...view, submit: { status: 'submitting' } };
+  const submit: Submit = { status: 'submitting' };
+  // Keyboards add a space after a suggested address.
+  return 'email' in view ? { ...view, email: view.email.trim(), submit } : { ...view, submit };
+}
+
+function mistakeIn(view: FormView): SubmitFailure | null {
+  if (view.kind === 'create' && view.username !== '' && !isValidUsernameFormat(view.username)) return 'invalidUsername';
+  if ('email' in view && view.email.trim() === '') return 'emailMissing';
+  if (view.kind === 'signIn' && view.password === '') return 'passwordMissing';
+  if ((view.kind === 'create' || view.kind === 'setNewPassword') && view.password.length < PASSWORD_MIN) return 'weakPassword';
+  return null;
 }
 
 function applyLinkFailure(view: AccountView, failure: SubmitFailure): AccountView {
@@ -267,8 +284,9 @@ function applyAuth(view: FormView, result: AuthResult): AccountView {
   }
   if ('identity' in result) {
     if (view.kind === 'setNewPassword') return { kind: 'passwordSaved', identity: result.identity };
-    if (view.kind === 'create' && result.usernameFailed) {
-      return settleUsername(openUsername(result.identity, view.username), result.usernameFailed);
+    if (result.usernameFailed) {
+      const typed = view.kind === 'create' ? view.username : '';
+      return settleUsername(openUsername(result.identity, result.requestedUsername ?? typed), result.usernameFailed);
     }
     if (view.kind === 'signIn' || view.kind === 'create') {
       if (result.identity.username === null && result.profileRead === true) return openUsername(result.identity);

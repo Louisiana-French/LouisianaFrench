@@ -4,7 +4,7 @@ import type { AccountClient } from '../account/accountConnector';
 // fails when this marker shows up in the production export.
 export const FAKE_ACCOUNT_MARKER = 'lf-e2e-fake-account-client';
 
-type FakeAccount = { id: string; email: string; password: string; username: string | null; confirmed: boolean; provider: 'email' | 'google' };
+type FakeAccount = { id: string; email: string; password: string; username: string | null; confirmed: boolean; provider: 'email' | 'google'; requested?: string };
 
 const GOOGLE_EMAIL = 'google.learner@example.com';
 // Named outcomes are chosen by the email's local part, so a walkthrough picks one by typing it.
@@ -14,7 +14,7 @@ const outcome = (email: string) => email.split('@')[0];
 
 export function createFakeAccount() {
   let nextId = 1;
-  let session: { access_token: string; user: { id: string; email: string; app_metadata: { provider: string } } } | null = null;
+  let session: { access_token: string; user: { id: string; email: string; app_metadata: { provider: string }; user_metadata: { requested_username?: string } } } | null = null;
   const accounts = new Map<string, FakeAccount>();
   const add = (email: string, fields: Partial<FakeAccount> = {}) => {
     const created: FakeAccount = { id: `e2e-learner-${nextId++}`, email, password: '', username: null, confirmed: true, provider: 'email', ...fields };
@@ -22,7 +22,7 @@ export function createFakeAccount() {
     return created;
   };
   const signedIn = (found: FakeAccount) => {
-    session = { access_token: FAKE_ACCOUNT_MARKER, user: { id: found.id, email: found.email, app_metadata: { provider: found.provider } } };
+    session = { access_token: FAKE_ACCOUNT_MARKER, user: { id: found.id, email: found.email, app_metadata: { provider: found.provider }, user_metadata: { requested_username: found.requested } } };
     return { data: { session, user: session.user }, error: null };
   };
   const current = () => [...accounts.values()].find((found) => found.id === session?.user.id);
@@ -38,10 +38,10 @@ export function createFakeAccount() {
         if (!found.confirmed) return failed({ code: 'email_not_confirmed' });
         return signedIn(found);
       },
-      async signUp({ email, password }) {
+      async signUp({ email, password, options }) {
         if (outcome(email) === 'offline') return failed(OFFLINE);
         if (accounts.has(email)) return failed({ code: 'user_already_exists' });
-        add(email, { password, confirmed: false });
+        add(email, { password, confirmed: false, requested: options?.data.requested_username });
         return { data: { session: null, user: null }, error: null };
       },
       async resetPasswordForEmail(email) {
