@@ -24,7 +24,7 @@ import {
   getUnitPreface
 } from '../data/lessonLoader';
 
-import { recordActivityOutcome } from '../utils/activityOutcome';
+import { recordActivityOutcome, saveOnce } from '../utils/activityOutcome';
 
 import { getDueReviewItems } from '../utils/spacedRepetition';
 
@@ -99,6 +99,8 @@ export default function LessonRunner({
     useRef(
       false
     );
+
+  const answerRef = useRef(null);
 
   const unitPreface =
     useMemo(
@@ -370,131 +372,73 @@ export default function LessonRunner({
             'intro_card'
         ).length;
 
-  async function applyOutcome(outcome, {
-    nextMistakes,
-    nextXp
-  }) {
-    if (outcome.countsTowardScore) {
-      setScoreEarned((v) => v + 1);
+  // The answer being saved. A retry after a failed save goes on with it, so nothing counts twice.
+  function startAnswer(wasCorrect, userAnswer) {
+    if (answerRef.current?.index !== index) {
+      answerRef.current = {
+        index,
+        saved: {},
+        mistakes: wasCorrect ? mistakes : [...mistakes, { ...current, userAnswer }]
+      };
     }
+    return answerRef.current;
+  }
 
-    setLessonXp(nextXp);
+  async function handleAnswer(wasCorrect, userAnswer) {
+    const answer = startAnswer(wasCorrect, userAnswer);
+    const outcome = await recordActivityOutcome({
+      sessionKind: 'lesson',
+      language,
+      activity: current,
+      wasCorrect,
+      userAnswer,
+      lessonId: lesson.id,
+      lessonType: lesson.type,
+      isLastActivity: index >= activities.length - 1,
+      mistakeCount: answer.mistakes.length,
+      saved: answer.saved
+    });
+    const nextXp = lessonXp + outcome.xpDelta;
 
     if (outcome.nextStep === 'advance') {
+      setMistakes(answer.mistakes);
+      if (outcome.countsTowardScore) setScoreEarned((v) => v + 1);
+      setLessonXp(nextXp);
       animateToNext(() => setIndex((i) => i + 1));
       return;
     }
 
+    // Every question is answered, so the Lesson is saved before anything else opens.
+    await saveOnce(answer.saved, 'xp', async () => {
+      answer.profile = await recordStudyAndXp(language, nextXp);
+    });
+    await saveOnce(answer.saved, 'done', () => markLessonComplete(language, lesson.id));
+
+    const lessonTitle = `${lesson.unitTitle} — ${lesson.lessonTitle}`;
     if (outcome.nextStep === 'mistakeReview') {
       navigation.replace('MistakeReview', {
         language,
         lessonId,
-        lessonTitle: `${lesson.unitTitle} — ${lesson.lessonTitle}`,
-        mistakes: nextMistakes,
+        lessonTitle,
+        mistakes: answer.mistakes,
         lessonXp: nextXp
       });
       return;
     }
 
-    await finishLesson(
-      nextXp,
-      scoreEarned + (outcome.countsTowardScore ? 1 : 0)
-    );
-  }
-
-  async function handleCorrect() {
-    const outcome = await recordActivityOutcome({
-      sessionKind: 'lesson',
-      language,
-      activity: current,
-      wasCorrect: true,
-      userAnswer: null,
-      lessonId: lesson.id,
-      lessonType: lesson.type,
-      isLastActivity: index >= activities.length - 1,
-      mistakeCount: mistakes.length
-    });
-
-    await applyOutcome(outcome, {
-      nextMistakes: mistakes,
-      nextXp: lessonXp + outcome.xpDelta
+    navigation.replace('LessonComplete', {
+      lessonTitle,
+      xpEarned: nextXp,
+      mistakesCount: mistakes.length,
+      streak: answer.profile.streak,
+      scoreEarned: lesson.type === 'review' ? null : scoreEarned + (outcome.countsTowardScore ? 1 : 0),
+      scorePossible: lesson.type === 'review' ? null : scoredPossible,
+      language
     });
   }
 
-  async function handleWrong(userAnswer) {
-    const nextMistake = {
-      ...current,
-      userAnswer
-    };
-    const nextMistakes = [...mistakes, nextMistake];
-
-    const outcome = await recordActivityOutcome({
-      sessionKind: 'lesson',
-      language,
-      activity: current,
-      wasCorrect: false,
-      userAnswer,
-      lessonId: lesson.id,
-      lessonType: lesson.type,
-      isLastActivity: index >= activities.length - 1,
-      mistakeCount: nextMistakes.length
-    });
-
-    setMistakes(nextMistakes);
-
-    await applyOutcome(outcome, {
-      nextMistakes,
-      nextXp: lessonXp + outcome.xpDelta
-    });
-  }
-
-  async function finishLesson(
-    totalLessonXp,
-    finalScoreEarned =
-      scoreEarned
-  ) {
-    const profile =
-      await recordStudyAndXp(
-        language,
-        totalLessonXp
-      );
-
-    await markLessonComplete(
-      language,
-      lesson.id
-    );
-
-    navigation.replace(
-      'LessonComplete',
-      {
-        lessonTitle:
-          `${lesson.unitTitle} — ${lesson.lessonTitle}`,
-
-        xpEarned:
-          totalLessonXp,
-
-        mistakesCount:
-          mistakes.length,
-
-        streak:
-          profile.streak,
-
-        scoreEarned:
-          lesson.type ===
-            'review'
-            ? null
-            : finalScoreEarned,
-
-        scorePossible:
-          lesson.type ===
-            'review'
-            ? null
-            : scoredPossible,
-
-        language
-      }
-    );
-  }
+  const handleCorrect = () => handleAnswer(true, null);
+  const handleWrong = (userAnswer) => handleAnswer(false, userAnswer);
 
   return (
     <SafeScreenView
