@@ -20,9 +20,6 @@
           "UIInterfaceOrientationLandscapeLeft",
           "UIInterfaceOrientationLandscapeRight"
         ]
-      },
-      "entitlements": {
-        "com.apple.developer.declared-age-range": true
       }
     },
     "android": {
