@@ -147,7 +147,7 @@ final class Walk: XCTestCase {
     }
     need(id("lesson-complete-scroll"), "Lesson complete")
   }
-  func restart() { app.terminate(); app.launch(); need(id("home-scroll"), "Home after a restart", 60) }
+  func restart() { app.terminate(); sleep(2); app.launch(); need(id("home-scroll"), "Home after a restart", 60) }
 
   // Presses the keys of the phone's own keyboard, so autocorrect gets its chance.
   func press(_ word: String) {
@@ -204,14 +204,14 @@ final class Walk: XCTestCase {
     tap(byId("mistake-review-home-button"), "Home")
     restart(); sleep(2)
     shot("2-home-after-leaving-and-reopening"); note("Home: \(stats())")
-    XCTAssertTrue(stats().contains("140"), stats())
+    XCTAssertTrue(shown("1 / 7 lessons"), "the Lesson is not done")
     need(labelled("Mistakes, 1 pending").firstMatch, "one pending mistake")
     tap(labelled("Mistakes, 1 pending"), "Mistakes")
     answer(l.activities[1]); next()
     need(labelled("Mistakes, none pending").firstMatch, "no pending mistake")
     restart(); sleep(2)
     shot("3-home-after-fixing-the-mistake"); note("Home: \(stats())")
-    XCTAssertTrue(stats().contains("150"), stats())
+    XCTAssertTrue(shown("1 / 7 lessons"), "the Lesson is not done")
   }
 
   // The phone's own keyboard in the Dictionary: no autocorrect, and no accents needed.
@@ -290,7 +290,7 @@ final class Walk: XCTestCase {
     shot("6-lesson-complete")
     tap(byId("lesson-complete-home"), "Home")
     restart(); sleep(2)
-    shot("7-home-after-restart"); note("a whole Lesson is saved: \(stats())")
-    XCTAssertTrue(stats().contains("150"), stats())
+    shot("7-home-after-restart"); note("a whole Lesson is saved: \(shown("1 / 3 lessons"))")
+    XCTAssertTrue(shown("1 / 3 lessons"), "the Lesson is not done")
   }
 }

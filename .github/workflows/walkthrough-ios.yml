@@ -41,7 +41,7 @@ jobs:
       - name: Use the newest Xcode 26
         run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
       - id: app
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: walk-app.tar.gz
           key: walk-ios-store-app-${{ env.FIXED }}
@@ -66,6 +66,12 @@ jobs:
           app=$(ls -d dd/Build/Products/Release-iphonesimulator/*.app | head -1)
           if grep -aqE '//[a-z0-9-]+\.supabase\.co' "$app/main.jsbundle"; then echo "a real Supabase host is in the bundle"; exit 1; fi
           mv "$app" Walk.app && tar czf ../walk-app.tar.gz Walk.app
+      # Saved at once, so a failed walk does not cost another build.
+      - if: steps.app.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: walk-app.tar.gz
+          key: walk-ios-store-app-${{ env.FIXED }}
       - name: Walk through the fix
         env:
           BUNDLE: com.westleysturhan.louisianafrench
@@ -97,6 +103,8 @@ jobs:
             echo "== $test"; grep -E "WALK |error:|Executed|TEST (EXECUTE )?(SUCC|FAIL)" "$test.log" | sort -u | tail -40 || true
             echo "exit $status" >> "$TEST_RUNNER_OUT/result.txt"
             grep -E "error:" "$test.log" | sort -u | head -10 >> "$TEST_RUNNER_OUT/result.txt" || true
+            store="$(xcrun simctl get_app_container "$udid" "$BUNDLE" data)/Library/Application Support/$BUNDLE/RCTAsyncLocalStorage_V1/manifest.json"
+            node -e 'const m=JSON.parse(require("fs").readFileSync(process.argv[1]));for(const k of ["lf_profile_cajun","lf_profile_kreole","lf_lesson_progress","lf_pending_mistakes"])if(m[k])console.log("saved",k,String(m[k]).slice(0,300))' "$store" | tee -a "$TEST_RUNNER_OUT/result.txt" || true
             [ $status = 0 ] || failed=1
           done
           exit $failed
