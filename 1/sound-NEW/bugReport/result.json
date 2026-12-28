@@ -1,0 +1,14 @@
+{
+  "scenario": "bugReport",
+  "control": false,
+  "ok": false,
+  "error": "could not tap Bug report email. Seen: About menu | Louisiana French | Welcome! Let's learn new words. | Louisiana French flag | Review |  | Review | Dictionary |  | Dictionary | Hub |  | Hub | Mistakes, none pending |  | Mistakes | Today's plan | Day 1 | Day 1 | 1 | Lesson | 2 | – | Lesson | No review | Reviews unlock once you've learned new words. | Start your new lesson | Start your new lesson |  | START HERE | Unit 1 | Greetings & Politeness | 0 / 28 words · 0 / 7 lessons | Part 1 — Hello!, How’s it going?, Is it going okay? | New lesson · 5 words | Start Part 1 — Hello!, How’s it going?, Is it going okay? | Start | T-Boy | Toggle Greetings & Politeness | Unit 1",
+  "seconds": 55,
+  "results": [
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

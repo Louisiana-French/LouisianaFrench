@@ -1,0 +1,24 @@
+{
+  "scenario": "sayIfRight",
+  "control": false,
+  "ok": true,
+  "error": null,
+  "seconds": 72,
+  "results": [
+    {
+      "name": "a wrong answer is said",
+      "pass": true,
+      "detail": "Not quite. Hint: think about \"Hello!\""
+    },
+    {
+      "name": "a right answer is said",
+      "pass": true,
+      "detail": "Correct"
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

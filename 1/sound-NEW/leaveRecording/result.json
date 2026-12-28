@@ -1,0 +1,34 @@
+{
+  "scenario": "leaveRecording",
+  "control": false,
+  "ok": true,
+  "error": null,
+  "seconds": 67,
+  "results": [
+    {
+      "name": "the microphone is in use while recording",
+      "pass": true,
+      "detail": "Uid mode: RECORD_AUDIO: foreground RECORD_AUDIO: allow; time=+4s11ms ago (running)"
+    },
+    {
+      "name": "it is free after going Home",
+      "pass": true,
+      "detail": "Uid mode: RECORD_AUDIO: foreground RECORD_AUDIO: allow; time=+11s226ms ago; duration=+6s724ms"
+    },
+    {
+      "name": "a Lesson works right after",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "recording works again later",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
