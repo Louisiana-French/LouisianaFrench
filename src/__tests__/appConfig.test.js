@@ -12,7 +12,10 @@ describe('Expo app config', () => {
     expect(exp.android.package).toBe('com.louisianalanguages.app');
   });
 
-  it('lets iOS ask for the Declared Age Range', () => {
-    expect(exp.ios.entitlements['com.apple.developer.declared-age-range']).toBe(true);
+  // The Apple team has not turned on Declared Age Range for this app yet, and
+  // a build that asks for it fails at signing. Put the entitlement back once
+  // the capability is on (Identifiers on developer.apple.com).
+  it('leaves the Declared Age Range entitlement out until Apple turns it on', () => {
+    expect(exp.ios.entitlements?.['com.apple.developer.declared-age-range']).toBeUndefined();
   });
 });
