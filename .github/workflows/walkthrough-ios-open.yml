@@ -1,0 +1,93 @@
+name: Walkthrough of 1.0.6, iPhone opening
+
+# One-off: opens the app again and again on an iPhone simulator, 1.0.6 next to 1.0.5. Runs only on this branch; not for main.
+on:
+  push:
+    branches: [claude/smoke-1.0.6]
+    paths:
+      - '.agents/skills/verify-app/walkthrough/ios-open.sh'
+      - '.github/workflows/walkthrough-ios-open.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  # Built and driven on one machine, because free Mac machines are scarce.
+  walk:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: open-1.0.6, os: macos-26, sha: c678df2bf1e7fa4125f87adcea2dd7953eef859d }
+          - { name: open-1.0.5, os: macos-26, sha: 0c2f15255de70d2c13fb93bc8d31cdca4910763b }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ matrix.sha }}
+          path: app
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: walker
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Use the newest Xcode 26
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
+      - id: app
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: walk-app.tar.gz
+          key: walk-ios-store-app-${{ matrix.sha }}
+      - name: Build for the simulator as a store build is, with an address that cannot resolve
+        if: steps.app.outputs.cache-hit != 'true'
+        working-directory: app
+        env:
+          EXPO_NO_DOTENV: '1'
+          EXPO_PUBLIC_SUPABASE_URL: https://supabase.e2e.invalid
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: e2e-fake
+          EXPO_NO_TELEMETRY: '1'
+        run: |
+          set -o pipefail
+          npm ci
+          npx expo prebuild --clean --platform ios --no-install
+          (cd ios && pod install)
+          workspace=$(ls -d ios/*.xcworkspace)
+          scheme=$(basename "$workspace" .xcworkspace)
+          xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath dd ARCHS=arm64 ONLY_ACTIVE_ARCH=NO build > build.log 2>&1 \
+            || { grep -E "error:|BUILD FAILED" build.log | head -40; tail -40 build.log; exit 1; }
+          app=$(ls -d dd/Build/Products/Release-iphonesimulator/*.app | head -1)
+          if grep -aqE '//[a-z0-9-]+\.supabase\.co' "$app/main.jsbundle"; then echo "a real Supabase host is in the bundle"; exit 1; fi
+          mv "$app" Walk.app && tar czf ../walk-app.tar.gz Walk.app
+      # Saved at once, so a failed walk does not cost another build.
+      - if: steps.app.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: walk-app.tar.gz
+          key: walk-ios-store-app-${{ matrix.sha }}
+      - name: Open it again and again
+        env:
+          BUNDLE: com.westleysturhan.louisianafrench
+        run: |
+          mkdir -p evidence && tar xzf walk-app.tar.gz
+          bash walker/.agents/skills/verify-app/walkthrough/ios-open.sh Walk.app "$PWD/evidence" 40
+      - name: Save the pictures on the evidence branch
+        if: always()
+        run: |
+          [ -d evidence ] || exit 0
+          out=$PWD/evidence; cd walker
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for try in 1 2 3 4 5 6 7 8; do
+            if git fetch -q --depth 1 origin claude/smoke-1.0.6-evidence; then git checkout -qf -B evidence FETCH_HEAD; else git checkout -qf --orphan evidence && git rm -rfq .; fi
+            d="ios-$GITHUB_RUN_NUMBER/${{ matrix.name }}"; rm -rf "$d"; mkdir -p "$d"; cp -r "$out/." "$d/"
+            git add "ios-$GITHUB_RUN_NUMBER"
+            git commit -qm "Evidence: iPhone run $GITHUB_RUN_NUMBER, ${{ matrix.name }}"
+            git push -q origin evidence:claude/smoke-1.0.6-evidence && exit 0
+            sleep $((RANDOM % 10 + 2))
+          done
+          exit 1
