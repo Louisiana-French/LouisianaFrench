@@ -1,0 +1,29 @@
+{
+  "scenario": "oldDates",
+  "control": false,
+  "ok": true,
+  "error": null,
+  "seconds": 62,
+  "results": [
+    {
+      "name": "a Card dated five years ahead is due now",
+      "pass": true,
+      "detail": "Review, 1 due"
+    },
+    {
+      "name": "records of Cards that are gone are removed, the live one stays",
+      "pass": true,
+      "detail": "kreole:u01_w0008:mc:step05"
+    },
+    {
+      "name": "after the answer its date is back to normal",
+      "pass": true,
+      "detail": "{\"repetitions\":2,\"interval\":3,\"easeFactor\":2.6,\"nextReviewAt\":\"2026-12-31T23:30:47.120Z\",\"lapses\":0}"
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

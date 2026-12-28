@@ -1,0 +1,24 @@
+{
+  "scenario": "repeatLesson",
+  "control": false,
+  "ok": true,
+  "error": null,
+  "seconds": 369,
+  "results": [
+    {
+      "name": "the review dates stay",
+      "pass": true,
+      "detail": "days until review: 1, then 1"
+    },
+    {
+      "name": "its Words come back in Daily Review the next day",
+      "pass": true,
+      "detail": "Review, 10 due"
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
