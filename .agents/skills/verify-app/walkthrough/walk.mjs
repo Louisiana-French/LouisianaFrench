@@ -680,8 +680,9 @@ const scenarios = {
       await sleep(600);
       for (const [i, t] of texts.entries()) { if (i) shell('input keyevent KEYCODE_ENTER'); typeText(t); }
       await sleep(500);
-      shell('input keyevent KEYCODE_ESCAPE');
-      await sleep(800);
+      // Back closes the keyboard first, and the form only without one.
+      if (/mInputShown=true/.test(shell('dumpsys input_method'))) shell('input keyevent KEYCODE_BACK');
+      await sleep(1000);
     };
     await fill('Bug report name', ['Smoke Test']);
     await fill('Bug report email', ['smoke@example.com']);

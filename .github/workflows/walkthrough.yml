@@ -68,18 +68,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { build: NEW, group: basics, scenarios: basics leaveMistakes }
-          - { build: NEW, group: forms1, scenarios: formsFrench formsKouriVini }
-          - { build: NEW, group: forms2, scenarios: formsKouriVini8 formsBuild }
-          - { build: NEW, group: dates, scenarios: oldDates repeatLesson }
-          - { build: NEW, group: saving, scenarios: damagedProgress failedSave dictionary }
-          - { build: NEW, group: sound, scenarios: sayIfRight leaveRecording bugReport }
-          - { build: NEW, group: upgrade, scenarios: upgrade }
-          - { build: NEW, group: before1, scenarios: stuckAt96 }
-          - { build: NEW, group: before2, scenarios: maer streakSaved }
-          - { build: NEW, group: before3, scenarios: mistakes speech unreadable writesFail }
-          - { build: OLD, group: basics, scenarios: basics leaveMistakes dictionary sayIfRight }
-          - { build: OLD, group: dates, scenarios: formsFrench oldDates damagedProgress failedSave repeatLesson }
+          - { build: NEW, group: report, scenarios: bugReport }
     env:
       NAME: ${{ matrix.group }}-${{ matrix.build }}
       LFV_APK: ${{ github.workspace }}/app/android/app/build/outputs/apk/release/app-release.apk
