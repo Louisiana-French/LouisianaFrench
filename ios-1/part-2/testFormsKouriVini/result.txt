@@ -1,0 +1,3 @@
+zot for You (pl.), Y'all: Correct!, also shows Vou: true
+lesson finished: 15 of 15
+exit 0

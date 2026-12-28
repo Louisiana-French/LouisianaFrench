@@ -1,0 +1,4 @@
+content for glad: Correct!, also shows contente: true
+nerveuse for nervous: Correct!, also shows nerveux: true
+lesson finished: 15 of 15
+exit 0

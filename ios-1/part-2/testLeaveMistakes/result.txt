@@ -1,0 +1,3 @@
+Home: Welcome! Let's learn new words.
+exit 65
+/Users/runner/work/LouisianaFrench/LouisianaFrench/proj/Walk.swift:207: error: -[Walk.Walk testLeaveMistakes] : XCTAssertTrue failed - Welcome! Let's learn new words.
