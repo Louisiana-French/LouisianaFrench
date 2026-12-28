@@ -1,0 +1,34 @@
+{
+  "scenario": "dictionary",
+  "control": false,
+  "ok": true,
+  "error": null,
+  "seconds": 66,
+  "results": [
+    {
+      "name": "\"ca va\" finds words such as \"Ça va?\"",
+      "pass": true,
+      "detail": "Back to Home |  | French Dictionary | Browse every word introduced in the course | ca va | All Words | All Words | Greetings & Politeness | Greetings & Politeness | Names & Introductions | Names & Introductions | Greetings & Politeness | New | How’s it going? | Comment ça va? | , Play audio |  | Play audio | Practice |  | Practice | Greetings & Politeness | New | Is it going okay? | Ça va? | , Play audio |  | Play audio | Practice |  | Practice | Greetings & Politeness | New | It's going okay. | Ça va. | , Play audio |  | Play audio | Practice | "
+    },
+    {
+      "name": "\"jaime\" finds words such as \"J’aime ça!\"",
+      "pass": true,
+      "detail": "Back to Home |  | French Dictionary | Browse every word introduced in the course | jaime | All Words | All Words | Greetings & Politeness | Greetings & Politeness | Names & Introductions | Names & Introductions | ER verbs & Preferences | New | I love that! | J’aime ça! | , Play audio |  | Play audio | Practice |  | Practice | ER verbs & Preferences | New | I don’t like persimmons, me. | J’aime pas les plaquemines, moi! | , Play audio |  | Play audio | Practice |  | Practice | ER verbs & Preferences | New | I like walking with my dog. | J’aime marcher avec mon chien. | , Play audio |  | Play audio | Practice | "
+    },
+    {
+      "name": "\"lekol\" finds words such as \"lékòl\"",
+      "pass": true,
+      "detail": "Back to Home |  | Kouri-Vini Dictionary | Browse every word introduced in the course | lekol | All Words | All Words | Greetings & Check-ins | Greetings & Check-ins | Pronouns & Feelings | Pronouns & Feelings | School & Everyday Life | New | school | lékòl | , Play audio |  | Play audio | Practice |  | Practice | School & Everyday Life | New | Do you like school? | eske to linm lékòl? | , Play audio |  | Play audio | Practice |  | Practice | School & Everyday Life | New | Yes, I like school | Wé, mo linm lékòl | , Play audio |  | Play audio | Practice | "
+    },
+    {
+      "name": "\"maer\" finds words such as \"mær\"",
+      "pass": true,
+      "detail": "Back to Home |  | Kouri-Vini Dictionary | Browse every word introduced in the course | maer | All Words | All Words | Greetings & Check-ins | Greetings & Check-ins | Pronouns & Feelings | Pronouns & Feelings | Unit 10 | New | mom | mær | , Play audio |  | Play audio | Practice |  | Practice | Unit 10 | New | grandmother | granmær | , Play audio |  | Play audio | Practice |  | Practice | Report a bug | "
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
