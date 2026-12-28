@@ -1,0 +1,49 @@
+{
+  "scenario": "formsFrench",
+  "control": false,
+  "ok": true,
+  "error": null,
+  "seconds": 252,
+  "results": [
+    {
+      "name": "\"cont\" is wrong for \"glad\"",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "\"content\" alone is right for \"glad\"",
+      "pass": true,
+      "detail": "typed \"content\": Correct!"
+    },
+    {
+      "name": "the screen also shows \"contente\"",
+      "pass": true,
+      "detail": "Also: contente"
+    },
+    {
+      "name": "\"nerv\" is wrong for \"nervous\"",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "\"nerveuse\" alone is right for \"nervous\"",
+      "pass": true,
+      "detail": "typed \"nerveuse\": Correct!"
+    },
+    {
+      "name": "the screen also shows \"nerveux\"",
+      "pass": true,
+      "detail": "Also: nerveux"
+    },
+    {
+      "name": "the Lesson finishes and is saved",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
