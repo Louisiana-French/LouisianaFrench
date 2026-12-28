@@ -993,7 +993,10 @@ const scenarios = {
     openApp();
     const store = readStore();
     const cards = [...lesson.activities, daily].map((a) => store.lf_review_state[a.cardId]);
-    check('progress is saved and the app opens again', lessonSaved(store, 'kreole', lesson.id) && cards.every((c) => c.interval === 36500 && !Number.isNaN(Date.parse(c.nextReviewAt))), `next review dates ${[...new Set(cards.map((c) => c.nextReviewAt.slice(0, 4)))].join(', ')}`);
+    check('progress is saved and the app opens again', lessonSaved(store, 'kreole', lesson.id) && (await appears(byId('home-scroll'))), `XP ${store.lf_profile_kreole?.xp}`);
+    // Since 1.0.6 an answer before the Card's date leaves the date alone, so only the Daily Review Card, which was due, moves.
+    const [early, due] = [cards.slice(0, -1), cards.at(-1)];
+    check('early answers leave the saved dates, the due Card moves by the longest step', early.every((c, k) => c.nextReviewAt === state[lesson.activities[k].cardId].nextReviewAt) && due.interval === 36500 && cards.every((c) => !Number.isNaN(Date.parse(c.nextReviewAt))), `${early[0].nextReviewAt}, ${due.nextReviewAt}`);
     shot('4-home-after-restart');
   }
 };

@@ -69,6 +69,7 @@ jobs:
       matrix:
         include:
           - { build: NEW, group: report, scenarios: bugReport }
+          - { build: NEW, group: streak, scenarios: streakSaved }
     env:
       NAME: ${{ matrix.group }}-${{ matrix.build }}
       LFV_APK: ${{ github.workspace }}/app/android/app/build/outputs/apk/release/app-release.apk
