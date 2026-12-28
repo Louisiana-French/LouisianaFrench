@@ -686,7 +686,19 @@ const scenarios = {
     };
     await fill('Bug report name', ['Smoke Test']);
     await fill('Bug report email', ['smoke@example.com']);
-    await fill('Bug report description', ['The first line', 'a second line ', ...Array(5).fill('x'.repeat(450))]);
+    await fill('Bug report description', ['The first line', 'a second line ']);
+    // Typed in small steps: adb types faster than any keyboard, and the field then drops letters.
+    const box = byDesc('Bug report description');
+    await tap(box, 'the description');
+    shell('input keyevent KEYCODE_MOVE_END');
+    let length = 0;
+    for (let i = 0; i < 40 && length < 2000; i++) {
+      for (let k = 0; k < 6; k++) { typeText('x'.repeat(20)); await sleep(120); }
+      length = (await find(box)).text.length;
+    }
+    for (let k = 0; k < 4; k++) typeText('yyyyy');
+    if (/mInputShown=true/.test(shell('dumpsys input_method'))) shell('input keyevent KEYCODE_BACK');
+    await sleep(1000);
     if (!(await screen()).some(byId('bug-report-sheet'))) throw new Failed('the form closed');
     const text = (await find(byDesc('Bug report description'))).text;
     shot('1-form');
