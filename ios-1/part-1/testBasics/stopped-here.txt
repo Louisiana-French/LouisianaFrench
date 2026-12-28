@@ -1,0 +1,14 @@
+Attributes: Application, 0x1083e2d00, pid: 44885, label: 'Louisiana Languages'
+Element subtree:
+ →Application, 0x1083e2d00, pid: 44885, label: 'Louisiana Languages'
+    Window (Main), 0x1083e2e40, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1083e2f80, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x1083e30c0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x1083e3200, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x1083e2d00, pid: 44885, label: 'Louisiana Languages'
+Query chain:
+ →Find: Application 'com.westleysturhan.louisianafrench'
+  Output: {
+    Application, 0x1083e08c0, pid: 44885, label: 'Louisiana Languages'
+  }

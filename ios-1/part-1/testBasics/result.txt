@@ -1,0 +1,7 @@
+a system question on first open: false
+a system question on second open: false
+12 taps on T-Boy open nothing
+no Account row in the About menu
+an account link opens no account window
+exit 65
+/Users/runner/work/LouisianaFrench/LouisianaFrench/proj/Walk.swift:150: error: -[Walk.Walk testBasics] : Failed to launch com.westleysturhan.louisianafrench: Timed out attempting to launch app.
