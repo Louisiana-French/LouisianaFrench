@@ -1,0 +1,44 @@
+{
+  "scenario": "upgrade",
+  "control": false,
+  "ok": true,
+  "error": null,
+  "seconds": 425,
+  "results": [
+    {
+      "name": "the first install is 1.0.5",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1.0.6 installs over it",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Home shows the same XP, streak and mastery",
+      "pass": true,
+      "detail": "Welcome! Let's learn new words."
+    },
+    {
+      "name": "nothing saved is lost or changed",
+      "pass": true,
+      "detail": "17 cards, 6 words"
+    },
+    {
+      "name": "the mistake made in 1.0.5 can be fixed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "the half-done Lesson can be finished",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
