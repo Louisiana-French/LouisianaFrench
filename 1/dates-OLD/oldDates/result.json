@@ -1,0 +1,24 @@
+{
+  "scenario": "oldDates",
+  "control": true,
+  "ok": true,
+  "error": null,
+  "seconds": 33,
+  "results": [
+    {
+      "name": "control: in 1.0.5 the Card stays away for five years",
+      "pass": true,
+      "detail": "Review"
+    },
+    {
+      "name": "control: 1.0.5 keeps the records of Cards that are gone",
+      "pass": true,
+      "detail": "4"
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

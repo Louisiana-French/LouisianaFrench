@@ -1,0 +1,24 @@
+{
+  "scenario": "formsFrench",
+  "control": true,
+  "ok": true,
+  "error": null,
+  "seconds": 119,
+  "results": [
+    {
+      "name": "\"cont\" is wrong for \"glad\"",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "control: 1.0.5 refuses \"content\"",
+      "pass": true,
+      "detail": "Let’s move on"
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

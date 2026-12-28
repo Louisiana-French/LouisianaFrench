@@ -1,0 +1,24 @@
+{
+  "scenario": "failedSave",
+  "control": true,
+  "ok": true,
+  "error": null,
+  "seconds": 133,
+  "results": [
+    {
+      "name": "while saving fails the card stays",
+      "pass": true,
+      "detail": "82 s before saving works again"
+    },
+    {
+      "name": "control: in 1.0.5 Continue stays stuck",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

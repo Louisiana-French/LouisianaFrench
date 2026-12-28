@@ -1,0 +1,24 @@
+{
+  "scenario": "damagedProgress",
+  "control": true,
+  "ok": true,
+  "error": null,
+  "seconds": 42,
+  "results": [
+    {
+      "name": "control: 1.0.5 replaces the damaged text without a copy",
+      "pass": true,
+      "detail": "undefined"
+    },
+    {
+      "name": "new answers are saved",
+      "pass": true,
+      "detail": "{\"cajun:u01_w0001\":{\"seen\":2,\"correct\":2,\"wrong\":0,\"status\":\"strong\"}}"
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
