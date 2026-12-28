@@ -1,0 +1,34 @@
+{
+  "scenario": "dictionary",
+  "control": true,
+  "ok": true,
+  "error": null,
+  "seconds": 65,
+  "results": [
+    {
+      "name": "control: 1.0.5 finds nothing for \"ca va\"",
+      "pass": true,
+      "detail": "Back to Home |  | French Dictionary | Browse every word introduced in the course | ca va | All Words | All Words | Greetings & Politeness | Greetings & Politeness | Names & Introductions | Names & Introductions | No matches found. | Report a bug | "
+    },
+    {
+      "name": "control: 1.0.5 finds nothing for \"jaime\"",
+      "pass": true,
+      "detail": "Back to Home |  | French Dictionary | Browse every word introduced in the course | jaime | All Words | All Words | Greetings & Politeness | Greetings & Politeness | Names & Introductions | Names & Introductions | No matches found. | Report a bug | "
+    },
+    {
+      "name": "control: 1.0.5 finds nothing for \"lekol\"",
+      "pass": true,
+      "detail": "Back to Home |  | Kouri-Vini Dictionary | Browse every word introduced in the course | lekol | All Words | All Words | Greetings & Check-ins | Greetings & Check-ins | Pronouns & Feelings | Pronouns & Feelings | No matches found. | Report a bug | "
+    },
+    {
+      "name": "control: 1.0.5 finds nothing for \"maer\"",
+      "pass": true,
+      "detail": "Back to Home |  | Kouri-Vini Dictionary | Browse every word introduced in the course | maer | All Words | All Words | Greetings & Check-ins | Greetings & Check-ins | Pronouns & Feelings | Pronouns & Feelings | No matches found. | Report a bug | "
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

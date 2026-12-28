@@ -1,0 +1,34 @@
+{
+  "scenario": "basics",
+  "control": true,
+  "ok": true,
+  "error": null,
+  "seconds": 61,
+  "results": [
+    {
+      "name": "the app says it is 1.0.5",
+      "pass": true,
+      "detail": "1.0.5"
+    },
+    {
+      "name": "control: 1.0.5 asks for permissions it does not use",
+      "pass": true,
+      "detail": "asks for MODIFY_AUDIO_SETTINGS, SYSTEM_ALERT_WINDOW, INTERNET, ACCESS_NETWORK_STATE, USE_FINGERPRINT, VIBRATE, USE_BIOMETRIC, RECORD_AUDIO, WAKE_LOCK"
+    },
+    {
+      "name": "control: in 1.0.5 Back stays in the app",
+      "pass": true,
+      "detail": "topResumedActivity=ActivityRecord{a15be53 u0 com.louisianalanguages.app/.MainActivity t8}"
+    },
+    {
+      "name": "control: 1.0.5 opens the test screen",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
