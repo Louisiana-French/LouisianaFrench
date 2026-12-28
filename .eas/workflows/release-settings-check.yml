@@ -1,0 +1,19 @@
+# The production part of `npm run release -- preflight`, for when no signed-in computer is at hand.
+# The values are those in scripts/release/config.js. It prints only whether they match.
+name: Release settings check
+on:
+  workflow_dispatch: {}
+jobs:
+  production_settings:
+    name: Production settings
+    environment: production
+    runs_on: linux-medium
+    steps:
+      - name: Compare with scripts/release/config.js
+        run: |
+          case "$EXPO_PUBLIC_SUPABASE_URL" in
+            https://ykfbvrkqzzyyeheblhye.supabase.co|https://ykfbvrkqzzyyeheblhye.supabase.co/) echo "address: production, as expected" ;;
+            *) echo "address: NOT the production project"; exit 1 ;;
+          esac
+          if [ -n "$EXPO_PUBLIC_SUPABASE_ANON_KEY" ]; then echo "public key: set"; else echo "public key: missing"; exit 1; fi
+          if [ -z "${EXPO_PUBLIC_E2E+x}" ]; then echo "test flag: not set, as expected"; else echo "test flag: SET"; exit 1; fi
