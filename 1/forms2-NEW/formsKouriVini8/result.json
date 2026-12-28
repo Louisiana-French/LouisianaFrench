@@ -1,0 +1,34 @@
+{
+  "scenario": "formsKouriVini8",
+  "control": false,
+  "ok": true,
+  "error": null,
+  "seconds": 243,
+  "results": [
+    {
+      "name": "\"no nou zz\" is wrong for \"Our\"",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "\"nou\" alone is right for \"Our\"",
+      "pass": true,
+      "detail": "typed \"nou\": Correct!"
+    },
+    {
+      "name": "the screen also shows \"nouzòt\"",
+      "pass": true,
+      "detail": "Also: Nô, nouzòt"
+    },
+    {
+      "name": "the Lesson finishes and is saved",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
