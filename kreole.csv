@@ -1,4 +1,4 @@
-id,unit,variant,english,english_alt_response,variant_text,variant_pronunciation,variant_alt_response,Speaker,audioKey,context_badge,extra_yes_or_no,extra_details,link
+id,unit,variant,english,english_alt_response,variant_text,variant_pronunciation,variant_alt_response,Speaker,audioKey,context_badge,extra_yes_or_no,extra_details,link,accepted_answers
 u01_w0001,u01,kv,Hello,Good Day,Bonjou,,,Taalib,u01_w0001_kreole,,,,
 u01_w0002,u01,kv,How is it going?,,Komen ç'apé kouri?,,,Lauren Richard ,u01_w0002_kreole,,,,
 u01_w0003,u01,kv,How goes it?,,Komen ça va?,,,Alexandre Leblanc,u01_w0003_kreole,,,,
@@ -14,7 +14,7 @@ u01_w0012,u01,kv,We'll see each other later,,N'a wa pli tar,,,Chaoui Leblanc,u01
 u02_w0001,u02,kv,I,,Mo,,,Taalib,u02_w0001_kreole,,,,
 u02_w0002,u02,kv,You,,To,,,Lauren Richard,u02_w0002_kreole,,,,
 u02_w0003,u02,kv,"He, She, it",,Li,,,Taalib,u02_w0003_kreole,,,,
-u02_w0004,u02,kv,"You (pl.), Y'all ",,"Vou, Vouzòt, Zòt",,,Taalib,u02_w0004_kreole,,,,
+u02_w0004,u02,kv,"You (pl.), Y'all ",,"Vou, Vouzòt, Zòt",,,Taalib,u02_w0004_kreole,,,,,"Vou, Vouzòt, Zòt"
 u02_w0005,u02,kv,We,,"No, Nou, Nouzòt",,,Alexandre Leblanc,u02_w0005_kreole,,,,
 u02_w0006,u02,kv,They,,Yé,,,Jermaine,u02_w0006_kreole,,,,
 u02_w0007,u02,kv,You are happy,,To konten,,,Taalib,u02_w0007_kreole,,,,
@@ -98,8 +98,8 @@ u07_w0018,u07,kv,She had spoke,,li té parlé,,,taalib,u07_w0018_kreole,,,,
 u08_w0001,u08,kv,My,,Mô,,,Taalib,u08_w0001_kreole,,,,
 u08_w0002,u08,kv,Your,,Tô,,,Taalib,u08_w0002_kreole,,,,
 u08_w0003,u08,kv,"His, hers, its",,Sô,,,Taalib,u08_w0003_kreole,,,,
-u08_w0004,u08,kv,Our,,"Nô, nou, nouzòt",,,Daniele Simpson,u08_w0004_kreole,,,,
-u08_w0005,u08,kv,Y'all's,,"Vô, vou, vouzòt, zòt",,,Alexandre Leblanc,u08_w0005_kreole,,,,
+u08_w0004,u08,kv,Our,,"Nô, nou, nouzòt",,,Daniele Simpson,u08_w0004_kreole,,,,,"Nô, nou, nouzòt"
+u08_w0005,u08,kv,Y'all's,,"Vô, vou, vouzòt, zòt",,,Alexandre Leblanc,u08_w0005_kreole,,,,,"Vô, vou, vouzòt, zòt"
 u08_w0006,u08,kv,Their,,Yê,,,Taalib,u08_w0006_kreole,,,,
 u08_w0007,u08,kv,My name is,,Mô nom çé,,,Lauren Richard,u08_w0007_kreole,,,,
 u08_w0008,u08,kv,It was,,Çé té,,,Taalib,u08_w0008_kreole,,,,

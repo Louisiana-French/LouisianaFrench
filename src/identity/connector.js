@@ -29,15 +29,18 @@ export function createIdentityConnector({ client, openBrowser } = {}) {
   const listeners = new Set();
   let identity = null;
   let announced = false;
-  const account = createAccountConnector({
-    client,
-    openBrowser,
-    redirectTo: AUTH_REDIRECT,
-    onIdentity(next) {
-      announced = true;
-      identity = typeof next === 'function' ? next(identity) : next;
-      for (const listener of listeners) listener(identity);
-    }
+  function announce(next) {
+    const previous = identity;
+    announced = true;
+    identity = typeof next === 'function' ? next(previous) : next;
+    // One sign-out is told twice: by supabase-js and by the call that asked for it.
+    if (identity === null && previous === null) return;
+    for (const listener of listeners) listener(identity);
+  }
+  const account = createAccountConnector({ client, openBrowser, redirectTo: AUTH_REDIRECT, onIdentity: announce });
+  // supabase-js ends the session itself when the server refuses to renew it. It keeps it without network.
+  client?.auth.onAuthStateChange?.((event) => {
+    if (event === 'SIGNED_OUT') announce(null);
   });
   const ready = client
     ? storedIdentity(client).then((stored) => {
@@ -54,8 +57,24 @@ export function createIdentityConnector({ client, openBrowser } = {}) {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
+    // Android can close the app and open it again in the same process, which makes a new connector.
+    stop() {
+      void client?.auth.stopAutoRefresh?.();
+    },
     account
   };
+}
+
+// supabase-js keeps the session until the sign-out request ends, and React Native sets no time limit on it.
+const SIGN_OUT_LIMIT_MS = 10000;
+function fetchWithSignOutLimit(input, init) {
+  const request = fetch(input, init);
+  if (!String(input?.url ?? input).includes('/auth/v1/logout')) return request;
+  let timer;
+  const limit = new Promise((_resolve, reject) => {
+    timer = setTimeout(() => reject(new TypeError('Network request failed')), SIGN_OUT_LIMIT_MS);
+  });
+  return Promise.race([request, limit]).finally(() => clearTimeout(timer));
 }
 
 export function createSupabaseIdentityConnector(env = {
@@ -73,6 +92,7 @@ export function createSupabaseIdentityConnector(env = {
   }
 
   const client = createClient(url, key, {
+    global: { fetch: fetchWithSignOutLimit },
     auth: {
       storage: createSessionStore(),
       autoRefreshToken: true,

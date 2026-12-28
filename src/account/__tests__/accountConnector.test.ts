@@ -94,7 +94,7 @@ describe('account connector', () => {
     });
   });
 
-  it('returns confirmSignUp when sign-up has no session and does not write a display name', async () => {
+  it('returns confirmSignUp when sign-up has no session, and sends the username along', async () => {
     const calls: unknown[] = [];
     const connector = openConnector({
       client: client({
@@ -104,12 +104,13 @@ describe('account connector', () => {
         }
       })
     });
-    expect(await connector.signUp('ada@example.com', 'secret', 'Élise_1')).toEqual({
-      ok: true,
-      pending: 'confirmSignUp'
-    });
-    expect(JSON.stringify(calls)).not.toContain('display_name');
-    expect(JSON.stringify(calls)).not.toContain('Élise_1');
+    const pending = { ok: true, pending: 'confirmSignUp' };
+    expect(await connector.signUp('ada@example.com', 'secret12', 'Élise_1')).toEqual(pending);
+    expect(await connector.signUp('ada@example.com', 'secret12', null)).toEqual(pending);
+    expect(calls).toEqual([
+      { email: 'ada@example.com', password: 'secret12', options: { data: { requested_username: 'Élise_1' } } },
+      { email: 'ada@example.com', password: 'secret12' }
+    ]);
   });
 
   describe('sign-up with a session', () => {
@@ -416,7 +417,8 @@ describe('account connector', () => {
     });
     expect(await failed.consumeAuthUrl(`${REDIRECT}?code=crafted&type=recovery`)).toEqual({
       type: 'linkFailed',
-      failure: 'unknown'
+      failure: 'linkExpired',
+      resend: 'passwordReset'
     });
     expect(calls).toEqual(['crafted']);
 
@@ -957,7 +959,8 @@ describe('account connector', () => {
     });
     expect(await connector.consumeAuthUrl(`${REDIRECT}?code=abc&type=recovery`)).toEqual({
       type: 'linkFailed',
-      failure: 'network'
+      failure: 'linkOffline',
+      resend: 'passwordReset'
     });
   });
 
@@ -970,7 +973,8 @@ describe('account connector', () => {
     });
     expect(await connector.consumeAuthUrl(`${REDIRECT}?code=abc&type=recovery`)).toEqual({
       type: 'linkFailed',
-      failure: 'network'
+      failure: 'linkOffline',
+      resend: 'passwordReset'
     });
   }, 1000);
 
@@ -1234,6 +1238,9 @@ function client(
       },
       async signUp() {
         return { data: { session: null }, error: null };
+      },
+      async resend() {
+        return { error: null };
       },
       async resetPasswordForEmail() {
         return { error: null };

@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
@@ -12,7 +12,11 @@ const USER = { id: 'learner-1', email: 'ada@example.com' };
 const SAME_PASSWORD = { data: { user: null }, error: { code: 'same_password', message: 'New password should be different.' } };
 const TINT = { cajun: { fill: '#EEF4FB', border: '#BED4EF' }, kreole: { fill: '#EBF5F1', border: '#B5DAC9' } };
 
-// A save and a local sign-out the test settles by hand, so the timing is the real one.
+// A save and a local sign-out the test settles by hand. The clock is a fake one: with a real one, a busy
+// computer let the 20 ms limit pass between two steps.
+beforeEach(() => { jest.useFakeTimers(); });
+afterEach(() => { jest.useRealTimers(); });
+
 function rig(language: 'cajun' | 'kreole') {
   const saves: ((value: unknown) => void)[] = [];
   const signOuts: (() => void)[] = [];
@@ -38,7 +42,7 @@ function rig(language: 'cajun' | 'kreole') {
   render(<Host />);
   const send = (run: () => void, waitMs = 0) => act(async () => {
     run();
-    await new Promise((resolve) => setTimeout(resolve, waitMs));
+    await jest.advanceTimersByTimeAsync(waitMs);
   });
   const dispatch: NonNullable<typeof slot.dispatch> = (event) => slot.dispatch?.(event);
   const saveNewPassword = () => send(() => {

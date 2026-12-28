@@ -14,7 +14,7 @@ import {
   View
 } from 'react-native';
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { openBugReportEmail, validateBugReportForm } from '../utils/bugReport';
+import { MAX_DESCRIPTION_LENGTH, openBugReportEmail, validateBugReportForm } from '../utils/bugReport';
 import { collectDeviceInfo } from '../utils/deviceInfo';
 
 const CONSENT_FIELDS = [
@@ -258,6 +258,7 @@ export default function BugReportFlow({ visible, onClose, screenName, language, 
                   value={description}
                   onChangeText={setDescription}
                   multiline
+                  maxLength={MAX_DESCRIPTION_LENGTH}
                   onFocus={() => {
                     if (keyboardOpen) formScrollRef.current?.scrollToEnd?.({ animated: true });
                   }}

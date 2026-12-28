@@ -2091,6 +2091,11 @@
         "answerDisplay": "Vou, Vouzòt, Zòt",
         "english": "You (pl.), Y'all",
         "target": "Vou, Vouzòt, Zòt",
+        "acceptedAnswers": [
+          "Vou",
+          "Vouzòt",
+          "Zòt"
+        ],
         "baseCardId": "kreole:u02_w0004:typing",
         "activityIndex": 13
       },
@@ -10148,6 +10153,11 @@
         "answerDisplay": "Nô, nou, nouzòt",
         "english": "Our",
         "target": "Nô, nou, nouzòt",
+        "acceptedAnswers": [
+          "Nô",
+          "nou",
+          "nouzòt"
+        ],
         "baseCardId": "kreole:u08_w0004:typing",
         "activityIndex": 3
       },
@@ -10535,6 +10545,12 @@
         "answerDisplay": "Vô, vou, vouzòt, zòt",
         "english": "Y'all's",
         "target": "Vô, vou, vouzòt, zòt",
+        "acceptedAnswers": [
+          "Vô",
+          "vou",
+          "vouzòt",
+          "zòt"
+        ],
         "baseCardId": "kreole:u08_w0005:build",
         "activityIndex": 2
       },

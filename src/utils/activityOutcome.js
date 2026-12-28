@@ -5,6 +5,14 @@ import {
   upsertPendingMistake
 } from './storage';
 
+// Runs one save of an answer, unless an earlier try already stored it. `saved` belongs to that
+// answer: the caller keeps it and passes it again when the learner retries.
+export async function saveOnce(saved, name, save) {
+  if (saved[name]) return;
+  await save();
+  saved[name] = true;
+}
+
 function lessonCardQuality(activity, wasCorrect) {
   if (!wasCorrect) return 2;
   return activity.isReview ? 5 : 4;
@@ -49,13 +57,14 @@ async function recordLessonOutcome({
   lessonId,
   lessonType,
   isLastActivity,
-  mistakeCount
+  mistakeCount,
+  saved
 }) {
   const cardQuality = lessonCardQuality(activity, wasCorrect);
-  await updateCardReview(activity.cardId, cardQuality);
+  await saveOnce(saved, 'card', () => updateCardReview(activity.cardId, cardQuality));
 
   if (activity.rowId) {
-    await updateWordProgress(language, activity.rowId, wasCorrect);
+    await saveOnce(saved, 'word', () => updateWordProgress(language, activity.rowId, wasCorrect));
   }
 
   if (!wasCorrect) {
@@ -82,13 +91,14 @@ async function recordDailyReviewOutcome({
   activity,
   wasCorrect,
   userAnswer,
-  isLastActivity
+  isLastActivity,
+  saved
 }) {
   const cardQuality = dailyReviewCardQuality(wasCorrect);
-  await updateCardReview(activity.cardId, cardQuality);
+  await saveOnce(saved, 'card', () => updateCardReview(activity.cardId, cardQuality));
 
   if (activity.rowId) {
-    await updateWordProgress(language, activity.rowId, wasCorrect);
+    await saveOnce(saved, 'word', () => updateWordProgress(language, activity.rowId, wasCorrect));
   }
 
   if (wasCorrect) {
@@ -122,7 +132,8 @@ export async function recordActivityOutcome({
   lessonId = null,
   lessonType = null,
   isLastActivity,
-  mistakeCount = 0
+  mistakeCount = 0,
+  saved = {}
 }) {
   if (sessionKind === 'lesson') {
     return recordLessonOutcome({
@@ -133,7 +144,8 @@ export async function recordActivityOutcome({
       lessonId,
       lessonType,
       isLastActivity,
-      mistakeCount
+      mistakeCount,
+      saved
     });
   }
 
@@ -143,7 +155,8 @@ export async function recordActivityOutcome({
       activity,
       wasCorrect,
       userAnswer,
-      isLastActivity
+      isLastActivity,
+      saved
     });
   }
 

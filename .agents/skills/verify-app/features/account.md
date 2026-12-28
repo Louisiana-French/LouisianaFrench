@@ -12,7 +12,7 @@ The Account modal: Sign in, Create account, Forgot password, Continue with Googl
 
 ## How to get to it (user POV)
 
-- Home: tap the pelican (`id:home-pelican`), then the Account row (`id:about-menu-account`). On `main` that row is hidden (`SHOW_ACCOUNT_MENU_ENTRY = false` in `src/screens/HomeScreen.js`). Set it to `true` locally before `$L up`, never commit that, and say so in the evidence README.
+- Home: tap the pelican (`id:home-pelican`), then the Account row (`id:about-menu-account`). On `main` that row is hidden (`ACCOUNTS_RELEASED = false` in `src/constants/accounts.js`). Set it to `true` locally before `$L up`, never commit that, and say so in the evidence README.
 
 ## Driving it with lfv
 
@@ -27,7 +27,7 @@ Fake accounts:
 | Email | Password | What happens |
 | --- | --- | --- |
 | `learner@example.com` | `password1` | Seeded account with username `Ada_E2E`. Any other password is wrong. |
-| any new email | any | Create account works; sign-in waits for the confirmation link. |
+| any new email | 8 characters or more | Create account works, with the username you typed; sign-in waits for the confirmation link. |
 | `offline@<any>` | any | Sign in, Create account, and Forgot password fail with a network error. |
 | Continue with Google | none | Signs in as `google.learner@example.com`, provider Google. |
 

@@ -461,5 +461,22 @@ class VariantAlternativeMetadataTests(unittest.TestCase):
         self.assertEqual(activity["variantAltResponse"], "ale")
 
 
+class AcceptedAnswersTests(unittest.TestCase):
+    def test_a_list_of_forms_is_carried_to_typing_and_build_cards_only(self):
+        row = word_row("w1", "Y'all's", "Vô, vou, vouzòt, zòt")
+        row["accepted_answers"] = " Vô, vou,vouzòt, zòt ,"
+        forms = ["Vô", "vou", "vouzòt", "zòt"]
+
+        self.assertEqual(gen.make_typing("kreole", row)["acceptedAnswers"], forms)
+        self.assertEqual(gen.make_sentence_build("kreole", row)["acceptedAnswers"], forms)
+        self.assertNotIn("acceptedAnswers", gen.make_intro_card("kreole", row))
+
+    def test_a_word_with_one_answer_gets_no_list(self):
+        self.assertNotIn(
+            "acceptedAnswers",
+            gen.make_typing("cajun", word_row("w1", "to go", "alé"))
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

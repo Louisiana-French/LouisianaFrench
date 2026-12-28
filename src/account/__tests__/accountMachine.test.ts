@@ -3,6 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import {
   DELETE_WORD,
   canDismiss,
+  canLeaveNewPassword,
   effectFor,
   initialView,
   isDeleteArmed,
@@ -43,7 +44,7 @@ function signIn(submit: Submit = editing): AccountView {
 }
 
 function create(username = 'Élise_1', submit: Submit = editing): AccountView {
-  return { kind: 'create', username, email: 'ada@example.com', password: 'secret', submit };
+  return { kind: 'create', username, email: 'ada@example.com', password: 'secret12', submit };
 }
 
 function forgot(submit: Submit = editing): AccountView {
@@ -223,6 +224,19 @@ describe('sign in', () => {
     expect(reduce(started.next, { type: 'edited', field: 'email', value: 'x' })).toBe(started.next);
   });
 
+  it.each([signIn(), create(''), forgot()])('sends the $kind email without the spaces around it', (view) => {
+    const sent = step({ ...view, email: ' ada@example.com ' } as AccountView, { type: 'submitted' });
+    expect(sent.next).toMatchObject({ email: 'ada@example.com', submit: { status: 'submitting' } });
+    expect(sent.effect).toMatchObject({ email: 'ada@example.com' });
+  });
+
+  it('asks for the missing email or password, and takes a short password', () => {
+    const send = (fields: { email?: string; password?: string }) => submitOf(reduce({ ...signIn(), ...fields } as AccountView, { type: 'submitted' }));
+    expect(send({ email: '', password: '' })).toEqual({ status: 'failed', failure: 'emailMissing' });
+    expect(send({ password: '' })).toEqual({ status: 'failed', failure: 'passwordMissing' });
+    expect(send({ password: 'abc' })).toEqual({ status: 'submitting' });
+  });
+
   it('settles a password sign-in to signed in, a failure, or a cancelled Google attempt', () => {
     const submitting = reduce(signIn(), { type: 'submitted' });
     const oauth = reduce(signIn(), { type: 'providerChosen', provider: 'google' });
@@ -290,7 +304,7 @@ describe('create account', () => {
     expect(valid.effect).toEqual({
       run: 'signUp',
       email: 'ada@example.com',
-      password: 'secret',
+      password: 'secret12',
       username: 'Élise_1'
     });
 
@@ -299,9 +313,18 @@ describe('create account', () => {
     expect(empty.effect).toEqual({
       run: 'signUp',
       email: 'ada@example.com',
-      password: 'secret',
+      password: 'secret12',
       username: null
     });
+  });
+
+  it('asks for the email first, then for 8 characters, and sends nothing', () => {
+    const blank = { ...create(''), email: ' ', password: '' } as AccountView;
+    const noEmail = step(blank, { type: 'submitted' });
+    expect(noEmail.next).toEqual({ ...blank, submit: { status: 'failed', failure: 'emailMissing' } });
+    const short = step({ ...create(''), password: 'secret1' } as AccountView, { type: 'submitted' });
+    expect(submitOf(short.next)).toEqual({ status: 'failed', failure: 'weakPassword' });
+    expect([noEmail.effect, short.effect]).toEqual([null, null]);
   });
 
   it('does not trim a username, so spaces stay invalid', () => {
@@ -421,6 +444,28 @@ describe('recovery password', () => {
       password: 'secret',
       submit: { status: 'failed', failure: 'network' }
     });
+  });
+
+  it('asks for the email on a form that sends a new link', () => {
+    for (const from of [signIn(), signedIn(), forgot()]) {
+      const reset = reduce(from, { type: 'linkFailed', failure: 'linkExpired', resend: 'passwordReset' });
+      expect(reset).toEqual({ kind: 'forgot', email: '', submit: { status: 'failed', failure: 'linkExpired' } });
+      const confirm = reduce(from, { type: 'linkFailed', failure: 'linkExpired', resend: 'confirmSignUp' });
+      const sent = step(reduce(confirm, { type: 'edited', field: 'email', value: 'ada@example.com' }), { type: 'submitted' });
+      expect(sent.effect).toEqual({ run: 'sendConfirm', email: 'ada@example.com' });
+      expect(reduce(sent.next, { type: 'authSettled', result: { ok: true, pending: 'confirmSignUp' } }))
+        .toEqual({ kind: 'inbox', reason: 'confirmSignUp', email: 'ada@example.com' });
+    }
+  });
+
+  it('keeps Set new password open when the reset link is tapped again', () => {
+    const view = setNewPassword();
+    expect(reduce(view, { type: 'linkFailed', failure: 'linkExpired', resend: 'passwordReset' })).toBe(view);
+  });
+
+  it('does not disturb a form that is being sent', () => {
+    const busy = reduce(signIn(), { type: 'submitted' });
+    expect(reduce(busy, { type: 'linkFailed', failure: 'linkExpired', resend: 'confirmSignUp' })).toBe(busy);
   });
 
   it('enters setNewPassword only through the recovery link', () => {
@@ -839,11 +884,47 @@ describe('create account results', () => {
     expect(effect).toBeNull();
   });
 
+  it.each(['signIn', 'opened'])('opens the step with the name kept since Create account when it was taken, after %s', (way) => {
+    const taken = { profileRead: true, usernameFailed: { ok: false, reason: 'taken' }, requestedUsername: 'Élise_1' } as const;
+    const next = way === 'opened'
+      ? reduce(signIn(), { type: 'opened', identity: unnamed, ...taken })
+      : reduce(reduce(signIn(), { type: 'submitted' }), { type: 'authSettled', result: { ok: true, identity: unnamed, ...taken } });
+    expect(next).toMatchObject({ kind: 'username', draft: 'Élise_1', submit: { status: 'failed', failure: 'taken' } });
+  });
+
   it('keeps emailTaken and weakPassword on the form', () => {
     for (const failure of ['emailTaken', 'weakPassword'] as const) {
       expect(reduce(submitting(), { type: 'authSettled', result: { ok: false, failure } }))
         .toMatchObject({ kind: 'create', submit: { status: 'failed', failure } });
     }
+  });
+});
+
+describe('leaving Set new password', () => {
+  const failed = (failure: 'network' | 'unknown' = 'network') =>
+    reduce(reduce(setNewPassword(), { type: 'submitted' }), { type: 'authSettled', result: { ok: false, failure } });
+
+  it('is offered after a failed save only, and stays offered while the learner types again', () => {
+    expect(canLeaveNewPassword(setNewPassword())).toBe(false);
+    expect(canLeaveNewPassword(failed())).toBe(true);
+    const typing = reduce(failed('unknown'), { type: 'edited', field: 'password', value: 'another-one-1' });
+    expect(canLeaveNewPassword(typing)).toBe(true);
+    expect(canLeaveNewPassword(reduce(typing, { type: 'submitted' }))).toBe(false);
+    expect(canDismiss(failed())).toBe(false);
+  });
+
+  it('signs out once, waits for it, and ends as a guest', () => {
+    const { next, effect } = step(failed(), { type: 'signOutRequested' });
+    expect(effect).toEqual({ run: 'signOut' });
+    for (const event of [{ type: 'signOutRequested' }, { type: 'submitted' }, { type: 'recoveryLinkOpened' }, { type: 'opened', identity: ada }] as const) {
+      expect(reduce(next, event)).toBe(next);
+    }
+    expect(reduce(next, { type: 'signedOut' })).toEqual(initialView(null));
+  });
+
+  it('does nothing before a save failed', () => {
+    const view = setNewPassword();
+    expect(step(view, { type: 'signOutRequested' })).toEqual({ next: view, effect: null });
   });
 });
 

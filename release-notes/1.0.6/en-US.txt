@@ -1,0 +1,8 @@
+What's new in 1.0.6
+• If an answer lists several forms, any one is right: "content" or "contente" for "glad".
+• A finished lesson keeps its XP even if you leave before fixing mistakes.
+• Repeating a lesson no longer hides its words from Daily Review.
+• The dictionary finds words typed without accents: "ca va" finds "ça va".
+• Screen readers now say if an answer was right.
+• On Android, Back leaves the app from Home.
+• Fixed Continue getting stuck when your phone couldn't save.

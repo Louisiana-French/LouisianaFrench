@@ -8,9 +8,10 @@ import {
 } from '../../test/fixtures/learnerProgress/learnerProgressFixtures';
 import { seedAsyncStorage } from '../../test/fixtures/learnerProgress/seedAsyncStorage';
 import { setupAppTests } from '../../test/setupAppTest';
+import { recordActivityOutcome } from '../activityOutcome';
 import { getDailyReviewQueue } from '../reviewQueue';
 import { updateCardReview } from '../spacedRepetition';
-import { markLessonComplete, saveReviewState } from '../storage';
+import { getWordProgress, markLessonComplete, saveReviewState } from '../storage';
 
 jest.mock('../../data/lessonLoader', () => ({
   getAllActivities: jest.fn()
@@ -65,6 +66,20 @@ describe('getDailyReviewQueue', () => {
     expect(queue.map((activity) => activity.cardId)).toEqual([
       fixtureActivities.multipleChoice.cardId
     ]);
+  });
+
+  it('asks a mastered Word the next day when its Lesson was only repeated in one sitting', async () => {
+    const activity = fixtureActivities.multipleChoice;
+    for (let time = 0; time < 5; time += 1) {
+      await recordActivityOutcome({
+        sessionKind: 'lesson', language: 'cajun', activity, wasCorrect: true, isLastActivity: false
+      });
+    }
+    expect((await getWordProgress())[`cajun:${activity.rowId}`].status).toBe('mastered');
+    expect(await getDailyReviewQueue('cajun')).toEqual([]);
+
+    jest.setSystemTime(hoursAfter(clock.dueNow(), 24));
+    expect((await getDailyReviewQueue('cajun')).map(({ cardId }) => cardId)).toEqual([activity.cardId]);
   });
 
   it('picks the most overdue Cards within each group when more than fifteen are due', async () => {

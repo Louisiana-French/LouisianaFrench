@@ -1,5 +1,7 @@
+import { Ionicons } from '@expo/vector-icons';
 import {
   useEffect,
+  useRef,
   useState
 } from 'react';
 
@@ -8,6 +10,7 @@ import {
   Platform,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View
 } from 'react-native';
 
@@ -19,13 +22,13 @@ import {
 
 import SafeScreenView from '../components/SafeScreenView';
 
+import { saveOnce } from '../utils/activityOutcome';
 import {
   updateCardReview
 } from '../utils/spacedRepetition';
 
 import {
   getPendingMistakes,
-  markLessonComplete,
   recordPracticeCompletion,
   recordStudyAndXp,
   removePendingMistake,
@@ -41,9 +44,11 @@ export default function MistakeReviewScreen({
     language,
     lessonTitle,
     mistakes,
-    lessonXp,
-    lessonId
+    lessonXp
   } = route.params;
+
+  // What the shown answer has stored so far, for a retry after a failed save.
+  const savedRef = useRef({});
 
   const homeMode =
     route.params?.source ===
@@ -165,7 +170,7 @@ export default function MistakeReviewScreen({
       if (
         !resolved.length
       ) {
-        navigation.replace(
+        navigation.popTo(
           'Home',
           { language }
         );
@@ -176,7 +181,7 @@ export default function MistakeReviewScreen({
       warn('Mistakes could not load')(error);
       if (gone) return;
       if (navigation.canGoBack()) navigation.goBack();
-      else navigation.replace('Home', { language });
+      else navigation.popTo('Home', { language });
     });
 
     return () => {
@@ -262,17 +267,11 @@ export default function MistakeReviewScreen({
       : 0;
 
   async function handleCorrect() {
-    await updateCardReview(
-      current.cardId,
-      4
-    );
+    const saved = savedRef.current;
+    await saveOnce(saved, 'card', () => updateCardReview(current.cardId, 4));
 
     if (current.rowId) {
-      await updateWordProgress(
-        language,
-        current.rowId,
-        true
-      );
+      await saveOnce(saved, 'word', () => updateWordProgress(language, current.rowId, true));
     }
 
     await removePendingMistake(
@@ -299,6 +298,7 @@ export default function MistakeReviewScreen({
     if (
       remaining.length > 0
     ) {
+      savedRef.current = {};
       setQueue(
         remaining
       );
@@ -316,26 +316,11 @@ export default function MistakeReviewScreen({
       return;
     }
 
-    const totalXp =
-      homeMode
-        ? 10
-        : (lessonXp || 0) + 10;
-
-    const updatedProfile =
-      await recordStudyAndXp(
-        language,
-        totalXp
-      );
-
-    if (!homeMode && lessonId) {
-      await markLessonComplete(
-        language,
-        lessonId
-      );
-    }
+    // The Lesson saved its own XP before this screen opened.
+    const updatedProfile = await recordStudyAndXp(language, 10);
 
     if (homeMode) {
-      navigation.replace(
+      navigation.popTo(
         'Home',
         { language }
       );
@@ -346,7 +331,7 @@ export default function MistakeReviewScreen({
           lessonTitle,
 
           xpEarned:
-            totalXp,
+            (lessonXp || 0) + 10,
 
           mistakesCount:
             totalMistakes,
@@ -424,13 +409,19 @@ export default function MistakeReviewScreen({
             styles.reviewHeader
           }
         >
-          <Text
-            style={
-              styles.header
-            }
-          >
-            Mistake Review
-          </Text>
+          <View style={styles.headerRow}>
+            <TouchableOpacity
+              style={styles.homeButton}
+              onPress={() => navigation.popTo('Home', { language })}
+              accessibilityRole="button"
+              accessibilityLabel="Back to Home"
+              testID="mistake-review-home-button"
+            >
+              <Ionicons name="home" size={21} color="#9A3412" />
+            </TouchableOpacity>
+            <Text style={styles.header}>Mistake Review</Text>
+            <View style={styles.headerBalance} />
+          </View>
 
           <Text
             style={
@@ -546,21 +537,24 @@ const styles =
         '#FED7AA'
     },
 
+    headerRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
+    homeButton: {
+      width: 44,
+      height: 44,
+      borderRadius: 14,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: '#FFEDD5'
+    },
+    // As wide as the Home button, so the title stays in the middle.
+    headerBalance: { width: 44 },
+
     header: {
-      fontSize:
-        28,
-
-      fontWeight:
-        '900',
-
-      color:
-        '#9A3412',
-
-      marginBottom:
-        6,
-
-      textAlign:
-        'center'
+      flex: 1,
+      fontSize: 24,
+      fontWeight: '900',
+      color: '#9A3412',
+      textAlign: 'center'
     },
 
     sub: {

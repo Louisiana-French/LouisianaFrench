@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { createAudioPlayer } from 'expo-audio';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AccessibilityInfo,
   Image,
   Keyboard,
   Pressable,
@@ -20,7 +21,9 @@ import {
   trackLessonFxPlayer,
   trackLessonWordPlayer
 } from '../utils/audioPlayer';
+import { normalizeText } from '../utils/normalizeText';
 import { splitAlternativeResponses } from '../utils/splitAlternativeResponses';
+import { warn } from '../utils/warn';
 import TBoySpeechBubble from './TBoySpeechBubble';
 
 const tBoyImage = require('../../assets/images/mainscreen.png');
@@ -81,23 +84,6 @@ function makeMatchColumns(pairs = []) {
   }
 
   return { left: leftItems, right: rightItems };
-}
-
-function normalizeText(str) {
-  return String(str || '')
-    .replace(/œ/g, 'oe')
-    .replace(/Œ/g, 'OE')
-    .replace(/[’‘`´]/g, "'")
-    .replace(/…/g, ' ')
-    .normalize('NFKD')
-    .replace(/æ/g, 'ae')
-    .replace(/Æ/g, 'AE')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/['"]/g, '')
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
 }
 
 function canonicalizeTextAnswer(str) {
@@ -316,6 +302,27 @@ function getAcceptedVariantAlts(activity) {
   ]
     .flatMap(parseVariantAlts)
     .filter(Boolean);
+}
+
+// Some Words are a list of forms ("content, contente"). Any one of them is right, and so are several.
+function isAcceptedForm(value, activity) {
+  const accepted = new Set((activity?.acceptedAnswers || []).map(canonicalizeTextAnswer));
+  const typed = String(value || '').split(/[,;/]/).map(canonicalizeTextAnswer).filter(Boolean);
+  return (
+    typed.length > 0 &&
+    typed.every((part) => accepted.has(part) || part.split(' ').every((word) => accepted.has(word)))
+  );
+}
+
+function getOtherForms(value, activity) {
+  const given = ` ${canonicalizeTextAnswer(value)} `;
+  return (activity?.acceptedAnswers || []).filter(
+    (form) => !given.includes(` ${canonicalizeTextAnswer(form)} `)
+  );
+}
+
+function hasSameWords(selected, tokens = []) {
+  return JSON.stringify([...selected].sort()) === JSON.stringify([...tokens].sort());
 }
 
 function isTextAnswerCorrect(value, activity) {
@@ -702,11 +709,23 @@ function activityTestID(prefix, element) {
   return prefix ? `${prefix}-${element}` : undefined;
 }
 
+// What the footer shows, for a screen reader. A first wrong try keeps the answer hidden, so it gets the hint.
+function getSpokenFeedback({ state, firstWrong, hintText, answerDisplay, alsoText }) {
+  if (state === 'idle') return '';
+  if (state === 'correct') return ['Correct', alsoText].filter(Boolean).join('. ');
+  const title = state === 'skipped' ? 'Skipped' : 'Not quite';
+  const detail = state === 'wrong' && firstWrong
+    ? hintText
+    : answerDisplay ? `Answer: ${answerDisplay}` : hintText;
+  return [title, detail].filter(Boolean).join('. ');
+}
+
 function FeedbackFooter({
   state,
   firstWrong,
   hintText,
   answerDisplay,
+  alsoText,
   onTryAgain,
   onNext,
   onIncorrect,
@@ -716,6 +735,15 @@ function FeedbackFooter({
 }) {
   const idPrefix = useContext(ActivityTestIDPrefix);
   const [submitted, setSubmitted] = useState(false);
+  const spokenFeedback = getSpokenFeedback({ state, firstWrong, hintText, answerDisplay, alsoText });
+
+  // The only announcement: the footer has no live region and takes no focus. Queued, because
+  // VoiceOver first reads what it lands on when Check goes away. React Native Web lacks the method.
+  useEffect(() => {
+    if (spokenFeedback) {
+      AccessibilityInfo.announceForAccessibilityWithOptions?.(spokenFeedback, { queue: true });
+    }
+  }, [spokenFeedback]);
 
   // One-shot the advance control, but re-enable if the session handler rejects
   // (e.g. recordActivityOutcome / storage). Otherwise Next Question stays dimmed
@@ -985,10 +1013,16 @@ function IntroCard({
 
   const showAddOns = shouldShowIntroAddOns(activity);
 
-  function submit() {
+  // Usable again when the save fails, as in FeedbackFooter.
+  async function submit() {
     stopAll();
     setSubmitted(true);
-    onCorrect();
+    try {
+      await onCorrect();
+    } catch (error) {
+      setSubmitted(false);
+      warn('New word could not be saved')(error);
+    }
   }
 
   useEffect(() => {
@@ -1190,6 +1224,7 @@ function MultipleChoice({
             playOption(opt);
           }}
           accessibilityRole="button"
+          accessibilityState={{ selected: selected === opt }}
           accessibilityLabel={opt}
         >
           <Text style={styles.optionText}>
@@ -1536,6 +1571,7 @@ function ListeningTargetChoice({
             playOption(opt);
           }}
           accessibilityRole="button"
+          accessibilityState={{ selected: selected === opt }}
           accessibilityLabel={opt}
         >
           <Text style={styles.optionText}>
@@ -1645,6 +1681,8 @@ function Typing({
   const targetText = getPrimaryTarget(activity);
   const promptText = getPromptDisplay(activity);
   const revealAddOns = shouldRevealAfterAnswer(state, attempts);
+  const otherForms = getOtherForms(value, activity);
+  const alsoText = otherForms.length > 0 ? `Also: ${otherForms.join(', ')}` : '';
 
   function addWord(word) {
     setValue((prev) =>
@@ -1658,7 +1696,7 @@ function Typing({
     if (!value.trim()) return;
     Keyboard.dismiss();
 
-    if (isTextAnswerCorrect(value, activity)) {
+    if (isTextAnswerCorrect(value, activity) || isAcceptedForm(value, activity)) {
       playFeedback('correct');
       setState('correct');
     } else {
@@ -1802,6 +1840,7 @@ function Typing({
                   isLocked(state) && styles.optionLocked
                 ]}
                 onPress={() => addWord(word)}
+                accessibilityRole="button"
               >
                 <Text style={styles.wordChipText}>
                   {word}
@@ -1850,6 +1889,7 @@ function Typing({
         firstWrong={attempts === 1}
         hintText={getHintText(activity)}
         answerDisplay={targetText}
+        alsoText={alsoText}
         onTryAgain={resetWrong}
         onNext={stopThen(onCorrect)}
         onIncorrect={stopThen(() =>
@@ -1860,14 +1900,19 @@ function Typing({
           )
         )}
         altContent={
-          <AnswerAltButtons
-            activity={activity}
-            language={language}
-            visible={revealAddOns}
-            theme={theme}
-            onPlayAudioKey={playAudioKey}
-            showOriginalWithAlternatives
-          />
+          <>
+            {state === 'correct' && alsoText ? (
+              <Text style={styles.footerSub}>{alsoText}</Text>
+            ) : null}
+            <AnswerAltButtons
+              activity={activity}
+              language={language}
+              visible={revealAddOns}
+              theme={theme}
+              onPlayAudioKey={playAudioKey}
+              showOriginalWithAlternatives
+            />
+          </>
         }
       />
     </QuestionScrollView>
@@ -1921,6 +1966,7 @@ function SentenceBuild({
     const selectedText = selected.join(' ');
     const ok =
       JSON.stringify(selected) === JSON.stringify(activity.answerTokens || []) ||
+      (activity.acceptedAnswers && hasSameWords(selected, activity.answerTokens)) ||
       isTextAnswerCorrect(selectedText, activity);
 
     if (ok) {
@@ -1978,6 +2024,7 @@ function SentenceBuild({
                 isLocked(state) && styles.optionLocked
               ]}
               onPress={() => removeWord(word, idx)}
+              accessibilityRole="button"
             >
               <Text style={styles.wordChipText}>
                 {word}
@@ -1999,6 +2046,7 @@ function SentenceBuild({
               isLocked(state) && styles.optionLocked
             ]}
             onPress={() => pick(word, idx)}
+            accessibilityRole="button"
           >
             <Text style={styles.wordChipText}>
               {word}
@@ -2389,7 +2437,7 @@ function MatchPairs({
         state={state}
         firstWrong={attempts === 1}
         hintText={getHintText(activity)}
-        answerDisplay={null}
+        answerDisplay={(activity.pairs || []).map((pair) => `${pair.left}, ${pair.right}`).join('; ')}
         wrongTitle="Wrong pair"
         answerContent={
           <CorrectMatchPairs

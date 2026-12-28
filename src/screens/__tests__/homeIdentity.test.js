@@ -93,7 +93,7 @@ async function openAccount(user) {
   await user.press(screen.getByLabelText(/^Account/));
 }
 
-// Account menu entry is hidden until Identity ships (SHOW_ACCOUNT_MENU_ENTRY).
+// Account menu entry is hidden until Identity ships (ACCOUNTS_RELEASED).
 describe.skip('Home email sign-in', () => {
   beforeEach(async () => {
     mockConnector.identity = null;

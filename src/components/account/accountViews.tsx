@@ -2,7 +2,7 @@ import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { ActivityIndicator, Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { DELETE_WORD, isDeleteArmed, usernameSaveBlocked, type AccountEvent, type AccountView, type Identity, type Submit, type SubmitFailure } from '../../account/accountMachine';
+import { canLeaveNewPassword, DELETE_WORD, isDeleteArmed, usernameSaveBlocked, type AccountEvent, type AccountView, type Identity, type Submit, type SubmitFailure } from '../../account/accountMachine';
 import { usernameFormatIssue } from '../../account/usernameFormat';
 import TBoySpeechBubble from '../TBoySpeechBubble';
 import { DestructiveButton, Field, LinkButton, PrimaryButton, SecondaryButton } from './formControls';
@@ -11,6 +11,11 @@ const GOOGLE = { // TBD-copy
   label: 'Continue with Google',
   or: 'or',
   failed: 'Google sign-in did not finish. Try again.'
+};
+
+const MISSING = { // TBD-copy
+  email: 'Enter your email.',
+  password: 'Enter your password.'
 };
 
 const SIGN_IN = { // TBD-copy
@@ -25,7 +30,8 @@ const SIGN_IN = { // TBD-copy
   network: 'The network failed. Try again.',
   unavailable: 'Sign-in is unavailable.',
   failed: 'Sign-in failed.',
-  passwordSaved: 'Your new password was saved. Sign in with it.'
+  passwordSaved: 'Your new password was saved. Sign in with it.',
+  linkExpired: 'That link has expired or was used already. Try to sign in here.'
 };
 
 const CREATE = { // TBD-copy
@@ -53,7 +59,13 @@ const FORGOT = { // TBD-copy
   back: 'Back to sign in',
   network: 'The network failed. Try again.',
   unavailable: 'Sign-in is unavailable.',
-  failed: 'Sign-in failed.'
+  failed: 'Sign-in failed.',
+  linkExpired: 'That link has expired or was used already. Enter your email for a new one.',
+  linkOffline: 'The network failed, and that link works only once. Enter your email for a new one.',
+  confirm: {
+    title: 'Confirm your email',
+    says: 'I can email a new link. If you confirmed your email already, go back and sign in.'
+  }
 };
 
 const INBOX = { // TBD-copy
@@ -94,10 +106,12 @@ const USERNAME = { // TBD-copy
 const NEW_PASSWORD = { // TBD-copy
   title: 'Choose a new password',
   says: 'Choose a new password. Home stays closed until it is saved.',
+  saysFailed: 'Try again, or choose Not now. You can reset your password later.',
   label: 'New password',
   hint: 'At least 8 characters.',
   short: 'Use at least 8 characters.',
   submit: 'Save password',
+  leave: 'Not now',
   network: 'The network failed. Try again.',
   unavailable: 'Sign-in is unavailable.',
   failed: 'Could not save the password.'
@@ -174,7 +188,7 @@ export function accountHeading(view: AccountView): AccountHeading | null {
   switch (view.kind) {
     case 'signIn': return { text: SIGN_IN.title, style: 'title' };
     case 'create': return { text: CREATE.title, style: 'title' };
-    case 'forgot': return { text: FORGOT.title, style: 'title' };
+    case 'forgot': return { text: view.confirm ? FORGOT.confirm.title : FORGOT.title, style: 'title' };
     case 'setNewPassword': return { text: NEW_PASSWORD.title, style: 'title' };
     case 'username': return { text: view.mode === 'change' ? USERNAME.change.title : USERNAME.title, style: 'title' };
     case 'signedIn': return { text: SIGNED_IN.eyebrow, style: 'eyebrow' };
@@ -235,8 +249,9 @@ function busy(status: string): boolean {
 
 type Site = 'google' | 'username' | 'email' | 'password';
 const SITE: Record<SubmitFailure, Site> = {
+  linkExpired: 'email', linkOffline: 'email',
   oauthFailed: 'google', invalidUsername: 'username', weakPassword: 'password', wrongCredentials: 'password',
-  emailTaken: 'email', emailNotConfirmed: 'email', rateLimited: 'email', network: 'email', unavailable: 'email', unknown: 'email'
+  passwordMissing: 'password', emailMissing: 'email', emailTaken: 'email', emailNotConfirmed: 'email', rateLimited: 'email', network: 'email', unavailable: 'email', unknown: 'email'
 };
 
 function failedAt(submit: Submit, site: Site): boolean {
@@ -247,7 +262,9 @@ function errorAt(submit: Submit, site: Site, text: (failure: SubmitFailure) => s
   return submit.status === 'failed' && failedAt(submit, site) ? text(submit.failure) : undefined;
 }
 
-function otherFailure(failure: string, copy: { network: string; unavailable: string; failed: string }): string {
+function otherFailure(failure: string, copy: { network: string; unavailable: string; failed: string; linkExpired?: string; linkOffline?: string }): string {
+  if (failure === 'emailMissing') return MISSING.email;
+  if (failure === 'linkExpired' || failure === 'linkOffline') return copy[failure] ?? copy.failed;
   if (failure === 'network') return copy.network;
   if (failure === 'unavailable') return copy.unavailable;
   return copy.failed;
@@ -285,7 +302,7 @@ export function SignInView({ view, dispatch, accentColor }: { view: SignIn; disp
         accentColor={accentColor}
         editable={!locked}
         secureTextEntry
-        error={errorAt(view.submit, 'password', () => SIGN_IN.wrongPassword)}
+        error={errorAt(view.submit, 'password', (failure) => failure === 'passwordMissing' ? MISSING.password : SIGN_IN.wrongPassword)}
         testID="account-password"
       />
       <PrimaryButton
@@ -384,7 +401,7 @@ export function ForgotView({ view, dispatch, accentColor }: { view: Forgot; disp
   const failure = view.submit.status === 'failed' ? view.submit.failure : '';
   return (
     <View style={styles.stack}>
-      <TBoySays text={FORGOT.says} accentColor={accentColor} />
+      <TBoySays text={view.confirm ? FORGOT.confirm.says : FORGOT.says} accentColor={accentColor} />
       <Field
         label={FORGOT.email}
         value={view.email}
@@ -547,14 +564,14 @@ export function InboxView({ view, dispatch, accentColor }: { view: Inbox; dispat
   );
 }
 
-export function SetNewPasswordView({ view, dispatch, accentColor }: { view: NewPassword; dispatch: Dispatch; accentColor: string }) {
-  const locked = busy(view.submit.status);
+export function SetNewPasswordView({ view, dispatch, onLeave, accentColor }: { view: NewPassword; dispatch: Dispatch; onLeave: () => void; accentColor: string }) {
+  const locked = busy(view.submit.status) || view.exit === 'signingOut';
   const error = view.submit.status === 'failed'
     ? view.submit.failure === 'weakPassword' ? NEW_PASSWORD.short : otherFailure(view.submit.failure, NEW_PASSWORD)
     : undefined;
   return (
     <View style={styles.stack}>
-      <TBoySays text={NEW_PASSWORD.says} accentColor={accentColor} />
+      <TBoySays text={view.exit ? NEW_PASSWORD.saysFailed : NEW_PASSWORD.says} accentColor={accentColor} />
       <Field
         label={NEW_PASSWORD.label}
         value={view.password}
@@ -574,6 +591,15 @@ export function SetNewPasswordView({ view, dispatch, accentColor }: { view: NewP
         loading={view.submit.status === 'submitting'}
         testID="account-submit"
       />
+      {view.exit ? (
+        <LinkButton
+          label={NEW_PASSWORD.leave}
+          onPress={onLeave}
+          accentColor={accentColor}
+          disabled={!canLeaveNewPassword(view)}
+          testID="account-new-password-leave"
+        />
+      ) : null}
     </View>
   );
 }

@@ -1,4 +1,4 @@
-id,unit,variant,english,english_alt_response,variant_text,variant_alt_response,audioKey,Filled or not,context_badge,extra_yes_or_no,extra_details,link
+id,unit,variant,english,english_alt_response,variant_text,variant_alt_response,audioKey,Filled or not,context_badge,extra_yes_or_no,extra_details,link,accepted_answers
 u01_w0001,u01,lf,Hello!,"""Hi!""",Bonjour!,,u01_w0001_lf,,,,,
 u01_w0002,u01,lf,How’s it going?,,Comment ça va?,,u01_w0002_lf,,,,,
 u01_w0003,u01,lf,Is it going okay?,"""Are you okay?""",Ça va?,,u01_w0003_lf,,,,,
@@ -70,10 +70,10 @@ u03_w0013,u03,lf,he is,,il est,,u03_w0013_lf,,,,,
 u03_w0014,u03,lf,she is,,elle est,,u03_w0014_lf,,,Y,"Some speakers pronounce **elle** like the letter ""L"" in English, and some pronounce it more like the name ""Al""",
 u03_w0015,u03,lf,He is handsome.,,Il est beau.,,u03_w0015_lf,,,Y,Adjectives change to match the gender of the noun they describe.,
 u03_w0016,u03,lf,She is beautiful.,,Elle est belle.,,u03_w0016_lf,,,,,
-u03_w0017,u03,lf,glad,"""happy""","content, contente",,u03_w0017_lf,,"masc., fem",Y,"Sometimes, you just add an ""e"" for feminine adjectives.",
+u03_w0017,u03,lf,glad,"""happy""","content, contente",,u03_w0017_lf,,"masc., fem",Y,"Sometimes, you just add an ""e"" for feminine adjectives.",,"content, contente"
 u03_w0018,u03,lf,He is glad to be here.,,Il est content d’être ici.,"""Il est content d’être icitte.""",u03_w0018_lf,,,Y,You may also hear: **icitte** rather than **ici**,
 u03_w0019,u03,lf,She is glad to be here.,,Elle est contente d’être ici,"""Elle est contente d'être icitte.""",u03_w0019_lf,,,,,
-u03_w0020,u03,lf,nervous,,"nerveux, nerveuse",,u03_w0020_lf, ,"masc., fem.",Y,"Sometimes, the whole ending changes to match the noun's gender.",
+u03_w0020,u03,lf,nervous,,"nerveux, nerveuse",,u03_w0020_lf, ,"masc., fem.",Y,"Sometimes, the whole ending changes to match the noun's gender.",,"nerveux, nerveuse"
 u03_w0021,u03,lf,He is nervous,,Il est nerveux.,,u03_w0021_lf,,,,,
 u03_w0022,u03,lf,She is nervous,,Elle est nerveuse.,,u03_w0022_lf,,,,,
 u03_w0023,u03,lf,we are,,on est,,u03_w0023_lf,,,,,

@@ -20,6 +20,7 @@ function connector(signIn: AccountConnector['signIn']): AccountConnector {
     signIn,
     signUp: async () => ({ ok: false, failure: 'unknown' }),
     sendReset: async () => ({ ok: true, pending: 'passwordReset' }),
+    sendConfirm: async () => ({ ok: true, pending: 'confirmSignUp' }),
     updatePassword: async () => ({ ok: false, failure: 'unknown' }),
     signInWithProvider: async () => ({ ok: false, failure: 'unknown' }),
     signOut: async () => {},

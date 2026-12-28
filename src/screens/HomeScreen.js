@@ -9,7 +9,6 @@ import {
   BackHandler,
   Image,
   LayoutAnimation,
-  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -20,10 +19,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AboutTextModal from '../components/AboutTextModal';
 import { AccountModal } from '../components/account/AccountModal';
-import { useAccountMachine } from '../account/useAccountMachine';
-import { createSupabaseIdentityConnector } from '../identity/connector';
+import { useAccount } from '../account/AccountProvider';
 import BugReportButton from '../components/BugReportButton';
-import DebugCatalogModal from '../components/DebugCatalogModal';
 import HomeAboutMenu from '../components/HomeAboutMenu';
 import { ABOUT_TEXT } from '../data/aboutContent';
 import { registerTBoyTap } from '../utils/debugCatalogUnlock';
@@ -38,24 +35,15 @@ import {
 } from '../utils/storage';
 import { warn } from '../utils/warn';
 
+// Development and emulator test builds only. Expo inlines both flags at build time, so a store
+// bundle drops the screen.
+const DebugCatalogModal = __DEV__ || process.env.EXPO_PUBLIC_E2E === '1'
+  ? require('../components/DebugCatalogModal').default
+  : null;
+
 // About menu uses a fade Modal. Opening the bug-report sheet in the same turn can
 // leave Android's mail app with a bare address and no subject or Device block.
 const ABOUT_MENU_EXIT_MS = 200;
-
-// Account stays out of the menu until rollout turns this on.
-const SHOW_ACCOUNT_MENU_ENTRY = false;
-
-const RESET_ON_CLOSE = new Set(['signIn', 'create', 'forgot', 'inbox']);
-
-function asAccountIdentity(identity) {
-  if (!identity?.id) return null;
-  return {
-    id: identity.id,
-    email: identity.email || '',
-    username: identity.username ?? null,
-    provider: identity.provider === 'google' ? 'google' : 'email'
-  };
-}
 
 function getLessonButtonText(done, locked = false) {
   if (done) return 'Done';
@@ -337,49 +325,9 @@ export default function HomeScreen() {
   const [aboutModal, setAboutModal] = useState(null);
   const [bugReportVisible, setBugReportVisible] = useState(false);
   const bugReportOpenTimerRef = useRef(null);
-  const [identity, setIdentity] = useState(null);
-  const [accountVisible, setAccountVisible] = useState(false);
-  const connectorRef = useRef(null);
-  if (!connectorRef.current) {
-    connectorRef.current = createSupabaseIdentityConnector();
-  }
-  const { view: accountView, dispatch: dispatchAccount } = useAccountMachine(
-    connectorRef.current.account,
-    null
-  );
-  const recovering = useRef(false);
+  const account = useAccount();
   const initialExpansionLanguage = useRef(null);
   const tboyTapRef = useRef({ count: 0, lastTapAt: 0 });
-
-  useEffect(() => {
-    let live = true;
-    const connector = connectorRef.current;
-    function rememberIdentity(next) {
-      if (live && !recovering.current) setIdentity(next);
-    }
-    connector.getIdentity().then(rememberIdentity).catch(warn('Identity could not load'));
-    const unsubscribe = connector.subscribe(rememberIdentity);
-
-    async function openRecovery(url) {
-      const event = await connector.account.consumeAuthUrl(url);
-      if (!live || !event) return;
-      if (event.type === 'recoveryLinkOpened') recovering.current = true;
-      dispatchAccount(event);
-      setAccountVisible(true);
-    }
-
-    const linkFailed = warn('Account link could not open');
-    Linking.getInitialURL().then((url) => (url ? openRecovery(url) : null)).catch(linkFailed);
-    const linking = Linking.addEventListener('url', ({ url }) => {
-      openRecovery(url).catch(linkFailed);
-    });
-
-    return () => {
-      live = false;
-      unsubscribe();
-      linking.remove();
-    };
-  }, [dispatchAccount]);
 
   useEffect(
     () => () => {
@@ -503,6 +451,8 @@ export default function HomeScreen() {
   }
 
   function handleTBoyPress() {
+    if (!DebugCatalogModal) return;
+
     const result = registerTBoyTap(tboyTapRef.current);
     tboyTapRef.current = result.state;
     if (result.unlocked) {
@@ -877,14 +827,13 @@ export default function HomeScreen() {
         anchorTop={insets.top + 68}
         anchorLeft={20}
         accentColor={theme.accent}
-        showAccountEntry={SHOW_ACCOUNT_MENU_ENTRY}
-        identity={identity}
+        showAccountEntry={Boolean(account)}
+        identity={account?.identity}
         expanded={aboutExpanded}
         onAccount={() => {
           setAboutMenuVisible(false);
           setAboutExpanded(false);
-          dispatchAccount({ type: 'opened', identity: asAccountIdentity(identity) });
-          setAccountVisible(true);
+          account.open();
         }}
         onToggle={() => setAboutExpanded((expanded) => !expanded)}
         onSelect={selectAbout}
@@ -904,29 +853,17 @@ export default function HomeScreen() {
         />
       ) : null}
 
-      <AccountModal
-        visible={accountVisible}
-        view={accountView}
-        dispatch={dispatchAccount}
-        accentColor={theme.accent}
-        onClose={() => {
-          setAccountVisible(false);
-          if (recovering.current) {
-            recovering.current = false;
-            connectorRef.current.getIdentity().then(setIdentity)
-              .catch(warn('Identity could not load'));
-          }
-          if (RESET_ON_CLOSE.has(accountView.kind)) dispatchAccount({ type: 'opened', identity: null });
-        }}
-      />
+      {account ? <AccountModal {...account.window} accentColor={theme.accent} /> : null}
 
-      <DebugCatalogModal
-        visible={debugCatalogVisible}
-        language={language}
-        accentColor={theme.accent}
-        onClose={() => setDebugCatalogVisible(false)}
-        onJump={handleDebugCatalogJump}
-      />
+      {DebugCatalogModal ? (
+        <DebugCatalogModal
+          visible={debugCatalogVisible}
+          language={language}
+          accentColor={theme.accent}
+          onClose={() => setDebugCatalogVisible(false)}
+          onJump={handleDebugCatalogJump}
+        />
+      ) : null}
     </View>
   );
 }

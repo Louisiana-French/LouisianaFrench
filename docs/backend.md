@@ -21,7 +21,7 @@ Logan owns the dashboard (confirmed Dec 2, 2026). Who else has access: **(Confir
 
 ### Which project a build talks to
 
-`EXPO_PUBLIC_SUPABASE_URL` picks the project. `EXPO_PUBLIC_SUPABASE_ANON_KEY` is that project's public key. `src/identity/connector.js` reads both when the app starts. If either is missing, the app still runs, but sign-in reports that Account is unavailable.
+`EXPO_PUBLIC_SUPABASE_URL` picks the project. `EXPO_PUBLIC_SUPABASE_ANON_KEY` is that project's public key. Once accounts are released, `src/identity/connector.js` reads both when the app starts. If either is missing, the app still runs, but sign-in reports that Account is unavailable.
 
 - A release build takes both values from its EAS environment (`production` or `preview`). The release tool reads `EXPO_PUBLIC_SUPABASE_URL` from that environment and stops if the host does not match `scripts/release/config.js`. See [Releasing](releasing.md#rules-the-tool-enforces).
 - A local build takes them from your local environment. Use Dev for local work. See [Environment variables](development.md#environment-variables).
@@ -43,7 +43,7 @@ In the dashboard, sign-in methods are under Authentication → Sign In / Provide
 | Apple | Planned, iOS only. Not built yet | BIO-61, BIO-71, BIO-72, BIO-73 |
 | Facebook | Removed | BIO-61 |
 
-The Account row in the Home menu is still hidden (`SHOW_ACCOUNT_MENU_ENTRY = false` in `src/screens/HomeScreen.js`). Turning it on is BIO-75, the release decision for Identity.
+Account is still switched off (`ACCOUNTS_RELEASED = false` in `src/constants/accounts.js`): the Home menu has no Account row, and account links do nothing. Turning it on is BIO-75, the release decision for Identity.
 
 On Prod, checked on Nov 30, 2026: email and Google are on, Apple and anonymous sign-in are off, and sign-up is open. Dev is the same: Google and email confirmation are on (Logan, Dec 2, 2026). Which Google OAuth client each project uses: **(Confirm: Logan or Westley)**.
 
@@ -61,7 +61,7 @@ Apple is not enabled yet. When BIO-71 is done, the Apple provider runs native on
 
 These rules were decided in BIO-61 (Nov 21, 2026).
 
-- **Minimum password length is 8.** The app shows "At least 8 characters." under the field. Supabase must enforce the same minimum, or a shorter password passes on the server. **Not set yet** (Logan, Dec 2, 2026), so Supabase's default applies. Set it to 8 on Dev and Prod under Authentication → Sign In / Providers → Email.
+- **Minimum password length is 8.** The app shows "At least 8 characters." under the field and does not send a shorter new password from Create account or Set new password. Supabase must enforce the same minimum, because the app is not the only way to reach it. **Not set yet** (Logan, Dec 2, 2026), so Supabase's default applies. Set it to 8 on Dev and Prod under Authentication → Sign In / Providers → Email.
 - **Email confirmation is on.** Create account sends a confirmation email and shows "Check your inbox". The learner stays a Guest until they open the link. It is on in both projects (Prod checked on Nov 30, 2026; Dev confirmed by Logan, Dec 2, 2026).
 - Other password rules (required character types, leaked password check): **(Confirm: Logan or Westley)**.
 - Email sender: Supabase's default sender (Logan, Dec 2, 2026). Supabase limits its default sender for anything beyond testing, so set up custom SMTP before launch and check Supabase's current limits when you do. Email templates: **(Confirm: Logan or Westley)**.
@@ -82,6 +82,8 @@ com.westleysturhan.louisianafrench://auth/callback
 | Confirm email | Create account passes no redirect, so this link goes to the project's Site URL |
 | Forgot password | `?type=recovery`. The app then opens Set new password |
 
+A link that is too old or used comes back with an `error`, or its code is refused. The app says so. For a reset link and an old confirm link it offers to send a new email. supabase-js deletes the key that a link needs after any failed exchange, also when only the network failed, so the same link never works on a second tap.
+
 In Expo Go the redirect is `exp://<dev server host>/--/auth/callback` instead.
 
 Each project's Redirect URLs allow-list must accept the native callback. On Dev this was checked on Nov 27, 2026 ([evidence](evidence/BIO-66/c5a-dev-recovery.md)). Prod has the same entry (Logan, Dec 2, 2026). Dev also allows the `exp://` redirect for Expo Go; Prod does not. Site URL on each project: **(Confirm: Logan or Westley)**.
@@ -91,7 +93,8 @@ Each project's Redirect URLs allow-list must accept the native callback. On Dev 
 All calls go through `src/account/accountConnector.ts`. Only the public key is in the app.
 
 - Sign in: `signInWithPassword`.
-- Create account: `signUp`, then `set_username` if the learner chose a username.
+- Create account: `signUp`. A username the learner typed goes along in the sign-up metadata as `requested_username`, because email confirmation ends the sign-up without a session. At the first sign-in without a username, the app calls `set_username` with it. If the name was taken meanwhile, the app asks again. The metadata is only a note: `profiles` holds the username, and only `set_username` writes it.
+- New confirmation email, offered after an old confirm link: `resend` with type `signup`.
 - Forgot password: `resetPasswordForEmail` with the recovery redirect. Set new password: `updateUser`.
 - Google: `signInWithOAuth`, then `exchangeCodeForSession`.
 - Sign out: `signOut({ scope: 'local' })`. It ends the session on this device only.
@@ -111,6 +114,7 @@ supabase/
 | --- | --- |
 | `20261124032500_profiles_username.sql` | `public.profiles` (one row per user, created by a trigger on `auth.users`), the username rules and blocklist, and row level security |
 | `20261124120000_username_rpcs.sql` | `check_username` and `set_username`, the only write path for a username |
+| `20261226150000_reserved_usernames.sql` | A wider rule for reserved and rude words (`admin_1`, `Support_Team`), and no right for the app's roles to run the three helper functions. Usernames saved before it stay |
 
 Apply migrations with `scripts/db/migrate.mjs`. Its [README](../scripts/db/README.md) covers setup, the `status`, `plan`, `apply` and `verify` commands, and the extra confirmation Prod needs. Run the migration tests against a local Postgres container with `npm run db:test`. Never run them against a hosted project.
 

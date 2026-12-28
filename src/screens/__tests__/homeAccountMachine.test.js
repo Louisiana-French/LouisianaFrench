@@ -28,6 +28,8 @@ jest.mock('../../components/HomeAboutMenu', () => {
   };
 });
 
+jest.mock('../../constants/accounts', () => ({ ACCOUNTS_RELEASED: true }));
+
 jest.mock('../../identity/connector', () => ({
   createSupabaseIdentityConnector: () => ({
     async getIdentity() {
@@ -37,6 +39,7 @@ jest.mock('../../identity/connector', () => ({
       mockListeners.add(listener);
       return () => mockListeners.delete(listener);
     },
+    stop() {},
     account: {
       signIn: async () => ({ ok: false, failure: 'unavailable' }),
       signUp: async () => ({ ok: false, failure: 'unavailable' }),

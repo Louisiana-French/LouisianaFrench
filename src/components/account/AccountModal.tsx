@@ -56,7 +56,15 @@ export function AccountModal({ visible, view, dispatch, onClose, accentColor }: 
           ) : null}
           {view.kind === 'inbox' ? <InboxView view={view} dispatch={dispatch} accentColor={accentColor} /> : null}
           {view.kind === 'setNewPassword' ? (
-            <SetNewPasswordView view={view} dispatch={dispatch} accentColor={accentColor} />
+            <SetNewPasswordView
+              view={view}
+              dispatch={dispatch}
+              accentColor={accentColor}
+              onLeave={() => {
+                dispatch({ type: 'signOutRequested' });
+                onClose();
+              }}
+            />
           ) : null}
           {view.kind === 'passwordSaved' ? (
             <PasswordSavedView

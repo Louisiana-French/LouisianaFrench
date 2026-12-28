@@ -680,15 +680,74 @@ describe('speech practice screen', () => {
       });
     });
 
-    it('leaves recorder disposal to useAudioRecorder', async () => {
-      const recorder = installFakeRecorder();
-      const { unmount } = render(<SpeechPracticeScreen language="cajun" />);
+    it('keeps the other audio settings of the app while recording and after it', async () => {
+      installFakeRecorder();
+      render(<SpeechPracticeScreen language="cajun" />);
       fireEvent.press(screen.getByText('Record'));
-      expect(await screen.findByRole('button', { name: 'Stop recording' })).toBeOnTheScreen();
+      fireEvent.press(await screen.findByRole('button', { name: 'Stop recording' }));
+      await screen.findByText('Play my recording');
 
-      unmount();
+      const settings = {
+        playsInSilentMode: true, shouldPlayInBackground: false,
+        interruptionMode: 'duckOthers', shouldRouteThroughEarpiece: false
+      };
+      expect(setAudioModeAsync.mock.calls.map(([mode]) => mode)).toEqual([
+        { ...settings, allowsRecording: true }, { ...settings, allowsRecording: false }
+      ]);
+    });
 
-      expect(recorder.stop).not.toHaveBeenCalled();
+    describe('when the learner leaves', () => {
+      it('stops the take at once, while the recorder still exists, and turns recording mode off', async () => {
+        const recorder = installFakeRecorder();
+        const { unmount } = render(<SpeechPracticeScreen language="cajun" />);
+        fireEvent.press(screen.getByText('Record'));
+        expect(await screen.findByRole('button', { name: 'Stop recording' })).toBeOnTheScreen();
+
+        unmount();
+
+        expect(recorder.stop).toHaveBeenCalledTimes(1);
+        await act(async () => {});
+        expect(lastAudioMode()).toMatchObject({ allowsRecording: false, interruptionMode: 'duckOthers' });
+      });
+
+      it('turns recording mode off even when the take cannot be stopped', async () => {
+        const recorder = installFakeRecorder();
+        recorder.stop.mockRejectedValue(new Error('released'));
+        const { unmount } = render(<SpeechPracticeScreen language="cajun" />);
+        fireEvent.press(screen.getByText('Record'));
+        expect(await screen.findByRole('button', { name: 'Stop recording' })).toBeOnTheScreen();
+
+        unmount();
+        await act(async () => {});
+
+        expect(lastAudioMode()).toMatchObject({ allowsRecording: false });
+      });
+
+      it.each(['permission', 'setup'])('starts no take when the %s step ends afterwards', async (step) => {
+        const recorder = installFakeRecorder();
+        let finishStep;
+        const pending = () => new Promise((resolve) => { finishStep = () => resolve({ granted: true }); });
+        if (step === 'permission') requestRecordingPermissionsAsync.mockImplementationOnce(pending);
+        else setAudioModeAsync.mockImplementationOnce(pending);
+        const { unmount } = render(<SpeechPracticeScreen language="cajun" />);
+        fireEvent.press(screen.getByText('Record'));
+        await waitFor(() => expect(finishStep).toBeDefined());
+
+        unmount();
+        await act(async () => { finishStep(); });
+
+        expect(recorder.record).not.toHaveBeenCalled();
+        expect(lastAudioMode()?.allowsRecording ?? false).toBe(false);
+      });
+
+      it('changes nothing when no take is running', async () => {
+        const recorder = installFakeRecorder();
+        const { unmount } = render(<SpeechPracticeScreen language="cajun" />);
+        unmount();
+        await act(async () => {});
+        expect(recorder.stop).not.toHaveBeenCalled();
+        expect(setAudioModeAsync).not.toHaveBeenCalled();
+      });
     });
   });
 

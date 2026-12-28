@@ -69,6 +69,7 @@ async function callAuth(effect: AuthEffect, connector: AccountConnector): Promis
     case 'signUp': return connector.signUp(effect.email, effect.password, effect.username)
     case 'signInWithProvider': return connector.signInWithProvider(effect.provider)
     case 'sendReset': return connector.sendReset(effect.email)
+    case 'sendConfirm': return connector.sendConfirm(effect.email)
     case 'updatePassword': return connector.updatePassword(effect.password)
     default: {
       const unreachable: never = effect

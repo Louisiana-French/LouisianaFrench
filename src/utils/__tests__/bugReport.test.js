@@ -4,6 +4,7 @@ import { Linking } from 'react-native';
 import {
   buildMailtoUrl,
   getBugReportEmail,
+  MAX_DESCRIPTION_LENGTH,
   openBugReportEmail,
   validateBugReportForm
 } from '../bugReport';
@@ -216,6 +217,42 @@ describe('buildMailtoUrl', () => {
     });
     const params = parseMailtoParams(url);
     expect(params.subject).toBe(`[Louisiana Languages Bug] ${'x'.repeat(60)}`);
+  });
+
+  describe('with text a learner can type', () => {
+    const mail = (description) => {
+      const url = buildMailtoUrl({
+        to: 'bugs@louisianafrench.example', name: 'Alex', email: 'alex@example.com', description, deviceInfo
+      });
+      const { subject, body } = parseMailtoParams(url);
+      return { url, subject: subject.replace('[Louisiana Languages Bug] ', ''), body };
+    };
+
+    it.each([
+      ['just before the cut', 58],
+      ['across the cut', 59],
+      ['just after the cut', 60]
+    ])('keeps emoji whole in the subject: %s', (_where, letters) => {
+      const { subject, body } = mail(`${'a'.repeat(letters)}\u{1F600} crashed`);
+      const whole = [...'a'.repeat(letters), '\u{1F600}', ...' crashed'].slice(0, 60).join('');
+      expect(subject).toBe(whole);
+      expect(body).toContain('\u{1F600} crashed');
+    });
+
+    it('drops half an emoji left by the length limit of the field', () => {
+      expect(mail('It crashed \uD83D').body).toContain('It crashed \n');
+    });
+
+    it('uses only the first line for the subject', () => {
+      expect(mail('\nNo sound\r\nIn Unit 3').subject).toBe('No sound');
+      expect(mail('No sound\nIn Unit 3').body).toContain('No sound\nIn Unit 3');
+    });
+
+    it('keeps the link short for a very long text', () => {
+      const { url, body } = mail('é'.repeat(20000));
+      expect(body.match(/é/g)).toHaveLength(MAX_DESCRIPTION_LENGTH);
+      expect(url.length).toBeLessThan(13000);
+    });
   });
 
   it('encodes spaces as %20 not + in subject and body', () => {

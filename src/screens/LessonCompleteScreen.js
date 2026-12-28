@@ -41,7 +41,7 @@ export default function LessonCompleteScreen({ route, navigation }) {
           <TouchableOpacity
             style={[styles.primaryBtn, { backgroundColor: accent }]}
             onPress={() =>
-              navigation.replace('Home', language ? { language } : undefined)
+              navigation.popTo('Home', language ? { language } : undefined)
             }
             testID="lesson-complete-home"
           >

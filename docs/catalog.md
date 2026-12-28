@@ -12,6 +12,8 @@ This reads `cajun.csv` and `kreole.csv` and replaces the generated JSON files in
 
 A Lesson stops at 15 Activities, so some Words get no question in their Lesson or in the unit Review. The script adds one question for each of them at the end of the unit Review, which can then pass 15. Without a question a Word can never be mastered. `bundledCatalog.test.js` and `shippedMastery.test.js` check this.
 
+When a Word is a list of forms ("content, contente"), put the forms that are each right alone in the `accepted_answers` column, separated by commas. The typing question then takes any of them, and the build question takes its chips in any order. `bundledCatalog.test.js` fails when such a question has no accepted answers.
+
 ## Audio manifest
 
 The Audio manifest script is separate:

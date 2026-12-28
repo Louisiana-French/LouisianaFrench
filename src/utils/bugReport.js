@@ -3,6 +3,15 @@ import { Linking } from 'react-native';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const SUBJECT_LENGTH = 60;
+// Mail apps cut or refuse very long links. An accented letter takes six characters in one.
+export const MAX_DESCRIPTION_LENGTH = 2000;
+
+// Cuts between whole characters. Half an emoji makes encodeURIComponent throw.
+function firstCharacters(text, limit) {
+  return Array.from(text).filter((one) => !/^[\uD800-\uDFFF]$/.test(one)).slice(0, limit).join('');
+}
+
 export function getBugReportEmail() {
   return Constants.expoConfig?.extra?.bugReportEmail || '';
 }
@@ -34,15 +43,15 @@ export function validateBugReportForm({ name, email, description }) {
 }
 
 export function buildMailtoUrl({ to, name, email, description, deviceInfo }) {
-  const subjectBase = String(description || '').trim();
-  const subject = `[Louisiana Languages Bug] ${subjectBase.slice(0, 60)}`;
+  const text = firstCharacters(String(description || '').trim(), MAX_DESCRIPTION_LENGTH);
+  const subject = `[Louisiana Languages Bug] ${firstCharacters(text.split(/[\r\n]/)[0], SUBJECT_LENGTH)}`;
 
   const body = [
     `Name: ${name}`,
     `Reply-to email: ${email}`,
     '',
     '## What happened',
-    description,
+    text,
     '',
     '## Device',
     `- App version: ${deviceInfo.appVersion}`,

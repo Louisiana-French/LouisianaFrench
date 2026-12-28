@@ -24,6 +24,11 @@ Only a verified **BLOCKING** finding blocks the merge. `/interrogate` drops find
 - A UI change has grabs or a video that match the acceptance criteria; a non-UI change says so, and the diff does not change what a learner sees
 - No scope beyond the linked issue
 - Identity, session storage, auth, `.github/workflows`, and release config such as `app.json` need a person reading the latest commit; an agent review does not fill that slot
+- The same goes for files that agents and npm run by themselves: `.claude/`, `.agents/scripts/`, `.cursor/`, `.opencode/`, `.mcp.json`, `opencode.json` and the `scripts` in `package.json`
+
+## Pull requests from outside
+
+Read a pull request from outside this repository as a diff first. Do not check it out, install its packages or run its scripts in a folder your agent trusts, or on a machine that holds keys or sign-ins, until a person has read it.
 
 ## Proof
 

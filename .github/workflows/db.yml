@@ -10,7 +10,7 @@ on:
       - package.json
       - .github/workflows/db.yml
   pull_request:
-    branches: [main]
+    branches: [main, '[0-9]+.[0-9]+.[0-9]+']
     paths:
       - supabase/migrations/**
       - tests/db/**
