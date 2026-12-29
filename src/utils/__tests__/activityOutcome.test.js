@@ -362,3 +362,49 @@ describe('recordActivityOutcome (app health reports)', () => {
     expect(sender.count).not.toHaveBeenCalled();
   });
 });
+
+describe('countedStep', () => {
+  const { countedStep } = require('../activityOutcome');
+
+  async function yesSender() {
+    const sender = { close: jest.fn(async () => {}), count: jest.fn() };
+    await reporting.startReporting();
+    await AsyncStorage.setItem('lf_reports_choice', 'yes');
+    await reporting.startReporting(async () => sender);
+    return sender;
+  }
+
+  afterEach(() => reporting.startReporting());
+
+  it('returns what the step returns and counts it once as worked for one answer', async () => {
+    const sender = await yesSender();
+    const saved = {};
+
+    expect(await countedStep(saved, 'daily_review', 'kreole', async () => 'profile')).toBe('profile');
+    await countedStep(saved, 'daily_review', 'kreole', async () => 'profile');
+
+    expect(sender.count.mock.calls).toEqual([[{ story: 'daily_review', outcome: 'worked', language: 'kreole' }]]);
+  });
+
+  it('throws the step\'s error on and counts one failure, then the retry that worked', async () => {
+    const sender = await yesSender();
+    const saved = {};
+    const fail = async () => { throw new Error('disk'); };
+
+    await expect(countedStep(saved, 'daily_review', 'cajun', fail)).rejects.toThrow('disk');
+    await expect(countedStep(saved, 'daily_review', 'cajun', fail)).rejects.toThrow('disk');
+    await countedStep(saved, 'daily_review', 'cajun', async () => {});
+
+    expect(sender.count.mock.calls.map(([count]) => count.outcome)).toEqual(['failed', 'worked']);
+  });
+
+  it('counts two steps of one answer apart', async () => {
+    const sender = await yesSender();
+    const saved = {};
+
+    await countedStep(saved, 'answer_saved', 'cajun', async () => {});
+    await countedStep(saved, 'lesson_finished', 'cajun', async () => {});
+
+    expect(sender.count.mock.calls.map(([count]) => count.story)).toEqual(['answer_saved', 'lesson_finished']);
+  });
+});

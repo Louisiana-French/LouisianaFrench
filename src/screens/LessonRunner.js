@@ -24,7 +24,7 @@ import {
   getUnitPreface
 } from '../data/lessonLoader';
 
-import { recordActivityOutcome, saveOnce } from '../utils/activityOutcome';
+import { countedStep, recordActivityOutcome, saveOnce } from '../utils/activityOutcome';
 
 import { getDueReviewItems } from '../utils/spacedRepetition';
 
@@ -410,10 +410,12 @@ export default function LessonRunner({
     }
 
     // Every question is answered, so the Lesson is saved before anything else opens.
-    await saveOnce(answer.saved, 'xp', async () => {
-      answer.profile = await recordStudyAndXp(language, nextXp);
+    await countedStep(answer.saved, 'lesson_finished', language, async () => {
+      await saveOnce(answer.saved, 'xp', async () => {
+        answer.profile = await recordStudyAndXp(language, nextXp);
+      });
+      await saveOnce(answer.saved, 'done', () => markLessonComplete(language, lesson.id));
     });
-    await saveOnce(answer.saved, 'done', () => markLessonComplete(language, lesson.id));
 
     const lessonTitle = `${lesson.unitTitle} — ${lesson.lessonTitle}`;
     if (outcome.nextStep === 'mistakeReview') {

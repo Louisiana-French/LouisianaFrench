@@ -22,7 +22,7 @@ import {
 
 import SafeScreenView from '../components/SafeScreenView';
 
-import { saveOnce } from '../utils/activityOutcome';
+import { countedStep, saveOnce } from '../utils/activityOutcome';
 import {
   updateCardReview
 } from '../utils/spacedRepetition';
@@ -268,29 +268,31 @@ export default function MistakeReviewScreen({
 
   async function handleCorrect() {
     const saved = savedRef.current;
-    await saveOnce(saved, 'card', () => updateCardReview(current.cardId, 4));
+    await countedStep(saved, 'answer_saved', language, async () => {
+      await saveOnce(saved, 'card', () => updateCardReview(current.cardId, 4));
 
-    if (current.rowId) {
-      await saveOnce(saved, 'word', () => updateWordProgress(language, current.rowId, true));
-    }
+      if (current.rowId) {
+        await saveOnce(saved, 'word', () => updateWordProgress(language, current.rowId, true));
+      }
 
-    await removePendingMistake(
-      language,
-      current.cardId
-    );
-
-    if (
-      !(
-        await getPendingMistakes(
-          language
-        )
-      ).length
-    ) {
-      await recordPracticeCompletion(
+      await removePendingMistake(
         language,
-        'mistakeReview'
+        current.cardId
       );
-    }
+
+      if (
+        !(
+          await getPendingMistakes(
+            language
+          )
+        ).length
+      ) {
+        await recordPracticeCompletion(
+          language,
+          'mistakeReview'
+        );
+      }
+    });
 
     const remaining =
       queue.slice(1);
@@ -317,7 +319,7 @@ export default function MistakeReviewScreen({
     }
 
     // The Lesson saved its own XP before this screen opened.
-    const updatedProfile = await recordStudyAndXp(language, 10);
+    const updatedProfile = await countedStep(saved, 'mistake_review_finished', language, () => recordStudyAndXp(language, 10));
 
     if (homeMode) {
       navigation.popTo(
