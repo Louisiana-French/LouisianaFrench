@@ -1,61 +1,94 @@
 import { readReportsChoice, saveReportsChoice, type ReportsChoice } from './choice';
 
-// What receives app health reports. It exists only after the learner said yes.
+// What receives app health reports. It exists only after the learner said yes. Two can be open
+// for a moment, so close() must end only its own sender.
 export type ReportSender = { close: () => Promise<void> };
 export type LoadSender = () => Promise<ReportSender | null>;
 
 // No sender ships yet, so a yes is stored and nothing is sent.
 const noSender: LoadSender = async () => null;
+const CLOSE_MS = 2000;
 
 let loadSender: LoadSender = noSender;
 let sender: ReportSender | null = null;
 let choice: ReportsChoice | null = null;
-// Each start and each answer gets a number, so a slow load can't bring back a sender after a no.
-let turn = 0;
+// The newest answer, set before its save starts, so an older yes still waiting can't open a sender.
+let wanted: ReportsChoice | null = null;
+// Starts and answers run one at a time, so storage ends on the newest answer.
+let queue: Promise<unknown> = Promise.resolve();
 
-async function open(mine: number): Promise<void> {
+function inTurn<T>(task: () => Promise<T>): Promise<T> {
+  const done = queue.then(task, task);
+  queue = done.catch(() => {});
+  return done;
+}
+
+// A sender that fails or hangs while closing must not hold up the app or the saved answer.
+async function close(open: ReportSender | null): Promise<void> {
+  if (!open) return;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([open.close(), new Promise<void>((resolve) => { timer = setTimeout(resolve, CLOSE_MS); })]);
+  } catch {
+    // Reporting must never stop the app.
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function drop(): ReportSender | null {
+  const open = sender;
+  sender = null;
+  return open;
+}
+
+async function open(): Promise<void> {
   let loaded: ReportSender | null = null;
   try {
     loaded = await loadSender();
   } catch {
     // Reporting must never stop the app.
   }
-  if (!loaded) return;
-  if (mine === turn && choice === 'yes') sender = loaded;
-  else await loaded.close().catch(() => {});
-}
-
-async function shut(): Promise<void> {
-  const open = sender;
-  sender = null;
-  if (open) await open.close().catch(() => {});
+  if (wanted === 'yes' && !sender) sender = loaded;
+  else await close(loaded);
 }
 
 // Reads the stored answer and loads the sender only after a yes. Call once when the app starts.
-export async function startReporting(load: LoadSender = noSender): Promise<ReportsChoice | null> {
-  const mine = ++turn;
-  loadSender = load;
-  await shut();
-  const stored = await readReportsChoice();
-  if (mine !== turn) return choice;
-  choice = stored;
-  if (choice === 'yes') await open(mine);
-  return choice;
+export function startReporting(load: LoadSender = noSender): Promise<ReportsChoice | null> {
+  return inTurn(async () => {
+    loadSender = load;
+    await close(drop());
+    choice = await readReportsChoice();
+    wanted = choice;
+    if (choice === 'yes') await open();
+    return choice;
+  });
 }
 
-// A no stops reports at once, also when it can't be saved. A yes counts only once it is saved.
-export async function setReportsChoice(next: ReportsChoice): Promise<void> {
-  const mine = ++turn;
+// A no stops reports at once and is saved before the sender is closed. A yes counts only once it
+// is saved.
+export function setReportsChoice(next: ReportsChoice): Promise<void> {
+  wanted = next;
   if (next === 'no') {
     choice = 'no';
-    await shut();
-    await saveReportsChoice('no');
-    return;
+    const stopped = drop();
+    return inTurn(async () => {
+      choice = 'no';
+      const late = drop();
+      try {
+        await saveReportsChoice('no');
+      } finally {
+        await close(stopped);
+        await close(late);
+      }
+    });
   }
-  await saveReportsChoice('yes');
-  if (mine !== turn) return;
-  choice = 'yes';
-  if (!sender) await open(mine);
+  return inTurn(async () => {
+    await saveReportsChoice('yes');
+    if (wanted !== 'yes') return;
+    choice = 'yes';
+    if (!sender) await open();
+  });
 }
 
 export function getReportsChoice(): ReportsChoice | null {

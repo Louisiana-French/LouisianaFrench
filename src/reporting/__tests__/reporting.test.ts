@@ -131,6 +131,70 @@ describe('app health reports choice', () => {
     expect(await AsyncStorage.getItem(KEY)).toBe('no');
   });
 
+  it('saves a no while the sender is still closing', async () => {
+    await AsyncStorage.setItem(KEY, 'yes');
+    const sender: ReportSender = { close: jest.fn(() => new Promise<void>(() => {})) };
+    await startReporting(async () => sender);
+    jest.useFakeTimers({ doNotFake: ['setImmediate', 'nextTick', 'queueMicrotask'] });
+
+    const no = setReportsChoice('no');
+    expect(isReporting()).toBe(false);
+    while ((await AsyncStorage.getItem(KEY)) !== 'no') await new Promise<void>((resolve) => setImmediate(() => resolve()));
+    jest.advanceTimersByTime(2000);
+    await no;
+    jest.useRealTimers();
+
+    expect(await AsyncStorage.getItem(KEY)).toBe('no');
+  });
+
+  it('saves a no and starts again when closing throws', async () => {
+    await AsyncStorage.setItem(KEY, 'yes');
+    const sender: ReportSender = { close: jest.fn(() => { throw new Error('closed twice'); }) };
+    await startReporting(async () => sender);
+
+    await setReportsChoice('no');
+
+    expect(await AsyncStorage.getItem(KEY)).toBe('no');
+    expect(await startReporting(async () => sender)).toBe('no');
+  });
+
+  it('ends on the newest answer when a yes follows a no at once', async () => {
+    const { load } = senderSpy();
+    await startReporting(load);
+
+    await Promise.all([setReportsChoice('no'), setReportsChoice('yes')]);
+
+    expect(await AsyncStorage.getItem(KEY)).toBe('yes');
+    expect(getReportsChoice()).toBe('yes');
+    expect(isReporting()).toBe(true);
+  });
+
+  it('ends on the newest answer when a no follows a yes at once', async () => {
+    const { sender, load } = senderSpy();
+    await startReporting(load);
+
+    await Promise.all([setReportsChoice('yes'), setReportsChoice('no')]);
+
+    expect(await AsyncStorage.getItem(KEY)).toBe('no');
+    expect(getReportsChoice()).toBe('no');
+    expect(isReporting()).toBe(false);
+    expect(load).not.toHaveBeenCalled();
+    expect(sender.close).not.toHaveBeenCalled();
+  });
+
+  it('keeps one sender when the app starts twice', async () => {
+    await AsyncStorage.setItem(KEY, 'yes');
+    const first: ReportSender = { close: jest.fn(async () => {}) };
+    const second: ReportSender = { close: jest.fn(async () => {}) };
+    const load = jest.fn<() => Promise<ReportSender>>().mockResolvedValueOnce(first).mockResolvedValueOnce(second);
+
+    await Promise.all([startReporting(load), startReporting(load)]);
+
+    expect(first.close).toHaveBeenCalledTimes(1);
+    expect(second.close).not.toHaveBeenCalled();
+    expect(isReporting()).toBe(true);
+  });
+
   it('keeps the app running when the sender cannot load', async () => {
     await AsyncStorage.setItem(KEY, 'yes');
 
