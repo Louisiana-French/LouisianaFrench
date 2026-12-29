@@ -22,6 +22,7 @@ import { AccountModal } from '../components/account/AccountModal';
 import { useAccount } from '../account/AccountProvider';
 import BugReportButton from '../components/BugReportButton';
 import HomeAboutMenu from '../components/HomeAboutMenu';
+import ReportsAskCard from '../components/ReportsAskCard';
 import ReportsSwitch from '../components/ReportsSwitch';
 import { ABOUT_TEXT } from '../data/aboutContent';
 import { registerTBoyTap } from '../utils/debugCatalogUnlock';
@@ -856,6 +857,8 @@ export default function HomeScreen() {
       ) : null}
 
       {account ? <AccountModal {...account.window} accentColor={theme.accent} /> : null}
+
+      <ReportsAskCard accentColor={theme.accent} />
 
       {DebugCatalogModal ? (
         <DebugCatalogModal

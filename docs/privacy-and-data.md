@@ -2,7 +2,7 @@
 
 What learner data exists, where it lives, and how it leaves the device or is deleted. This page is the one list that the in-app Privacy text, the public policy page and the store forms must match. Words such as Learner Progress, Identity and Guest are defined in [CONTEXT.md](../CONTEXT.md).
 
-Two parts of this page are not in the app yet, and each says so: accounts (built, switched off until BIO-75) and app health reports (planned for 1.1.1; the answer, its switch on the Privacy page and the list exist, nothing is sent).
+Two parts of this page are not in the app yet, and each says so: accounts (built, switched off until BIO-75) and app health reports (planned for 1.1.1; the answer, the card that asks once, the switch on the Privacy page and the list exist, nothing is sent).
 
 ## On the device
 
@@ -10,7 +10,7 @@ Two parts of this page are not in the app yet, and each says so: accounts (built
 | --- | --- | --- | --- |
 | Learner Progress: Lesson completion, Word mastery, Card review, XP, streaks, Daily Review and practice logs, pending Mistakes with the answer given, last Unit worked on, local username (`Player` by default), local leaderboard | AsyncStorage, keys starting `lf_` (`src/utils/storage.js`) | Never | Uninstalling the app |
 | Language choice, notes already read | AsyncStorage | Never | Uninstalling the app |
-| The answer to the app health reports question, yes or no (`lf_reports_choice`, `src/reporting/`). The switch on the Privacy page sets it (`src/components/ReportsSwitch.tsx`); the card that asks once is not built yet | AsyncStorage | Never | Uninstalling the app |
+| The answer to the app health reports question, yes or no (`lf_reports_choice`, `src/reporting/`). The switch on the Privacy page sets it (`src/components/ReportsSwitch.tsx`); a card on Home asks once while no answer is stored (`src/components/ReportsAskCard.tsx`) | AsyncStorage | Never | Uninstalling the app |
 | Speech Practice recordings | Files the recorder writes on the device. The app uses only the latest take and does not delete older files itself | Never | Uninstalling the app; the system may clear them earlier |
 | Identity session (accounts only) | Ciphertext in app storage, with its key in the platform keystore; `localStorage` on web ([Identity connector](identity-connector.md)) | Only to Supabase Auth | Sign out, or delete account |
 
@@ -40,7 +40,7 @@ Handling rule: this repository is public. A GitHub issue made from a report must
 
 Decided by Logan on Dec 28, 2026. The app will send reports to Sentry so we can see how often its main steps work or fail.
 
-**Consent.** The app asks once, after the Language choice. Nothing is recorded or sent before a yes. No answer means off. The learner can change the answer on the Privacy page (the pelican on Home, then About Us, then Privacy). The choice belongs to the device. When it is off, the app does not start Sentry.
+**Consent.** A card on Home asks, on a fresh install right after the Language choice and on an updated install at the first launch. It asks until the learner answers; closing it with the system back button stores nothing, and it asks again at the next launch. Nothing is recorded or sent before a yes. No answer means off. The learner can change the answer on the Privacy page (the pelican on Home, then About Us, then Privacy). The choice belongs to the device. When it is off, the app does not start Sentry.
 
 **What a report may hold.** Code may send only what is on this list. A test will fail when code tries to send a field that is not listed here.
 
@@ -79,9 +79,9 @@ Not approved yet. English only; the Louisiana French and Kouri-Vini text comes f
 The card:
 
 > **Help us fix problems?**
-> If you say yes, the app sends reports to Sentry, a service we use: errors, your phone's model and system version, the app version, and counts of whether steps such as saving an answer or playing a sound worked. Reports don't include your name, email, answers or recordings. You can change this any time: tap the pelican on Home, then About Us, then Privacy.
+> If you say yes, the app sends reports to Sentry, a service we use: errors, your phone's model and system version, the app version, and counts of whether steps such as saving an answer or playing Audio worked. Reports don't include your name, email, answers or recordings. You can change this any time: tap the pelican on Home, then About Us, then Privacy.
 > [ Share reports ] [ No thanks ]
 
 The Privacy page and the policy:
 
-> **App health reports.** If you say yes, the app sends reports to Sentry, a service we use, to help us find and fix problems: errors, your phone's model and system version, the app version, and counts of whether steps such as saving an answer or playing a sound worked. Reports don't include your name, email, answers or recordings, and they carry no number that identifies you or your phone. Sentry keeps them for 30 days. You can change your answer at any time on this page.
+> **App health reports.** If you turn on the switch on this page, the app sends reports to Sentry, a service we use, to help us find and fix problems: errors, your phone's model and system version, the app version, and counts of whether steps such as saving an answer or playing Audio worked. Reports don't include your name, email, answers or recordings, and they carry no number that identifies you or your phone. Sentry keeps them for 30 days. You can change your answer at any time with the switch on this page.

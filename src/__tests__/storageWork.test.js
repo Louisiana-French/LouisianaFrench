@@ -11,6 +11,7 @@ import {
 import { seedAsyncStorage } from '../test/fixtures/learnerProgress/seedAsyncStorage';
 import { renderApp } from '../test/renderApp';
 import { setupAppTests } from '../test/setupAppTest';
+import { startReporting } from '../reporting/reporting';
 import { recordActivityOutcome } from '../utils/activityOutcome';
 import { __test as appClock } from '../utils/clock';
 import { recordStudyAndXp } from '../utils/storage';
@@ -34,6 +35,8 @@ jest.mock('../data/lessonLoader', () => {
 
 setupAppTests();
 beforeEach(() => appClock.setClockSource(clock.dueNow));
+// App.js reads the answer on app health reports at launch, before any screen is measured.
+beforeAll(() => startReporting());
 afterEach(() => appClock.reset());
 
 // The shipped Catalogs hold about 1,400 Cards and 370 Words in the two Languages together.
