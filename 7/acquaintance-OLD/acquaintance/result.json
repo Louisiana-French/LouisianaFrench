@@ -1,0 +1,29 @@
+{
+  "scenario": "acquaintance",
+  "control": true,
+  "ok": true,
+  "error": null,
+  "seconds": 252,
+  "results": [
+    {
+      "name": "1-new-word: control, the typo",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "2-after-answer: control, the typo",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "the Lesson finishes and is saved",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
