@@ -1,0 +1,29 @@
+{
+  "scenario": "acquaintance",
+  "control": false,
+  "ok": true,
+  "error": null,
+  "seconds": 267,
+  "results": [
+    {
+      "name": "1-new-word: spelled right",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "2-after-answer: spelled right",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "the Lesson finishes and is saved",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
