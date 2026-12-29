@@ -1,0 +1,929 @@
+Dump of the media.metrics process:
+Metrics gathering: enabled
+Since Boot: Submissions: 673 Accepted: 673
+Records Discarded: 635 (by Count: 0 by Expiration: 0)
+    0: {audio.track.17, (12-29 21:04:00.898), (android.uid.system, 0, 1000), (event#=setVolume, volume.left=5.011872e-01, volume.right=5.011872e-01)}
+    1: {audio.track.17, (12-29 21:04:00.898), (android.uid.system, 0, 1000), (callerName=soundpool, event#=start, executionTimeNs=368896, state=STATE_ACTIVE, status#=0)}
+    2: {audio.thread.13, (12-29 21:04:00.899), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+    3: {metrics.manager, (12-29 21:04:00.899), (android.uid.system, 0, 1000), (event#=create, logSessionId=LoW3C1DRfzC4Db63)}
+    4: {audio.thread.13, (12-29 21:04:00.908), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+    5: {audio.service.focus, (12-29 21:04:00.910), (10211, 0, 10211), (callingPackage=com.louisianalanguages.app, clientName=android.media.AudioManager@cb191cfyh@722575c, event#=requestAudioFocus, flags=1)}
+    6: {audio.focus, (12-29 21:04:00.910), (10211, 0, 10211), (callingPackage=com.louisianalanguages.app, clientName=android.media.AudioManager@cb191cfyh@722575c, event#=requestAudioFocus, flags=1, focusChangeHint=AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)}
+    7: {audio.thread.13, (12-29 21:04:00.922), (audioserver, 0, 1041), (throttleMs=9.000000e+00)}
+    8: {audio.track.17, (12-29 21:04:00.941), (android.uid.system, 0, 1000), (bufferSizeFrames=4512, event#=stop, executionTimeNs=87940, state=STATE_STOPPED, underrun=0)}
+    9: {audio.track.17, (12-29 21:04:01.033), (audioserver, 0, 1041), (latencyMs=7.718979e+01, startupMs=4.502881e+01)}
+   10: {audio.track.20, (12-29 21:04:01.082), (10211, 5550, 10211), (_allowUid=10211, event#=server.ctor, internalTrackId=60, streamType=AUDIO_STREAM_MUSIC, traits=)}
+   11: {audio.track.20, (12-29 21:04:01.084), (10211, 0, 10211), (auxEffectId=0, channelMask=1, contentType=AUDIO_CONTENT_TYPE_UNKNOWN, effective.playback.pitch=1.000000e+00, effective.playback.speed=1.000000e+00, effective.sampleRate=44100, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=create, flags=AUDIO_OUTPUT_FLAG_NONE, frameCount=16048, logSessionId=, originalFlags=AUDIO_OUTPUT_FLAG_DEEP_BUFFER, playback.pitch=1.000000e+00, playback.speed=1.000000e+00, playerIId=-1, routedDeviceId=2, sampleRate=44100, selectedDeviceId=0, sessionId=145, state=STATE_STOPPED, status#=0, threadId=13, trackId=20, usage=AUDIO_USAGE_MEDIA, volume.left=1.000000e+00, volume.right=1.000000e+00)}
+   12: {audio.track.20, (12-29 21:04:01.086), (10211, 0, 10211), (event#=setPlayerIId, playerIId=111)}
+   13: {audio.track.20, (12-29 21:04:01.086), (10211, 0, 10211), (event#=setLogSessionId, logSessionId=LoW3C1DRfzC4Db63)}
+   14: {audio.track.20, (12-29 21:04:01.086), (10211, 0, 10211), (event#=setVolume, volume.left=1.000000e+00, volume.right=1.000000e+00)}
+   15: {audio.track.20, (12-29 21:04:01.089), (audioserver, 0, 1041), (event#=beginAudioIntervalGroup, outputDevices=(AUDIO_DEVICE_OUT_SPEAKER, ))}
+   16: {audio.track.20, (12-29 21:04:01.089), (10211, 0, 10211), (callerName=java, event#=start, executionTimeNs=2557511, state=STATE_ACTIVE, status#=0)}
+   17: {audio.thread.13, (12-29 21:04:01.222), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+   18: {audio.thread.13, (12-29 21:04:01.237), (audioserver, 0, 1041), (throttleMs=8.000000e+00)}
+   19: {audio.thread.13, (12-29 21:04:01.260), (audioserver, 0, 1041), (throttleMs=1.000000e+00)}
+   20: {audio.track.20, (12-29 21:04:01.441), (audioserver, 0, 1041), (latencyMs=9.038693e+01, startupMs=1.251004e+02)}
+   21: {audio.track.20, (12-29 21:04:02.718), (10211, 0, 10211), (bufferSizeFrames=16048, event#=stop, executionTimeNs=169226, state=STATE_STOPPED, underrun=0)}
+   22: {audio.track.17, (12-29 21:04:03.126), (android.uid.system, 0, 1000), (event#=setVolume, volume.left=5.011872e-01, volume.right=5.011872e-01)}
+   23: {metrics.manager, (12-29 21:04:03.126), (android.uid.system, 0, 1000), (event#=create, logSessionId=63M7RymvoL9PFnPW)}
+   24: {audio.track.17, (12-29 21:04:03.126), (android.uid.system, 0, 1000), (callerName=soundpool, event#=start, executionTimeNs=1536377, state=STATE_ACTIVE, status#=0)}
+   25: {audio.track.21, (12-29 21:04:03.160), (10211, 5550, 10211), (_allowUid=10211, event#=server.ctor, internalTrackId=61, streamType=AUDIO_STREAM_MUSIC, traits=)}
+   26: {audio.track.21, (12-29 21:04:03.160), (10211, 0, 10211), (auxEffectId=0, channelMask=1, contentType=AUDIO_CONTENT_TYPE_UNKNOWN, effective.playback.pitch=1.000000e+00, effective.playback.speed=1.000000e+00, effective.sampleRate=22050, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=create, flags=AUDIO_OUTPUT_FLAG_NONE, frameCount=8048, logSessionId=, originalFlags=AUDIO_OUTPUT_FLAG_DEEP_BUFFER, playback.pitch=1.000000e+00, playback.speed=1.000000e+00, playerIId=-1, routedDeviceId=2, sampleRate=22050, selectedDeviceId=0, sessionId=161, state=STATE_STOPPED, status#=0, threadId=13, trackId=21, usage=AUDIO_USAGE_MEDIA, volume.left=1.000000e+00, volume.right=1.000000e+00)}
+   27: {audio.track.21, (12-29 21:04:03.162), (10211, 0, 10211), (event#=setPlayerIId, playerIId=119)}
+   28: {audio.track.21, (12-29 21:04:03.162), (10211, 0, 10211), (event#=setLogSessionId, logSessionId=63M7RymvoL9PFnPW)}
+   29: {audio.track.21, (12-29 21:04:03.162), (10211, 0, 10211), (event#=setVolume, volume.left=1.000000e+00, volume.right=1.000000e+00)}
+   30: {audio.track.21, (12-29 21:04:03.166), (audioserver, 0, 1041), (event#=beginAudioIntervalGroup, outputDevices=(AUDIO_DEVICE_OUT_SPEAKER, ))}
+   31: {audio.track.21, (12-29 21:04:03.166), (10211, 0, 10211), (callerName=java, event#=start, executionTimeNs=4177046, state=STATE_ACTIVE, status#=0)}
+   32: {audio.track.21, (12-29 21:04:03.178), (10211, 0, 10211), (bufferSizeFrames=8048, event#=stop, executionTimeNs=153125, state=STATE_STOPPED, underrun=0)}
+   33: {audio.track.17, (12-29 21:04:03.232), (android.uid.system, 0, 1000), (bufferSizeFrames=4512, event#=stop, executionTimeNs=1482552, state=STATE_STOPPED, underrun=0)}
+   34: {audio.service.focus, (12-29 21:04:03.328), (android.uid.system, 0, 1000), (callingPackage=com.louisianalanguages.app, clientName=android.media.AudioManager@cb191cfyh@722575c, event#=abandonAudioFocus)}
+   35: {audio.focus, (12-29 21:04:03.328), (10211, 0, 10211), (callingPackage=com.louisianalanguages.app, clientName=android.media.AudioManager@cb191cfyh@722575c, event#=abandonAudioFocus)}
+   36: {audio.track.17, (12-29 21:04:03.345), (audioserver, 0, 1041), (latencyMs=7.273756e+01, startupMs=1.245743e+02)}
+   37: {audio.track.21, (12-29 21:04:03.426), (audioserver, 0, 1041), (latencyMs=7.905771e+01, startupMs=1.397058e+02)}
+TransactionLog: gc(0)
+Consolidated:
+  {audio.track.17, (12-29 21:04:00.898), (android.uid.system, 0, 1000), (event#=setVolume, volume.left=5.011872e-01, volume.right=5.011872e-01)}
+  {audio.track.17, (12-29 21:04:00.898), (android.uid.system, 0, 1000), (callerName=soundpool, event#=start, executionTimeNs=368896, state=STATE_ACTIVE, status#=0)}
+  {audio.thread.13, (12-29 21:04:00.899), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  {audio.thread.13, (12-29 21:04:00.908), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  {audio.service.focus, (12-29 21:04:00.910), (10211, 0, 10211), (callingPackage=com.louisianalanguages.app, clientName=android.media.AudioManager@cb191cfyh@722575c, event#=requestAudioFocus, flags=1)}
+  {audio.focus, (12-29 21:04:00.910), (10211, 0, 10211), (callingPackage=com.louisianalanguages.app, clientName=android.media.AudioManager@cb191cfyh@722575c, event#=requestAudioFocus, flags=1, focusChangeHint=AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)}
+  {audio.thread.13, (12-29 21:04:00.922), (audioserver, 0, 1041), (throttleMs=9.000000e+00)}
+  {audio.track.17, (12-29 21:04:00.941), (android.uid.system, 0, 1000), (bufferSizeFrames=4512, event#=stop, executionTimeNs=87940, state=STATE_STOPPED, underrun=0)}
+  {audio.track.17, (12-29 21:04:01.033), (audioserver, 0, 1041), (latencyMs=7.718979e+01, startupMs=4.502881e+01)}
+  {audio.track.20, (12-29 21:04:01.082), (10211, 5550, 10211), (_allowUid=10211, event#=server.ctor, internalTrackId=60, streamType=AUDIO_STREAM_MUSIC, traits=)}
+  {audio.track.20, (12-29 21:04:01.084), (10211, 0, 10211), (auxEffectId=0, channelMask=1, contentType=AUDIO_CONTENT_TYPE_UNKNOWN, effective.playback.pitch=1.000000e+00, effective.playback.speed=1.000000e+00, effective.sampleRate=44100, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=create, flags=AUDIO_OUTPUT_FLAG_NONE, frameCount=16048, logSessionId=, originalFlags=AUDIO_OUTPUT_FLAG_DEEP_BUFFER, playback.pitch=1.000000e+00, playback.speed=1.000000e+00, playerIId=-1, routedDeviceId=2, sampleRate=44100, selectedDeviceId=0, sessionId=145, state=STATE_STOPPED, status#=0, threadId=13, trackId=20, usage=AUDIO_USAGE_MEDIA, volume.left=1.000000e+00, volume.right=1.000000e+00)}
+  {audio.track.20, (12-29 21:04:01.086), (10211, 0, 10211), (event#=setPlayerIId, playerIId=111)}
+  {audio.track.20, (12-29 21:04:01.086), (10211, 0, 10211), (event#=setLogSessionId, logSessionId=LoW3C1DRfzC4Db63)}
+  {audio.track.20, (12-29 21:04:01.086), (10211, 0, 10211), (event#=setVolume, volume.left=1.000000e+00, volume.right=1.000000e+00)}
+  {audio.track.20, (12-29 21:04:01.089), (audioserver, 0, 1041), (event#=beginAudioIntervalGroup, outputDevices=(AUDIO_DEVICE_OUT_SPEAKER, ))}
+  {audio.track.20, (12-29 21:04:01.089), (10211, 0, 10211), (callerName=java, event#=start, executionTimeNs=2557511, state=STATE_ACTIVE, status#=0)}
+  {audio.thread.13, (12-29 21:04:01.222), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  {audio.thread.13, (12-29 21:04:01.237), (audioserver, 0, 1041), (throttleMs=8.000000e+00)}
+  {audio.thread.13, (12-29 21:04:01.260), (audioserver, 0, 1041), (throttleMs=1.000000e+00)}
+  {audio.track.20, (12-29 21:04:01.441), (audioserver, 0, 1041), (latencyMs=9.038693e+01, startupMs=1.251004e+02)}
+  {audio.track.20, (12-29 21:04:02.718), (10211, 0, 10211), (bufferSizeFrames=16048, event#=stop, executionTimeNs=169226, state=STATE_STOPPED, underrun=0)}
+  {audio.track.17, (12-29 21:04:03.126), (android.uid.system, 0, 1000), (event#=setVolume, volume.left=5.011872e-01, volume.right=5.011872e-01)}
+  {audio.track.17, (12-29 21:04:03.126), (android.uid.system, 0, 1000), (callerName=soundpool, event#=start, executionTimeNs=1536377, state=STATE_ACTIVE, status#=0)}
+  {audio.track.21, (12-29 21:04:03.160), (10211, 5550, 10211), (_allowUid=10211, event#=server.ctor, internalTrackId=61, streamType=AUDIO_STREAM_MUSIC, traits=)}
+  {audio.track.21, (12-29 21:04:03.160), (10211, 0, 10211), (auxEffectId=0, channelMask=1, contentType=AUDIO_CONTENT_TYPE_UNKNOWN, effective.playback.pitch=1.000000e+00, effective.playback.speed=1.000000e+00, effective.sampleRate=22050, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=create, flags=AUDIO_OUTPUT_FLAG_NONE, frameCount=8048, logSessionId=, originalFlags=AUDIO_OUTPUT_FLAG_DEEP_BUFFER, playback.pitch=1.000000e+00, playback.speed=1.000000e+00, playerIId=-1, routedDeviceId=2, sampleRate=22050, selectedDeviceId=0, sessionId=161, state=STATE_STOPPED, status#=0, threadId=13, trackId=21, usage=AUDIO_USAGE_MEDIA, volume.left=1.000000e+00, volume.right=1.000000e+00)}
+  {audio.track.21, (12-29 21:04:03.162), (10211, 0, 10211), (event#=setPlayerIId, playerIId=119)}
+  {audio.track.21, (12-29 21:04:03.162), (10211, 0, 10211), (event#=setLogSessionId, logSessionId=63M7RymvoL9PFnPW)}
+  {audio.track.21, (12-29 21:04:03.162), (10211, 0, 10211), (event#=setVolume, volume.left=1.000000e+00, volume.right=1.000000e+00)}
+  {audio.track.21, (12-29 21:04:03.166), (audioserver, 0, 1041), (event#=beginAudioIntervalGroup, outputDevices=(AUDIO_DEVICE_OUT_SPEAKER, ))}
+  {audio.track.21, (12-29 21:04:03.166), (10211, 0, 10211), (callerName=java, event#=start, executionTimeNs=4177046, state=STATE_ACTIVE, status#=0)}
+  {audio.track.21, (12-29 21:04:03.178), (10211, 0, 10211), (bufferSizeFrames=8048, event#=stop, executionTimeNs=153125, state=STATE_STOPPED, underrun=0)}
+  {audio.track.17, (12-29 21:04:03.232), (android.uid.system, 0, 1000), (bufferSizeFrames=4512, event#=stop, executionTimeNs=1482552, state=STATE_STOPPED, underrun=0)}
+  {audio.service.focus, (12-29 21:04:03.328), (android.uid.system, 0, 1000), (callingPackage=com.louisianalanguages.app, clientName=android.media.AudioManager@cb191cfyh@722575c, event#=abandonAudioFocus)}
+  {audio.focus, (12-29 21:04:03.328), (10211, 0, 10211), (callingPackage=com.louisianalanguages.app, clientName=android.media.AudioManager@cb191cfyh@722575c, event#=abandonAudioFocus)}
+  {audio.track.17, (12-29 21:04:03.345), (audioserver, 0, 1041), (latencyMs=7.273756e+01, startupMs=1.245743e+02)}
+  {audio.track.21, (12-29 21:04:03.426), (audioserver, 0, 1041), (latencyMs=7.905771e+01, startupMs=1.397058e+02)}
+Categorized:
+ audio.focus
+  {audio.focus, (12-29 21:04:00.910), (10211, 0, 10211), (callingPackage=com.louisianalanguages.app, clientName=android.media.AudioManager@cb191cfyh@722575c, event#=requestAudioFocus, flags=1, focusChangeHint=AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)}
+  {audio.focus, (12-29 21:04:03.328), (10211, 0, 10211), (callingPackage=com.louisianalanguages.app, clientName=android.media.AudioManager@cb191cfyh@722575c, event#=abandonAudioFocus)}
+ audio.service.focus
+  {audio.service.focus, (12-29 21:04:00.910), (10211, 0, 10211), (callingPackage=com.louisianalanguages.app, clientName=android.media.AudioManager@cb191cfyh@722575c, event#=requestAudioFocus, flags=1)}
+  {audio.service.focus, (12-29 21:04:03.328), (android.uid.system, 0, 1000), (callingPackage=com.louisianalanguages.app, clientName=android.media.AudioManager@cb191cfyh@722575c, event#=abandonAudioFocus)}
+ audio.thread.13
+  {audio.thread.13, (12-29 21:04:00.899), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  {audio.thread.13, (12-29 21:04:00.908), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  {audio.thread.13, (12-29 21:04:00.922), (audioserver, 0, 1041), (throttleMs=9.000000e+00)}
+  {audio.thread.13, (12-29 21:04:01.222), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  {audio.thread.13, (12-29 21:04:01.237), (audioserver, 0, 1041), (throttleMs=8.000000e+00)}
+  {audio.thread.13, (12-29 21:04:01.260), (audioserver, 0, 1041), (throttleMs=1.000000e+00)}
+ audio.track.17
+  {audio.track.17, (12-29 21:04:00.898), (android.uid.system, 0, 1000), (event#=setVolume, volume.left=5.011872e-01, volume.right=5.011872e-01)}
+  {audio.track.17, (12-29 21:04:00.898), (android.uid.system, 0, 1000), (callerName=soundpool, event#=start, executionTimeNs=368896, state=STATE_ACTIVE, status#=0)}
+  {audio.track.17, (12-29 21:04:00.941), (android.uid.system, 0, 1000), (bufferSizeFrames=4512, event#=stop, executionTimeNs=87940, state=STATE_STOPPED, underrun=0)}
+  {audio.track.17, (12-29 21:04:01.033), (audioserver, 0, 1041), (latencyMs=7.718979e+01, startupMs=4.502881e+01)}
+  {audio.track.17, (12-29 21:04:03.126), (android.uid.system, 0, 1000), (event#=setVolume, volume.left=5.011872e-01, volume.right=5.011872e-01)}
+  {audio.track.17, (12-29 21:04:03.126), (android.uid.system, 0, 1000), (callerName=soundpool, event#=start, executionTimeNs=1536377, state=STATE_ACTIVE, status#=0)}
+  {audio.track.17, (12-29 21:04:03.232), (android.uid.system, 0, 1000), (bufferSizeFrames=4512, event#=stop, executionTimeNs=1482552, state=STATE_STOPPED, underrun=0)}
+  {audio.track.17, (12-29 21:04:03.345), (audioserver, 0, 1041), (latencyMs=7.273756e+01, startupMs=1.245743e+02)}
+ audio.track.20
+  {audio.track.20, (12-29 21:04:01.082), (10211, 5550, 10211), (_allowUid=10211, event#=server.ctor, internalTrackId=60, streamType=AUDIO_STREAM_MUSIC, traits=)}
+  {audio.track.20, (12-29 21:04:01.084), (10211, 0, 10211), (auxEffectId=0, channelMask=1, contentType=AUDIO_CONTENT_TYPE_UNKNOWN, effective.playback.pitch=1.000000e+00, effective.playback.speed=1.000000e+00, effective.sampleRate=44100, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=create, flags=AUDIO_OUTPUT_FLAG_NONE, frameCount=16048, logSessionId=, originalFlags=AUDIO_OUTPUT_FLAG_DEEP_BUFFER, playback.pitch=1.000000e+00, playback.speed=1.000000e+00, playerIId=-1, routedDeviceId=2, sampleRate=44100, selectedDeviceId=0, sessionId=145, state=STATE_STOPPED, status#=0, threadId=13, trackId=20, usage=AUDIO_USAGE_MEDIA, volume.left=1.000000e+00, volume.right=1.000000e+00)}
+  {audio.track.20, (12-29 21:04:01.086), (10211, 0, 10211), (event#=setPlayerIId, playerIId=111)}
+  {audio.track.20, (12-29 21:04:01.086), (10211, 0, 10211), (event#=setLogSessionId, logSessionId=LoW3C1DRfzC4Db63)}
+  {audio.track.20, (12-29 21:04:01.086), (10211, 0, 10211), (event#=setVolume, volume.left=1.000000e+00, volume.right=1.000000e+00)}
+  {audio.track.20, (12-29 21:04:01.089), (audioserver, 0, 1041), (event#=beginAudioIntervalGroup, outputDevices=(AUDIO_DEVICE_OUT_SPEAKER, ))}
+  {audio.track.20, (12-29 21:04:01.089), (10211, 0, 10211), (callerName=java, event#=start, executionTimeNs=2557511, state=STATE_ACTIVE, status#=0)}
+  {audio.track.20, (12-29 21:04:01.441), (audioserver, 0, 1041), (latencyMs=9.038693e+01, startupMs=1.251004e+02)}
+  {audio.track.20, (12-29 21:04:02.718), (10211, 0, 10211), (bufferSizeFrames=16048, event#=stop, executionTimeNs=169226, state=STATE_STOPPED, underrun=0)}
+ audio.track.21
+  {audio.track.21, (12-29 21:04:03.160), (10211, 5550, 10211), (_allowUid=10211, event#=server.ctor, internalTrackId=61, streamType=AUDIO_STREAM_MUSIC, traits=)}
+  {audio.track.21, (12-29 21:04:03.160), (10211, 0, 10211), (auxEffectId=0, channelMask=1, contentType=AUDIO_CONTENT_TYPE_UNKNOWN, effective.playback.pitch=1.000000e+00, effective.playback.speed=1.000000e+00, effective.sampleRate=22050, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=create, flags=AUDIO_OUTPUT_FLAG_NONE, frameCount=8048, logSessionId=, originalFlags=AUDIO_OUTPUT_FLAG_DEEP_BUFFER, playback.pitch=1.000000e+00, playback.speed=1.000000e+00, playerIId=-1, routedDeviceId=2, sampleRate=22050, selectedDeviceId=0, sessionId=161, state=STATE_STOPPED, status#=0, threadId=13, trackId=21, usage=AUDIO_USAGE_MEDIA, volume.left=1.000000e+00, volume.right=1.000000e+00)}
+  {audio.track.21, (12-29 21:04:03.162), (10211, 0, 10211), (event#=setPlayerIId, playerIId=119)}
+  {audio.track.21, (12-29 21:04:03.162), (10211, 0, 10211), (event#=setLogSessionId, logSessionId=63M7RymvoL9PFnPW)}
+  {audio.track.21, (12-29 21:04:03.162), (10211, 0, 10211), (event#=setVolume, volume.left=1.000000e+00, volume.right=1.000000e+00)}
+  {audio.track.21, (12-29 21:04:03.166), (audioserver, 0, 1041), (event#=beginAudioIntervalGroup, outputDevices=(AUDIO_DEVICE_OUT_SPEAKER, ))}
+  {audio.track.21, (12-29 21:04:03.166), (10211, 0, 10211), (callerName=java, event#=start, executionTimeNs=4177046, state=STATE_ACTIVE, status#=0)}
+  {audio.track.21, (12-29 21:04:03.178), (10211, 0, 10211), (bufferSizeFrames=8048, event#=stop, executionTimeNs=153125, state=STATE_STOPPED, underrun=0)}
+  {audio.track.21, (12-29 21:04:03.426), (audioserver, 0, 1041), (latencyMs=7.905771e+01, startupMs=1.397058e+02)}
+TimeMachine: gc(0)
+audio.focus.callingPackage={(12-29 21:04:00.910) com.louisianalanguages.app};
+audio.focus.clientName={(12-29 21:04:00.910) android.media.AudioManager@cb191cfyh@722575c};
+audio.focus.event#={(12-29 21:04:00.910) requestAudioFocus, (~:03.328) abandonAudioFocus};
+audio.focus.flags={(12-29 21:04:00.910) 1};
+audio.focus.focusChangeHint={(12-29 21:04:00.910) AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK};
+audio.service.focus.callingPackage={(12-29 21:04:00.910) com.louisianalanguages.app};
+audio.service.focus.clientName={(12-29 21:04:00.910) android.media.AudioManager@cb191cfyh@722575c};
+audio.service.focus.event#={(12-29 21:04:00.910) requestAudioFocus, (~:03.328) abandonAudioFocus};
+audio.service.focus.flags={(12-29 21:04:00.910) 1};
+audio.thread.13.throttleMs={(12-29 21:04:00.899) 11, (~.922) 9, (~:01.222) 11, (~.237) 8, (~.260) 1};
+audio.track.17.bufferSizeFrames={(12-29 21:04:00.941) 4512};
+audio.track.17.callerName={(12-29 21:04:00.898) soundpool};
+audio.track.17.event#={(12-29 21:04:00.898) setVolume, (~) start, (~.941) stop, (~:03.126) setVolume, (~) start, (~.232) stop};
+audio.track.17.executionTimeNs={(12-29 21:04:00.898) 368896, (~.941) 87940, (~:03.126) 1536377, (~.232) 1482552};
+audio.track.17.latencyMs={(12-29 21:04:01.033) 77.1898, (~:03.345) 72.7376};
+audio.track.17.startupMs={(12-29 21:04:01.033) 45.0288, (~:03.345) 124.574};
+audio.track.17.state={(12-29 21:04:00.898) STATE_ACTIVE, (~.941) STATE_STOPPED, (~:03.126) STATE_ACTIVE, (~.232) STATE_STOPPED};
+audio.track.17.status#={(12-29 21:04:00.898) 0, (~:03.126) 0};
+audio.track.17.underrun={(12-29 21:04:00.941) 0};
+audio.track.17.volume.left={(12-29 21:04:00.898) 0.501187};
+audio.track.17.volume.right={(12-29 21:04:00.898) 0.501187};
+audio.track.20._allowUid={(12-29 21:04:01.082) 10211};
+audio.track.20.auxEffectId={(12-29 21:04:01.084) 0};
+audio.track.20.bufferSizeFrames={(12-29 21:04:02.718) 16048};
+audio.track.20.callerName={(12-29 21:04:01.089) java};
+audio.track.20.channelMask={(12-29 21:04:01.084) 1};
+audio.track.20.contentType={(12-29 21:04:01.084) AUDIO_CONTENT_TYPE_UNKNOWN};
+audio.track.20.effective.playback.pitch={(12-29 21:04:01.084) 1};
+audio.track.20.effective.playback.speed={(12-29 21:04:01.084) 1};
+audio.track.20.effective.sampleRate={(12-29 21:04:01.084) 44100};
+audio.track.20.encoding={(12-29 21:04:01.084) AUDIO_FORMAT_PCM_16_BIT};
+audio.track.20.event#={(12-29 21:04:01.082) server.ctor, (~.084) create, (~.086) setPlayerIId, (~) setLogSessionId, (~) setVolume, (~.089) beginAudioIntervalGroup, (~) start, (~:02.718) stop};
+audio.track.20.executionTimeNs={(12-29 21:04:01.089) 2557511, (~:02.718) 169226};
+audio.track.20.flags={(12-29 21:04:01.084) AUDIO_OUTPUT_FLAG_NONE};
+audio.track.20.frameCount={(12-29 21:04:01.084) 16048};
+audio.track.20.internalTrackId={(12-29 21:04:01.082) 60};
+audio.track.20.latencyMs={(12-29 21:04:01.441) 90.3869};
+audio.track.20.logSessionId={(12-29 21:04:01.084) , (~.086) LoW3C1DRfzC4Db63};
+audio.track.20.originalFlags={(12-29 21:04:01.084) AUDIO_OUTPUT_FLAG_DEEP_BUFFER};
+audio.track.20.outputDevices={(12-29 21:04:01.089) (AUDIO_DEVICE_OUT_SPEAKER, )};
+audio.track.20.playback.pitch={(12-29 21:04:01.084) 1};
+audio.track.20.playback.speed={(12-29 21:04:01.084) 1};
+audio.track.20.playerIId={(12-29 21:04:01.084) -1, (~.086) 111};
+audio.track.20.routedDeviceId={(12-29 21:04:01.084) 2};
+audio.track.20.sampleRate={(12-29 21:04:01.084) 44100};
+audio.track.20.selectedDeviceId={(12-29 21:04:01.084) 0};
+audio.track.20.sessionId={(12-29 21:04:01.084) 145};
+audio.track.20.startupMs={(12-29 21:04:01.441) 125.1};
+audio.track.20.state={(12-29 21:04:01.084) STATE_STOPPED, (~.089) STATE_ACTIVE, (~:02.718) STATE_STOPPED};
+audio.track.20.status#={(12-29 21:04:01.084) 0, (~.089) 0};
+audio.track.20.streamType={(12-29 21:04:01.082) AUDIO_STREAM_MUSIC};
+audio.track.20.threadId={(12-29 21:04:01.084) 13};
+audio.track.20.trackId={(12-29 21:04:01.084) 20};
+audio.track.20.traits={(12-29 21:04:01.082) };
+audio.track.20.underrun={(12-29 21:04:02.718) 0};
+audio.track.20.usage={(12-29 21:04:01.084) AUDIO_USAGE_MEDIA};
+audio.track.20.volume.left={(12-29 21:04:01.084) 1};
+audio.track.20.volume.right={(12-29 21:04:01.084) 1};
+audio.track.21._allowUid={(12-29 21:04:03.160) 10211};
+audio.track.21.auxEffectId={(12-29 21:04:03.160) 0};
+audio.track.21.bufferSizeFrames={(12-29 21:04:03.178) 8048};
+audio.track.21.callerName={(12-29 21:04:03.166) java};
+audio.track.21.channelMask={(12-29 21:04:03.160) 1};
+audio.track.21.contentType={(12-29 21:04:03.160) AUDIO_CONTENT_TYPE_UNKNOWN};
+audio.track.21.effective.playback.pitch={(12-29 21:04:03.160) 1};
+audio.track.21.effective.playback.speed={(12-29 21:04:03.160) 1};
+audio.track.21.effective.sampleRate={(12-29 21:04:03.160) 22050};
+audio.track.21.encoding={(12-29 21:04:03.160) AUDIO_FORMAT_PCM_16_BIT};
+audio.track.21.event#={(12-29 21:04:03.160) server.ctor, (~) create, (~.162) setPlayerIId, (~) setLogSessionId, (~) setVolume, (~.166) beginAudioIntervalGroup, (~) start, (~.178) stop};
+audio.track.21.executionTimeNs={(12-29 21:04:03.166) 4177046, (~.178) 153125};
+audio.track.21.flags={(12-29 21:04:03.160) AUDIO_OUTPUT_FLAG_NONE};
+audio.track.21.frameCount={(12-29 21:04:03.160) 8048};
+audio.track.21.internalTrackId={(12-29 21:04:03.160) 61};
+audio.track.21.latencyMs={(12-29 21:04:03.426) 79.0577};
+audio.track.21.logSessionId={(12-29 21:04:03.160) , (~.162) 63M7RymvoL9PFnPW};
+audio.track.21.originalFlags={(12-29 21:04:03.160) AUDIO_OUTPUT_FLAG_DEEP_BUFFER};
+audio.track.21.outputDevices={(12-29 21:04:03.166) (AUDIO_DEVICE_OUT_SPEAKER, )};
+audio.track.21.playback.pitch={(12-29 21:04:03.160) 1};
+audio.track.21.playback.speed={(12-29 21:04:03.160) 1};
+audio.track.21.playerIId={(12-29 21:04:03.160) -1, (~.162) 119};
+audio.track.21.routedDeviceId={(12-29 21:04:03.160) 2};
+audio.track.21.sampleRate={(12-29 21:04:03.160) 22050};
+audio.track.21.selectedDeviceId={(12-29 21:04:03.160) 0};
+audio.track.21.sessionId={(12-29 21:04:03.160) 161};
+audio.track.21.startupMs={(12-29 21:04:03.426) 139.706};
+audio.track.21.state={(12-29 21:04:03.160) STATE_STOPPED, (~.166) STATE_ACTIVE, (~.178) STATE_STOPPED};
+audio.track.21.status#={(12-29 21:04:03.160) 0, (~.166) 0};
+audio.track.21.streamType={(12-29 21:04:03.160) AUDIO_STREAM_MUSIC};
+audio.track.21.threadId={(12-29 21:04:03.160) 13};
+audio.track.21.trackId={(12-29 21:04:03.160) 21};
+audio.track.21.traits={(12-29 21:04:03.160) };
+audio.track.21.underrun={(12-29 21:04:03.178) 0};
+audio.track.21.usage={(12-29 21:04:03.160) AUDIO_USAGE_MEDIA};
+audio.track.21.volume.left={(12-29 21:04:03.160) 1};
+audio.track.21.volume.right={(12-29 21:04:03.160) 1};
+Prior audioserver state:
+TransactionLog: gc(0)
+Consolidated:
+Categorized:
+TimeMachine: gc(0)
+AudioPowerUsage empty
+
+Error Heat Map (rejected: 0):
+audio.track: { create: { [ ok : 2 ] } start: { [ ok : 4 ] }  }
+
+Health Message Log:
+12-29 21:00:15.160 AudioFlinger ctor
+12-29 21:00:20.000 AudioPolicy ctor, loadTimeMs:9722.771484
+
+Spatializer Message Log:
+12-29 21:00:19.999 onEvent suffix: 0 item: {audio.spatializer.0, (12-29 21:00:19.999), (audioserver, 0, 1041), (channelMasks=, event#=create, headTrackingModes=, levels=, modes=, status#=0)}
+
+LogSessionId:
+Entries:6  InvalidIds:0
+63M7RymvoL9PFnPW
+LoW3C1DRfzC4Db63
+dwaI7ZBu3jHDBB-l
+TxWTqTIrE_0VHKqi
+-knn_9SBScyabtYt
+jtIYzeURdlSMiuUq
+
+Statsd atoms:
+ [ 194 : 1 ] [ 195 : 11 ] [ 197 : 228 ] [ 296 : 1 ] [ 413 : 7 ] [ 508 : 1 ]
+  12-29 21:03:56.259 result:308 { mediametrics_audiotrack_reported:194 timestamp_nanos:1798578236000000000 package_name:10211 package_version_code:0 media_apex_version:0 stream_type:AUDIO_STREAM_MUSIC content_type:AUDIO_CONTENT_TYPE_UNKNOWN track_usage:AUDIO_USAGE_MEDIA sample_rate:44100 channel_mask:3 underrun_frames:0 startup_glitch:-1 port_id:19 encoding:AUDIO_FORMAT_PCM_16_BIT frame_count:16048 attributes:{ Content type: AUDIO_CONTENT_TYPE_UNKNOWN Usage: AUDIO_USAGE_MEDIA Source: AUDIO_SOURCE_INVALID Flags: 0xa00 Tags:  } log_session_id:dwaI7ZBu3jHDBB-l }
+  12-29 21:03:56.259 result:187 { mediametrics_audiotrackdeviceusage_reported:296 devices:SPEAKER device_names: device_time_nanos:116151747 encoding:PCM_16_BIT frame_count:16048 interval_count:3 sample_rate:44100 flags:NONE xruns:0 package_name:10211 device_latency_millis:90.4102 device_startup_millis:87.7134 device_volume:0.0236458 selected_device_id:0 stream_type:MUSIC usage:MEDIA content_type:UNKNOWN caller:java traits: log_session_id:dwaI7ZBu3jHDBB-l }
+  12-29 21:04:01.084 result:97 { mediametrics_audiotrackstatus_reported:413 status:1 debug_message: status_subcode:0 uid:10211 event:1 output_flags:8 content_type:0 usage:1 encoding:1 channel_mask:1 buffer_frame_count:16048 sample_rate:44100 speed:1 pitch:1 }
+  12-29 21:04:03.160 result:97 { mediametrics_audiotrackstatus_reported:413 status:1 debug_message: status_subcode:0 uid:10211 event:1 output_flags:8 content_type:0 usage:1 encoding:1 channel_mask:1 buffer_frame_count:8048 sample_rate:22050 speed:1 pitch:1 }
+====
+Libraries NOT loaded:
+Libraries loaded:
+ Library haptic_generator
+  path: /vendor/lib64/soundfx/libhapticgenerator.so
+  Haptic Generator / The Android Open Source Project
+    UUID: 97c4acd1-8b82-4f2f-832e-c2fe5d7a9931
+    TYPE: 1411e6d6-aecd-4021-a1cf-a6aceb0d71e5
+    apiVersion: 00020000
+    flags: 00000008
+ Library dynamics_processing
+  path: /vendor/lib64/soundfx/libdynproc.so
+  Dynamics Processing / The Android Open Source Project
+    UUID: e0e6539b-1781-7261-676f-6d7573696340
+    TYPE: 7261676f-6d75-7369-6364-28e2fd3ac39e
+    apiVersion: 00020000
+    flags: 00000050
+ Library loudness_enhancer
+  path: /vendor/lib64/soundfx/libldnhncr.so
+  Loudness Enhancer / The Android Open Source Project
+    UUID: fa415329-2034-4bea-b5dc-5b381c8d1e2c
+    TYPE: fe3199be-aed0-413f-87bb-11260eb63cf1
+    apiVersion: 00020000
+    flags: 00000008
+ Library downmix
+  path: /vendor/lib64/soundfx/libdownmix.so
+  Multichannel Downmix To Stereo / The Android Open Source Project
+    UUID: 93f04452-e4fe-41cc-91f9-e475b6d1d69f
+    TYPE: 381e49cc-a858-4aa2-87f6-e8388e7601b2
+    apiVersion: 00020000
+    flags: 00000008
+ Library visualizer
+  path: /vendor/lib64/soundfx/libvisualizer.so
+  Visualizer / The Android Open Source Project
+    UUID: d069d9e0-8329-11df-9168-0002a5d5c51b
+    TYPE: e46b26a0-dddd-11db-8afd-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000008
+ Library reverb
+  path: /vendor/lib64/soundfx/libreverbwrapper.so
+  Insert Preset Reverb / NXP Software Ltd.
+    UUID: 172cdf00-a3bc-11df-a72f-0002a5d5c51b
+    TYPE: 47382d60-ddd8-11db-bf3a-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000048
+  Auxiliary Preset Reverb / NXP Software Ltd.
+    UUID: f29a1400-a3bb-11df-8ddc-0002a5d5c51b
+    TYPE: 47382d60-ddd8-11db-bf3a-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000001
+  Insert Environmental Reverb / NXP Software Ltd.
+    UUID: c7a511a0-a3bb-11df-860e-0002a5d5c51b
+    TYPE: c2e5d5f0-94bd-4763-9cac-4e234d06839e
+    apiVersion: 00020000
+    flags: 00000048
+  Auxiliary Environmental Reverb / NXP Software Ltd.
+    UUID: 4a387fc0-8ab3-11df-8bad-0002a5d5c51b
+    TYPE: c2e5d5f0-94bd-4763-9cac-4e234d06839e
+    apiVersion: 00020000
+    flags: 00000001
+ Library bundle
+  path: /vendor/lib64/soundfx/libbundlewrapper.so
+  Volume / NXP Software Ltd.
+    UUID: 119341a0-8469-11df-81f9-0002a5d5c51b
+    TYPE: 09e8ede0-ddde-11db-b4f6-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000050
+  Equalizer / NXP Software Ltd.
+    UUID: ce772f20-847d-11df-bb17-0002a5d5c51b
+    TYPE: 0bed4300-ddd6-11db-8f34-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000048
+  Virtualizer / NXP Software Ltd.
+    UUID: 1d4033c0-8557-11df-9f2d-0002a5d5c51b
+    TYPE: 37cc2c00-dddd-11db-8577-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000250
+  Dynamic Bass Boost / NXP Software Ltd.
+    UUID: 8631f300-72e2-11df-b57e-0002a5d5c51b
+    TYPE: 0634f220-ddd4-11db-a0fc-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000248
+XML effect configuration loaded successfully.
+Client Allocators:
+Client: 554
+Primary: 
+Dedicated Pool Allocator Dump:
+  HeapID    Size  Offset   Order   Name
+      20    4096       0       3   Track ID: 58
+      18    4096       0       2   Track ID: 57
+      16    4096       0       1   Track ID: 56
+      11    4096       0       0   Track ID: 55
+Secondary: 
+Primary: 
+Large Shared Allocator Dump:
+  HeapID    Size  Offset   Order   Name
+Secondary: 
+Small Shared Allocator Dump:
+  HeapID    Size  Offset   Order   Name
+Client: 5550
+Primary: 
+Dedicated Pool Allocator Dump:
+  HeapID    Size  Offset   Order   Name
+       9   20480       0       1   Track ID: 61
+       8   36864       0       0   Track ID: 60
+Secondary: 
+Primary: 
+Large Shared Allocator Dump:
+  HeapID    Size  Offset   Order   Name
+Secondary: 
+Small Shared Allocator Dump:
+  HeapID    Size  Offset   Order   Name
+Notification Clients:
+   pid    uid  name
+   422   1041  audioserver
+   554   1000  android.uid.system
+  1535  10144  com.google.android.googlequicksearchbox
+  2444  10165  com.google.android.tts
+  5550  10211  com.louisianalanguages.app
+Global session refs:
+  session  cnt     pid    uid  name
+      105    1     554   1000  android.uid.system
+      113    1     554   1000  android.uid.system
+      121    1     554   1000  android.uid.system
+      129    1     554   1000  android.uid.system
+      145    1    5550  10211  com.louisianalanguages.app
+      161    1    5550  10211  com.louisianalanguages.app
+Hardware status: 0
+Vibrator infos(size=1):
+  - AudioVibratorInfo{id: 1, resonantFrequency: 150.000000, qFactor: 11.000000, maxAmplitude: nan}
+Bluetooth latency modes are enabled
+
+Output thread 0x70f873ba68e0, name AudioOut_D, tid 531, type 0 (MIXER):
+  I/O handle: 13
+  Standby: yes
+  Sample rate: 48000 Hz
+  HAL frame count: 1088
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 4352 bytes
+  Channel count: 2
+  Channel mask: 0x00000003 (front-left, front-right)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 4 bytes
+  Pending config events: none
+  Output devices: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0 (AUDIO_DEVICE_NONE)
+  Audio source: 0 (AUDIO_SOURCE_DEFAULT)
+  Timestamp stats: n=6541 disc=33 cold=0 nRdy=0 err=1 rate=1 jitterMs(ave=0.0284281 std=0.69197 min=-0.020752 max=67.0515) localSR(48000, 6.74033e-11) correctedJitterMs(ave=0.0315224 std=0.234006 min=-8.03949 max=73.0027)
+  Timestamp corrected: no
+  Last write occurred (msecs): 633
+  Process time ms stats: ave=2.96049 std=6.35723 min=0.086778 max=17.2793
+  Hal write jitter ms stats: ave=0.811531 std=2.28735 min=-1.34766 max=5.60144
+  Threadloop write latency stats: ave=79.2802 std=1.36312 min=72.7235 max=90.4802
+  Master volume: 1.000000
+  Master mute: off
+  Mixer channel Mask: 0x3 (front-left, front-right)
+  Normal frame count: 1088
+  Total writes: 3391
+  Delayed writes: 0
+  Blocked in write: no
+  Suspend count: 0
+  Fast track availMask=0xfe
+  Standby delay ns=3000000000
+  AudioStreamOut: 0x70f666ede6c0 flags 0x2 (AUDIO_OUTPUT_FLAG_PRIMARY)
+  Frames written: 3689408
+  Suspended frames: 0
+  Hal stream dump:
+      Signal power history (resolution: 1000.0 ms):
+       12-29 21:01:28.108: [  -63.3 ] sum(-13.5)
+       12-29 21:01:42.159: [  -54.1 ] sum(-4.2)
+       12-29 21:01:56.400: [  -63.3 ] sum(-13.5)
+       12-29 21:02:02.715: [  -63.3 ] sum(-13.5)
+       12-29 21:02:05.049: [  -63.3 ] sum(-13.5)
+       12-29 21:02:09.728: [  -63.3 ] sum(-13.5)
+       12-29 21:02:31.869: [  -63.3 ] sum(-13.5)
+       12-29 21:02:36.955: [  -63.3 ] sum(-13.5)
+       12-29 21:02:44.173: [  -63.3 ] sum(-13.5)
+       12-29 21:02:51.992: [  -63.3 ] sum(-13.5)
+       12-29 21:02:59.637: [  -63.3 ] sum(-13.5)
+       12-29 21:03:02.019: [  -63.3 ] sum(-13.5)
+       12-29 21:03:07.039: [  -63.3 ] sum(-13.5)
+       12-29 21:03:13.321: [  -63.3 ] sum(-13.5)
+       12-29 21:03:20.132: [  -63.3 ] sum(-13.5)
+       12-29 21:03:40.519: [  -63.3 ] sum(-13.5)
+       12-29 21:03:51.631: [  -63.3  -53.5 ] sum(-3.3)
+       12-29 21:03:56.259: [  -63.3 ] sum(-13.5)
+       12-29 21:04:00.896: [  -49.6  -48.5  -58.0 ] sum(4.1)
+      Signal power history (resolution: 50.0 ms):
+       12-29 21:02:36.955: [  -50.3  -84.5 ] sum(-13.5)
+       12-29 21:02:44.173: [  -50.3  -84.5 ] sum(-13.5)
+       12-29 21:02:51.992: [  -50.3  -84.5 ] sum(-13.5)
+       12-29 21:02:59.637: [  -50.3  -84.5 ] sum(-13.5)
+       12-29 21:03:02.019: [  -50.3  -84.5 ] sum(-13.5)
+       12-29 21:03:07.039: [  -50.3  -84.5 ] sum(-13.5)
+       12-29 21:03:13.321: [  -50.3  -84.5 ] sum(-13.5)
+       12-29 21:03:20.132: [  -50.3  -84.5 ] sum(-13.5)
+       12-29 21:03:40.519: [  -50.3  -84.5 ] sum(-13.5)
+       12-29 21:03:51.631: [  -50.3  -84.5 ] sum(-13.5)
+       12-29 21:03:52.605: [ -101.8 -105.1 -108.1  -82.2  -49.8  -47.9  -50.3  -54.8  -52.6  -45.3
+       12-29 21:03:53.105:    -49.1  -57.3  -63.6  -68.0 ] sum(-3.7)
+       12-29 21:03:56.259: [  -50.3  -84.5 ] sum(-13.5)
+       12-29 21:04:00.896: [  -50.3  -84.5 ] sum(-13.5)
+       12-29 21:04:01.169: [  -53.0  -46.4  -45.7  -48.9  -48.5  -49.4  -50.1  -49.0  -42.2  -45.2
+       12-29 21:04:01.668:    -52.6  -69.0  -73.4  -72.7  -71.5  -49.5  -47.0  -47.1  -45.9  -48.3
+       12-29 21:04:02.168:    -61.1  -46.8  -45.3  -46.1  -46.4  -48.3  -49.2  -45.5  -48.5  -59.1
+       12-29 21:04:02.668:    -50.8  -53.4  -52.5  -56.2  -65.5  -68.5  -76.4  -72.9 ] sum(3.7)
+       12-29 21:04:03.140: [  -50.3  -54.0  -49.2  -53.1 ] sum(-8.4)
+
+    -35.6 -|  |  |  |  |  |  |  |  |  |  |              |  |  |                                      |
+    -42.2 -|  |  |  |  |  |  |  |  |  |  |         *    |  |  |        **            *               |
+    -48.8 -|* |* |* |* |* |* |* |* |* |* |    ***   *   |* |* | *******       ***** * ****** *       |* *
+    -55.4 -|  |  |  |  |  |  |  |  |  |  |       **  *  |  |  |*         *                    ***    | * *
+    -62.0 -|  |  |  |  |  |  |  |  |  |  |            * |  |  |                    *        *        |
+    -68.6 -|  |  |  |  |  |  |  |  |  |  |             *|  |  |           *  *                   **  |
+    -75.1 -|  |  |  |  |  |  |  |  |  |  |              |  |  |            **                      **|
+    -81.7 -| *| *| *| *| *| *| *| *| *| *|   *          | *| *|                                      |
+    -88.3 -|  |  |  |  |  |  |  |  |  |  |              |  |  |                                      |
+    -94.9 -|  |  |  |  |  |  |  |  |  |  |              |  |  |                                      |
+   -101.5 -|  |  |  |  |  |  |  |  |  |  |*             |  |  |                                      |
+   -108.1 -|  |  |  |  |  |  |  |  |  |  | **           |  |  |                                      |
+   -114.7 -|  |  |  |  |  |  |  |  |  |  |              |  |  |                                      |
+   -121.3 -|  |  |  |  |  |  |  |  |  |  |              |  |  |                                      |
+           |______________________________________________________________________________________________
+
+
+  Thread throttle time (msecs): 743
+  AudioMixer tracks: 55 56 57 58 60 61 
+  Master mono: off
+  Master balance: 0.000000 (balance 0 channelCount 2 volumes: 1 1)
+  No FastMixer
+Bluetooth latency modes are not enabled
+HAL does not support Bluetooth latency modes
+Supported latency modes: { }
+  Stream volumes in dB: 0:-12, 1:-11, 2:-8.7, 3:-33, 4:-4.8, 5:-8.7, 6:-inf, 7:-11, 8:-11, 9:0, 10:-31, 11:-33, 12:0, 13:0, 14:0
+  Normal mixer raw underrun counters: partial=0 empty=0
+  6 Tracks of which 0 are active
+    Type     Id Active Client Session Port Id S  Flags   Format Chn mask  SRate ST Usg CT  G db  L dB  R dB  VS dB   Server FrmCnt  FrmRdy F Underruns  Flushed BitPerfect InternalMute   Latency
+             60     no   5550     145      20 S  0x600 00000001 00000001  44100  3   1  0   -33     0     0     0  00014F40  16048       0 f         0        0      false        false   88.76 k
+       S     57     no    554     121      17 S  0x600 00000001 00000003  48000  1   d  4   -17    -6    -6     0  00016860   4512       0 f         0        0      false        false   72.74 k
+       S     55     no    554     105      15 S  0x600 00000001 00000003  48000  1   d  4   -17    -6    -6     0  0000A240   4512       0 f         0        0      false        false   78.75 k
+       S     56     no    554     113      16 S  0x600 00000001 00000003  48000  1   d  4   -17    -6    -6     0  000026E0   4512       0 f         0        0      false        false   77.75 k
+       S     58     no    554     129      18 S  0x600 00000001 00000003  48000  1   d  4   -17    -6    -6     0  00001A20   4512       0 f         0        0      false        false   78.75 k
+             61     no   5550     161      21 S  0x600 00000001 00000001  22050  3   1  0   -33     0     0     0  00000A56   8048       0 f         0        0      false        false   77.26 k
+  0 Effect Chains
+  Local log:
+   12-29 21:02:05.321 AT::remove    (0x70f726ec85b8)    S     57     no    554     121      17 S  0x600 00000001 00000003  48000  1   d  4   -17    -6    -6     0  00006000   4512       0 f         0        0      false        false   22.71 k
+   12-29 21:02:09.722 AT::add       (0x70f726ec85b8)    S     57     no    554     121      17 A  0x200 00000001 00000003  48000  1   d  4   -17    -6    -6     0  00006000   4512       0 F         0        0      false        false   22.71 k
+   12-29 21:02:09.893 AT::remove    (0x70f726ec85b8)    S     57     no    554     121      17 S  0x600 00000001 00000003  48000  1   d  4   -17    -6    -6     0  000071A0   4512       0 f         0        0      false        false   79.28 k
+   12-29 21:02:31.865 AT::add       (0x70f726ec85b8)    S     57     no    554     121      17 A  0x200 00000001 00000003  48000  1   d  4   -17    -6    -6     0  000071A0   4512       0 F         0        0      false        false   79.28 k
+   12-29 21:02:32.053 AT::remove    (0x70f726ec85b8)    S     57     no    554     121      17 S  0x600 00000001 00000003  48000  1   d  4   -17    -6    -6     0  00008340   4512       0 f         0        0      false        false   51.81 k
+   12-29 21:02:36.954 AT::add       (0x70f726ec85b8)    S     57     no    554     121      17 A  0x200 00000001 00000003  48000  1   d  4   -17    -6    -6     0  00008340   4512       0 F         0        0      false        false   51.81 k
+   12-29 21:02:37.139 AT::remove    (0x70f726ec85b8)    S     57     no    554     121      17 S  0x600 00000001 00000003  48000  1   d  4   -17    -6    -6     0  000094E0   4512       0 f         0        0      false        false   52.21 k
+   12-29 21:02:44.170 AT::add       (0x70f726ec85b8)    S     57     no    554     121      17 A  0x200 00000001 00000003  48000  1   d  4   -17    -6    -6     0  000094E0   4512       0 F         0        0      false        false   52.21 k
+   12-29 21:02:44.333 AT::remove    (0x70f726ec85b8)    S     57     no    554     121      17 S  0x600 00000001 00000003  48000  1   d  4   -17    -6    -6     0  0000A680   4512       0 f         0        0      false        false   79.39 k
+   12-29 21:02:51.990 AT::add       (0x70f726ec85b8)    S     57     no    554     121      17 A  0x200 00000001 00000003  48000  1   d  4   -17    -6    -6     0  0000A680   4512       0 F         0        0      false        false   79.39 k
+   12-29 21:02:52.154 AT::remove    (0x70f726ec85b8)    S     57     no    554     121      17 S  0x600 00000001 00000003  48000  1   d  4   -17    -6    -6     0  0000B820   4512       0 f         0        0      false        false   78.90 k
+   12-29 21:02:59.624 AT::add       (0x70f726ec85b8)    S     57     no    554     121      17 A  0x200 00000001 00000003  48000  1   d  4   -17    -6    -6     0  0000B820   4512       0 F         0        0      false        false   78.90 k
+   12-29 21:02:59.796 AT::remove    (0x70f726ec85b8)    S     57     no    554     121      17 S  0x600 00000001 00000003  48000  1   d  4   -17    -6    -6     0  0000C9C0   4512       0 f         0        0      false        false   75.15 k
+   12-29 21:03:01.999 AT::add       (0x70f726ec85b8)    S     57     no    554     121      17 A  0x200 00000001 00000003  48000  1   d  4   -17    -6    -6     0  0000C9C0   4512       0 F         0        0      false        false   75.15 k
+   12-29 21:03:02.226 AT::remove    (0x70f726ec85b8)    S     57     no    554     121      17 S  0x600 00000001 00000003  48000  1   d  4   -17    -6    -6     0  0000DB60   4512       0 f         0        0      false        false   76.12 k
+   12-29 21:03:07.034 AT::add       (0x70f726ec85b8)    S     57     no    554     121      17 A  0x200 00000001 00000003  48000  1   d  4   -17    -6    -6     0  0000DB60   4512       0 F         0        0      false        false   76.12 k
+   12-29 21:03:07.197 AT::remove    (0x70f726ec85b8)    S     57     no    554     121      17 S  0x600 00000001 00000003  48000  1   d  4   -17    -6    -6     0  0000ED00   4512       0 f         0        0      false        false   79.31 k
+   12-29 21:03:13.310 AT::add       (0x70f726ec85b8)    S     57     no    554     121      17 A  0x200 00000001 00000003  48000  1   d  4   -17    -6    -6     0  0000ED00   4512       0 F         0        0      false        false   79.31 k
+   12-29 21:03:13.481 AT::remove    (0x70f726ec85b8)    S     57     no    554     121      17 S  0x600 00000001 00000003  48000  1   d  4   -17    -6    -6     0  0000FEA0   4512       0 f         0        0      false        false   77.48 k
+   12-29 21:03:20.130 AT::add       (0x70f726ec85b8)    S     57     no    554     121      17 A  0x200 00000001 00000003  48000  1   d  4   -17    -6    -6     0  0000FEA0   4512       0 F         0        0      false        false   77.48 k
+   12-29 21:03:20.314 AT::remove    (0x70f726ec85b8)    S     57     no    554     121      17 S  0x600 00000001 00000003  48000  1   d  4   -17    -6    -6     0  00011040   4512       0 f         0        0      false        false   56.66 k
+   12-29 21:03:40.511 AT::add       (0x70f726ec85b8)    S     57     no    554     121      17 A  0x200 00000001 00000003  48000  1   d  4   -17    -6    -6     0  00011040   4512       0 F         0        0      false        false   56.66 k
+   12-29 21:03:40.708 AT::remove    (0x70f726ec85b8)    S     57     no    554     121      17 S  0x600 00000001 00000003  48000  1   d  4   -17    -6    -6     0  000121E0   4512       0 f         0        0      false        false   79.28 k
+   12-29 21:03:51.630 AT::add       (0x70f726ec85b8)    S     57     no    554     121      17 A  0x200 00000001 00000003  48000  1   d  4   -17    -6    -6     0  000121E0   4512       0 F         0        0      false        false   79.28 k
+   12-29 21:03:51.790 AT::remove    (0x70f726ec85b8)    S     57     no    554     121      17 S  0x600 00000001 00000003  48000  1   d  4   -17    -6    -6     0  00013380   4512       0 f         0        0      false        false   79.30 k
+   12-29 21:03:52.539 AT::add       (0x70f726ecbfa8)          59     no   5550     137      19 A  0x000 00000001 00000003  44100  3   1  0  -inf     0     0     0  00000000  16048    2379 f         0        0      false        false       new
+   12-29 21:03:52.700 CFG_EVENT_CREATE_AUDIO_PATCH: old device 0x2 (AUDIO_DEVICE_OUT_SPEAKER) new device 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+   12-29 21:03:52.765 CFG_EVENT_CREATE_AUDIO_PATCH: old device 0x2 (AUDIO_DEVICE_OUT_SPEAKER) new device 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+   12-29 21:03:53.422 AT::remove    (0x70f726ecbfa8)          59     no   5550     137      19 S  0x600 00000001 00000003  44100  3   1  0   -33     0     0     0  00008040  16048       0 f         0        0      false        false   78.60 k
+   12-29 21:03:56.226 AT::add       (0x70f726ec85b8)    S     57     no    554     121      17 A  0x200 00000001 00000003  48000  1   d  4   -17    -6    -6     0  00013380   4512       0 F         0        0      false        false   79.30 k
+   12-29 21:03:56.255 removeTrack_l (0x70f726ecbfa8)          59     no   5550     137      19 T  0x600 00000001 00000003  44100  3   1  0   -33     0     0     0  00008040  16048       0 f         0        0      false        false   78.60 k
+   12-29 21:03:56.470 AT::remove    (0x70f726ec85b8)    S     57     no    554     121      17 S  0x600 00000001 00000003  48000  1   d  4   -17    -6    -6     0  00014520   4512       0 f         0        0      false        false   62.58 k
+   12-29 21:04:00.893 AT::add       (0x70f726ec85b8)    S     57     no    554     121      17 A  0x200 00000001 00000003  48000  1   d  4   -17    -6    -6     0  00014520   4512       0 F         0        0      false        false   62.58 k
+   12-29 21:04:01.063 AT::remove    (0x70f726ec85b8)    S     57     no    554     121      17 S  0x600 00000001 00000003  48000  1   d  4   -17    -6    -6     0  000156C0   4512       0 f         0        0      false        false   60.77 k
+   12-29 21:04:01.087 AT::add       (0x70f726ec6588)          60     no   5550     145      20 A  0x000 00000001 00000001  44100  3   1  0  -inf     0     0     0  00000000  16048    2242 f         0        0      false        false       new
+   12-29 21:04:03.125 AT::add       (0x70f726ec85b8)    S     57     no    554     121      17 A  0x200 00000001 00000003  48000  1   d  4   -17    -6    -6     0  000156C0   4512       0 F         0        0      false        false   60.77 k
+   12-29 21:04:03.166 AT::add       (0x70f726ecbfa8)          61     no   5550     161      21 A  0x000 00000001 00000001  22050  3   1  0  -inf     0     0     0  00000000   8048    2646 f         0        0      false        false       new
+   12-29 21:04:03.209 AT::remove    (0x70f726ec6588)          60     no   5550     145      20 S  0x600 00000001 00000001  44100  3   1  0   -33     0     0     0  00014F40  16048       0 f         0        0      false        false   88.76 k
+   12-29 21:04:03.345 AT::remove    (0x70f726ec85b8)    S     57     no    554     121      17 S  0x600 00000001 00000003  48000  1   d  4   -17    -6    -6     0  00016860   4512       0 f         0        0      false        false   72.74 k
+   12-29 21:04:03.435 AT::remove    (0x70f726ecbfa8)          61     no   5550     161      21 S  0x600 00000001 00000001  22050  3   1  0   -33     0     0     0  00000A56   8048       0 f         0        0      false        false   77.26 k
+
+Output thread 0x70f8739f28e0, name AudioOut_15, tid 538, type 0 (MIXER):
+  I/O handle: 21
+  Standby: yes
+  Sample rate: 48000 Hz
+  HAL frame count: 1088
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 4352 bytes
+  Channel count: 2
+  Channel mask: 0x00000003 (front-left, front-right)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 4 bytes
+  Pending config events: none
+  Output devices: 0x10000 (AUDIO_DEVICE_OUT_TELEPHONY_TX)
+  Input device: 0 (AUDIO_DEVICE_NONE)
+  Audio source: 0 (AUDIO_SOURCE_DEFAULT)
+  Timestamp stats: n=0 disc=0 cold=0 nRdy=0 err=1 jitterMs(unavail) localSR(-nan, -nan) correctedJitterMs(unavail)
+  Timestamp corrected: no
+  Master volume: 1.000000
+  Master mute: off
+  Mixer channel Mask: 0x3 (front-left, front-right)
+  Normal frame count: 1088
+  Total writes: 0
+  Delayed writes: 0
+  Blocked in write: no
+  Suspend count: 0
+  Fast track availMask=0xfe
+  Standby delay ns=3000000000
+  AudioStreamOut: 0x70f666ededf0 flags 0 (AUDIO_OUTPUT_FLAG_NONE)
+  Frames written: 0
+  Suspended frames: 0
+  Hal stream dump:
+      Signal power history: (none)
+      Signal power history: (none)
+  Thread throttle time (msecs): 0
+  AudioMixer tracks: 
+  Master mono: off
+  Master balance: 0.000000 (balance 0 channelCount 2 volumes: 1 1)
+  No FastMixer
+Bluetooth latency modes are not enabled
+HAL does not support Bluetooth latency modes
+Supported latency modes: { }
+  Stream volumes in dB: 0:-inf, 1:-inf, 2:-inf, 3:-inf, 4:-inf, 5:-inf, 6:-inf, 7:-inf, 8:-inf, 9:0, 10:-inf, 11:-inf, 12:0, 13:0, 14:0
+  Normal mixer raw underrun counters: partial=0 empty=0
+  0 Tracks
+  0 Effect Chains
+  Local log:
+   12-29 21:00:10.576 CFG_EVENT_CREATE_AUDIO_PATCH: old device  (Empty device types) new device 0x10000 (AUDIO_DEVICE_OUT_TELEPHONY_TX)
+
+Reroute submix audio module:
+ route[0], rate=0 addr=[]
+ route[1], rate=0 addr=[]
+ route[2], rate=0 addr=[]
+ route[3], rate=0 addr=[]
+ route[4], rate=0 addr=[]
+ route[5], rate=0 addr=[]
+ route[6], rate=0 addr=[]
+ route[7], rate=0 addr=[]
+ route[8], rate=0 addr=[]
+ route[9], rate=48000 addr=[]
+
+Patches:
+  Patch 20: No software bridge (thread 0x0 => thread 0x0) thread 0x70f873a36fe8 num sinks (1) first device type 00010000
+  Patch 36: No software bridge (thread 0x0 => thread 0x0) thread 0x70f873beafe8 num sinks (1) first device type 00000002
+
+Device Effects:
+
+Sound Dose:
+CSD is disabled
+Rejected setParameters:
+
+App setParameters:
+
+System setParameters:
+    12-29 21:00:27.073 UID  1000, 1 KVP received: BT_SCO=off
+    12-29 21:00:27.073 UID  1000, 1 KVP received: A2dpSuspended=false
+    12-29 21:00:27.073 UID  1000, 1 KVP received: LeAudioSuspended=false
+    12-29 21:00:27.320 UID  1000, 1 KVP received: screen_state=on
+    12-29 21:00:27.321 UID  1000, 1 KVP received: screen_state=on
+    12-29 21:00:36.878 UID  1000, 1 KVP received: screen_state=on
+Historical Thread Log 12-29 21:00:10.588 - 
+- Input thread 0x70f873d58b88, name AudioIn_E, tid 543, type 3 (RECORD):
+-   I/O handle: 14
+-   Standby: no
+-   Sample rate: 48000 Hz
+-   HAL frame count: 768
+-   HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+-   HAL buffer size: 3072 bytes
+-   Channel count: 2
+-   Channel mask: 0x0000000c (left, right)
+-   Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+-   Processing frame size: 4 bytes
+-   Pending config events: none
+-   Output devices:  (Empty device types)
+-   Input device: 0 (AUDIO_DEVICE_NONE)
+-   Audio source: 0 (AUDIO_SOURCE_DEFAULT)
+-   Timestamp stats: n=0 disc=0 cold=0 nRdy=0 err=0 jitterMs(unavail) localSR(-nan, -nan) correctedJitterMs(unavail)
+-   Timestamp corrected: no
+-   AudioStreamIn: 0x70f666ede850 flags 0 (AUDIO_INPUT_FLAG_NONE)
+-   Frames read: 0
+-   No active record clients
+-   Hal stream dump:
+-       Signal power history: (none)
+-       Signal power history: (none)
+-   Fast capture thread: no
+-   Fast track available: no
+-   FastCapture not initialized
+  0 Tracks
+-   0 Effect Chains
+-   Local log:
+
+Historical Thread Log 12-29 21:00:10.590 - 
+- Input thread 0x70f873d58b88, name AudioIn_16, tid 545, type 3 (RECORD):
+-   I/O handle: 22
+-   Standby: no
+-   Sample rate: 48000 Hz
+-   HAL frame count: 768
+-   HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+-   HAL buffer size: 3072 bytes
+-   Channel count: 2
+-   Channel mask: 0x0000000c (left, right)
+-   Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+-   Processing frame size: 4 bytes
+-   Pending config events: none
+-   Output devices:  (Empty device types)
+-   Input device: 0 (AUDIO_DEVICE_NONE)
+-   Audio source: 0 (AUDIO_SOURCE_DEFAULT)
+-   Timestamp stats: n=0 disc=0 cold=0 nRdy=0 err=0 jitterMs(unavail) localSR(-nan, -nan) correctedJitterMs(unavail)
+-   Timestamp corrected: no
+-   AudioStreamIn: 0x70f666ede990 flags 0 (AUDIO_INPUT_FLAG_NONE)
+-   Frames read: 0
+-   No active record clients
+-   Hal stream dump:
+-       Signal power history: (none)
+-       Signal power history: (none)
+-   Fast capture thread: no
+-   Fast track available: no
+-   FastCapture not initialized
+-   0 Tracks
+-   0 Effect Chains
+-   Local log:
+
+Historical Thread Log 12-29 21:00:10.592 - 
+- Input thread 0x70f873d58b88, name AudioIn_1E, tid 547, type 3 (RECORD):
+-   I/O handle: 30
+-   Standby: no
+-   Sample rate: 48000 Hz
+-   HAL frame count: 768
+-   HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+-   HAL buffer size: 3072 bytes
+-   Channel count: 2
+-   Channel mask: 0x0000000c (left, right)
+-   Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+-   Processing frame size: 4 bytes
+-   Pending config events: none
+-   Output devices:  (Empty device types)
+-   Input device: 0 (AUDIO_DEVICE_NONE)
+-   Audio source: 0 (AUDIO_SOURCE_DEFAULT)
+-   Timestamp stats: n=0 disc=0 cold=0 nRdy=0 err=0 jitterMs(unavail) localSR(-nan, -nan) correctedJitterMs(unavail)
+-   Timestamp corrected: no
+-   AudioStreamIn: 0x70f666ede850 flags 0 (AUDIO_INPUT_FLAG_NONE)
+-   Frames read: 0
+-   No active record clients
+-   Hal stream dump:
+-       Signal power history: (none)
+-       Signal power history: (none)
+-   Fast capture thread: no
+-   Fast track available: no
+-   FastCapture not initialized
+-   0 Tracks
+-   0 Effect Chains
+-   Local log:
+
+Historical Thread Log 12-29 21:00:10.596 - 
+- Input thread 0x70f873d58b88, name AudioIn_26, tid 549, type 3 (RECORD):
+-   I/O handle: 38
+-   Standby: no
+-   Sample rate: 48000 Hz
+-   HAL frame count: 1024
+-   HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+-   HAL buffer size: 4096 bytes
+-   Channel count: 2
+-   Channel mask: 0x0000000c (left, right)
+-   Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+-   Processing frame size: 4 bytes
+-   Pending config events: none
+-   Output devices:  (Empty device types)
+-   Input device: 0 (AUDIO_DEVICE_NONE)
+-   Audio source: 0 (AUDIO_SOURCE_DEFAULT)
+-   Timestamp stats: n=0 disc=0 cold=0 nRdy=0 err=0 jitterMs(unavail) localSR(-nan, -nan) correctedJitterMs(unavail)
+-   Timestamp corrected: no
+-   AudioStreamIn: 0x70f666ede7b0 flags 0 (AUDIO_INPUT_FLAG_NONE)
+-   Frames read: 0
+-   No active record clients
+-   Hal stream dump:
+-       Signal power history: (none)
+-       Signal power history: (none)
+-   Fast capture thread: no
+-   Fast track available: no
+-   FastCapture not initialized
+  0 Tracks
+-   0 Effect Chains
+-   Local log:
+
+
+IAudioFlinger binder call profile:
+1 createTrack n=7 ave=7.18366 std=8.97268 min=0.821234 max=23.6327
+11 setMasterBalance n=6 ave=0.0173583 std=0.010858 min=0.00809 max=0.038264
+18 setMicMute n=5 ave=0.138096 std=0.137088 min=0.064741 max=0.382388
+19 getMicMute n=11 ave=0.280867 std=0.684775 min=0.023357 max=2.34018
+21 setParameters n=6 ave=23.2477 std=55.1379 min=0.148459 max=135.791
+22 getParameters n=3 ave=2.38384 std=3.63971 min=0.224953 max=6.58609
+23 registerClient n=7 ave=0.954156 std=0.99336 min=0.014645 max=2.86716
+35 newAudioUniqueId n=11 ave=0.0258909 std=0.0359173 min=0.004208 max=0.131342
+36 acquireAudioSessionId n=7 ave=0.0160646 std=0.0104188 min=0.006693 max=0.037211
+37 releaseAudioSessionId n=1 ave=0.24044 min=0.24044 max=0.24044
+47 setLowRamDevice n=1 ave=0.104819 min=0.104819 max=0.104819
+54 systemReady n=1 ave=1.61265 min=1.61265 max=1.61265
+58 setAudioHalPids n=1 ave=0.035117 min=0.035117 max=0.035117
+59 setVibratorInfos n=1 ave=0.018311 min=0.018311 max=0.018311
+71 getSoundDoseInterface n=1 ave=0.035502 min=0.035502 max=0.035502
+
+IEffect binder call profile:
+
+DeviceHalHidl binder call profile:
+createAudioPatch n=4 ave=0.622446 std=0.70631 min=0.083801 max=1.57756
+dump n=3 ave=0.126651 std=0.046251 min=0.07871 max=0.171003
+getMasterMute n=1 ave=0.015339 min=0.015339 max=0.015339
+getMasterVolume n=1 ave=0.020278 min=0.020278 max=0.020278
+getMicMute n=11 ave=0.256777 std=0.682139 min=0.012528 max=2.30992
+getParameters n=14 ave=0.574561 std=0.946173 min=0.033292 max=2.79752
+initCheck n=3 ave=1.76198 std=2.93896 min=0.041094 max=5.15549
+openInputStream n=4 ave=0.346308 std=0.319686 min=0.080398 max=0.757729
+openOutputStream n=2 ave=3.73054 std=3.48948 min=1.26311 max=6.19798
+setMasterMute n=3 ave=0.0572553 std=0.0406296 min=0.014244 max=0.094987
+setMasterVolume n=3 ave=0.86421 std=1.43735 min=0.033862 max=2.52392
+setMicMute n=15 ave=0.0390193 std=0.0566723 min=0.013918 max=0.235476
+setMode n=1 ave=0.032048 min=0.032048 max=0.032048
+setParameters n=18 ave=6.5961 std=24.6388 min=0.034473 max=104.831
+setVoiceVolume n=1 ave=1.01473 min=1.01473 max=1.01473
+supportsAudioPatches n=4 ave=0.260212 std=0.189634 min=0.084534 max=0.445619
+
+EffectHalHidl binder call profile:
+
+StreamInHalHidl binder call profile:
+dump n=4 ave=0.882359 std=1.23837 min=0.224965 max=2.73927
+getAudioProperties n=16 ave=0.222992 std=0.479365 min=0.011778 max=1.85443
+getBufferSize n=8 ave=0.21052 std=0.539287 min=0.009417 max=1.54468
+getFrameSize n=4 ave=0.0474915 std=0.0627904 min=0.01271 max=0.141553
+standby n=8 ave=0.042697 std=0.0308966 min=0.020239 max=0.108205
+
+StreamOutHalHidl binder call profile:
+dump n=2 ave=0.665167 std=0.686427 min=0.17979 max=1.15054
+getAudioProperties n=8 ave=1.27382 std=1.48716 min=0.074864 max=4.20975
+getBufferSize n=4 ave=0.142814 std=0.147643 min=0.054535 max=0.36349
+getFrameSize n=2 ave=0.044342 std=0.0340656 min=0.020254 max=0.06843
+getHalPid n=1 ave=1.40899 min=1.40899 max=1.40899
+getLatency n=360 ave=0.152002 std=0.608309 min=0.006913 max=5.6677
+getRecommendedLatencyModes n=4 ave=0.345235 std=0.457872 min=0.018526 max=1.01272
+setEventCallback n=2 ave=1.03802 std=0.282888 min=0.837987 max=1.23805
+setLatencyModeCallback n=2 ave=3.0109 std=3.88885 min=0.26107 max=5.76073
+standby n=23 ave=0.386739 std=0.914357 min=0.05939 max=4.5163
+updateSourceMetadata n=70 ave=1.10214 std=2.53361 min=0.019137 max=16.9024
+
+TimeCheck:
+now 21:04:06.916
+secondChanceCount 0
+analysis [  ]
+timeout [  ]
+pending [ { IAudioFlinger::dump scheduled 21:04:06.910 deadline :09.910 tid 422 } ]
+retired [ { StreamOutHalHidl::getLatency scheduled 21:04:03.383 deadline  tid 531 } { StreamOutHalHidl::getLatency scheduled 21:04:03.390 deadline  tid 531 } { StreamOutHalHidl::getLatency scheduled 21:04:03.401 deadline  tid 531 } { StreamOutHalHidl::getLatency scheduled 21:04:03.412 deadline  tid 531 } { StreamOutHalHidl::getLatency scheduled 21:04:03.426 deadline  tid 531 } { StreamOutHalHidl::getLatency scheduled 21:04:03.435 deadline  tid 531 } { StreamOutHalHidl::updateSourceMetadata scheduled 21:04:03.436 deadline  tid 531 } { IAudioPolicyService::setA11yServicesUids scheduled 21:04:03.474 deadline :06.474 tid 422 } { IAudioPolicyService::setA11yServicesUids scheduled 21:04:03.539 deadline :06.539 tid 422 } { IAudioPolicyService::setA11yServicesUids scheduled 21:04:04.549 deadline :07.549 tid 422 } { StreamOutHalHidl::standby scheduled 21:04:06.302 deadline  tid 531 } { StreamOutHalHidl::dump scheduled 21:04:06.913 deadline  tid 422 } { StreamOutHalHidl::dump scheduled 21:04:06.915 deadline  tid 422 } { DeviceHalHidl::dump scheduled 21:04:06.915 deadline  tid 422 } { DeviceHalHidl::dump scheduled 21:04:06.915 deadline  tid 422 } { DeviceHalHidl::dump scheduled 21:04:06.915 deadline  tid 422 } ]
+mutex stats: priority inheritance enabled
+Capability: AudioPolicyEffects_Mutex
+locks: 62
+uncontested: 62
+waits: 0
+unlocks: 62
+avg_wait_ms: 0.000000
+std_wait_ms: 0.000000
+Capability: AudioPolicyService_Mutex
+locks: 1483
+uncontested: 1462
+waits: 21
+unlocks: 1483
+avg_wait_ms: 27.679121
+std_wait_ms: 46.112464
+Capability: CommandThread_Mutex
+locks: 1080
+uncontested: 1045
+waits: 35
+unlocks: 1080
+avg_wait_ms: 0.122483
+std_wait_ms: 0.372328
+Capability: AudioCommand_Mutex
+locks: 563
+uncontested: 563
+waits: 0
+unlocks: 563
+avg_wait_ms: 0.000000
+std_wait_ms: 0.000000
+Capability: UidPolicy_Mutex
+locks: 5500
+uncontested: 5500
+waits: 0
+unlocks: 5500
+avg_wait_ms: 0.000000
+std_wait_ms: 0.000000
+Capability: AudioFlinger_Mutex
+locks: 103
+uncontested: 102
+waits: 1
+unlocks: 103
+avg_wait_ms: 0.000156
+std_wait_ms: 0.000000
+Capability: AudioFlinger_HardwareMutex
+locks: 47
+uncontested: 46
+waits: 1
+unlocks: 47
+avg_wait_ms: 0.000407
+std_wait_ms: 0.000000
+Capability: DeviceEffectManager_Mutex
+locks: 6
+uncontested: 5
+waits: 1
+unlocks: 6
+avg_wait_ms: 0.000234
+std_wait_ms: 0.000000
+Capability: PatchCommandThread_Mutex
+locks: 16
+uncontested: 16
+waits: 0
+unlocks: 16
+avg_wait_ms: 0.000000
+std_wait_ms: 0.000000
+Capability: ThreadBase_Mutex
+locks: 31470
+uncontested: 31431
+waits: 39
+unlocks: 31470
+avg_wait_ms: 0.560309
+std_wait_ms: 1.142676
+Capability: AudioFlinger_ClientMutex
+locks: 83
+uncontested: 82
+waits: 1
+unlocks: 83
+avg_wait_ms: 0.000178
+std_wait_ms: 0.000000
+Capability: MelReporter_Mutex
+locks: 1
+uncontested: 1
+waits: 0
+unlocks: 1
+avg_wait_ms: 0.000000
+std_wait_ms: 0.000000
+Capability: ConfigEvent_Mutex
+locks: 114
+uncontested: 114
+waits: 0
+unlocks: 114
+avg_wait_ms: 0.000000
+std_wait_ms: 0.000000
+Capability: PatchCommandThread_ListenerMutex
+locks: 7
+uncontested: 7
+waits: 0
+unlocks: 7
+avg_wait_ms: 0.000000
+std_wait_ms: 0.000000
+Capability: PlaybackThread_AudioTrackCbMutex
+locks: 8
+uncontested: 8
+waits: 0
+unlocks: 8
+avg_wait_ms: 0.000000
+std_wait_ms: 0.000000
+Capability: AudioPolicyService_NotificationClientsMutex
+locks: 232
+uncontested: 232
+waits: 0
+unlocks: 232
+avg_wait_ms: 0.000000
+std_wait_ms: 0.000000
+Capability: MediaLogNotifier_Mutex
+locks: 9435
+uncontested: 9435
+waits: 0
+unlocks: 9435
+avg_wait_ms: 0.000000
+std_wait_ms: 0.000000
+thread count: 15
+tids without current activity [ 422 451 452 487 520 521 531 538 638 848 849 940 3271 4022 5338 ]
