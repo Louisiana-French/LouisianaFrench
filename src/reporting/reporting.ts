@@ -1,8 +1,9 @@
 import { readReportsChoice, saveReportsChoice, type ReportsChoice } from './choice';
+import { listedCount, type StoryCount } from './stories';
 
 // What receives app health reports. It exists only after the learner said yes. Two can be open
 // for a moment, so close() must end only its own sender.
-export type ReportSender = { close: () => Promise<void> };
+export type ReportSender = { close: () => Promise<void>; count: (count: StoryCount) => void };
 export type LoadSender = () => Promise<ReportSender | null>;
 
 // No sender ships yet, so a yes is stored and nothing is sent.
@@ -97,4 +98,17 @@ export function getReportsChoice(): ReportsChoice | null {
 
 export function isReporting(): boolean {
   return sender !== null;
+}
+
+// Counts one try of a step. It does nothing without a yes, drops a count that is not on the list,
+// and never throws into the screen that calls it. True when the count went to the sender.
+export function countStory(count: StoryCount): boolean {
+  try {
+    const listed = sender ? listedCount(count) : null;
+    if (!sender || !listed) return false;
+    sender.count(listed);
+    return true;
+  } catch {
+    return false;
+  }
 }

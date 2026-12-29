@@ -6,7 +6,7 @@ import { getReportsChoice, isReporting, setReportsChoice, startReporting, type R
 const KEY = 'lf_reports_choice';
 
 function senderSpy() {
-  const sender: ReportSender = { close: jest.fn(async () => {}) };
+  const sender: ReportSender = { close: jest.fn(async () => {}), count: jest.fn() };
   const load = jest.fn(async () => sender);
   return { sender, load };
 }
@@ -115,7 +115,7 @@ describe('app health reports choice', () => {
   });
 
   it('does not bring a slow sender back after a no', async () => {
-    const sender: ReportSender = { close: jest.fn(async () => {}) };
+    const sender: ReportSender = { close: jest.fn(async () => {}), count: jest.fn() };
     let finish: (value: ReportSender) => void = () => {};
     const load = jest.fn(() => new Promise<ReportSender>((resolve) => { finish = resolve; }));
     await startReporting(load);
@@ -133,7 +133,7 @@ describe('app health reports choice', () => {
 
   it('saves a no while the sender is still closing', async () => {
     await AsyncStorage.setItem(KEY, 'yes');
-    const sender: ReportSender = { close: jest.fn(() => new Promise<void>(() => {})) };
+    const sender: ReportSender = { close: jest.fn(() => new Promise<void>(() => {})), count: jest.fn() };
     await startReporting(async () => sender);
     jest.useFakeTimers({ doNotFake: ['setImmediate', 'nextTick', 'queueMicrotask'] });
 
@@ -149,7 +149,7 @@ describe('app health reports choice', () => {
 
   it('saves a no and starts again when closing throws', async () => {
     await AsyncStorage.setItem(KEY, 'yes');
-    const sender: ReportSender = { close: jest.fn(() => { throw new Error('closed twice'); }) };
+    const sender: ReportSender = { close: jest.fn(() => { throw new Error('closed twice'); }), count: jest.fn() };
     await startReporting(async () => sender);
 
     await setReportsChoice('no');
@@ -184,8 +184,8 @@ describe('app health reports choice', () => {
 
   it('keeps one sender when the app starts twice', async () => {
     await AsyncStorage.setItem(KEY, 'yes');
-    const first: ReportSender = { close: jest.fn(async () => {}) };
-    const second: ReportSender = { close: jest.fn(async () => {}) };
+    const first: ReportSender = { close: jest.fn(async () => {}), count: jest.fn() };
+    const second: ReportSender = { close: jest.fn(async () => {}), count: jest.fn() };
     const load = jest.fn<() => Promise<ReportSender>>().mockResolvedValueOnce(first).mockResolvedValueOnce(second);
 
     await Promise.all([startReporting(load), startReporting(load)]);
