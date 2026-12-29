@@ -1004,25 +1004,35 @@ const scenarios = {
       const old = starts();
       await act();
       await sleep(1800);
-      return [...starts()].filter((l) => !old.has(l)).length;
+      return [...starts()].filter((l) => !old.has(l)).length / unit;
     };
+    // On a long card the button sits below the edge, and only a swipe through the middle scrolls the card.
+    const roll = async (pred) => {
+      for (let t = 0; t < 4 && !(await screen()).some((n) => pred(n) && mid(n)[1] < 2200); t++) { shell('input swipe 540 1500 540 800 350'); await sleep(700); }
+    };
+    let unit = 1; // how many lines the phone writes for one sound
     const judge = (name, n, words) => {
       if (CONTROL) check(`control, ${name}: a beep plays today`, n > words, `${n} started, ${words} of them Words`);
       else check(`${name}: no beep`, n <= words, `${n} started, up to ${words} expected`);
     };
     const bottom = { pick: (hits) => hits.reduce((x, y) => (y.y1 >= x.y1 ? y : x)) };
     await openLesson('cajun', lesson.id);
+    await sleep(4000);
+    const own = (await find(byText(`1 / ${total}`))) && lesson.activities[0].type === 'intro_card' ? starts().size : 0;
+    check('the first card plays one Word, so sounds can be counted', own > 0, `${own} lines for one Word`);
+    unit = own || 1;
     const seenTypes = {};
     const shots = new Set();
     for (let i = 0; i < total; i++) {
       const a = lesson.activities[i];
       const at = `question ${i + 1}, ${a.type}`;
       await find(byText(`${i + 1} / ${total}`), { what: at });
-      if (a.type === 'intro_card') { await tap(label('Continue'), 'Continue'); continue; }
+      if (a.type === 'intro_card') { await roll(label('Continue')); await tap(label('Continue'), 'Continue'); continue; }
       const nth = (seenTypes[a.type] = (seenTypes[a.type] ?? 0) + 1);
       await sleep(2500);
       if (nth === 2) {
         judge(`${at}, skipped`, await during(async () => { await tap(label('Skip'), 'Skip'); await find(byText('Skipped')); }), 0);
+        await roll(label('Continue'));
         await tap(label('Continue'), 'Continue');
         continue;
       }
@@ -1050,6 +1060,7 @@ const scenarios = {
         judge(`${at}, right`, n, a.type === 'sentence_build' ? 1 : 0);
         if (a.type === 'sentence_build') { check('the built sentence still plays', n > 0, `${n} started`); shot('2-right-sentence'); }
       }
+      await roll(label('Next Question'));
       await next();
     }
   },

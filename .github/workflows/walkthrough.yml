@@ -2,6 +2,7 @@ name: Walkthrough of 1.0.6
 
 # One-off: drives version 1.0.6 on an emulator, next to 1.0.5. Runs only on this branch; not for main.
 # NEW takes the answer beeps out. OLD is the commit of builds 12 and 29.
+# One Word on the first card says how many lines the phone writes per sound.
 # Both are built the way a store build is, without the test switches, with an address that cannot resolve.
 on:
   push:
