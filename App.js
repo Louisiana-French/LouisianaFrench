@@ -18,6 +18,7 @@ import LessonRunner from './src/screens/LessonRunner';
 import LoadingScreen from './src/screens/LoadingScreen';
 import MistakeReviewScreen from './src/screens/MistakeReviewScreen';
 import { requestAgeGroup } from './src/ageSignal/ageSignal';
+import { startReporting } from './src/reporting/reporting';
 import { setAppAudioMode } from './src/utils/audioMode';
 
 const Stack = createStackNavigator();
@@ -36,6 +37,8 @@ export default function App() {
     // California AB 1043 asks for the store's age signal on every launch. The app applies
     // no age rule and keeps nothing, so the answer is dropped.
     void requestAgeGroup();
+    // Reads the learner's answer on app health reports. It never rejects.
+    void startReporting();
   }, []);
 
   return (

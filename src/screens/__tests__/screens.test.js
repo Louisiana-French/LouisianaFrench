@@ -349,9 +349,12 @@ describe('HomeScreen', () => {
       expect(await screen.findByText(title)).toBeOnTheScreen();
       if (kind === 'privacy') {
         expect(screen.getByText('Progress on this device')).toBeOnTheScreen();
+        expect(screen.getByTestId('reports-switch')).toHaveProp('value', false);
+        expect(screen.getByText('App health reports')).toBeOnTheScreen();
       }
       if (kind === 'faq') {
         expect(screen.getByText('Which languages can I learn?')).toBeOnTheScreen();
+        expect(screen.queryByTestId('reports-switch')).toBeNull();
       }
       await user.press(screen.getByTestId('about-text-close'));
       expect(screen.getByText('Louisiana French')).toBeOnTheScreen();

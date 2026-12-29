@@ -22,6 +22,7 @@ import { AccountModal } from '../components/account/AccountModal';
 import { useAccount } from '../account/AccountProvider';
 import BugReportButton from '../components/BugReportButton';
 import HomeAboutMenu from '../components/HomeAboutMenu';
+import ReportsSwitch from '../components/ReportsSwitch';
 import { ABOUT_TEXT } from '../data/aboutContent';
 import { registerTBoyTap } from '../utils/debugCatalogUnlock';
 import { getHomeProjection } from '../utils/homeProjection';
@@ -481,7 +482,7 @@ export default function HomeScreen() {
       );
       return;
     }
-    setAboutModal({ type: 'text', content: ABOUT_TEXT[kind] });
+    setAboutModal({ type: 'text', kind, content: ABOUT_TEXT[kind] });
   }
 
   const theme =
@@ -849,6 +850,7 @@ export default function HomeScreen() {
           content={aboutModal.content}
           accentColor={theme.accent}
           reduceMotion={reduceMotion}
+          top={aboutModal.kind === 'privacy' ? <ReportsSwitch accentColor={theme.accent} /> : null}
           onClose={() => setAboutModal(null)}
         />
       ) : null}

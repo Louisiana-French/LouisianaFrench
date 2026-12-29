@@ -15,6 +15,7 @@ export default function AboutTextModal({
   content,
   accentColor,
   reduceMotion,
+  top = null,
   onClose
 }) {
   const insets = useSafeAreaInsets();
@@ -70,6 +71,7 @@ export default function AboutTextModal({
             style={styles.scroll}
             contentContainerStyle={styles.scrollContent}
           >
+            {top}
             {content.sections
               ? content.sections.map((section) => (
                 <View key={section.heading} style={styles.section}>
