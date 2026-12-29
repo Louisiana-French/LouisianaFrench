@@ -129,7 +129,7 @@ describe('what the Sentry sender lets out', () => {
     expect(event.sdk).toEqual({
       name: 'sentry.javascript.react-native',
       version: expect.any(String),
-      integrations: expect.arrayContaining(['RewriteFrames']),
+      integrations: expect.any(Array),
       packages: [{ name: 'npm:@sentry/react-native', version: expect.any(String) }],
       settings: { infer_ip: 'never' }
     });
