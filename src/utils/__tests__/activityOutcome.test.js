@@ -1,3 +1,6 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import * as reporting from '../../reporting/reporting';
 import { dailyReviewActivityOutcomes } from '../../test/fixtures/learnerProgress/dailyReviewActivityOutcomes';
 import { lessonActivityOutcomes } from '../../test/fixtures/learnerProgress/lessonActivityOutcomes';
 import { pendingMistakes } from '../../test/fixtures/learnerProgress/learnerProgressFixtures';
@@ -310,5 +313,48 @@ describe('recordActivityOutcome (Daily Review)', () => {
         answer: case_.userAnswer
       })
     ]);
+  });
+});
+
+describe('recordActivityOutcome (app health reports)', () => {
+  const input = (saved) => ({ ...lessonActivityOutcomes.correctNewCard, saved });
+
+  async function reportingWith(answer) {
+    const sender = { close: jest.fn(async () => {}), count: jest.fn() };
+    if (answer) await AsyncStorage.setItem('lf_reports_choice', answer);
+    await reporting.startReporting(async () => sender);
+    return sender;
+  }
+
+  afterEach(() => reporting.startReporting());
+
+  it('counts a saved answer once, with the Language and nothing about the answer', async () => {
+    const sender = await reportingWith('yes');
+    const saved = {};
+
+    await recordActivityOutcome(input(saved));
+    await recordActivityOutcome(input(saved));
+
+    expect(sender.count.mock.calls).toEqual([[{ story: 'answer_saved', outcome: 'worked', language: 'cajun' }]]);
+  });
+
+  it('counts one failure when the save throws, then the retry that worked, and still throws', async () => {
+    const sender = await reportingWith('yes');
+    const saved = {};
+    jest.spyOn(spacedRepetition, 'updateCardReview').mockRejectedValueOnce(new Error('disk')).mockRejectedValueOnce(new Error('disk'));
+
+    await expect(recordActivityOutcome(input(saved))).rejects.toThrow('disk');
+    await expect(recordActivityOutcome(input(saved))).rejects.toThrow('disk');
+    await recordActivityOutcome(input(saved));
+
+    expect(sender.count.mock.calls.map(([count]) => count.outcome)).toEqual(['failed', 'worked']);
+  });
+
+  it.each([null, 'no'])('counts nothing when the stored answer is %s', async (answer) => {
+    const sender = await reportingWith(answer);
+
+    await recordActivityOutcome(input({}));
+
+    expect(sender.count).not.toHaveBeenCalled();
   });
 });
