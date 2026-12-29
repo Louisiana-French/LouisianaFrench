@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import { createAudioPlayer } from 'expo-audio';
 
+import * as audioManifest from '../../data/audioManifest';
 import { startReporting } from '../../reporting/reporting';
 import { answer, failWrites, openHome, openLesson, play, routeNames, settle } from '../../test/playApp';
 import { setupAppTests } from '../../test/setupAppTest';
@@ -97,5 +98,19 @@ describe('steps counted for app health reports in a Session', () => {
     await settle();
 
     expect(counted({ audio: true })).toEqual({ 'word_audio worked': 2, 'word_audio failed': 1 });
+  });
+
+  it('counts a clip that the Catalog names but the app does not have as failed, without a player', async () => {
+    await start();
+    await settle();
+    createAudioPlayer.mockClear();
+    const missing = jest.spyOn(audioManifest, 'getAudioSource').mockReturnValueOnce(null);
+
+    fireEvent.press(screen.getByLabelText('Play audio: Bonjour!'));
+    await settle();
+    missing.mockRestore();
+
+    expect(counted({ audio: true })).toEqual({ 'word_audio worked': 1, 'word_audio failed': 1 });
+    expect(createAudioPlayer).not.toHaveBeenCalled();
   });
 });
