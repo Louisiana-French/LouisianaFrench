@@ -10,6 +10,7 @@ Two parts of this page are not in the app yet, and each says so: accounts (built
 | --- | --- | --- | --- |
 | Learner Progress: Lesson completion, Word mastery, Card review, XP, streaks, Daily Review and practice logs, pending Mistakes with the answer given, last Unit worked on, local username (`Player` by default), local leaderboard | AsyncStorage, keys starting `lf_` (`src/utils/storage.js`) | Never | Uninstalling the app |
 | Language choice, notes already read | AsyncStorage | Never | Uninstalling the app |
+| The answer to the app health reports question, yes or no (`lf_reports_choice`, `src/reporting/`). No screen asks it yet | AsyncStorage | Never | Uninstalling the app |
 | Speech Practice recordings | Files the recorder writes on the device. The app uses only the latest take and does not delete older files itself | Never | Uninstalling the app; the system may clear them earlier |
 | Identity session (accounts only) | Ciphertext in app storage, with its key in the platform keystore; `localStorage` on web ([Identity connector](identity-connector.md)) | Only to Supabase Auth | Sign out, or delete account |
 
