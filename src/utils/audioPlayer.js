@@ -71,6 +71,19 @@ function warn(step, error) {
 // play() returned; it does not yet prove that sound came out. Failed means the player threw, or a
 // clip that the Catalog names is missing.
 export function countWordAudio(outcome, language) {
+  countAudioStep('word_audio', outcome, language);
+}
+
+// For app health reports: one try to record in Speech Practice. Worked means a take was kept,
+// failed means the recorder or the permission request threw, the take never started or it left no
+// file, and
+// refused means the learner did not allow the microphone. A take the learner drops or that is
+// too short counts nothing.
+export function countSpeechPractice(outcome, language) {
+  countAudioStep('speech_practice', outcome, language);
+}
+
+function countAudioStep(story, outcome, language) {
   // A Language the app does not know must not cost the count.
-  countStory(LANGUAGES.includes(language) ? { story: 'word_audio', outcome, language } : { story: 'word_audio', outcome });
+  countStory(LANGUAGES.includes(language) ? { story, outcome, language } : { story, outcome });
 }

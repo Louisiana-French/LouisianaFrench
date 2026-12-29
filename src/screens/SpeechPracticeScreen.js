@@ -12,7 +12,7 @@ import { getAudioSource } from '../data/audioManifest';
 import { getAllWords, getLessonsByLanguage } from '../data/lessonLoader';
 import { pickSpeechWords } from '../speechPractice/pickSpeechWords';
 import { setAppAudioMode } from '../utils/audioMode';
-import { releaseAudioPlayer } from '../utils/audioPlayer';
+import { countSpeechPractice, releaseAudioPlayer } from '../utils/audioPlayer';
 import {
   getLessonProgress,
   getWordProgress,
@@ -110,6 +110,9 @@ export default function SpeechPracticeScreen({
   // { started, ending, dropped } for the take that passed its checks, until its ending settles
   // or a newer take replaces it.
   const liveTake = useRef(null);
+  // For the counts in endTake, which must not change when the Language does.
+  const languageRef = useRef(language);
+  languageRef.current = language;
 
   // Runs at most once per take, and touches recording mode only while this take is still live.
   const endTake = useCallback(async (reason, failure = null) => {
@@ -136,8 +139,14 @@ export default function SpeechPracticeScreen({
     const keep = (reason === 'stop' || reason === 'interrupted') && !failure && uri
       && Number.isFinite(durationMillis) && durationMillis >= MIN_ATTEMPT_MS;
     if (keep) {
+      countSpeechPractice('worked', languageRef.current);
       setTake(moveTo({ phase: 'idle', attempt: { uri, reviewed: false } }));
     } else {
+      // A dropped take and a take that is only too short are not failures.
+      const noFile = (reason === 'stop' || reason === 'interrupted') && (!uri || !Number.isFinite(durationMillis));
+      if (failure || reason === 'failed' || reason === 'timeout' || noFile) {
+        countSpeechPractice('failed', languageRef.current);
+      }
       clearTake({ phase: 'idle', notice: lostTakeStatus(reason, failure, uri) });
     }
   }, [recorder, clearTake]);
@@ -245,6 +254,7 @@ export default function SpeechPracticeScreen({
     const permission = await requestRecordingPermissionsAsync().catch((error) => ({ error }));
     if (closed.current) return;
     if (!permission.granted) {
+      countSpeechPractice(permission.error ? 'failed' : 'refused', language);
       const blocked = !permission.error && Platform.OS !== 'web' && permission.canAskAgain !== true;
       setTake(moveTo(blocked ? { phase: 'blocked' } : {
         phase: 'idle',
