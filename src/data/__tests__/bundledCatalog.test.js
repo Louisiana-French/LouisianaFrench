@@ -82,6 +82,19 @@ function audioKeysUsedBy(language) {
   return used;
 }
 
+// Names, and words that are spelled the same in English once accents are gone. Add to this list only after checking the Word.
+const SAME_IN_ENGLISH = new Set([
+  'boudreaux', 'cousin', 'cousins', 'eunice', 'heritage', 'lafayette', 'louis', 'minute', 'rose', 'saint', 'vermilion'
+]);
+
+// One- and two-letter words such as "a", "to" and "we" are in both languages by chance.
+const longWordsIn = (text) =>
+  String(text || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .match(/\p{L}{3,}/gu) || [];
+
 describe('bundled Catalog', () => {
   it.each(languages)(
     'ships non-empty $language Lessons with a stable anchor',
@@ -245,6 +258,22 @@ describe('bundled Catalog', () => {
           )
         ).toBe(true);
       }
+    }
+  );
+
+  it.each(languages)(
+    'gives the English of every $language Word in English',
+    ({ language }) => {
+      const words = getAllWords(language);
+      const targetWords = new Set(words.flatMap(({ target }) => longWordsIn(target)));
+      const notEnglish = [...words, ...getAllActivities(language)]
+        .flatMap(({ rowId, english, englishAltResponse }) =>
+          longWordsIn(`${english || ''} ${englishAltResponse || ''}`)
+            .filter((word) => targetWords.has(word) && !SAME_IN_ENGLISH.has(word))
+            .map((word) => `${rowId} "${english}" has "${word}"`));
+
+      // Correct the english columns in the CSV, then run scripts/generate_lessons.py.
+      expect([...new Set(notEnglish)]).toEqual([]);
     }
   );
 
