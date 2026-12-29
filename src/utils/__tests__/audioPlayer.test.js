@@ -1,10 +1,5 @@
 import { createAudioPlayer } from 'expo-audio';
-import {
-  releaseAudioPlayer,
-  stopLessonAudio,
-  trackLessonFxPlayer,
-  trackLessonWordPlayer
-} from '../audioPlayer';
+import { releaseAudioPlayer, stopLessonAudio, trackLessonWordPlayer } from '../audioPlayer';
 
 describe('releaseAudioPlayer', () => {
   function playingPlayerRef() {
@@ -83,18 +78,14 @@ describe('stopLessonAudio (#335)', () => {
     jest.restoreAllMocks();
   });
 
-  it('stops the tracked Word and feedback players even without a React ref', () => {
+  it('stops the tracked Word player even without a React ref', () => {
     const word = createAudioPlayer(1);
-    const fx = createAudioPlayer(2);
     word.play();
-    fx.play();
     trackLessonWordPlayer(word);
-    trackLessonFxPlayer(fx);
 
     stopLessonAudio();
 
     expect(word).toMatchObject({ playing: false, registered: false, released: true });
-    expect(fx).toMatchObject({ playing: false, registered: false, released: true });
   });
 
   it('replaces a previous Word player when a new one is tracked', () => {

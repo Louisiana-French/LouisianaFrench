@@ -101,7 +101,7 @@ describe('ActivityRenderer advance while Word Audio is playing (#335)', () => {
         released: true
       });
     }
-    // Feedback tone and any word clip that were live must be released.
+    // Any word clip that was live must be released.
     expect(players().every((p) => p.released || !p.playing)).toBe(true);
   });
 });
