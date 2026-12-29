@@ -22,7 +22,7 @@ export default function LanguageSelectScreen({ navigation }) {
 
   async function choose(language) {
     await setDefaultLanguage(language).then(markLanguageSelected)
-      .catch(warn('Language could not be saved'));
+      .catch(warn('Language could not be saved', 'first_language_not_saved'));
     navigation.replace('Home', { language });
   }
 

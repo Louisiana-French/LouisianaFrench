@@ -48,7 +48,7 @@ export default function DictionaryScreen({ route, navigation }) {
     setAllWords(getAllWords(language));
     getWordProgress().then((progress) => {
       if (!cancelled) setWordProgress(progress);
-    }).catch(warn('Word progress could not load'));
+    }).catch(warn('Word progress could not load', 'word_progress_load_failed'));
 
     return () => {
       cancelled = true;

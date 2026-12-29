@@ -26,6 +26,7 @@ import ReportsAskCard from '../components/ReportsAskCard';
 import ReportsSwitch from '../components/ReportsSwitch';
 import { ABOUT_TEXT } from '../data/aboutContent';
 import { launchReached } from '../reporting/launch';
+import { logCode } from '../reporting/reporting';
 import { registerTBoyTap } from '../utils/debugCatalogUnlock';
 import { getHomeProjection } from '../utils/homeProjection';
 import { accentFor } from '../theme/languageAccent';
@@ -353,7 +354,7 @@ export default function HomeScreen() {
       }
     }
 
-    bootstrapLanguage().catch(warn('Language could not load'));
+    bootstrapLanguage().catch(warn('Language could not load', 'language_load_failed'));
   }, [route.params?.language]);
 
   useFocusEffect(useCallback(() => {
@@ -386,6 +387,7 @@ export default function HomeScreen() {
       } catch (error) {
         // Keep the shown projection; the next focus, foreground or midnight load tries again.
         console.warn('Home could not load', error);
+        logCode('home_load_failed');
       }
     }
     function loadIfNewDay() {
@@ -416,7 +418,7 @@ export default function HomeScreen() {
 
   useEffect(() => {
     const preference = AccessibilityInfo.isReduceMotionEnabled?.();
-    preference?.then(setReduceMotion).catch(warn('Reduce motion could not be read'));
+    preference?.then(setReduceMotion).catch(warn('Reduce motion could not be read', 'reduce_motion_unread'));
   }, []);
   useEffect(() => {
     if (!aboutMenuVisible) return undefined;
@@ -432,7 +434,7 @@ export default function HomeScreen() {
 
   async function switchLanguage(nextLanguage) {
     setLanguage(nextLanguage);
-    await setDefaultLanguage(nextLanguage).catch(warn('Language could not be saved'));
+    await setDefaultLanguage(nextLanguage).catch(warn('Language could not be saved', 'language_not_saved'));
   }
 
   function toggleUnit(unitCode) {
