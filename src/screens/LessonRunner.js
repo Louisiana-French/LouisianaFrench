@@ -26,6 +26,8 @@ import {
 
 import { recordActivityOutcome, saveOnce } from '../utils/activityOutcome';
 
+import { closedDuringSave } from '../utils/lateSave';
+
 import { getDueReviewItems } from '../utils/spacedRepetition';
 
 import {
@@ -414,6 +416,8 @@ export default function LessonRunner({
       answer.profile = await recordStudyAndXp(language, nextXp);
     });
     await saveOnce(answer.saved, 'done', () => markLessonComplete(language, lesson.id));
+
+    if (closedDuringSave(navigation)) return;
 
     const lessonTitle = `${lesson.unitTitle} — ${lesson.lessonTitle}`;
     if (outcome.nextStep === 'mistakeReview') {
