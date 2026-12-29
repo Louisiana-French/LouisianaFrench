@@ -367,18 +367,19 @@ describe('ActivityRenderer requested interaction behavior', () => {
       jest.useRealTimers();
     });
 
-    it('plays the Word Audio 500ms after the Activity appears', async () => {
+    it('stays silent until the learner taps Tap to hear the word', async () => {
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       renderTyping();
 
-      expect(screen.getByText('Tap to hear the word')).toBeOnTheScreen();
-      await jest.advanceTimersByTimeAsync(499);
-      expect(wordAudioPlayers()).toHaveLength(0);
+      await jest.advanceTimersByTimeAsync(5000);
+      expect(createAudioPlayer).not.toHaveBeenCalled();
 
-      await jest.advanceTimersByTimeAsync(1);
-      expect(wordAudioPlayers()).toHaveLength(1);
+      await user.press(screen.getByRole('button', { name: 'Play the word' }));
+
+      expect(wordAudioPlayers()).toEqual([expect.objectContaining({ playing: true, released: false })]);
     });
 
-    it('does not autoplay or offer tap to hear when the Activity has no audioKey', async () => {
+    it('does not offer tap to hear when the Activity has no audioKey', async () => {
       renderTyping({ ...typingActivity, audioKey: undefined });
 
       expect(screen.queryByText('Tap to hear the word')).toBeNull();
@@ -386,119 +387,104 @@ describe('ActivityRenderer requested interaction behavior', () => {
       expect(createAudioPlayer).not.toHaveBeenCalled();
     });
 
-    it('replays the Word Audio when the learner taps Tap to hear the word', async () => {
+    it('stops the first clip when the learner taps Tap to hear the word again', async () => {
       const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       renderTyping();
-      await jest.advanceTimersByTimeAsync(500);
 
       await user.press(screen.getByRole('button', { name: 'Play the word' }));
+      await user.press(screen.getByRole('button', { name: 'Play the word' }));
 
+      const [first, second] = wordAudioPlayers();
       expect(wordAudioPlayers()).toHaveLength(2);
+      expect(first.remove.mock.invocationCallOrder[0])
+        .toBeLessThan(second.play.mock.invocationCallOrder[0]);
+      expect(first).toMatchObject({ playing: false, released: true });
+      expect(second).toMatchObject({ playing: true, released: false });
     });
 
-    it('keeps word-bank taps silent and does not play the Word Audio again after a correct answer', async () => {
+    it('keeps word-bank taps and a correct answer free of Word Audio', async () => {
       const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       renderTyping();
-      await jest.advanceTimersByTimeAsync(500);
-      expect(wordAudioPlayers()).toHaveLength(1);
 
       await user.press(screen.getByText('Hints'));
       await user.press(screen.getByText('More hints'));
       await user.press(screen.getByText('Bonjour'));
       await user.press(screen.getByText('ami'));
-      expect(wordAudioPlayers()).toHaveLength(1);
-
       await user.press(screen.getByText('Check'));
 
       expect(await screen.findByText('Correct!')).toBeOnTheScreen();
       await jest.advanceTimersByTimeAsync(1000);
-      expect(createAudioPlayer).toHaveBeenCalledTimes(2);
-      expect(wordAudioPlayers()).toHaveLength(1);
-      expect(wordAudioPlayers()[0].remove).not.toHaveBeenCalled();
+      expect(createAudioPlayer.mock.calls).toEqual([['correct tone']]);
     });
 
-    it('does not autoplay again after Try Again', async () => {
+    it('stays silent after Try Again', async () => {
       const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       renderTyping();
-      await jest.advanceTimersByTimeAsync(500);
 
       await user.type(screen.getByPlaceholderText('Type your answer'), 'nope');
       await user.press(screen.getByText('Check'));
       await user.press(await screen.findByText('Try Again'));
       await jest.advanceTimersByTimeAsync(1000);
 
-      expect(wordAudioPlayers()).toHaveLength(1);
+      expect(createAudioPlayer.mock.calls).toEqual([['wrong tone']]);
     });
 
-    it('cancels autoplay when the Activity changes before 500ms', async () => {
-      const { rerender } = renderTyping();
-      await jest.advanceTimersByTimeAsync(300);
+    it('releases the Word Audio when the Activity unmounts', async () => {
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+      const { unmount } = renderTyping();
+      await user.press(screen.getByRole('button', { name: 'Play the word' }));
 
-      rerender(
+      unmount();
+
+      expect(wordAudioPlayers()).toEqual([expect.objectContaining({ playing: false, released: true })]);
+    });
+
+    const autoplayingActivities = [
+      ['New word', { ...typingActivity, cardId: 'test:intro-before', type: 'intro_card', target: 'Bonjour ami' }],
+      ['Listening', {
+        ...typingActivity,
+        cardId: 'test:listening-before',
+        type: 'listening_target_choice',
+        options: ['Bonjour ami', 'Merci']
+      }]
+    ];
+
+    it.each(autoplayingActivities)('still plays the Word Audio by itself after 500ms on %s', async (_, activity) => {
+      renderTyping(activity);
+
+      await jest.advanceTimersByTimeAsync(499);
+      expect(createAudioPlayer).not.toHaveBeenCalled();
+
+      await jest.advanceTimersByTimeAsync(1);
+      expect(wordAudioPlayers()).toEqual([expect.objectContaining({ playing: true })]);
+    });
+
+    it.each(autoplayingActivities)('does not carry the same Word over from %s', async (_, activity) => {
+      const typing = (
         <ActivityRenderer
-          key="test:typing-audio-next"
+          key={typingActivity.cardId}
           language="cajun"
-          activity={{ ...typingActivity, cardId: 'test:typing-audio-next', audioKey: undefined }}
+          activity={typingActivity}
           onCorrect={jest.fn()}
           onWrong={jest.fn()}
         />
       );
-      await jest.advanceTimersByTimeAsync(1000);
 
+      // The clip is already playing when the typing question opens.
+      const playing = renderTyping(activity);
+      await jest.advanceTimersByTimeAsync(500);
+      playing.rerender(typing);
+      await jest.advanceTimersByTimeAsync(1000);
+      expect(wordAudioPlayers()).toEqual([expect.objectContaining({ playing: false, released: true })]);
+      playing.unmount();
+      createAudioPlayer.mockClear();
+
+      // The clip has not started yet when the typing question opens.
+      const pending = renderTyping(activity);
+      await jest.advanceTimersByTimeAsync(300);
+      pending.rerender(typing);
+      await jest.advanceTimersByTimeAsync(1000);
       expect(createAudioPlayer).not.toHaveBeenCalled();
-    });
-
-    it('releases the Word Audio when the Activity unmounts', async () => {
-      const { unmount } = renderTyping();
-      await jest.advanceTimersByTimeAsync(500);
-      const [player] = wordAudioPlayers();
-
-      unmount();
-
-      expect(player.remove).toHaveBeenCalled();
-    });
-
-    it('releases Word Audio that is still loading when the Activity unmounts and plays nothing later', async () => {
-      const { unmount } = renderTyping();
-      await jest.advanceTimersByTimeAsync(500);
-      const [player] = wordAudioPlayers();
-
-      unmount();
-      await jest.advanceTimersByTimeAsync(1000);
-
-      expect(player.remove).toHaveBeenCalledTimes(1);
-      expect(createAudioPlayer).toHaveBeenCalledTimes(1);
-    });
-
-    it('plays one sound when the learner taps Tap to hear the word while the autoplay is still loading', async () => {
-      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-      const { unmount } = renderTyping();
-      await jest.advanceTimersByTimeAsync(500);
-
-      await user.press(screen.getByRole('button', { name: 'Play the word' }));
-      const [autoplay, tap] = wordAudioPlayers();
-
-      expect(autoplay.remove).toHaveBeenCalledTimes(1);
-      expect(autoplay.remove.mock.invocationCallOrder[0])
-        .toBeLessThan(tap.play.mock.invocationCallOrder[0]);
-      expect(tap.play).toHaveBeenCalledTimes(1);
-      expect(tap.remove).not.toHaveBeenCalled();
-
-      unmount();
-
-      expect(tap.remove).toHaveBeenCalledTimes(1);
-    });
-
-    it('does not autoplay when the learner answers before 500ms', async () => {
-      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-      renderTyping();
-
-      await user.type(screen.getByPlaceholderText('Type your answer'), 'Bonjour ami');
-      await user.press(screen.getByText('Check'));
-      expect(await screen.findByText('Correct!')).toBeOnTheScreen();
-      await jest.advanceTimersByTimeAsync(1000);
-
-      expect(wordAudioPlayers()).toHaveLength(0);
     });
   });
 

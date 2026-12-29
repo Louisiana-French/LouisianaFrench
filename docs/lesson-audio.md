@@ -4,6 +4,10 @@ Word Audio and feedback tones during a Lesson (or Daily Review) use `expo-audio`
 
 Each Word's `audioKey` resolves through `audioManifest` to one bundled mp3 under `assets/audio/<language>/`. Catalog row text and the spoken body must stay paired: a correct key with a swapped recording still plays the wrong phrase. Unit 5 Louisiana French `u05_w0010_lf` (cards) and `u05_w0012_lf` (dog) were corrected that way in #198; `src/data/__tests__/unit5LfAudioAssets.test.js` pins Catalog mapping and the file-body SHA-256 for that pair.
 
+## When a Word plays
+
+New word and Listening play their Word by themselves, 500 ms after they open. A typing question stays silent, because the Word is the answer: it plays only when the learner taps **Tap to hear the word**. A build question plays its sentence after a right answer.
+
 ## Feedback tones
 
 The right and wrong tones are `assets/audio/feedback/correct.wav` and `wrong.wav`: 0.12 seconds each, a little softer than the Word clips. The right tone is 880 Hz. The wrong tone is 220 Hz with 440, 660 and 880 Hz on top, because a phone speaker hardly plays 220 Hz alone. They were made with ffmpeg:
