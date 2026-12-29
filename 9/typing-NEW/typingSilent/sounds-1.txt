@@ -1,0 +1,1127 @@
+Dump of the media.metrics process:
+Metrics gathering: enabled
+Since Boot: Submissions: 416 Accepted: 416
+Records Discarded: 0 (by Count: 0 by Expiration: 0)
+    0: {audio.flinger, (12-29 21:08:31.287), (audioserver, 0, 1041), (event#=ctor)}
+    1: {audio.thread.13, (12-29 21:08:31.287), (audioserver, 435, 1041), (event#=ctor, threadId=13, type=MIXER)}
+    2: {audio.thread.13, (12-29 21:08:31.287), (audioserver, 0, 1041), (channelCount=2, channelMask=3, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=readParameters, flags=AUDIO_OUTPUT_FLAG_PRIMARY, frameCount=1088, hal.encoding=AUDIO_FORMAT_PCM_16_BIT, hal.frameCount=1088, hal.latencyMs=9.100000e+01, haptic.channelCount=0, haptic.channelMask=0, sampleRate=48000)}
+    3: {audio.thread.13, (12-29 21:08:31.287), (audioserver, 0, 1041), (event#=createAudioPatch, inputDevices=, outputDevices=(AUDIO_DEVICE_OUT_SPEAKER, ))}
+    4: {audio.thread.13, (12-29 21:08:31.295), (audioserver, 0, 1041), (event#=beginAudioIntervalGroup, outputDevices=(AUDIO_DEVICE_OUT_SPEAKER, ))}
+    5: {audio.thread.21, (12-29 21:08:31.295), (audioserver, 435, 1041), (event#=ctor, threadId=21, type=MIXER)}
+    6: {audio.thread.21, (12-29 21:08:31.295), (audioserver, 0, 1041), (channelCount=2, channelMask=3, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=readParameters, flags=AUDIO_OUTPUT_FLAG_NONE, frameCount=1088, hal.encoding=AUDIO_FORMAT_PCM_16_BIT, hal.frameCount=1088, hal.latencyMs=1.000000e+00, haptic.channelCount=0, haptic.channelMask=0, sampleRate=48000)}
+    7: {audio.thread.21, (12-29 21:08:31.295), (audioserver, 0, 1041), (event#=createAudioPatch, inputDevices=, outputDevices=(AUDIO_DEVICE_OUT_TELEPHONY_TX, ))}
+    8: {audio.thread.21, (12-29 21:08:31.295), (audioserver, 0, 1041), (event#=beginAudioIntervalGroup, outputDevices=(AUDIO_DEVICE_OUT_TELEPHONY_TX, ))}
+    9: {audio.thread.14, (12-29 21:08:31.295), (audioserver, 435, 1041), (event#=ctor, threadId=14, type=RECORD)}
+   10: {audio.thread.14, (12-29 21:08:31.295), (audioserver, 0, 1041), (channelCount=2, channelMask=12, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=readParameters, flags=AUDIO_INPUT_FLAG_NONE, frameCount=768, sampleRate=48000)}
+   11: {audio.thread.14, (12-29 21:08:31.295), (audioserver, 0, 1041), (event#=dtor)}
+   12: {audio.thread.22, (12-29 21:08:31.295), (audioserver, 435, 1041), (event#=ctor, threadId=22, type=RECORD)}
+   13: {audio.thread.22, (12-29 21:08:31.295), (audioserver, 0, 1041), (channelCount=2, channelMask=12, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=readParameters, flags=AUDIO_INPUT_FLAG_NONE, frameCount=768, sampleRate=48000)}
+   14: {audio.thread.22, (12-29 21:08:31.295), (audioserver, 0, 1041), (event#=dtor)}
+   15: {audio.thread.30, (12-29 21:08:31.295), (audioserver, 435, 1041), (event#=ctor, threadId=30, type=RECORD)}
+   16: {audio.thread.30, (12-29 21:08:31.295), (audioserver, 0, 1041), (channelCount=2, channelMask=12, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=readParameters, flags=AUDIO_INPUT_FLAG_NONE, frameCount=768, sampleRate=48000)}
+   17: {audio.thread.30, (12-29 21:08:31.295), (audioserver, 0, 1041), (event#=dtor)}
+   18: {audio.thread.38, (12-29 21:08:31.295), (audioserver, 435, 1041), (event#=ctor, threadId=38, type=RECORD)}
+   19: {audio.thread.38, (12-29 21:08:31.295), (audioserver, 0, 1041), (channelCount=2, channelMask=12, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=readParameters, flags=AUDIO_INPUT_FLAG_NONE, frameCount=1024, sampleRate=48000)}
+   20: {audio.thread.38, (12-29 21:08:31.295), (audioserver, 0, 1041), (event#=dtor)}
+   21: {audio.spatializer.0, (12-29 21:08:34.291), (audioserver, 0, 1041), (channelMasks=, event#=create, headTrackingModes=, levels=, modes=, status#=0)}
+   22: {audio.policy, (12-29 21:08:34.291), (audioserver, 0, 1041), (event#=ctor, executionTimeNs=8054119864)}
+   23: {audio.forceUse.FOR_DOCK, (12-29 21:08:40.151), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=readDockAudioSettings, forceUseMode=FORCE_DIGITAL_DOCK)}
+   24: {audio.forceUse.FOR_ENCODED_SURROUND, (12-29 21:08:40.151), (android.uid.system, 0, 1000), (event#=onSetForceUse, forceUseDueTo=readPersistedSettings, forceUseMode=FORCE_NONE)}
+   25: {audio.mic, (12-29 21:08:40.151), (android.uid.system, 0, 1000), (event#=setMicrophoneMuteNoCallerCheck, mute=off, request=unmute, status=0)}
+   26: {audio.volume.STREAM_VOICE_CALL.default, (12-29 21:08:40.152), (android.uid.system, 0, 1000), (event#=put, index=30, maxIndex=50, minIndex=10)}
+   27: {audio.volume.STREAM_SYSTEM.default, (12-29 21:08:40.157), (android.uid.system, 0, 1000), (event#=put, index=70, maxIndex=70, minIndex=0)}
+   28: {audio.volume.STREAM_RING.default, (12-29 21:08:40.157), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+   29: {audio.volume.STREAM_MUSIC.default, (12-29 21:08:40.158), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+   30: {audio.volume.STREAM_ALARM.default, (12-29 21:08:40.158), (android.uid.system, 0, 1000), (event#=put, index=60, maxIndex=70, minIndex=10)}
+   31: {audio.volume.STREAM_NOTIFICATION.default, (12-29 21:08:40.158), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+   32: {audio.volume.STREAM_BLUETOOTH_SCO.default, (12-29 21:08:40.158), (android.uid.system, 0, 1000), (event#=put, index=70, maxIndex=150, minIndex=0)}
+   33: {audio.volume.STREAM_SYSTEM_ENFORCED.default, (12-29 21:08:40.158), (android.uid.system, 0, 1000), (event#=put, index=70, maxIndex=70, minIndex=0)}
+   34: {audio.volume.STREAM_DTMF.default, (12-29 21:08:40.158), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+   35: {audio.volume.STREAM_TTS.default, (12-29 21:08:40.159), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+   36: {audio.volume.STREAM_ACCESSIBILITY.default, (12-29 21:08:40.160), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=10)}
+   37: {audio.volume.STREAM_ASSISTANT.default, (12-29 21:08:40.161), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+   38: {audio.volume.STREAM_SYSTEM.default, (12-29 21:08:40.170), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+   39: {audio.volume.STREAM_SYSTEM.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+   40: {audio.volume.STREAM_SYSTEM_ENFORCED.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+   41: {audio.volume.STREAM_SYSTEM_ENFORCED.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+   42: {audio.volume.STREAM_DTMF.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=107, maxIndex=150, minIndex=0)}
+   43: {audio.volume.STREAM_DTMF.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=107, maxIndex=150, minIndex=0)}
+   44: {audio.volume.STREAM_TTS.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+   45: {audio.volume.STREAM_TTS.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+   46: {audio.volume.STREAM_ACCESSIBILITY.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=57, maxIndex=150, minIndex=10)}
+   47: {audio.volume.STREAM_ACCESSIBILITY.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=57, maxIndex=150, minIndex=10)}
+   48: {audio.volume.STREAM_ASSISTANT.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+   49: {audio.volume.STREAM_ASSISTANT.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+   50: {audio.forceUse.FOR_SYSTEM, (12-29 21:08:40.177), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=AudioService ctor, forceUseMode=FORCE_NONE)}
+   51: {audio.volume.STREAM_VOICE_CALL.speaker, (12-29 21:08:40.177), (android.uid.system, 0, 1000), (event#=put, index=30, maxIndex=50, minIndex=10)}
+   52: {audio.volume.STREAM_RING.speaker, (12-29 21:08:40.177), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+   53: {audio.volume.STREAM_DTMF.speaker, (12-29 21:08:40.177), (android.uid.system, 0, 1000), (event#=put, index=107, maxIndex=150, minIndex=0)}
+   54: {audio.volume.STREAM_DTMF.speaker, (12-29 21:08:40.177), (android.uid.system, 0, 1000), (event#=put, index=107, maxIndex=150, minIndex=0)}
+   55: {audio.volume.STREAM_SYSTEM_ENFORCED.speaker, (12-29 21:08:40.177), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+   56: {audio.volume.STREAM_SYSTEM_ENFORCED.speaker, (12-29 21:08:40.177), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+   57: {audio.volume.STREAM_SYSTEM.speaker, (12-29 21:08:40.177), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+   58: {audio.volume.STREAM_SYSTEM.speaker, (12-29 21:08:40.178), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+   59: {audio.volume.STREAM_MUSIC.speaker, (12-29 21:08:40.179), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+   60: {audio.volume.STREAM_ASSISTANT.speaker, (12-29 21:08:40.179), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+   61: {audio.volume.STREAM_ASSISTANT.speaker, (12-29 21:08:40.179), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+   62: {audio.volume.STREAM_ACCESSIBILITY.speaker, (12-29 21:08:40.179), (android.uid.system, 0, 1000), (event#=put, index=57, maxIndex=150, minIndex=10)}
+   63: {audio.volume.STREAM_ACCESSIBILITY.speaker, (12-29 21:08:40.180), (android.uid.system, 0, 1000), (event#=put, index=57, maxIndex=150, minIndex=10)}
+   64: {audio.volume.STREAM_TTS.speaker, (12-29 21:08:40.180), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+   65: {audio.volume.STREAM_TTS.speaker, (12-29 21:08:40.181), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+   66: {audio.volume.STREAM_ALARM.speaker, (12-29 21:08:40.181), (android.uid.system, 0, 1000), (event#=put, index=60, maxIndex=70, minIndex=10)}
+   67: {audio.volume.STREAM_NOTIFICATION.speaker, (12-29 21:08:40.181), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+   68: {audio.volume.STREAM_BLUETOOTH_SCO.speaker, (12-29 21:08:40.181), (android.uid.system, 0, 1000), (event#=put, index=70, maxIndex=150, minIndex=0)}
+   69: {audio.forceUse.FOR_VIBRATE_RINGING, (12-29 21:08:40.221), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=muteRingerModeStreams() from u/pid:1000/563, forceUseMode=FORCE_NONE)}
+   70: {audio.forceUse.FOR_DOCK, (12-29 21:08:40.444), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=readDockAudioSettings, forceUseMode=FORCE_DIGITAL_DOCK)}
+   71: {audio.forceUse.FOR_VIBRATE_RINGING, (12-29 21:08:40.715), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=muteRingerModeStreams() from u/pid:1000/563, forceUseMode=FORCE_NONE)}
+   72: {codec, (12-29 21:08:40.908), (android.uid.system, 0, 1000), (android.media.mediacodec.app-max-input-size=0, android.media.mediacodec.array-mode=1, android.media.mediacodec.channelCount=2, android.media.mediacodec.codec=c2.android.vorbis.decoder, android.media.mediacodec.codec-max-input-size=32768, android.media.mediacodec.encoder=0, android.media.mediacodec.flush-count=0, android.media.mediacodec.id=-7131115736931500032, android.media.mediacodec.latency.avg=1074, android.media.mediacodec.latency.max=1500, android.media.mediacodec.latency.min=453, android.media.mediacodec.latency.n=5, android.media.mediacodec.latency.unknown=2, android.media.mediacodec.lifetimeMs=11, android.media.mediacodec.low-latency.first-frame=-1, android.media.mediacodec.low-latency.off=0, android.media.mediacodec.low-latency.on=0, android.media.mediacodec.mime=audio/vorbis, android.media.mediacodec.mode=audio, android.media.mediacodec.operation-mode=1, android.media.mediacodec.output-surface=1, android.media.mediacodec.resolution-change-count=0, android.media.mediacodec.sampleRate=48000, android.media.mediacodec.set-surface-count=0, android.media.mediacodec.tunneled=0, android.media.mediacodec.used-max-input-size=3796)}
+   73: {extractor, (12-29 21:08:40.909), (android.uid.system, 0, 1000), (android.media.mediaextractor.entry=ndk-with-jvm, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+   74: {codec, (12-29 21:08:40.947), (android.uid.system, 0, 1000), (android.media.mediacodec.app-max-input-size=0, android.media.mediacodec.array-mode=1, android.media.mediacodec.channelCount=1, android.media.mediacodec.codec=c2.android.vorbis.decoder, android.media.mediacodec.codec-max-input-size=32768, android.media.mediacodec.encoder=0, android.media.mediacodec.flush-count=0, android.media.mediacodec.id=-7131115736931500031, android.media.mediacodec.latency.avg=9668, android.media.mediacodec.latency.max=15855, android.media.mediacodec.latency.min=1155, android.media.mediacodec.latency.n=8, android.media.mediacodec.latency.unknown=2, android.media.mediacodec.lifetimeMs=28, android.media.mediacodec.low-latency.first-frame=-1, android.media.mediacodec.low-latency.off=0, android.media.mediacodec.low-latency.on=0, android.media.mediacodec.mime=audio/vorbis, android.media.mediacodec.mode=audio, android.media.mediacodec.operation-mode=1, android.media.mediacodec.output-surface=1, android.media.mediacodec.resolution-change-count=0, android.media.mediacodec.sampleRate=48000, android.media.mediacodec.set-surface-count=0, android.media.mediacodec.tunneled=0, android.media.mediacodec.used-max-input-size=3920)}
+   75: {extractor, (12-29 21:08:40.948), (android.uid.system, 0, 1000), (android.media.mediaextractor.entry=ndk-with-jvm, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+   76: {codec, (12-29 21:08:41.004), (android.uid.system, 0, 1000), (android.media.mediacodec.app-max-input-size=0, android.media.mediacodec.array-mode=1, android.media.mediacodec.channelCount=1, android.media.mediacodec.codec=c2.android.vorbis.decoder, android.media.mediacodec.codec-max-input-size=32768, android.media.mediacodec.encoder=0, android.media.mediacodec.flush-count=0, android.media.mediacodec.id=-7131115736931500030, android.media.mediacodec.latency.avg=329, android.media.mediacodec.latency.max=405, android.media.mediacodec.latency.min=285, android.media.mediacodec.latency.n=9, android.media.mediacodec.latency.unknown=2, android.media.mediacodec.lifetimeMs=8, android.media.mediacodec.low-latency.first-frame=-1, android.media.mediacodec.low-latency.off=0, android.media.mediacodec.low-latency.on=0, android.media.mediacodec.mime=audio/vorbis, android.media.mediacodec.mode=audio, android.media.mediacodec.operation-mode=1, android.media.mediacodec.output-surface=1, android.media.mediacodec.resolution-change-count=0, android.media.mediacodec.sampleRate=48000, android.media.mediacodec.set-surface-count=0, android.media.mediacodec.tunneled=0, android.media.mediacodec.used-max-input-size=3920)}
+   77: {extractor, (12-29 21:08:41.005), (android.uid.system, 0, 1000), (android.media.mediaextractor.entry=ndk-with-jvm, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+   78: {codec, (12-29 21:08:41.025), (android.uid.system, 0, 1000), (android.media.mediacodec.app-max-input-size=0, android.media.mediacodec.array-mode=1, android.media.mediacodec.channelCount=1, android.media.mediacodec.codec=c2.android.vorbis.decoder, android.media.mediacodec.codec-max-input-size=32768, android.media.mediacodec.encoder=0, android.media.mediacodec.flush-count=0, android.media.mediacodec.id=-7131115736931500029, android.media.mediacodec.latency.avg=270, android.media.mediacodec.latency.max=331, android.media.mediacodec.latency.min=192, android.media.mediacodec.latency.n=8, android.media.mediacodec.latency.unknown=2, android.media.mediacodec.lifetimeMs=9, android.media.mediacodec.low-latency.first-frame=-1, android.media.mediacodec.low-latency.off=0, android.media.mediacodec.low-latency.on=0, android.media.mediacodec.mime=audio/vorbis, android.media.mediacodec.mode=audio, android.media.mediacodec.operation-mode=1, android.media.mediacodec.output-surface=1, android.media.mediacodec.resolution-change-count=0, android.media.mediacodec.sampleRate=48000, android.media.mediacodec.set-surface-count=0, android.media.mediacodec.tunneled=0, android.media.mediacodec.used-max-input-size=3920)}
+   79: {extractor, (12-29 21:08:41.026), (android.uid.system, 0, 1000), (android.media.mediaextractor.entry=ndk-with-jvm, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+   80: {codec, (12-29 21:08:41.070), (android.uid.system, 0, 1000), (android.media.mediacodec.app-max-input-size=0, android.media.mediacodec.array-mode=1, android.media.mediacodec.channelCount=1, android.media.mediacodec.codec=c2.android.vorbis.decoder, android.media.mediacodec.codec-max-input-size=32768, android.media.mediacodec.encoder=0, android.media.mediacodec.flush-count=0, android.media.mediacodec.id=-7131115736931500028, android.media.mediacodec.latency.avg=2054, android.media.mediacodec.latency.max=4521, android.media.mediacodec.latency.min=770, android.media.mediacodec.latency.n=13, android.media.mediacodec.latency.unknown=2, android.media.mediacodec.lifetimeMs=24, android.media.mediacodec.low-latency.first-frame=-1, android.media.mediacodec.low-latency.off=0, android.media.mediacodec.low-latency.on=0, android.media.mediacodec.mime=audio/vorbis, android.media.mediacodec.mode=audio, android.media.mediacodec.operation-mode=1, android.media.mediacodec.output-surface=1, android.media.mediacodec.resolution-change-count=0, android.media.mediacodec.sampleRate=48000, android.media.mediacodec.set-surface-count=0, android.media.mediacodec.tunneled=0, android.media.mediacodec.used-max-input-size=3920)}
+   81: {extractor, (12-29 21:08:41.070), (android.uid.system, 0, 1000), (android.media.mediaextractor.entry=ndk-with-jvm, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+   82: {codec, (12-29 21:08:41.123), (android.uid.system, 0, 1000), (android.media.mediacodec.app-max-input-size=0, android.media.mediacodec.array-mode=1, android.media.mediacodec.channelCount=1, android.media.mediacodec.codec=c2.android.vorbis.decoder, android.media.mediacodec.codec-max-input-size=32768, android.media.mediacodec.encoder=0, android.media.mediacodec.flush-count=0, android.media.mediacodec.id=-7131115736931500027, android.media.mediacodec.latency.avg=1022, android.media.mediacodec.latency.max=3037, android.media.mediacodec.latency.min=323, android.media.mediacodec.latency.n=13, android.media.mediacodec.latency.unknown=2, android.media.mediacodec.lifetimeMs=22, android.media.mediacodec.low-latency.first-frame=-1, android.media.mediacodec.low-latency.off=0, android.media.mediacodec.low-latency.on=0, android.media.mediacodec.mime=audio/vorbis, android.media.mediacodec.mode=audio, android.media.mediacodec.operation-mode=1, android.media.mediacodec.output-surface=1, android.media.mediacodec.resolution-change-count=0, android.media.mediacodec.sampleRate=44100, android.media.mediacodec.set-surface-count=0, android.media.mediacodec.tunneled=0, android.media.mediacodec.used-max-input-size=4038)}
+   83: {extractor, (12-29 21:08:41.124), (android.uid.system, 0, 1000), (android.media.mediaextractor.entry=ndk-with-jvm, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+   84: {audio.mic, (12-29 21:08:41.661), (android.uid.system, 0, 1000), (event#=setMicrophoneMuteNoCallerCheck, mute=off, request=unmute, status=0)}
+   85: {audio.mic, (12-29 21:08:41.668), (android.uid.system, 0, 1000), (event#=setMicrophoneMuteNoCallerCheck, mute=off, request=unmute, status=0)}
+   86: {audio.mic, (12-29 21:08:42.199), (android.uid.system, 0, 1000), (event#=setMicrophoneMuteNoCallerCheck, mute=off, request=unmute, status=0)}
+   87: {audio.forceUse.FOR_DOCK, (12-29 21:08:42.199), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=readDockAudioSettings, forceUseMode=FORCE_DIGITAL_DOCK)}
+   88: {audio.forceUse.FOR_ENCODED_SURROUND, (12-29 21:08:42.200), (android.uid.system, 0, 1000), (event#=onSetForceUse, forceUseDueTo=readPersistedSettings, forceUseMode=FORCE_NONE)}
+   89: {audio.mic, (12-29 21:08:42.203), (android.uid.system, 0, 1000), (event#=setMicrophoneMuteNoCallerCheck, mute=off, request=unmute, status=0)}
+   90: {audio.volume.STREAM_VOICE_CALL.default, (12-29 21:08:42.203), (android.uid.system, 0, 1000), (event#=put, index=30, maxIndex=50, minIndex=10)}
+   91: {audio.volume.STREAM_SYSTEM.default, (12-29 21:08:42.204), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+   92: {audio.volume.STREAM_RING.default, (12-29 21:08:42.204), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+   93: {audio.volume.STREAM_ALARM.default, (12-29 21:08:42.204), (android.uid.system, 0, 1000), (event#=put, index=60, maxIndex=70, minIndex=10)}
+   94: {audio.volume.STREAM_NOTIFICATION.default, (12-29 21:08:42.204), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+   95: {audio.volume.STREAM_BLUETOOTH_SCO.default, (12-29 21:08:42.204), (android.uid.system, 0, 1000), (event#=put, index=70, maxIndex=150, minIndex=0)}
+   96: {audio.volume.STREAM_SYSTEM_ENFORCED.default, (12-29 21:08:42.204), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+   97: {audio.volume.STREAM_DTMF.default, (12-29 21:08:42.205), (android.uid.system, 0, 1000), (event#=put, index=110, maxIndex=150, minIndex=0)}
+   98: {audio.volume.STREAM_ACCESSIBILITY.speaker, (12-29 21:08:42.206), (android.uid.system, 0, 1000), (event#=put, index=60, maxIndex=150, minIndex=10)}
+   99: {audio.volume.STREAM_ALARM.speaker, (12-29 21:08:42.206), (android.uid.system, 0, 1000), (event#=put, index=60, maxIndex=70, minIndex=10)}
+  100: {audio.volume.STREAM_ASSISTANT.speaker, (12-29 21:08:42.207), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  101: {audio.volume.STREAM_BLUETOOTH_SCO.speaker, (12-29 21:08:42.208), (android.uid.system, 0, 1000), (event#=put, index=70, maxIndex=150, minIndex=0)}
+  102: {audio.volume.STREAM_DTMF.speaker, (12-29 21:08:42.208), (android.uid.system, 0, 1000), (event#=put, index=110, maxIndex=150, minIndex=0)}
+  103: {audio.volume.STREAM_SYSTEM_ENFORCED.speaker, (12-29 21:08:42.209), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  104: {audio.volume.STREAM_MUSIC.speaker, (12-29 21:08:42.209), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  105: {audio.volume.STREAM_NOTIFICATION.speaker, (12-29 21:08:42.210), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  106: {audio.volume.STREAM_RING.speaker, (12-29 21:08:42.211), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  107: {audio.volume.STREAM_SYSTEM.speaker, (12-29 21:08:42.212), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  108: {audio.volume.STREAM_TTS.speaker, (12-29 21:08:42.212), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  109: {audio.volume.STREAM_VOICE_CALL.speaker, (12-29 21:08:42.213), (android.uid.system, 0, 1000), (event#=put, index=30, maxIndex=50, minIndex=10)}
+  110: {audio.forceUse.FOR_VIBRATE_RINGING, (12-29 21:08:42.213), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=muteRingerModeStreams() from u/pid:1000/563, forceUseMode=FORCE_NONE)}
+  111: {audio.volume.STREAM_SYSTEM.speaker, (12-29 21:08:42.214), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  112: {audio.volume.STREAM_SYSTEM.default, (12-29 21:08:42.214), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  113: {audio.volume.STREAM_SYSTEM.speaker, (12-29 21:08:42.215), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  114: {audio.volume.STREAM_SYSTEM.default, (12-29 21:08:42.215), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  115: {audio.volume.STREAM_SYSTEM_ENFORCED.speaker, (12-29 21:08:42.217), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  116: {audio.volume.STREAM_SYSTEM_ENFORCED.default, (12-29 21:08:42.217), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  117: {audio.volume.STREAM_SYSTEM_ENFORCED.speaker, (12-29 21:08:42.217), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  118: {audio.volume.STREAM_SYSTEM_ENFORCED.default, (12-29 21:08:42.218), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  119: {audio.volume.STREAM_DTMF.speaker, (12-29 21:08:42.218), (android.uid.system, 0, 1000), (event#=put, index=107, maxIndex=150, minIndex=0)}
+  120: {audio.volume.STREAM_DTMF.default, (12-29 21:08:42.218), (android.uid.system, 0, 1000), (event#=put, index=107, maxIndex=150, minIndex=0)}
+  121: {audio.volume.STREAM_DTMF.speaker, (12-29 21:08:42.218), (android.uid.system, 0, 1000), (event#=put, index=107, maxIndex=150, minIndex=0)}
+  122: {audio.volume.STREAM_DTMF.default, (12-29 21:08:42.218), (android.uid.system, 0, 1000), (event#=put, index=107, maxIndex=150, minIndex=0)}
+  123: {audio.volume.STREAM_TTS.speaker, (12-29 21:08:42.218), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  124: {audio.volume.STREAM_TTS.default, (12-29 21:08:42.218), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  125: {audio.volume.STREAM_TTS.speaker, (12-29 21:08:42.218), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  126: {audio.volume.STREAM_TTS.default, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  127: {audio.volume.STREAM_ACCESSIBILITY.speaker, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=57, maxIndex=150, minIndex=10)}
+  128: {audio.volume.STREAM_ACCESSIBILITY.default, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=57, maxIndex=150, minIndex=10)}
+  129: {audio.volume.STREAM_ACCESSIBILITY.speaker, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=57, maxIndex=150, minIndex=10)}
+  130: {audio.volume.STREAM_ACCESSIBILITY.default, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=57, maxIndex=150, minIndex=10)}
+  131: {audio.volume.STREAM_ASSISTANT.speaker, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  132: {audio.volume.STREAM_ASSISTANT.default, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  133: {audio.volume.STREAM_ASSISTANT.speaker, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  134: {audio.volume.STREAM_ASSISTANT.default, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  135: {codec, (12-29 21:08:43.210), (android.uid.systemui, 0, 10180), (android.media.mediacodec.app-max-input-size=0, android.media.mediacodec.array-mode=1, android.media.mediacodec.channelCount=2, android.media.mediacodec.codec=c2.android.vorbis.decoder, android.media.mediacodec.codec-max-input-size=32768, android.media.mediacodec.encoder=0, android.media.mediacodec.flush-count=0, android.media.mediacodec.id=-4435282047904251904, android.media.mediacodec.latency.avg=3561, android.media.mediacodec.latency.max=9033, android.media.mediacodec.latency.min=381, android.media.mediacodec.latency.n=14, android.media.mediacodec.latency.unknown=2, android.media.mediacodec.lifetimeMs=22, android.media.mediacodec.low-latency.first-frame=-1, android.media.mediacodec.low-latency.off=0, android.media.mediacodec.low-latency.on=0, android.media.mediacodec.mime=audio/vorbis, android.media.mediacodec.mode=audio, android.media.mediacodec.operation-mode=1, android.media.mediacodec.output-surface=1, android.media.mediacodec.resolution-change-count=0, android.media.mediacodec.sampleRate=44100, android.media.mediacodec.set-surface-count=0, android.media.mediacodec.tunneled=0, android.media.mediacodec.used-max-input-size=4225)}
+  136: {extractor, (12-29 21:08:43.212), (android.uid.systemui, 0, 10180), (android.media.mediaextractor.entry=ndk-with-jvm, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  137: {codec, (12-29 21:08:43.242), (android.uid.systemui, 0, 10180), (android.media.mediacodec.app-max-input-size=0, android.media.mediacodec.array-mode=1, android.media.mediacodec.channelCount=2, android.media.mediacodec.codec=c2.android.vorbis.decoder, android.media.mediacodec.codec-max-input-size=32768, android.media.mediacodec.encoder=0, android.media.mediacodec.flush-count=0, android.media.mediacodec.id=-4435282047904251903, android.media.mediacodec.latency.avg=1898, android.media.mediacodec.latency.max=2411, android.media.mediacodec.latency.min=701, android.media.mediacodec.latency.n=15, android.media.mediacodec.latency.unknown=2, android.media.mediacodec.lifetimeMs=19, android.media.mediacodec.low-latency.first-frame=-1, android.media.mediacodec.low-latency.off=0, android.media.mediacodec.low-latency.on=0, android.media.mediacodec.mime=audio/vorbis, android.media.mediacodec.mode=audio, android.media.mediacodec.operation-mode=1, android.media.mediacodec.output-surface=1, android.media.mediacodec.resolution-change-count=0, android.media.mediacodec.sampleRate=44100, android.media.mediacodec.set-surface-count=0, android.media.mediacodec.tunneled=0, android.media.mediacodec.used-max-input-size=4225)}
+  138: {extractor, (12-29 21:08:43.242), (android.uid.systemui, 0, 10180), (android.media.mediaextractor.entry=ndk-with-jvm, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  139: {codec, (12-29 21:08:43.263), (android.uid.systemui, 0, 10180), (android.media.mediacodec.app-max-input-size=0, android.media.mediacodec.array-mode=1, android.media.mediacodec.channelCount=2, android.media.mediacodec.codec=c2.android.vorbis.decoder, android.media.mediacodec.codec-max-input-size=32768, android.media.mediacodec.encoder=0, android.media.mediacodec.flush-count=0, android.media.mediacodec.id=-4435282047904251902, android.media.mediacodec.latency.avg=2174, android.media.mediacodec.latency.max=2940, android.media.mediacodec.latency.min=1305, android.media.mediacodec.latency.n=5, android.media.mediacodec.latency.unknown=2, android.media.mediacodec.lifetimeMs=12, android.media.mediacodec.low-latency.first-frame=-1, android.media.mediacodec.low-latency.off=0, android.media.mediacodec.low-latency.on=0, android.media.mediacodec.mime=audio/vorbis, android.media.mediacodec.mode=audio, android.media.mediacodec.operation-mode=1, android.media.mediacodec.output-surface=1, android.media.mediacodec.resolution-change-count=0, android.media.mediacodec.sampleRate=48000, android.media.mediacodec.set-surface-count=0, android.media.mediacodec.tunneled=0, android.media.mediacodec.used-max-input-size=4225)}
+  140: {extractor, (12-29 21:08:43.264), (android.uid.systemui, 0, 10180), (android.media.mediaextractor.entry=ndk-with-jvm, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  141: {audio.forceUse.FOR_DOCK, (12-29 21:08:45.110), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=readDockAudioSettings, forceUseMode=FORCE_DIGITAL_DOCK)}
+  142: {codec, (12-29 21:08:45.323), (com.google.android.providers.media.module, 0, 10206), (android.media.mediacodec.app-max-input-size=0, android.media.mediacodec.array-mode=0, android.media.mediacodec.codec=c2.goldfish.hevc.decoder, android.media.mediacodec.codec-max-input-size=6291456, android.media.mediacodec.component-color-format=2135033992, android.media.mediacodec.config-color-range=2, android.media.mediacodec.config-color-standard=0, android.media.mediacodec.config-color-transfer=0, android.media.mediacodec.encoder=0, android.media.mediacodec.flush-count=0, android.media.mediacodec.hdr-format=0, android.media.mediacodec.hdr-static-info=0, android.media.mediacodec.hdr10-plus-info=0, android.media.mediacodec.height=1080, android.media.mediacodec.id=-5909003550431641600, android.media.mediacodec.level=65536, android.media.mediacodec.lifetimeMs=3, android.media.mediacodec.low-latency.first-frame=-1, android.media.mediacodec.low-latency.off=0, android.media.mediacodec.low-latency.on=0, android.media.mediacodec.mime=video/hevc, android.media.mediacodec.mode=video, android.media.mediacodec.operation-mode=1, android.media.mediacodec.output-surface=1, android.media.mediacodec.profile=1, android.media.mediacodec.resolution-change-count=0, android.media.mediacodec.rotation-degrees=0, android.media.mediacodec.set-surface-count=0, android.media.mediacodec.tunneled=0, android.media.mediacodec.used-max-input-size=0, android.media.mediacodec.width=1920)}
+  143: {audio.forceUse.FOR_DOCK, (12-29 21:08:47.911), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=readDockAudioSettings, forceUseMode=FORCE_DIGITAL_DOCK)}
+  144: {metrics.manager, (12-29 21:08:49.351), (android.uid.system, 0, 1000), (event#=create, logSessionId=hrgnuvGSNJcv589z)}
+  145: {extractor, (12-29 21:08:50.523), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  146: {extractor, (12-29 21:08:50.838), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  147: {extractor, (12-29 21:08:50.864), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  148: {extractor, (12-29 21:08:50.868), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  149: {extractor, (12-29 21:08:50.870), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  150: {extractor, (12-29 21:08:50.874), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  151: {extractor, (12-29 21:08:50.898), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  152: {extractor, (12-29 21:08:51.145), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  153: {extractor, (12-29 21:08:51.211), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  154: {extractor, (12-29 21:08:51.824), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  155: {extractor, (12-29 21:08:52.073), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  156: {extractor, (12-29 21:08:52.634), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  157: {extractor, (12-29 21:08:52.855), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  158: {extractor, (12-29 21:08:52.970), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  159: {extractor, (12-29 21:08:53.520), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  160: {extractor, (12-29 21:08:54.191), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  161: {extractor, (12-29 21:08:54.946), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  162: {metrics.manager, (12-29 21:08:55.739), (android.uid.system, 0, 1000), (event#=create, logSessionId=vS1MoSzgtjcziNL_)}
+  163: {metrics.manager, (12-29 21:08:55.762), (android.uid.system, 0, 1000), (event#=create, logSessionId=uy8yQlyGENvb5Tyd)}
+  164: {extractor, (12-29 21:08:55.780), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  165: {extractor, (12-29 21:08:56.077), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  166: {extractor, (12-29 21:08:56.328), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  167: {extractor, (12-29 21:08:56.503), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  168: {extractor, (12-29 21:08:56.895), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  169: {extractor, (12-29 21:08:58.023), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  170: {extractor, (12-29 21:08:58.380), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  171: {extractor, (12-29 21:09:00.953), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  172: {extractor, (12-29 21:09:01.768), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  173: {extractor, (12-29 21:09:02.047), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  174: {extractor, (12-29 21:09:02.310), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  175: {extractor, (12-29 21:09:02.494), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  176: {extractor, (12-29 21:09:02.963), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  177: {extractor, (12-29 21:09:03.426), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  178: {extractor, (12-29 21:09:04.759), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  179: {audio.device.setSpeakerphoneOn, (12-29 21:09:05.156), (10209, 2926, 10209), (state=on)}
+  180: {extractor, (12-29 21:09:05.170), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  181: {audio.forceUse.FOR_VIBRATE_RINGING, (12-29 21:09:05.203), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=muteRingerModeStreams() from u/pid:1000/563, forceUseMode=FORCE_NONE)}
+  182: {extractor, (12-29 21:09:05.610), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  183: {extractor, (12-29 21:09:07.303), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  184: {audio.device.disconnectA2dp, (12-29 21:09:08.317), (android.uid.system, 0, 1000), (event#=disconnectA2dp)}
+  185: {audio.device.disconnectHearingAid, (12-29 21:09:08.317), (android.uid.system, 0, 1000), (event#=disconnectHearingAid)}
+  186: {extractor, (12-29 21:09:08.396), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  187: {extractor, (12-29 21:09:09.292), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  188: {extractor, (12-29 21:09:09.454), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  189: {extractor, (12-29 21:09:09.603), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  190: {extractor, (12-29 21:09:09.747), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  191: {extractor, (12-29 21:09:10.084), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  192: {extractor, (12-29 21:09:10.321), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  193: {extractor, (12-29 21:09:10.523), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  194: {extractor, (12-29 21:09:10.670), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  195: {extractor, (12-29 21:09:10.755), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  196: {extractor, (12-29 21:09:11.158), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  197: {audio.forceUse.FOR_VIBRATE_RINGING, (12-29 21:09:11.194), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=muteRingerModeStreams() from u/pid:1000/563, forceUseMode=FORCE_NONE)}
+  198: {extractor, (12-29 21:09:11.813), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  199: {extractor, (12-29 21:09:11.981), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  200: {extractor, (12-29 21:09:12.000), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  201: {extractor, (12-29 21:09:12.086), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  202: {extractor, (12-29 21:09:12.138), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  203: {extractor, (12-29 21:09:12.309), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  204: {extractor, (12-29 21:09:12.457), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  205: {extractor, (12-29 21:09:12.543), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  206: {extractor, (12-29 21:09:12.723), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  207: {extractor, (12-29 21:09:12.764), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  208: {extractor, (12-29 21:09:13.568), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  209: {audio.track.15, (12-29 21:09:14.033), (android.uid.system, 563, 1000), (_allowUid=1000, event#=server.ctor, internalTrackId=55, streamType=AUDIO_STREAM_SYSTEM, traits=static)}
+  210: {extractor, (12-29 21:09:14.068), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  211: {audio.track.15, (12-29 21:09:14.107), (android.uid.system, 0, 1000), (auxEffectId=0, channelMask=3, contentType=AUDIO_CONTENT_TYPE_SONIFICATION, effective.playback.pitch=1.000000e+00, effective.playback.speed=1.000000e+00, effective.sampleRate=48000, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=create, flags=AUDIO_OUTPUT_FLAG_NONE, frameCount=4512, logSessionId=, originalFlags=AUDIO_OUTPUT_FLAG_FAST, playback.pitch=1.000000e+00, playback.speed=1.000000e+00, playerIId=-1, routedDeviceId=2, sampleRate=48000, selectedDeviceId=0, sessionId=105, state=STATE_STOPPED, status#=0, threadId=13, trackId=15, usage=AUDIO_USAGE_ASSISTANCE_SONIFICATION, volume.left=1.000000e+00, volume.right=1.000000e+00)}
+  212: {audio.track.15, (12-29 21:09:14.131), (android.uid.system, 0, 1000), (event#=setVolume, volume.left=5.011872e-01, volume.right=5.011872e-01)}
+  213: {audio.track.15, (12-29 21:09:14.133), (audioserver, 0, 1041), (event#=beginAudioIntervalGroup, outputDevices=(AUDIO_DEVICE_OUT_SPEAKER, ))}
+  214: {audio.track.15, (12-29 21:09:14.133), (android.uid.system, 0, 1000), (callerName=soundpool, event#=start, executionTimeNs=14798987, state=STATE_ACTIVE, status#=0)}
+  215: {audio.thread.13, (12-29 21:09:14.174), (audioserver, 0, 1041), (throttleMs=7.000000e+00)}
+  216: {audio.thread.13, (12-29 21:09:14.183), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  217: {audio.thread.13, (12-29 21:09:14.191), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  218: {audio.track.15, (12-29 21:09:14.206), (android.uid.system, 0, 1000), (bufferSizeFrames=4512, event#=stop, executionTimeNs=44261, state=STATE_STOPPED, underrun=0)}
+  219: {audio.thread.13, (12-29 21:09:14.211), (audioserver, 0, 1041), (throttleMs=5.000000e+00)}
+  220: {audio.track.15, (12-29 21:09:14.304), (audioserver, 0, 1041), (latencyMs=7.709199e+01, startupMs=8.958605e+01)}
+  221: {extractor, (12-29 21:09:14.620), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  222: {extractor, (12-29 21:09:15.039), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  223: {extractor, (12-29 21:09:15.184), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  224: {extractor, (12-29 21:09:15.290), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  225: {extractor, (12-29 21:09:15.350), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  226: {extractor, (12-29 21:09:15.432), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  227: {extractor, (12-29 21:09:15.459), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  228: {extractor, (12-29 21:09:15.541), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  229: {extractor, (12-29 21:09:15.643), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  230: {extractor, (12-29 21:09:15.719), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  231: {extractor, (12-29 21:09:15.795), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  232: {extractor, (12-29 21:09:15.842), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  233: {extractor, (12-29 21:09:16.158), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  234: {extractor, (12-29 21:09:16.324), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  235: {extractor, (12-29 21:09:16.571), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  236: {extractor, (12-29 21:09:16.588), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  237: {extractor, (12-29 21:09:16.680), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  238: {extractor, (12-29 21:09:16.839), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  239: {extractor, (12-29 21:09:17.062), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  240: {extractor, (12-29 21:09:17.257), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  241: {extractor, (12-29 21:09:17.401), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  242: {extractor, (12-29 21:09:17.595), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  243: {extractor, (12-29 21:09:17.632), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  244: {extractor, (12-29 21:09:17.680), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  245: {extractor, (12-29 21:09:17.719), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  246: {extractor, (12-29 21:09:17.742), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  247: {extractor, (12-29 21:09:17.755), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  248: {extractor, (12-29 21:09:17.779), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  249: {extractor, (12-29 21:09:17.816), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  250: {extractor, (12-29 21:09:17.843), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  251: {extractor, (12-29 21:09:17.882), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  252: {extractor, (12-29 21:09:17.970), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  253: {extractor, (12-29 21:09:17.978), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  254: {extractor, (12-29 21:09:17.983), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  255: {extractor, (12-29 21:09:17.987), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  256: {extractor, (12-29 21:09:17.991), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  257: {extractor, (12-29 21:09:18.010), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  258: {extractor, (12-29 21:09:18.022), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  259: {extractor, (12-29 21:09:18.034), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  260: {extractor, (12-29 21:09:18.038), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  261: {extractor, (12-29 21:09:18.048), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  262: {extractor, (12-29 21:09:18.053), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  263: {extractor, (12-29 21:09:18.057), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  264: {extractor, (12-29 21:09:18.060), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  265: {extractor, (12-29 21:09:18.064), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  266: {extractor, (12-29 21:09:18.067), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  267: {extractor, (12-29 21:09:18.070), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  268: {extractor, (12-29 21:09:18.073), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  269: {extractor, (12-29 21:09:18.082), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  270: {extractor, (12-29 21:09:18.085), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  271: {extractor, (12-29 21:09:18.087), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  272: {extractor, (12-29 21:09:18.090), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  273: {extractor, (12-29 21:09:18.092), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  274: {extractor, (12-29 21:09:18.095), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  275: {extractor, (12-29 21:09:18.097), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  276: {extractor, (12-29 21:09:18.100), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  277: {extractor, (12-29 21:09:18.102), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  278: {extractor, (12-29 21:09:18.105), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  279: {extractor, (12-29 21:09:18.107), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  280: {extractor, (12-29 21:09:18.110), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  281: {extractor, (12-29 21:09:18.112), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  282: {extractor, (12-29 21:09:18.115), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  283: {extractor, (12-29 21:09:18.117), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  284: {extractor, (12-29 21:09:18.119), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  285: {extractor, (12-29 21:09:18.191), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  286: {extractor, (12-29 21:09:18.199), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  287: {extractor, (12-29 21:09:18.202), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  288: {extractor, (12-29 21:09:18.210), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  289: {extractor, (12-29 21:09:18.221), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  290: {extractor, (12-29 21:09:18.223), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  291: {extractor, (12-29 21:09:18.226), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  292: {extractor, (12-29 21:09:18.229), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  293: {extractor, (12-29 21:09:18.233), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  294: {extractor, (12-29 21:09:18.236), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  295: {extractor, (12-29 21:09:18.240), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  296: {extractor, (12-29 21:09:18.244), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  297: {extractor, (12-29 21:09:18.248), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  298: {extractor, (12-29 21:09:18.251), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  299: {extractor, (12-29 21:09:18.256), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  300: {extractor, (12-29 21:09:18.260), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  301: {extractor, (12-29 21:09:18.263), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  302: {extractor, (12-29 21:09:18.268), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  303: {extractor, (12-29 21:09:18.272), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  304: {extractor, (12-29 21:09:18.276), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  305: {extractor, (12-29 21:09:18.280), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  306: {extractor, (12-29 21:09:18.283), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  307: {extractor, (12-29 21:09:18.287), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  308: {extractor, (12-29 21:09:18.289), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  309: {extractor, (12-29 21:09:18.291), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  310: {extractor, (12-29 21:09:18.294), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  311: {extractor, (12-29 21:09:18.296), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  312: {extractor, (12-29 21:09:18.299), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  313: {extractor, (12-29 21:09:18.302), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  314: {extractor, (12-29 21:09:18.304), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  315: {extractor, (12-29 21:09:18.307), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  316: {extractor, (12-29 21:09:18.311), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  317: {extractor, (12-29 21:09:18.314), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  318: {extractor, (12-29 21:09:18.317), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  319: {extractor, (12-29 21:09:18.320), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  320: {extractor, (12-29 21:09:18.323), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  321: {extractor, (12-29 21:09:18.346), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  322: {extractor, (12-29 21:09:18.349), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  323: {extractor, (12-29 21:09:18.355), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  324: {extractor, (12-29 21:09:18.359), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  325: {extractor, (12-29 21:09:18.363), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  326: {extractor, (12-29 21:09:18.365), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  327: {extractor, (12-29 21:09:18.368), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  328: {extractor, (12-29 21:09:18.371), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  329: {extractor, (12-29 21:09:18.374), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  330: {extractor, (12-29 21:09:18.378), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  331: {extractor, (12-29 21:09:18.380), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  332: {extractor, (12-29 21:09:18.383), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  333: {extractor, (12-29 21:09:18.386), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  334: {extractor, (12-29 21:09:18.390), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  335: {extractor, (12-29 21:09:18.394), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  336: {extractor, (12-29 21:09:18.398), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  337: {extractor, (12-29 21:09:18.403), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  338: {extractor, (12-29 21:09:18.407), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  339: {extractor, (12-29 21:09:18.411), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  340: {extractor, (12-29 21:09:18.415), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  341: {extractor, (12-29 21:09:18.419), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  342: {extractor, (12-29 21:09:18.422), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  343: {extractor, (12-29 21:09:18.425), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  344: {extractor, (12-29 21:09:18.429), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  345: {extractor, (12-29 21:09:18.432), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  346: {extractor, (12-29 21:09:18.437), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  347: {extractor, (12-29 21:09:18.441), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  348: {extractor, (12-29 21:09:18.445), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  349: {extractor, (12-29 21:09:18.448), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  350: {extractor, (12-29 21:09:18.452), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  351: {extractor, (12-29 21:09:18.456), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  352: {extractor, (12-29 21:09:18.461), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  353: {extractor, (12-29 21:09:18.464), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  354: {extractor, (12-29 21:09:18.486), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  355: {extractor, (12-29 21:09:18.489), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  356: {extractor, (12-29 21:09:18.493), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  357: {extractor, (12-29 21:09:18.496), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  358: {extractor, (12-29 21:09:18.500), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  359: {extractor, (12-29 21:09:18.504), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  360: {extractor, (12-29 21:09:18.507), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  361: {extractor, (12-29 21:09:18.511), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  362: {extractor, (12-29 21:09:18.514), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  363: {extractor, (12-29 21:09:18.518), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  364: {extractor, (12-29 21:09:18.528), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  365: {extractor, (12-29 21:09:18.535), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  366: {extractor, (12-29 21:09:18.539), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  367: {extractor, (12-29 21:09:18.543), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  368: {extractor, (12-29 21:09:18.551), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  369: {extractor, (12-29 21:09:18.555), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  370: {extractor, (12-29 21:09:18.560), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  371: {extractor, (12-29 21:09:18.567), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  372: {extractor, (12-29 21:09:18.570), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  373: {extractor, (12-29 21:09:18.576), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  374: {extractor, (12-29 21:09:18.582), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  375: {extractor, (12-29 21:09:18.586), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  376: {extractor, (12-29 21:09:18.591), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  377: {extractor, (12-29 21:09:18.598), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  378: {extractor, (12-29 21:09:18.605), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  379: {extractor, (12-29 21:09:18.613), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  380: {extractor, (12-29 21:09:18.616), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  381: {extractor, (12-29 21:09:18.626), (media, 0, 1013), (android.media.mediaextractor.entry=other, android.media.mediaextractor.fmt=OggExtractor, android.media.mediaextractor.mime=audio/ogg, android.media.mediaextractor.ntrk=1)}
+  382: {audio.track.15, (12-29 21:09:25.583), (android.uid.system, 0, 1000), (event#=setVolume, volume.left=5.011872e-01, volume.right=5.011872e-01)}
+  383: {audio.track.15, (12-29 21:09:25.583), (android.uid.system, 0, 1000), (callerName=soundpool, event#=start, executionTimeNs=4004027, state=STATE_ACTIVE, status#=0)}
+  384: {audio.thread.13, (12-29 21:09:25.584), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  385: {audio.thread.13, (12-29 21:09:25.595), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  386: {audio.thread.13, (12-29 21:09:25.606), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  387: {audio.track.15, (12-29 21:09:25.644), (android.uid.system, 0, 1000), (bufferSizeFrames=4512, event#=stop, executionTimeNs=291971, state=STATE_STOPPED, underrun=0)}
+  388: {audio.track.15, (12-29 21:09:25.708), (audioserver, 0, 1041), (latencyMs=7.908289e+01, startupMs=3.179283e+01)}
+  389: {audio.track.15, (12-29 21:09:33.603), (android.uid.system, 0, 1000), (event#=setVolume, volume.left=5.011872e-01, volume.right=5.011872e-01)}
+  390: {audio.track.15, (12-29 21:09:33.603), (android.uid.system, 0, 1000), (callerName=soundpool, event#=start, executionTimeNs=701006, state=STATE_ACTIVE, status#=0)}
+  391: {audio.thread.13, (12-29 21:09:33.606), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  392: {audio.thread.13, (12-29 21:09:33.643), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  393: {audio.thread.13, (12-29 21:09:33.647), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  394: {audio.track.15, (12-29 21:09:33.671), (android.uid.system, 0, 1000), (bufferSizeFrames=4512, event#=stop, executionTimeNs=8990707, state=STATE_STOPPED, underrun=0)}
+  395: {audio.track.15, (12-29 21:09:33.753), (audioserver, 0, 1041), (latencyMs=7.935815e+01, startupMs=5.637125e+01)}
+  396: {metrics.manager, (12-29 21:09:34.232), (android.uid.system, 0, 1000), (event#=create, logSessionId=oMVskgv9EZ3Y-wkU)}
+  397: {audio.service.focus, (12-29 21:09:34.247), (10209, 0, 10209), (callingPackage=com.louisianalanguages.app, clientName=android.media.AudioManager@e9f97c1yh@a769b66, event#=requestAudioFocus, flags=1)}
+  398: {audio.focus, (12-29 21:09:34.247), (10209, 0, 10209), (callingPackage=com.louisianalanguages.app, clientName=android.media.AudioManager@e9f97c1yh@a769b66, event#=requestAudioFocus, flags=1, focusChangeHint=AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)}
+  399: {audio.track.16, (12-29 21:09:34.355), (10209, 2926, 10209), (_allowUid=10209, event#=server.ctor, internalTrackId=56, streamType=AUDIO_STREAM_MUSIC, traits=)}
+  400: {audio.track.16, (12-29 21:09:34.355), (10209, 0, 10209), (auxEffectId=0, channelMask=1, contentType=AUDIO_CONTENT_TYPE_UNKNOWN, effective.playback.pitch=1.000000e+00, effective.playback.speed=1.000000e+00, effective.sampleRate=44100, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=create, flags=AUDIO_OUTPUT_FLAG_NONE, frameCount=16048, logSessionId=, originalFlags=AUDIO_OUTPUT_FLAG_DEEP_BUFFER, playback.pitch=1.000000e+00, playback.speed=1.000000e+00, playerIId=-1, routedDeviceId=2, sampleRate=44100, selectedDeviceId=0, sessionId=113, state=STATE_STOPPED, status#=0, threadId=13, trackId=16, usage=AUDIO_USAGE_MEDIA, volume.left=1.000000e+00, volume.right=1.000000e+00)}
+  401: {audio.track.16, (12-29 21:09:34.356), (10209, 0, 10209), (event#=setPlayerIId, playerIId=103)}
+  402: {audio.track.16, (12-29 21:09:34.356), (10209, 0, 10209), (event#=setLogSessionId, logSessionId=oMVskgv9EZ3Y-wkU)}
+  403: {audio.track.16, (12-29 21:09:34.356), (10209, 0, 10209), (event#=setVolume, volume.left=1.000000e+00, volume.right=1.000000e+00)}
+  404: {audio.track.16, (12-29 21:09:34.359), (audioserver, 0, 1041), (event#=beginAudioIntervalGroup, outputDevices=(AUDIO_DEVICE_OUT_SPEAKER, ))}
+  405: {audio.track.16, (12-29 21:09:34.360), (10209, 0, 10209), (callerName=java, event#=start, executionTimeNs=1454374, state=STATE_ACTIVE, status#=0)}
+  406: {audio.thread.13, (12-29 21:09:34.513), (audioserver, 0, 1041), (event#=createAudioPatch, inputDevices=, outputDevices=(AUDIO_DEVICE_OUT_SPEAKER, ))}
+  407: {audio.thread.13, (12-29 21:09:34.581), (audioserver, 0, 1041), (event#=createAudioPatch, inputDevices=, outputDevices=(AUDIO_DEVICE_OUT_SPEAKER, ))}
+  408: {audio.forceUse.FOR_VIBRATE_RINGING, (12-29 21:09:34.584), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=muteRingerModeStreams() from u/pid:1000/563, forceUseMode=FORCE_NONE)}
+  409: {audio.flinger, (12-29 21:09:34.616), (audioserver, 0, 1041), (event#=setVoiceVolume, voiceVolume=6.000000e-01)}
+  410: {audio.track.16, (12-29 21:09:34.694), (audioserver, 0, 1041), (latencyMs=9.034980e+01, startupMs=8.554159e+01)}
+  411: {audio.thread.13, (12-29 21:09:35.215), (audioserver, 0, 1041), (throttleMs=6.000000e+00)}
+  412: {audio.track.16, (12-29 21:09:35.308), (10209, 0, 10209), (bufferSizeFrames=16048, event#=stop, executionTimeNs=389218, state=STATE_STOPPED, underrun=0)}
+  413: {audio.service.focus, (12-29 21:09:35.754), (android.uid.system, 0, 1000), (callingPackage=com.louisianalanguages.app, clientName=android.media.AudioManager@e9f97c1yh@a769b66, event#=abandonAudioFocus)}
+  414: {audio.focus, (12-29 21:09:35.754), (10209, 0, 10209), (callingPackage=com.louisianalanguages.app, clientName=android.media.AudioManager@e9f97c1yh@a769b66, event#=abandonAudioFocus)}
+  415: {audio.forceUse.FOR_VIBRATE_RINGING, (12-29 21:09:41.318), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=muteRingerModeStreams() from u/pid:1000/563, forceUseMode=FORCE_NONE)}
+TransactionLog: gc(0)
+Consolidated:
+  {audio.thread.13, (12-29 21:08:31.287), (audioserver, 435, 1041), (event#=ctor, threadId=13, type=MIXER)}
+  {audio.thread.13, (12-29 21:08:31.287), (audioserver, 0, 1041), (channelCount=2, channelMask=3, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=readParameters, flags=AUDIO_OUTPUT_FLAG_PRIMARY, frameCount=1088, hal.encoding=AUDIO_FORMAT_PCM_16_BIT, hal.frameCount=1088, hal.latencyMs=9.100000e+01, haptic.channelCount=0, haptic.channelMask=0, sampleRate=48000)}
+  {audio.thread.13, (12-29 21:08:31.287), (audioserver, 0, 1041), (event#=createAudioPatch, inputDevices=, outputDevices=(AUDIO_DEVICE_OUT_SPEAKER, ))}
+  {audio.thread.13, (12-29 21:08:31.295), (audioserver, 0, 1041), (event#=beginAudioIntervalGroup, outputDevices=(AUDIO_DEVICE_OUT_SPEAKER, ))}
+  {audio.thread.21, (12-29 21:08:31.295), (audioserver, 435, 1041), (event#=ctor, threadId=21, type=MIXER)}
+  {audio.thread.21, (12-29 21:08:31.295), (audioserver, 0, 1041), (channelCount=2, channelMask=3, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=readParameters, flags=AUDIO_OUTPUT_FLAG_NONE, frameCount=1088, hal.encoding=AUDIO_FORMAT_PCM_16_BIT, hal.frameCount=1088, hal.latencyMs=1.000000e+00, haptic.channelCount=0, haptic.channelMask=0, sampleRate=48000)}
+  {audio.thread.21, (12-29 21:08:31.295), (audioserver, 0, 1041), (event#=createAudioPatch, inputDevices=, outputDevices=(AUDIO_DEVICE_OUT_TELEPHONY_TX, ))}
+  {audio.thread.21, (12-29 21:08:31.295), (audioserver, 0, 1041), (event#=beginAudioIntervalGroup, outputDevices=(AUDIO_DEVICE_OUT_TELEPHONY_TX, ))}
+  {audio.thread.14, (12-29 21:08:31.295), (audioserver, 435, 1041), (event#=ctor, threadId=14, type=RECORD)}
+  {audio.thread.14, (12-29 21:08:31.295), (audioserver, 0, 1041), (channelCount=2, channelMask=12, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=readParameters, flags=AUDIO_INPUT_FLAG_NONE, frameCount=768, sampleRate=48000)}
+  {audio.thread.14, (12-29 21:08:31.295), (audioserver, 0, 1041), (event#=dtor)}
+  {audio.thread.22, (12-29 21:08:31.295), (audioserver, 435, 1041), (event#=ctor, threadId=22, type=RECORD)}
+  {audio.thread.22, (12-29 21:08:31.295), (audioserver, 0, 1041), (channelCount=2, channelMask=12, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=readParameters, flags=AUDIO_INPUT_FLAG_NONE, frameCount=768, sampleRate=48000)}
+  {audio.thread.22, (12-29 21:08:31.295), (audioserver, 0, 1041), (event#=dtor)}
+  {audio.thread.30, (12-29 21:08:31.295), (audioserver, 435, 1041), (event#=ctor, threadId=30, type=RECORD)}
+  {audio.thread.30, (12-29 21:08:31.295), (audioserver, 0, 1041), (channelCount=2, channelMask=12, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=readParameters, flags=AUDIO_INPUT_FLAG_NONE, frameCount=768, sampleRate=48000)}
+  {audio.thread.30, (12-29 21:08:31.295), (audioserver, 0, 1041), (event#=dtor)}
+  {audio.thread.38, (12-29 21:08:31.295), (audioserver, 435, 1041), (event#=ctor, threadId=38, type=RECORD)}
+  {audio.thread.38, (12-29 21:08:31.295), (audioserver, 0, 1041), (channelCount=2, channelMask=12, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=readParameters, flags=AUDIO_INPUT_FLAG_NONE, frameCount=1024, sampleRate=48000)}
+  {audio.thread.38, (12-29 21:08:31.295), (audioserver, 0, 1041), (event#=dtor)}
+  {audio.spatializer.0, (12-29 21:08:34.291), (audioserver, 0, 1041), (channelMasks=, event#=create, headTrackingModes=, levels=, modes=, status#=0)}
+  {audio.policy, (12-29 21:08:34.291), (audioserver, 0, 1041), (event#=ctor, executionTimeNs=8054119864)}
+  {audio.forceUse.FOR_DOCK, (12-29 21:08:40.151), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=readDockAudioSettings, forceUseMode=FORCE_DIGITAL_DOCK)}
+  {audio.forceUse.FOR_ENCODED_SURROUND, (12-29 21:08:40.151), (android.uid.system, 0, 1000), (event#=onSetForceUse, forceUseDueTo=readPersistedSettings, forceUseMode=FORCE_NONE)}
+  {audio.mic, (12-29 21:08:40.151), (android.uid.system, 0, 1000), (event#=setMicrophoneMuteNoCallerCheck, mute=off, request=unmute, status=0)}
+  {audio.volume.STREAM_VOICE_CALL.default, (12-29 21:08:40.152), (android.uid.system, 0, 1000), (event#=put, index=30, maxIndex=50, minIndex=10)}
+  {audio.volume.STREAM_SYSTEM.default, (12-29 21:08:40.157), (android.uid.system, 0, 1000), (event#=put, index=70, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_RING.default, (12-29 21:08:40.157), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_MUSIC.default, (12-29 21:08:40.158), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_ALARM.default, (12-29 21:08:40.158), (android.uid.system, 0, 1000), (event#=put, index=60, maxIndex=70, minIndex=10)}
+  {audio.volume.STREAM_NOTIFICATION.default, (12-29 21:08:40.158), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_BLUETOOTH_SCO.default, (12-29 21:08:40.158), (android.uid.system, 0, 1000), (event#=put, index=70, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM_ENFORCED.default, (12-29 21:08:40.158), (android.uid.system, 0, 1000), (event#=put, index=70, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_DTMF.default, (12-29 21:08:40.158), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_TTS.default, (12-29 21:08:40.159), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_ACCESSIBILITY.default, (12-29 21:08:40.160), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=10)}
+  {audio.volume.STREAM_ASSISTANT.default, (12-29 21:08:40.161), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM.default, (12-29 21:08:40.170), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM_ENFORCED.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM_ENFORCED.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_DTMF.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=107, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_DTMF.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=107, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_TTS.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_TTS.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_ACCESSIBILITY.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=57, maxIndex=150, minIndex=10)}
+  {audio.volume.STREAM_ACCESSIBILITY.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=57, maxIndex=150, minIndex=10)}
+  {audio.volume.STREAM_ASSISTANT.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_ASSISTANT.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.forceUse.FOR_SYSTEM, (12-29 21:08:40.177), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=AudioService ctor, forceUseMode=FORCE_NONE)}
+  {audio.volume.STREAM_VOICE_CALL.speaker, (12-29 21:08:40.177), (android.uid.system, 0, 1000), (event#=put, index=30, maxIndex=50, minIndex=10)}
+  {audio.volume.STREAM_RING.speaker, (12-29 21:08:40.177), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_DTMF.speaker, (12-29 21:08:40.177), (android.uid.system, 0, 1000), (event#=put, index=107, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_DTMF.speaker, (12-29 21:08:40.177), (android.uid.system, 0, 1000), (event#=put, index=107, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM_ENFORCED.speaker, (12-29 21:08:40.177), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM_ENFORCED.speaker, (12-29 21:08:40.177), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM.speaker, (12-29 21:08:40.177), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM.speaker, (12-29 21:08:40.178), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_MUSIC.speaker, (12-29 21:08:40.179), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_ASSISTANT.speaker, (12-29 21:08:40.179), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_ASSISTANT.speaker, (12-29 21:08:40.179), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_ACCESSIBILITY.speaker, (12-29 21:08:40.179), (android.uid.system, 0, 1000), (event#=put, index=57, maxIndex=150, minIndex=10)}
+  {audio.volume.STREAM_ACCESSIBILITY.speaker, (12-29 21:08:40.180), (android.uid.system, 0, 1000), (event#=put, index=57, maxIndex=150, minIndex=10)}
+  {audio.volume.STREAM_TTS.speaker, (12-29 21:08:40.180), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_TTS.speaker, (12-29 21:08:40.181), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_ALARM.speaker, (12-29 21:08:40.181), (android.uid.system, 0, 1000), (event#=put, index=60, maxIndex=70, minIndex=10)}
+  {audio.volume.STREAM_NOTIFICATION.speaker, (12-29 21:08:40.181), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_BLUETOOTH_SCO.speaker, (12-29 21:08:40.181), (android.uid.system, 0, 1000), (event#=put, index=70, maxIndex=150, minIndex=0)}
+  {audio.forceUse.FOR_VIBRATE_RINGING, (12-29 21:08:40.221), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=muteRingerModeStreams() from u/pid:1000/563, forceUseMode=FORCE_NONE)}
+  {audio.forceUse.FOR_DOCK, (12-29 21:08:40.444), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=readDockAudioSettings, forceUseMode=FORCE_DIGITAL_DOCK)}
+  {audio.forceUse.FOR_VIBRATE_RINGING, (12-29 21:08:40.715), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=muteRingerModeStreams() from u/pid:1000/563, forceUseMode=FORCE_NONE)}
+  {audio.mic, (12-29 21:08:41.661), (android.uid.system, 0, 1000), (event#=setMicrophoneMuteNoCallerCheck, mute=off, request=unmute, status=0)}
+  {audio.mic, (12-29 21:08:41.668), (android.uid.system, 0, 1000), (event#=setMicrophoneMuteNoCallerCheck, mute=off, request=unmute, status=0)}
+  {audio.mic, (12-29 21:08:42.199), (android.uid.system, 0, 1000), (event#=setMicrophoneMuteNoCallerCheck, mute=off, request=unmute, status=0)}
+  {audio.forceUse.FOR_DOCK, (12-29 21:08:42.199), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=readDockAudioSettings, forceUseMode=FORCE_DIGITAL_DOCK)}
+  {audio.forceUse.FOR_ENCODED_SURROUND, (12-29 21:08:42.200), (android.uid.system, 0, 1000), (event#=onSetForceUse, forceUseDueTo=readPersistedSettings, forceUseMode=FORCE_NONE)}
+  {audio.mic, (12-29 21:08:42.203), (android.uid.system, 0, 1000), (event#=setMicrophoneMuteNoCallerCheck, mute=off, request=unmute, status=0)}
+  {audio.volume.STREAM_VOICE_CALL.default, (12-29 21:08:42.203), (android.uid.system, 0, 1000), (event#=put, index=30, maxIndex=50, minIndex=10)}
+  {audio.volume.STREAM_SYSTEM.default, (12-29 21:08:42.204), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_RING.default, (12-29 21:08:42.204), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_ALARM.default, (12-29 21:08:42.204), (android.uid.system, 0, 1000), (event#=put, index=60, maxIndex=70, minIndex=10)}
+  {audio.volume.STREAM_NOTIFICATION.default, (12-29 21:08:42.204), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_BLUETOOTH_SCO.default, (12-29 21:08:42.204), (android.uid.system, 0, 1000), (event#=put, index=70, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM_ENFORCED.default, (12-29 21:08:42.204), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_DTMF.default, (12-29 21:08:42.205), (android.uid.system, 0, 1000), (event#=put, index=110, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_ACCESSIBILITY.speaker, (12-29 21:08:42.206), (android.uid.system, 0, 1000), (event#=put, index=60, maxIndex=150, minIndex=10)}
+  {audio.volume.STREAM_ALARM.speaker, (12-29 21:08:42.206), (android.uid.system, 0, 1000), (event#=put, index=60, maxIndex=70, minIndex=10)}
+  {audio.volume.STREAM_ASSISTANT.speaker, (12-29 21:08:42.207), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_BLUETOOTH_SCO.speaker, (12-29 21:08:42.208), (android.uid.system, 0, 1000), (event#=put, index=70, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_DTMF.speaker, (12-29 21:08:42.208), (android.uid.system, 0, 1000), (event#=put, index=110, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM_ENFORCED.speaker, (12-29 21:08:42.209), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_MUSIC.speaker, (12-29 21:08:42.209), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_NOTIFICATION.speaker, (12-29 21:08:42.210), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_RING.speaker, (12-29 21:08:42.211), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM.speaker, (12-29 21:08:42.212), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_TTS.speaker, (12-29 21:08:42.212), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_VOICE_CALL.speaker, (12-29 21:08:42.213), (android.uid.system, 0, 1000), (event#=put, index=30, maxIndex=50, minIndex=10)}
+  {audio.forceUse.FOR_VIBRATE_RINGING, (12-29 21:08:42.213), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=muteRingerModeStreams() from u/pid:1000/563, forceUseMode=FORCE_NONE)}
+  {audio.volume.STREAM_SYSTEM.speaker, (12-29 21:08:42.214), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM.default, (12-29 21:08:42.214), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM.speaker, (12-29 21:08:42.215), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM.default, (12-29 21:08:42.215), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM_ENFORCED.speaker, (12-29 21:08:42.217), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM_ENFORCED.default, (12-29 21:08:42.217), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM_ENFORCED.speaker, (12-29 21:08:42.217), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM_ENFORCED.default, (12-29 21:08:42.218), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_DTMF.speaker, (12-29 21:08:42.218), (android.uid.system, 0, 1000), (event#=put, index=107, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_DTMF.default, (12-29 21:08:42.218), (android.uid.system, 0, 1000), (event#=put, index=107, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_DTMF.speaker, (12-29 21:08:42.218), (android.uid.system, 0, 1000), (event#=put, index=107, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_DTMF.default, (12-29 21:08:42.218), (android.uid.system, 0, 1000), (event#=put, index=107, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_TTS.speaker, (12-29 21:08:42.218), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_TTS.default, (12-29 21:08:42.218), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_TTS.speaker, (12-29 21:08:42.218), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_TTS.default, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_ACCESSIBILITY.speaker, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=57, maxIndex=150, minIndex=10)}
+  {audio.volume.STREAM_ACCESSIBILITY.default, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=57, maxIndex=150, minIndex=10)}
+  {audio.volume.STREAM_ACCESSIBILITY.speaker, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=57, maxIndex=150, minIndex=10)}
+  {audio.volume.STREAM_ACCESSIBILITY.default, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=57, maxIndex=150, minIndex=10)}
+  {audio.volume.STREAM_ASSISTANT.speaker, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_ASSISTANT.default, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_ASSISTANT.speaker, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_ASSISTANT.default, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.forceUse.FOR_DOCK, (12-29 21:08:45.110), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=readDockAudioSettings, forceUseMode=FORCE_DIGITAL_DOCK)}
+  {audio.forceUse.FOR_DOCK, (12-29 21:08:47.911), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=readDockAudioSettings, forceUseMode=FORCE_DIGITAL_DOCK)}
+  {audio.device.setSpeakerphoneOn, (12-29 21:09:05.156), (10209, 2926, 10209), (state=on)}
+  {audio.forceUse.FOR_VIBRATE_RINGING, (12-29 21:09:05.203), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=muteRingerModeStreams() from u/pid:1000/563, forceUseMode=FORCE_NONE)}
+  {audio.device.disconnectA2dp, (12-29 21:09:08.317), (android.uid.system, 0, 1000), (event#=disconnectA2dp)}
+  {audio.device.disconnectHearingAid, (12-29 21:09:08.317), (android.uid.system, 0, 1000), (event#=disconnectHearingAid)}
+  {audio.forceUse.FOR_VIBRATE_RINGING, (12-29 21:09:11.194), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=muteRingerModeStreams() from u/pid:1000/563, forceUseMode=FORCE_NONE)}
+  {audio.track.15, (12-29 21:09:14.033), (android.uid.system, 563, 1000), (_allowUid=1000, event#=server.ctor, internalTrackId=55, streamType=AUDIO_STREAM_SYSTEM, traits=static)}
+  {audio.track.15, (12-29 21:09:14.107), (android.uid.system, 0, 1000), (auxEffectId=0, channelMask=3, contentType=AUDIO_CONTENT_TYPE_SONIFICATION, effective.playback.pitch=1.000000e+00, effective.playback.speed=1.000000e+00, effective.sampleRate=48000, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=create, flags=AUDIO_OUTPUT_FLAG_NONE, frameCount=4512, logSessionId=, originalFlags=AUDIO_OUTPUT_FLAG_FAST, playback.pitch=1.000000e+00, playback.speed=1.000000e+00, playerIId=-1, routedDeviceId=2, sampleRate=48000, selectedDeviceId=0, sessionId=105, state=STATE_STOPPED, status#=0, threadId=13, trackId=15, usage=AUDIO_USAGE_ASSISTANCE_SONIFICATION, volume.left=1.000000e+00, volume.right=1.000000e+00)}
+  {audio.track.15, (12-29 21:09:14.131), (android.uid.system, 0, 1000), (event#=setVolume, volume.left=5.011872e-01, volume.right=5.011872e-01)}
+  {audio.track.15, (12-29 21:09:14.133), (audioserver, 0, 1041), (event#=beginAudioIntervalGroup, outputDevices=(AUDIO_DEVICE_OUT_SPEAKER, ))}
+  {audio.track.15, (12-29 21:09:14.133), (android.uid.system, 0, 1000), (callerName=soundpool, event#=start, executionTimeNs=14798987, state=STATE_ACTIVE, status#=0)}
+  {audio.thread.13, (12-29 21:09:14.174), (audioserver, 0, 1041), (throttleMs=7.000000e+00)}
+  {audio.thread.13, (12-29 21:09:14.183), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  {audio.thread.13, (12-29 21:09:14.191), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  {audio.track.15, (12-29 21:09:14.206), (android.uid.system, 0, 1000), (bufferSizeFrames=4512, event#=stop, executionTimeNs=44261, state=STATE_STOPPED, underrun=0)}
+  {audio.thread.13, (12-29 21:09:14.211), (audioserver, 0, 1041), (throttleMs=5.000000e+00)}
+  {audio.track.15, (12-29 21:09:14.304), (audioserver, 0, 1041), (latencyMs=7.709199e+01, startupMs=8.958605e+01)}
+  {audio.track.15, (12-29 21:09:25.583), (android.uid.system, 0, 1000), (event#=setVolume, volume.left=5.011872e-01, volume.right=5.011872e-01)}
+  {audio.track.15, (12-29 21:09:25.583), (android.uid.system, 0, 1000), (callerName=soundpool, event#=start, executionTimeNs=4004027, state=STATE_ACTIVE, status#=0)}
+  {audio.thread.13, (12-29 21:09:25.584), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  {audio.thread.13, (12-29 21:09:25.595), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  {audio.thread.13, (12-29 21:09:25.606), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  {audio.track.15, (12-29 21:09:25.644), (android.uid.system, 0, 1000), (bufferSizeFrames=4512, event#=stop, executionTimeNs=291971, state=STATE_STOPPED, underrun=0)}
+  {audio.track.15, (12-29 21:09:25.708), (audioserver, 0, 1041), (latencyMs=7.908289e+01, startupMs=3.179283e+01)}
+  {audio.track.15, (12-29 21:09:33.603), (android.uid.system, 0, 1000), (event#=setVolume, volume.left=5.011872e-01, volume.right=5.011872e-01)}
+  {audio.track.15, (12-29 21:09:33.603), (android.uid.system, 0, 1000), (callerName=soundpool, event#=start, executionTimeNs=701006, state=STATE_ACTIVE, status#=0)}
+  {audio.thread.13, (12-29 21:09:33.606), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  {audio.thread.13, (12-29 21:09:33.643), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  {audio.thread.13, (12-29 21:09:33.647), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  {audio.track.15, (12-29 21:09:33.671), (android.uid.system, 0, 1000), (bufferSizeFrames=4512, event#=stop, executionTimeNs=8990707, state=STATE_STOPPED, underrun=0)}
+  {audio.track.15, (12-29 21:09:33.753), (audioserver, 0, 1041), (latencyMs=7.935815e+01, startupMs=5.637125e+01)}
+  {audio.service.focus, (12-29 21:09:34.247), (10209, 0, 10209), (callingPackage=com.louisianalanguages.app, clientName=android.media.AudioManager@e9f97c1yh@a769b66, event#=requestAudioFocus, flags=1)}
+  {audio.focus, (12-29 21:09:34.247), (10209, 0, 10209), (callingPackage=com.louisianalanguages.app, clientName=android.media.AudioManager@e9f97c1yh@a769b66, event#=requestAudioFocus, flags=1, focusChangeHint=AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)}
+  {audio.track.16, (12-29 21:09:34.355), (10209, 2926, 10209), (_allowUid=10209, event#=server.ctor, internalTrackId=56, streamType=AUDIO_STREAM_MUSIC, traits=)}
+  {audio.track.16, (12-29 21:09:34.355), (10209, 0, 10209), (auxEffectId=0, channelMask=1, contentType=AUDIO_CONTENT_TYPE_UNKNOWN, effective.playback.pitch=1.000000e+00, effective.playback.speed=1.000000e+00, effective.sampleRate=44100, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=create, flags=AUDIO_OUTPUT_FLAG_NONE, frameCount=16048, logSessionId=, originalFlags=AUDIO_OUTPUT_FLAG_DEEP_BUFFER, playback.pitch=1.000000e+00, playback.speed=1.000000e+00, playerIId=-1, routedDeviceId=2, sampleRate=44100, selectedDeviceId=0, sessionId=113, state=STATE_STOPPED, status#=0, threadId=13, trackId=16, usage=AUDIO_USAGE_MEDIA, volume.left=1.000000e+00, volume.right=1.000000e+00)}
+  {audio.track.16, (12-29 21:09:34.356), (10209, 0, 10209), (event#=setPlayerIId, playerIId=103)}
+  {audio.track.16, (12-29 21:09:34.356), (10209, 0, 10209), (event#=setLogSessionId, logSessionId=oMVskgv9EZ3Y-wkU)}
+  {audio.track.16, (12-29 21:09:34.356), (10209, 0, 10209), (event#=setVolume, volume.left=1.000000e+00, volume.right=1.000000e+00)}
+  {audio.track.16, (12-29 21:09:34.359), (audioserver, 0, 1041), (event#=beginAudioIntervalGroup, outputDevices=(AUDIO_DEVICE_OUT_SPEAKER, ))}
+  {audio.track.16, (12-29 21:09:34.360), (10209, 0, 10209), (callerName=java, event#=start, executionTimeNs=1454374, state=STATE_ACTIVE, status#=0)}
+  {audio.thread.13, (12-29 21:09:34.513), (audioserver, 0, 1041), (event#=createAudioPatch, inputDevices=, outputDevices=(AUDIO_DEVICE_OUT_SPEAKER, ))}
+  {audio.thread.13, (12-29 21:09:34.581), (audioserver, 0, 1041), (event#=createAudioPatch, inputDevices=, outputDevices=(AUDIO_DEVICE_OUT_SPEAKER, ))}
+  {audio.forceUse.FOR_VIBRATE_RINGING, (12-29 21:09:34.584), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=muteRingerModeStreams() from u/pid:1000/563, forceUseMode=FORCE_NONE)}
+  {audio.flinger, (12-29 21:09:34.616), (audioserver, 0, 1041), (event#=setVoiceVolume, voiceVolume=6.000000e-01)}
+  {audio.track.16, (12-29 21:09:34.694), (audioserver, 0, 1041), (latencyMs=9.034980e+01, startupMs=8.554159e+01)}
+  {audio.thread.13, (12-29 21:09:35.215), (audioserver, 0, 1041), (throttleMs=6.000000e+00)}
+  {audio.track.16, (12-29 21:09:35.308), (10209, 0, 10209), (bufferSizeFrames=16048, event#=stop, executionTimeNs=389218, state=STATE_STOPPED, underrun=0)}
+  {audio.service.focus, (12-29 21:09:35.754), (android.uid.system, 0, 1000), (callingPackage=com.louisianalanguages.app, clientName=android.media.AudioManager@e9f97c1yh@a769b66, event#=abandonAudioFocus)}
+  {audio.focus, (12-29 21:09:35.754), (10209, 0, 10209), (callingPackage=com.louisianalanguages.app, clientName=android.media.AudioManager@e9f97c1yh@a769b66, event#=abandonAudioFocus)}
+  {audio.forceUse.FOR_VIBRATE_RINGING, (12-29 21:09:41.318), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=muteRingerModeStreams() from u/pid:1000/563, forceUseMode=FORCE_NONE)}
+Categorized:
+ audio.device.disconnectA2dp
+  {audio.device.disconnectA2dp, (12-29 21:09:08.317), (android.uid.system, 0, 1000), (event#=disconnectA2dp)}
+ audio.device.disconnectHearingAid
+  {audio.device.disconnectHearingAid, (12-29 21:09:08.317), (android.uid.system, 0, 1000), (event#=disconnectHearingAid)}
+ audio.device.setSpeakerphoneOn
+  {audio.device.setSpeakerphoneOn, (12-29 21:09:05.156), (10209, 2926, 10209), (state=on)}
+ audio.flinger
+  {audio.flinger, (12-29 21:09:34.616), (audioserver, 0, 1041), (event#=setVoiceVolume, voiceVolume=6.000000e-01)}
+ audio.focus
+  {audio.focus, (12-29 21:09:34.247), (10209, 0, 10209), (callingPackage=com.louisianalanguages.app, clientName=android.media.AudioManager@e9f97c1yh@a769b66, event#=requestAudioFocus, flags=1, focusChangeHint=AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)}
+  {audio.focus, (12-29 21:09:35.754), (10209, 0, 10209), (callingPackage=com.louisianalanguages.app, clientName=android.media.AudioManager@e9f97c1yh@a769b66, event#=abandonAudioFocus)}
+ audio.forceUse.FOR_DOCK
+  {audio.forceUse.FOR_DOCK, (12-29 21:08:40.151), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=readDockAudioSettings, forceUseMode=FORCE_DIGITAL_DOCK)}
+  {audio.forceUse.FOR_DOCK, (12-29 21:08:40.444), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=readDockAudioSettings, forceUseMode=FORCE_DIGITAL_DOCK)}
+  {audio.forceUse.FOR_DOCK, (12-29 21:08:42.199), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=readDockAudioSettings, forceUseMode=FORCE_DIGITAL_DOCK)}
+  {audio.forceUse.FOR_DOCK, (12-29 21:08:45.110), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=readDockAudioSettings, forceUseMode=FORCE_DIGITAL_DOCK)}
+  {audio.forceUse.FOR_DOCK, (12-29 21:08:47.911), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=readDockAudioSettings, forceUseMode=FORCE_DIGITAL_DOCK)}
+ audio.forceUse.FOR_ENCODED_SURROUND
+  {audio.forceUse.FOR_ENCODED_SURROUND, (12-29 21:08:40.151), (android.uid.system, 0, 1000), (event#=onSetForceUse, forceUseDueTo=readPersistedSettings, forceUseMode=FORCE_NONE)}
+  {audio.forceUse.FOR_ENCODED_SURROUND, (12-29 21:08:42.200), (android.uid.system, 0, 1000), (event#=onSetForceUse, forceUseDueTo=readPersistedSettings, forceUseMode=FORCE_NONE)}
+ audio.forceUse.FOR_SYSTEM
+  {audio.forceUse.FOR_SYSTEM, (12-29 21:08:40.177), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=AudioService ctor, forceUseMode=FORCE_NONE)}
+ audio.forceUse.FOR_VIBRATE_RINGING
+  {audio.forceUse.FOR_VIBRATE_RINGING, (12-29 21:08:40.221), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=muteRingerModeStreams() from u/pid:1000/563, forceUseMode=FORCE_NONE)}
+  {audio.forceUse.FOR_VIBRATE_RINGING, (12-29 21:08:40.715), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=muteRingerModeStreams() from u/pid:1000/563, forceUseMode=FORCE_NONE)}
+  {audio.forceUse.FOR_VIBRATE_RINGING, (12-29 21:08:42.213), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=muteRingerModeStreams() from u/pid:1000/563, forceUseMode=FORCE_NONE)}
+  {audio.forceUse.FOR_VIBRATE_RINGING, (12-29 21:09:05.203), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=muteRingerModeStreams() from u/pid:1000/563, forceUseMode=FORCE_NONE)}
+  {audio.forceUse.FOR_VIBRATE_RINGING, (12-29 21:09:11.194), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=muteRingerModeStreams() from u/pid:1000/563, forceUseMode=FORCE_NONE)}
+  {audio.forceUse.FOR_VIBRATE_RINGING, (12-29 21:09:34.584), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=muteRingerModeStreams() from u/pid:1000/563, forceUseMode=FORCE_NONE)}
+  {audio.forceUse.FOR_VIBRATE_RINGING, (12-29 21:09:41.318), (android.uid.system, 0, 1000), (event#=setForceUse, forceUseDueTo=muteRingerModeStreams() from u/pid:1000/563, forceUseMode=FORCE_NONE)}
+ audio.mic
+  {audio.mic, (12-29 21:08:40.151), (android.uid.system, 0, 1000), (event#=setMicrophoneMuteNoCallerCheck, mute=off, request=unmute, status=0)}
+  {audio.mic, (12-29 21:08:41.661), (android.uid.system, 0, 1000), (event#=setMicrophoneMuteNoCallerCheck, mute=off, request=unmute, status=0)}
+  {audio.mic, (12-29 21:08:41.668), (android.uid.system, 0, 1000), (event#=setMicrophoneMuteNoCallerCheck, mute=off, request=unmute, status=0)}
+  {audio.mic, (12-29 21:08:42.199), (android.uid.system, 0, 1000), (event#=setMicrophoneMuteNoCallerCheck, mute=off, request=unmute, status=0)}
+  {audio.mic, (12-29 21:08:42.203), (android.uid.system, 0, 1000), (event#=setMicrophoneMuteNoCallerCheck, mute=off, request=unmute, status=0)}
+ audio.policy
+  {audio.policy, (12-29 21:08:34.291), (audioserver, 0, 1041), (event#=ctor, executionTimeNs=8054119864)}
+ audio.service.focus
+  {audio.service.focus, (12-29 21:09:34.247), (10209, 0, 10209), (callingPackage=com.louisianalanguages.app, clientName=android.media.AudioManager@e9f97c1yh@a769b66, event#=requestAudioFocus, flags=1)}
+  {audio.service.focus, (12-29 21:09:35.754), (android.uid.system, 0, 1000), (callingPackage=com.louisianalanguages.app, clientName=android.media.AudioManager@e9f97c1yh@a769b66, event#=abandonAudioFocus)}
+ audio.spatializer.0
+  {audio.spatializer.0, (12-29 21:08:34.291), (audioserver, 0, 1041), (channelMasks=, event#=create, headTrackingModes=, levels=, modes=, status#=0)}
+ audio.thread.13
+  {audio.thread.13, (12-29 21:08:31.287), (audioserver, 435, 1041), (event#=ctor, threadId=13, type=MIXER)}
+  {audio.thread.13, (12-29 21:08:31.287), (audioserver, 0, 1041), (channelCount=2, channelMask=3, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=readParameters, flags=AUDIO_OUTPUT_FLAG_PRIMARY, frameCount=1088, hal.encoding=AUDIO_FORMAT_PCM_16_BIT, hal.frameCount=1088, hal.latencyMs=9.100000e+01, haptic.channelCount=0, haptic.channelMask=0, sampleRate=48000)}
+  {audio.thread.13, (12-29 21:08:31.287), (audioserver, 0, 1041), (event#=createAudioPatch, inputDevices=, outputDevices=(AUDIO_DEVICE_OUT_SPEAKER, ))}
+  {audio.thread.13, (12-29 21:08:31.295), (audioserver, 0, 1041), (event#=beginAudioIntervalGroup, outputDevices=(AUDIO_DEVICE_OUT_SPEAKER, ))}
+  {audio.thread.13, (12-29 21:09:14.174), (audioserver, 0, 1041), (throttleMs=7.000000e+00)}
+  {audio.thread.13, (12-29 21:09:14.183), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  {audio.thread.13, (12-29 21:09:14.191), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  {audio.thread.13, (12-29 21:09:14.211), (audioserver, 0, 1041), (throttleMs=5.000000e+00)}
+  {audio.thread.13, (12-29 21:09:25.584), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  {audio.thread.13, (12-29 21:09:25.595), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  {audio.thread.13, (12-29 21:09:25.606), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  {audio.thread.13, (12-29 21:09:33.606), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  {audio.thread.13, (12-29 21:09:33.643), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  {audio.thread.13, (12-29 21:09:33.647), (audioserver, 0, 1041), (throttleMs=1.100000e+01)}
+  {audio.thread.13, (12-29 21:09:34.513), (audioserver, 0, 1041), (event#=createAudioPatch, inputDevices=, outputDevices=(AUDIO_DEVICE_OUT_SPEAKER, ))}
+  {audio.thread.13, (12-29 21:09:34.581), (audioserver, 0, 1041), (event#=createAudioPatch, inputDevices=, outputDevices=(AUDIO_DEVICE_OUT_SPEAKER, ))}
+  {audio.thread.13, (12-29 21:09:35.215), (audioserver, 0, 1041), (throttleMs=6.000000e+00)}
+ audio.thread.14
+  {audio.thread.14, (12-29 21:08:31.295), (audioserver, 435, 1041), (event#=ctor, threadId=14, type=RECORD)}
+  {audio.thread.14, (12-29 21:08:31.295), (audioserver, 0, 1041), (channelCount=2, channelMask=12, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=readParameters, flags=AUDIO_INPUT_FLAG_NONE, frameCount=768, sampleRate=48000)}
+  {audio.thread.14, (12-29 21:08:31.295), (audioserver, 0, 1041), (event#=dtor)}
+ audio.thread.21
+  {audio.thread.21, (12-29 21:08:31.295), (audioserver, 435, 1041), (event#=ctor, threadId=21, type=MIXER)}
+  {audio.thread.21, (12-29 21:08:31.295), (audioserver, 0, 1041), (channelCount=2, channelMask=3, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=readParameters, flags=AUDIO_OUTPUT_FLAG_NONE, frameCount=1088, hal.encoding=AUDIO_FORMAT_PCM_16_BIT, hal.frameCount=1088, hal.latencyMs=1.000000e+00, haptic.channelCount=0, haptic.channelMask=0, sampleRate=48000)}
+  {audio.thread.21, (12-29 21:08:31.295), (audioserver, 0, 1041), (event#=createAudioPatch, inputDevices=, outputDevices=(AUDIO_DEVICE_OUT_TELEPHONY_TX, ))}
+  {audio.thread.21, (12-29 21:08:31.295), (audioserver, 0, 1041), (event#=beginAudioIntervalGroup, outputDevices=(AUDIO_DEVICE_OUT_TELEPHONY_TX, ))}
+ audio.thread.22
+  {audio.thread.22, (12-29 21:08:31.295), (audioserver, 435, 1041), (event#=ctor, threadId=22, type=RECORD)}
+  {audio.thread.22, (12-29 21:08:31.295), (audioserver, 0, 1041), (channelCount=2, channelMask=12, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=readParameters, flags=AUDIO_INPUT_FLAG_NONE, frameCount=768, sampleRate=48000)}
+  {audio.thread.22, (12-29 21:08:31.295), (audioserver, 0, 1041), (event#=dtor)}
+ audio.thread.30
+  {audio.thread.30, (12-29 21:08:31.295), (audioserver, 435, 1041), (event#=ctor, threadId=30, type=RECORD)}
+  {audio.thread.30, (12-29 21:08:31.295), (audioserver, 0, 1041), (channelCount=2, channelMask=12, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=readParameters, flags=AUDIO_INPUT_FLAG_NONE, frameCount=768, sampleRate=48000)}
+  {audio.thread.30, (12-29 21:08:31.295), (audioserver, 0, 1041), (event#=dtor)}
+ audio.thread.38
+  {audio.thread.38, (12-29 21:08:31.295), (audioserver, 435, 1041), (event#=ctor, threadId=38, type=RECORD)}
+  {audio.thread.38, (12-29 21:08:31.295), (audioserver, 0, 1041), (channelCount=2, channelMask=12, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=readParameters, flags=AUDIO_INPUT_FLAG_NONE, frameCount=1024, sampleRate=48000)}
+  {audio.thread.38, (12-29 21:08:31.295), (audioserver, 0, 1041), (event#=dtor)}
+ audio.track.15
+  {audio.track.15, (12-29 21:09:14.033), (android.uid.system, 563, 1000), (_allowUid=1000, event#=server.ctor, internalTrackId=55, streamType=AUDIO_STREAM_SYSTEM, traits=static)}
+  {audio.track.15, (12-29 21:09:14.107), (android.uid.system, 0, 1000), (auxEffectId=0, channelMask=3, contentType=AUDIO_CONTENT_TYPE_SONIFICATION, effective.playback.pitch=1.000000e+00, effective.playback.speed=1.000000e+00, effective.sampleRate=48000, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=create, flags=AUDIO_OUTPUT_FLAG_NONE, frameCount=4512, logSessionId=, originalFlags=AUDIO_OUTPUT_FLAG_FAST, playback.pitch=1.000000e+00, playback.speed=1.000000e+00, playerIId=-1, routedDeviceId=2, sampleRate=48000, selectedDeviceId=0, sessionId=105, state=STATE_STOPPED, status#=0, threadId=13, trackId=15, usage=AUDIO_USAGE_ASSISTANCE_SONIFICATION, volume.left=1.000000e+00, volume.right=1.000000e+00)}
+  {audio.track.15, (12-29 21:09:14.131), (android.uid.system, 0, 1000), (event#=setVolume, volume.left=5.011872e-01, volume.right=5.011872e-01)}
+  {audio.track.15, (12-29 21:09:14.133), (audioserver, 0, 1041), (event#=beginAudioIntervalGroup, outputDevices=(AUDIO_DEVICE_OUT_SPEAKER, ))}
+  {audio.track.15, (12-29 21:09:14.133), (android.uid.system, 0, 1000), (callerName=soundpool, event#=start, executionTimeNs=14798987, state=STATE_ACTIVE, status#=0)}
+  {audio.track.15, (12-29 21:09:14.206), (android.uid.system, 0, 1000), (bufferSizeFrames=4512, event#=stop, executionTimeNs=44261, state=STATE_STOPPED, underrun=0)}
+  {audio.track.15, (12-29 21:09:14.304), (audioserver, 0, 1041), (latencyMs=7.709199e+01, startupMs=8.958605e+01)}
+  {audio.track.15, (12-29 21:09:25.583), (android.uid.system, 0, 1000), (event#=setVolume, volume.left=5.011872e-01, volume.right=5.011872e-01)}
+  {audio.track.15, (12-29 21:09:25.583), (android.uid.system, 0, 1000), (callerName=soundpool, event#=start, executionTimeNs=4004027, state=STATE_ACTIVE, status#=0)}
+  {audio.track.15, (12-29 21:09:25.644), (android.uid.system, 0, 1000), (bufferSizeFrames=4512, event#=stop, executionTimeNs=291971, state=STATE_STOPPED, underrun=0)}
+  {audio.track.15, (12-29 21:09:25.708), (audioserver, 0, 1041), (latencyMs=7.908289e+01, startupMs=3.179283e+01)}
+  {audio.track.15, (12-29 21:09:33.603), (android.uid.system, 0, 1000), (event#=setVolume, volume.left=5.011872e-01, volume.right=5.011872e-01)}
+  {audio.track.15, (12-29 21:09:33.603), (android.uid.system, 0, 1000), (callerName=soundpool, event#=start, executionTimeNs=701006, state=STATE_ACTIVE, status#=0)}
+  {audio.track.15, (12-29 21:09:33.671), (android.uid.system, 0, 1000), (bufferSizeFrames=4512, event#=stop, executionTimeNs=8990707, state=STATE_STOPPED, underrun=0)}
+  {audio.track.15, (12-29 21:09:33.753), (audioserver, 0, 1041), (latencyMs=7.935815e+01, startupMs=5.637125e+01)}
+ audio.track.16
+  {audio.track.16, (12-29 21:09:34.355), (10209, 2926, 10209), (_allowUid=10209, event#=server.ctor, internalTrackId=56, streamType=AUDIO_STREAM_MUSIC, traits=)}
+  {audio.track.16, (12-29 21:09:34.355), (10209, 0, 10209), (auxEffectId=0, channelMask=1, contentType=AUDIO_CONTENT_TYPE_UNKNOWN, effective.playback.pitch=1.000000e+00, effective.playback.speed=1.000000e+00, effective.sampleRate=44100, encoding=AUDIO_FORMAT_PCM_16_BIT, event#=create, flags=AUDIO_OUTPUT_FLAG_NONE, frameCount=16048, logSessionId=, originalFlags=AUDIO_OUTPUT_FLAG_DEEP_BUFFER, playback.pitch=1.000000e+00, playback.speed=1.000000e+00, playerIId=-1, routedDeviceId=2, sampleRate=44100, selectedDeviceId=0, sessionId=113, state=STATE_STOPPED, status#=0, threadId=13, trackId=16, usage=AUDIO_USAGE_MEDIA, volume.left=1.000000e+00, volume.right=1.000000e+00)}
+  {audio.track.16, (12-29 21:09:34.356), (10209, 0, 10209), (event#=setPlayerIId, playerIId=103)}
+  {audio.track.16, (12-29 21:09:34.356), (10209, 0, 10209), (event#=setLogSessionId, logSessionId=oMVskgv9EZ3Y-wkU)}
+  {audio.track.16, (12-29 21:09:34.356), (10209, 0, 10209), (event#=setVolume, volume.left=1.000000e+00, volume.right=1.000000e+00)}
+  {audio.track.16, (12-29 21:09:34.359), (audioserver, 0, 1041), (event#=beginAudioIntervalGroup, outputDevices=(AUDIO_DEVICE_OUT_SPEAKER, ))}
+  {audio.track.16, (12-29 21:09:34.360), (10209, 0, 10209), (callerName=java, event#=start, executionTimeNs=1454374, state=STATE_ACTIVE, status#=0)}
+  {audio.track.16, (12-29 21:09:34.694), (audioserver, 0, 1041), (latencyMs=9.034980e+01, startupMs=8.554159e+01)}
+  {audio.track.16, (12-29 21:09:35.308), (10209, 0, 10209), (bufferSizeFrames=16048, event#=stop, executionTimeNs=389218, state=STATE_STOPPED, underrun=0)}
+ audio.volume.STREAM_ACCESSIBILITY.default
+  {audio.volume.STREAM_ACCESSIBILITY.default, (12-29 21:08:40.160), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=10)}
+  {audio.volume.STREAM_ACCESSIBILITY.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=57, maxIndex=150, minIndex=10)}
+  {audio.volume.STREAM_ACCESSIBILITY.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=57, maxIndex=150, minIndex=10)}
+  {audio.volume.STREAM_ACCESSIBILITY.default, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=57, maxIndex=150, minIndex=10)}
+  {audio.volume.STREAM_ACCESSIBILITY.default, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=57, maxIndex=150, minIndex=10)}
+ audio.volume.STREAM_ACCESSIBILITY.speaker
+  {audio.volume.STREAM_ACCESSIBILITY.speaker, (12-29 21:08:40.179), (android.uid.system, 0, 1000), (event#=put, index=57, maxIndex=150, minIndex=10)}
+  {audio.volume.STREAM_ACCESSIBILITY.speaker, (12-29 21:08:40.180), (android.uid.system, 0, 1000), (event#=put, index=57, maxIndex=150, minIndex=10)}
+  {audio.volume.STREAM_ACCESSIBILITY.speaker, (12-29 21:08:42.206), (android.uid.system, 0, 1000), (event#=put, index=60, maxIndex=150, minIndex=10)}
+  {audio.volume.STREAM_ACCESSIBILITY.speaker, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=57, maxIndex=150, minIndex=10)}
+  {audio.volume.STREAM_ACCESSIBILITY.speaker, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=57, maxIndex=150, minIndex=10)}
+ audio.volume.STREAM_ALARM.default
+  {audio.volume.STREAM_ALARM.default, (12-29 21:08:40.158), (android.uid.system, 0, 1000), (event#=put, index=60, maxIndex=70, minIndex=10)}
+  {audio.volume.STREAM_ALARM.default, (12-29 21:08:42.204), (android.uid.system, 0, 1000), (event#=put, index=60, maxIndex=70, minIndex=10)}
+ audio.volume.STREAM_ALARM.speaker
+  {audio.volume.STREAM_ALARM.speaker, (12-29 21:08:40.181), (android.uid.system, 0, 1000), (event#=put, index=60, maxIndex=70, minIndex=10)}
+  {audio.volume.STREAM_ALARM.speaker, (12-29 21:08:42.206), (android.uid.system, 0, 1000), (event#=put, index=60, maxIndex=70, minIndex=10)}
+ audio.volume.STREAM_ASSISTANT.default
+  {audio.volume.STREAM_ASSISTANT.default, (12-29 21:08:40.161), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_ASSISTANT.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_ASSISTANT.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_ASSISTANT.default, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_ASSISTANT.default, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+ audio.volume.STREAM_ASSISTANT.speaker
+  {audio.volume.STREAM_ASSISTANT.speaker, (12-29 21:08:40.179), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_ASSISTANT.speaker, (12-29 21:08:40.179), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_ASSISTANT.speaker, (12-29 21:08:42.207), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_ASSISTANT.speaker, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_ASSISTANT.speaker, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+ audio.volume.STREAM_BLUETOOTH_SCO.default
+  {audio.volume.STREAM_BLUETOOTH_SCO.default, (12-29 21:08:40.158), (android.uid.system, 0, 1000), (event#=put, index=70, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_BLUETOOTH_SCO.default, (12-29 21:08:42.204), (android.uid.system, 0, 1000), (event#=put, index=70, maxIndex=150, minIndex=0)}
+ audio.volume.STREAM_BLUETOOTH_SCO.speaker
+  {audio.volume.STREAM_BLUETOOTH_SCO.speaker, (12-29 21:08:40.181), (android.uid.system, 0, 1000), (event#=put, index=70, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_BLUETOOTH_SCO.speaker, (12-29 21:08:42.208), (android.uid.system, 0, 1000), (event#=put, index=70, maxIndex=150, minIndex=0)}
+ audio.volume.STREAM_DTMF.default
+  {audio.volume.STREAM_DTMF.default, (12-29 21:08:40.158), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_DTMF.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=107, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_DTMF.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=107, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_DTMF.default, (12-29 21:08:42.205), (android.uid.system, 0, 1000), (event#=put, index=110, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_DTMF.default, (12-29 21:08:42.218), (android.uid.system, 0, 1000), (event#=put, index=107, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_DTMF.default, (12-29 21:08:42.218), (android.uid.system, 0, 1000), (event#=put, index=107, maxIndex=150, minIndex=0)}
+ audio.volume.STREAM_DTMF.speaker
+  {audio.volume.STREAM_DTMF.speaker, (12-29 21:08:40.177), (android.uid.system, 0, 1000), (event#=put, index=107, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_DTMF.speaker, (12-29 21:08:40.177), (android.uid.system, 0, 1000), (event#=put, index=107, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_DTMF.speaker, (12-29 21:08:42.208), (android.uid.system, 0, 1000), (event#=put, index=110, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_DTMF.speaker, (12-29 21:08:42.218), (android.uid.system, 0, 1000), (event#=put, index=107, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_DTMF.speaker, (12-29 21:08:42.218), (android.uid.system, 0, 1000), (event#=put, index=107, maxIndex=150, minIndex=0)}
+ audio.volume.STREAM_MUSIC.default
+  {audio.volume.STREAM_MUSIC.default, (12-29 21:08:40.158), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+ audio.volume.STREAM_MUSIC.speaker
+  {audio.volume.STREAM_MUSIC.speaker, (12-29 21:08:40.179), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_MUSIC.speaker, (12-29 21:08:42.209), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+ audio.volume.STREAM_NOTIFICATION.default
+  {audio.volume.STREAM_NOTIFICATION.default, (12-29 21:08:40.158), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_NOTIFICATION.default, (12-29 21:08:42.204), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+ audio.volume.STREAM_NOTIFICATION.speaker
+  {audio.volume.STREAM_NOTIFICATION.speaker, (12-29 21:08:40.181), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_NOTIFICATION.speaker, (12-29 21:08:42.210), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+ audio.volume.STREAM_RING.default
+  {audio.volume.STREAM_RING.default, (12-29 21:08:40.157), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_RING.default, (12-29 21:08:42.204), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+ audio.volume.STREAM_RING.speaker
+  {audio.volume.STREAM_RING.speaker, (12-29 21:08:40.177), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_RING.speaker, (12-29 21:08:42.211), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+ audio.volume.STREAM_SYSTEM.default
+  {audio.volume.STREAM_SYSTEM.default, (12-29 21:08:40.157), (android.uid.system, 0, 1000), (event#=put, index=70, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM.default, (12-29 21:08:40.170), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM.default, (12-29 21:08:42.204), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM.default, (12-29 21:08:42.214), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM.default, (12-29 21:08:42.215), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+ audio.volume.STREAM_SYSTEM.speaker
+  {audio.volume.STREAM_SYSTEM.speaker, (12-29 21:08:40.177), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM.speaker, (12-29 21:08:40.178), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM.speaker, (12-29 21:08:42.212), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM.speaker, (12-29 21:08:42.214), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM.speaker, (12-29 21:08:42.215), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+ audio.volume.STREAM_SYSTEM_ENFORCED.default
+  {audio.volume.STREAM_SYSTEM_ENFORCED.default, (12-29 21:08:40.158), (android.uid.system, 0, 1000), (event#=put, index=70, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM_ENFORCED.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM_ENFORCED.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM_ENFORCED.default, (12-29 21:08:42.204), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM_ENFORCED.default, (12-29 21:08:42.217), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM_ENFORCED.default, (12-29 21:08:42.218), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+ audio.volume.STREAM_SYSTEM_ENFORCED.speaker
+  {audio.volume.STREAM_SYSTEM_ENFORCED.speaker, (12-29 21:08:40.177), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM_ENFORCED.speaker, (12-29 21:08:40.177), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM_ENFORCED.speaker, (12-29 21:08:42.209), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM_ENFORCED.speaker, (12-29 21:08:42.217), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+  {audio.volume.STREAM_SYSTEM_ENFORCED.speaker, (12-29 21:08:42.217), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=70, minIndex=0)}
+ audio.volume.STREAM_TTS.default
+  {audio.volume.STREAM_TTS.default, (12-29 21:08:40.159), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_TTS.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_TTS.default, (12-29 21:08:40.171), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_TTS.default, (12-29 21:08:42.218), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_TTS.default, (12-29 21:08:42.219), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+ audio.volume.STREAM_TTS.speaker
+  {audio.volume.STREAM_TTS.speaker, (12-29 21:08:40.180), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_TTS.speaker, (12-29 21:08:40.181), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_TTS.speaker, (12-29 21:08:42.212), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_TTS.speaker, (12-29 21:08:42.218), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+  {audio.volume.STREAM_TTS.speaker, (12-29 21:08:42.218), (android.uid.system, 0, 1000), (event#=put, index=50, maxIndex=150, minIndex=0)}
+ audio.volume.STREAM_VOICE_CALL.default
+  {audio.volume.STREAM_VOICE_CALL.default, (12-29 21:08:40.152), (android.uid.system, 0, 1000), (event#=put, index=30, maxIndex=50, minIndex=10)}
+  {audio.volume.STREAM_VOICE_CALL.default, (12-29 21:08:42.203), (android.uid.system, 0, 1000), (event#=put, index=30, maxIndex=50, minIndex=10)}
+ audio.volume.STREAM_VOICE_CALL.speaker
+  {audio.volume.STREAM_VOICE_CALL.speaker, (12-29 21:08:40.177), (android.uid.system, 0, 1000), (event#=put, index=30, maxIndex=50, minIndex=10)}
+  {audio.volume.STREAM_VOICE_CALL.speaker, (12-29 21:08:42.213), (android.uid.system, 0, 1000), (event#=put, index=30, maxIndex=50, minIndex=10)}
+TimeMachine: gc(0)
+audio.device.disconnectA2dp.event#={(12-29 21:09:08.317) disconnectA2dp};
+audio.device.disconnectHearingAid.event#={(12-29 21:09:08.317) disconnectHearingAid};
+audio.device.setSpeakerphoneOn.state={(12-29 21:09:05.156) on};
+audio.flinger.event#={(12-29 21:09:34.616) setVoiceVolume};
+audio.flinger.voiceVolume={(12-29 21:09:34.616) 0.6};
+audio.focus.callingPackage={(12-29 21:09:34.247) com.louisianalanguages.app};
+audio.focus.clientName={(12-29 21:09:34.247) android.media.AudioManager@e9f97c1yh@a769b66};
+audio.focus.event#={(12-29 21:09:34.247) requestAudioFocus, (~:35.754) abandonAudioFocus};
+audio.focus.flags={(12-29 21:09:34.247) 1};
+audio.focus.focusChangeHint={(12-29 21:09:34.247) AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK};
+audio.forceUse.FOR_DOCK.event#={(12-29 21:08:40.151) setForceUse, (~.444) setForceUse, (~:42.199) setForceUse, (~:45.110) setForceUse, (~:47.911) setForceUse};
+audio.forceUse.FOR_DOCK.forceUseDueTo={(12-29 21:08:40.151) readDockAudioSettings};
+audio.forceUse.FOR_DOCK.forceUseMode={(12-29 21:08:40.151) FORCE_DIGITAL_DOCK};
+audio.forceUse.FOR_ENCODED_SURROUND.event#={(12-29 21:08:40.151) onSetForceUse, (~:42.200) onSetForceUse};
+audio.forceUse.FOR_ENCODED_SURROUND.forceUseDueTo={(12-29 21:08:40.151) readPersistedSettings};
+audio.forceUse.FOR_ENCODED_SURROUND.forceUseMode={(12-29 21:08:40.151) FORCE_NONE};
+audio.forceUse.FOR_SYSTEM.event#={(12-29 21:08:40.177) setForceUse};
+audio.forceUse.FOR_SYSTEM.forceUseDueTo={(12-29 21:08:40.177) AudioService ctor};
+audio.forceUse.FOR_SYSTEM.forceUseMode={(12-29 21:08:40.177) FORCE_NONE};
+audio.forceUse.FOR_VIBRATE_RINGING.event#={(12-29 21:08:40.221) setForceUse, (~.715) setForceUse, (~:42.213) setForceUse, (~:09:05.203) setForceUse, (~:11.194) setForceUse, (~:34.584) setForceUse, (~:41.318) setForceUse};
+audio.forceUse.FOR_VIBRATE_RINGING.forceUseDueTo={(12-29 21:08:40.221) muteRingerModeStreams() from u/pid:1000/563};
+audio.forceUse.FOR_VIBRATE_RINGING.forceUseMode={(12-29 21:08:40.221) FORCE_NONE};
+audio.mic.event#={(12-29 21:08:40.151) setMicrophoneMuteNoCallerCheck, (~:41.661) setMicrophoneMuteNoCallerCheck, (~.668) setMicrophoneMuteNoCallerCheck, (~:42.199) setMicrophoneMuteNoCallerCheck, (~.203) setMicrophoneMuteNoCallerCheck};
+audio.mic.mute={(12-29 21:08:40.151) off};
+audio.mic.request={(12-29 21:08:40.151) unmute};
+audio.mic.status={(12-29 21:08:40.151) 0};
+audio.policy.event#={(12-29 21:08:34.291) ctor};
+audio.policy.executionTimeNs={(12-29 21:08:34.291) 8054119864};
+audio.service.focus.callingPackage={(12-29 21:09:34.247) com.louisianalanguages.app};
+audio.service.focus.clientName={(12-29 21:09:34.247) android.media.AudioManager@e9f97c1yh@a769b66};
+audio.service.focus.event#={(12-29 21:09:34.247) requestAudioFocus, (~:35.754) abandonAudioFocus};
+audio.service.focus.flags={(12-29 21:09:34.247) 1};
+audio.spatializer.0.channelMasks={(12-29 21:08:34.291) };
+audio.spatializer.0.event#={(12-29 21:08:34.291) create};
+audio.spatializer.0.headTrackingModes={(12-29 21:08:34.291) };
+audio.spatializer.0.levels={(12-29 21:08:34.291) };
+audio.spatializer.0.modes={(12-29 21:08:34.291) };
+audio.spatializer.0.status#={(12-29 21:08:34.291) 0};
+audio.thread.13.channelCount={(12-29 21:08:31.287) 2};
+audio.thread.13.channelMask={(12-29 21:08:31.287) 3};
+audio.thread.13.encoding={(12-29 21:08:31.287) AUDIO_FORMAT_PCM_16_BIT};
+audio.thread.13.event#={(12-29 21:08:31.287) ctor, (~) readParameters, (~) createAudioPatch, (~.295) beginAudioIntervalGroup, (~:09:34.513) createAudioPatch, (~.581) createAudioPatch};
+audio.thread.13.flags={(12-29 21:08:31.287) AUDIO_OUTPUT_FLAG_PRIMARY};
+audio.thread.13.frameCount={(12-29 21:08:31.287) 1088};
+audio.thread.13.hal.encoding={(12-29 21:08:31.287) AUDIO_FORMAT_PCM_16_BIT};
+audio.thread.13.hal.frameCount={(12-29 21:08:31.287) 1088};
+audio.thread.13.hal.latencyMs={(12-29 21:08:31.287) 91};
+audio.thread.13.haptic.channelCount={(12-29 21:08:31.287) 0};
+audio.thread.13.haptic.channelMask={(12-29 21:08:31.287) 0};
+audio.thread.13.inputDevices={(12-29 21:08:31.287) };
+audio.thread.13.outputDevices={(12-29 21:08:31.287) (AUDIO_DEVICE_OUT_SPEAKER, )};
+audio.thread.13.sampleRate={(12-29 21:08:31.287) 48000};
+audio.thread.13.threadId={(12-29 21:08:31.287) 13};
+audio.thread.13.throttleMs={(12-29 21:09:14.174) 7, (~.183) 11, (~.211) 5, (~:25.584) 11, (~:35.215) 6};
+audio.thread.13.type={(12-29 21:08:31.287) MIXER};
+audio.thread.14.channelCount={(12-29 21:08:31.295) 2};
+audio.thread.14.channelMask={(12-29 21:08:31.295) 12};
+audio.thread.14.encoding={(12-29 21:08:31.295) AUDIO_FORMAT_PCM_16_BIT};
+audio.thread.14.event#={(12-29 21:08:31.295) ctor, (~) readParameters, (~) dtor};
+audio.thread.14.flags={(12-29 21:08:31.295) AUDIO_INPUT_FLAG_NONE};
+audio.thread.14.frameCount={(12-29 21:08:31.295) 768};
+audio.thread.14.sampleRate={(12-29 21:08:31.295) 48000};
+audio.thread.14.threadId={(12-29 21:08:31.295) 14};
+audio.thread.14.type={(12-29 21:08:31.295) RECORD};
+audio.thread.21.channelCount={(12-29 21:08:31.295) 2};
+audio.thread.21.channelMask={(12-29 21:08:31.295) 3};
+audio.thread.21.encoding={(12-29 21:08:31.295) AUDIO_FORMAT_PCM_16_BIT};
+audio.thread.21.event#={(12-29 21:08:31.295) ctor, (~) readParameters, (~) createAudioPatch, (~) beginAudioIntervalGroup};
+audio.thread.21.flags={(12-29 21:08:31.295) AUDIO_OUTPUT_FLAG_NONE};
+audio.thread.21.frameCount={(12-29 21:08:31.295) 1088};
+audio.thread.21.hal.encoding={(12-29 21:08:31.295) AUDIO_FORMAT_PCM_16_BIT};
+audio.thread.21.hal.frameCount={(12-29 21:08:31.295) 1088};
+audio.thread.21.hal.latencyMs={(12-29 21:08:31.295) 1};
+audio.thread.21.haptic.channelCount={(12-29 21:08:31.295) 0};
+audio.thread.21.haptic.channelMask={(12-29 21:08:31.295) 0};
+audio.thread.21.inputDevices={(12-29 21:08:31.295) };
+audio.thread.21.outputDevices={(12-29 21:08:31.295) (AUDIO_DEVICE_OUT_TELEPHONY_TX, )};
+audio.thread.21.sampleRate={(12-29 21:08:31.295) 48000};
+audio.thread.21.threadId={(12-29 21:08:31.295) 21};
+audio.thread.21.type={(12-29 21:08:31.295) MIXER};
+audio.thread.22.channelCount={(12-29 21:08:31.295) 2};
+audio.thread.22.channelMask={(12-29 21:08:31.295) 12};
+audio.thread.22.encoding={(12-29 21:08:31.295) AUDIO_FORMAT_PCM_16_BIT};
+audio.thread.22.event#={(12-29 21:08:31.295) ctor, (~) readParameters, (~) dtor};
+audio.thread.22.flags={(12-29 21:08:31.295) AUDIO_INPUT_FLAG_NONE};
+audio.thread.22.frameCount={(12-29 21:08:31.295) 768};
+audio.thread.22.sampleRate={(12-29 21:08:31.295) 48000};
+audio.thread.22.threadId={(12-29 21:08:31.295) 22};
+audio.thread.22.type={(12-29 21:08:31.295) RECORD};
+audio.thread.30.channelCount={(12-29 21:08:31.295) 2};
+audio.thread.30.channelMask={(12-29 21:08:31.295) 12};
+audio.thread.30.encoding={(12-29 21:08:31.295) AUDIO_FORMAT_PCM_16_BIT};
+audio.thread.30.event#={(12-29 21:08:31.295) ctor, (~) readParameters, (~) dtor};
+audio.thread.30.flags={(12-29 21:08:31.295) AUDIO_INPUT_FLAG_NONE};
+audio.thread.30.frameCount={(12-29 21:08:31.295) 768};
+audio.thread.30.sampleRate={(12-29 21:08:31.295) 48000};
+audio.thread.30.threadId={(12-29 21:08:31.295) 30};
+audio.thread.30.type={(12-29 21:08:31.295) RECORD};
+audio.thread.38.channelCount={(12-29 21:08:31.295) 2};
+audio.thread.38.channelMask={(12-29 21:08:31.295) 12};
+audio.thread.38.encoding={(12-29 21:08:31.295) AUDIO_FORMAT_PCM_16_BIT};
+audio.thread.38.event#={(12-29 21:08:31.295) ctor, (~) readParameters, (~) dtor};
+audio.thread.38.flags={(12-29 21:08:31.295) AUDIO_INPUT_FLAG_NONE};
+audio.thread.38.frameCount={(12-29 21:08:31.295) 1024};
+audio.thread.38.sampleRate={(12-29 21:08:31.295) 48000};
+audio.thread.38.threadId={(12-29 21:08:31.295) 38};
+audio.thread.38.type={(12-29 21:08:31.295) RECORD};
+audio.track.15._allowUid={(12-29 21:09:14.033) 1000};
+audio.track.15.auxEffectId={(12-29 21:09:14.107) 0};
+audio.track.15.bufferSizeFrames={(12-29 21:09:14.206) 4512};
+audio.track.15.callerName={(12-29 21:09:14.133) soundpool};
+audio.track.15.channelMask={(12-29 21:09:14.107) 3};
+audio.track.15.contentType={(12-29 21:09:14.107) AUDIO_CONTENT_TYPE_SONIFICATION};
+audio.track.15.effective.playback.pitch={(12-29 21:09:14.107) 1};
+audio.track.15.effective.playback.speed={(12-29 21:09:14.107) 1};
+audio.track.15.effective.sampleRate={(12-29 21:09:14.107) 48000};
+audio.track.15.encoding={(12-29 21:09:14.107) AUDIO_FORMAT_PCM_16_BIT};
+audio.track.15.event#={(12-29 21:09:14.033) server.ctor, (~.107) create, (~.131) setVolume, (~.133) beginAudioIntervalGroup, (~) start, (~.206) stop, (~:25.583) setVolume, (~) start, (~.644) stop, (~:33.603) setVolume, (~) start, (~.671) stop};
+audio.track.15.executionTimeNs={(12-29 21:09:14.133) 14798987, (~.206) 44261, (~:25.583) 4004027, (~.644) 291971, (~:33.603) 701006, (~.671) 8990707};
+audio.track.15.flags={(12-29 21:09:14.107) AUDIO_OUTPUT_FLAG_NONE};
+audio.track.15.frameCount={(12-29 21:09:14.107) 4512};
+audio.track.15.internalTrackId={(12-29 21:09:14.033) 55};
+audio.track.15.latencyMs={(12-29 21:09:14.304) 77.092, (~:25.708) 79.0829, (~:33.753) 79.3582};
+audio.track.15.logSessionId={(12-29 21:09:14.107) };
+audio.track.15.originalFlags={(12-29 21:09:14.107) AUDIO_OUTPUT_FLAG_FAST};
+audio.track.15.outputDevices={(12-29 21:09:14.133) (AUDIO_DEVICE_OUT_SPEAKER, )};
+audio.track.15.playback.pitch={(12-29 21:09:14.107) 1};
+audio.track.15.playback.speed={(12-29 21:09:14.107) 1};
+audio.track.15.playerIId={(12-29 21:09:14.107) -1};
+audio.track.15.routedDeviceId={(12-29 21:09:14.107) 2};
+audio.track.15.sampleRate={(12-29 21:09:14.107) 48000};
+audio.track.15.selectedDeviceId={(12-29 21:09:14.107) 0};
+audio.track.15.sessionId={(12-29 21:09:14.107) 105};
+audio.track.15.startupMs={(12-29 21:09:14.304) 89.5861, (~:25.708) 31.7928, (~:33.753) 56.3713};
+audio.track.15.state={(12-29 21:09:14.107) STATE_STOPPED, (~.133) STATE_ACTIVE, (~.206) STATE_STOPPED, (~:25.583) STATE_ACTIVE, (~.644) STATE_STOPPED, (~:33.603) STATE_ACTIVE, (~.671) STATE_STOPPED};
+audio.track.15.status#={(12-29 21:09:14.107) 0, (~.133) 0, (~:25.583) 0, (~:33.603) 0};
+audio.track.15.streamType={(12-29 21:09:14.033) AUDIO_STREAM_SYSTEM};
+audio.track.15.threadId={(12-29 21:09:14.107) 13};
+audio.track.15.trackId={(12-29 21:09:14.107) 15};
+audio.track.15.traits={(12-29 21:09:14.033) static};
+audio.track.15.underrun={(12-29 21:09:14.206) 0};
+audio.track.15.usage={(12-29 21:09:14.107) AUDIO_USAGE_ASSISTANCE_SONIFICATION};
+audio.track.15.volume.left={(12-29 21:09:14.107) 1, (~.131) 0.501187};
+audio.track.15.volume.right={(12-29 21:09:14.107) 1, (~.131) 0.501187};
+audio.track.16._allowUid={(12-29 21:09:34.355) 10209};
+audio.track.16.auxEffectId={(12-29 21:09:34.355) 0};
+audio.track.16.bufferSizeFrames={(12-29 21:09:35.308) 16048};
+audio.track.16.callerName={(12-29 21:09:34.360) java};
+audio.track.16.channelMask={(12-29 21:09:34.355) 1};
+audio.track.16.contentType={(12-29 21:09:34.355) AUDIO_CONTENT_TYPE_UNKNOWN};
+audio.track.16.effective.playback.pitch={(12-29 21:09:34.355) 1};
+audio.track.16.effective.playback.speed={(12-29 21:09:34.355) 1};
+audio.track.16.effective.sampleRate={(12-29 21:09:34.355) 44100};
+audio.track.16.encoding={(12-29 21:09:34.355) AUDIO_FORMAT_PCM_16_BIT};
+audio.track.16.event#={(12-29 21:09:34.355) server.ctor, (~) create, (~.356) setPlayerIId, (~) setLogSessionId, (~) setVolume, (~.359) beginAudioIntervalGroup, (~.360) start, (~:35.308) stop};
+audio.track.16.executionTimeNs={(12-29 21:09:34.360) 1454374, (~:35.308) 389218};
+audio.track.16.flags={(12-29 21:09:34.355) AUDIO_OUTPUT_FLAG_NONE};
+audio.track.16.frameCount={(12-29 21:09:34.355) 16048};
+audio.track.16.internalTrackId={(12-29 21:09:34.355) 56};
+audio.track.16.latencyMs={(12-29 21:09:34.694) 90.3498};
+audio.track.16.logSessionId={(12-29 21:09:34.355) , (~.356) oMVskgv9EZ3Y-wkU};
+audio.track.16.originalFlags={(12-29 21:09:34.355) AUDIO_OUTPUT_FLAG_DEEP_BUFFER};
+audio.track.16.outputDevices={(12-29 21:09:34.359) (AUDIO_DEVICE_OUT_SPEAKER, )};
+audio.track.16.playback.pitch={(12-29 21:09:34.355) 1};
+audio.track.16.playback.speed={(12-29 21:09:34.355) 1};
+audio.track.16.playerIId={(12-29 21:09:34.355) -1, (~.356) 103};
+audio.track.16.routedDeviceId={(12-29 21:09:34.355) 2};
+audio.track.16.sampleRate={(12-29 21:09:34.355) 44100};
+audio.track.16.selectedDeviceId={(12-29 21:09:34.355) 0};
+audio.track.16.sessionId={(12-29 21:09:34.355) 113};
+audio.track.16.startupMs={(12-29 21:09:34.694) 85.5416};
+audio.track.16.state={(12-29 21:09:34.355) STATE_STOPPED, (~.360) STATE_ACTIVE, (~:35.308) STATE_STOPPED};
+audio.track.16.status#={(12-29 21:09:34.355) 0, (~.360) 0};
+audio.track.16.streamType={(12-29 21:09:34.355) AUDIO_STREAM_MUSIC};
+audio.track.16.threadId={(12-29 21:09:34.355) 13};
+audio.track.16.trackId={(12-29 21:09:34.355) 16};
+audio.track.16.traits={(12-29 21:09:34.355) };
+audio.track.16.underrun={(12-29 21:09:35.308) 0};
+audio.track.16.usage={(12-29 21:09:34.355) AUDIO_USAGE_MEDIA};
+audio.track.16.volume.left={(12-29 21:09:34.355) 1};
+audio.track.16.volume.right={(12-29 21:09:34.355) 1};
+audio.volume.STREAM_ACCESSIBILITY.default.event#={(12-29 21:08:40.160) put, (~.171) put, (~) put, (~:42.219) put, (~) put};
+audio.volume.STREAM_ACCESSIBILITY.default.index={(12-29 21:08:40.160) 50, (~.171) 57};
+audio.volume.STREAM_ACCESSIBILITY.default.maxIndex={(12-29 21:08:40.160) 150};
+audio.volume.STREAM_ACCESSIBILITY.default.minIndex={(12-29 21:08:40.160) 10};
+audio.volume.STREAM_ACCESSIBILITY.speaker.event#={(12-29 21:08:40.179) put, (~.180) put, (~:42.206) put, (~.219) put, (~) put};
+audio.volume.STREAM_ACCESSIBILITY.speaker.index={(12-29 21:08:40.179) 57, (~:42.206) 60, (~.219) 57};
+audio.volume.STREAM_ACCESSIBILITY.speaker.maxIndex={(12-29 21:08:40.179) 150};
+audio.volume.STREAM_ACCESSIBILITY.speaker.minIndex={(12-29 21:08:40.179) 10};
+audio.volume.STREAM_ALARM.default.event#={(12-29 21:08:40.158) put, (~:42.204) put};
+audio.volume.STREAM_ALARM.default.index={(12-29 21:08:40.158) 60};
+audio.volume.STREAM_ALARM.default.maxIndex={(12-29 21:08:40.158) 70};
+audio.volume.STREAM_ALARM.default.minIndex={(12-29 21:08:40.158) 10};
+audio.volume.STREAM_ALARM.speaker.event#={(12-29 21:08:40.181) put, (~:42.206) put};
+audio.volume.STREAM_ALARM.speaker.index={(12-29 21:08:40.181) 60};
+audio.volume.STREAM_ALARM.speaker.maxIndex={(12-29 21:08:40.181) 70};
+audio.volume.STREAM_ALARM.speaker.minIndex={(12-29 21:08:40.181) 10};
+audio.volume.STREAM_ASSISTANT.default.event#={(12-29 21:08:40.161) put, (~.171) put, (~) put, (~:42.219) put, (~) put};
+audio.volume.STREAM_ASSISTANT.default.index={(12-29 21:08:40.161) 50};
+audio.volume.STREAM_ASSISTANT.default.maxIndex={(12-29 21:08:40.161) 150};
+audio.volume.STREAM_ASSISTANT.default.minIndex={(12-29 21:08:40.161) 0};
+audio.volume.STREAM_ASSISTANT.speaker.event#={(12-29 21:08:40.179) put, (~) put, (~:42.207) put, (~.219) put, (~) put};
+audio.volume.STREAM_ASSISTANT.speaker.index={(12-29 21:08:40.179) 50};
+audio.volume.STREAM_ASSISTANT.speaker.maxIndex={(12-29 21:08:40.179) 150};
+audio.volume.STREAM_ASSISTANT.speaker.minIndex={(12-29 21:08:40.179) 0};
+audio.volume.STREAM_BLUETOOTH_SCO.default.event#={(12-29 21:08:40.158) put, (~:42.204) put};
+audio.volume.STREAM_BLUETOOTH_SCO.default.index={(12-29 21:08:40.158) 70};
+audio.volume.STREAM_BLUETOOTH_SCO.default.maxIndex={(12-29 21:08:40.158) 150};
+audio.volume.STREAM_BLUETOOTH_SCO.default.minIndex={(12-29 21:08:40.158) 0};
+audio.volume.STREAM_BLUETOOTH_SCO.speaker.event#={(12-29 21:08:40.181) put, (~:42.208) put};
+audio.volume.STREAM_BLUETOOTH_SCO.speaker.index={(12-29 21:08:40.181) 70};
+audio.volume.STREAM_BLUETOOTH_SCO.speaker.maxIndex={(12-29 21:08:40.181) 150};
+audio.volume.STREAM_BLUETOOTH_SCO.speaker.minIndex={(12-29 21:08:40.181) 0};
+audio.volume.STREAM_DTMF.default.event#={(12-29 21:08:40.158) put, (~.171) put, (~) put, (~:42.205) put, (~.218) put, (~) put};
+audio.volume.STREAM_DTMF.default.index={(12-29 21:08:40.158) 50, (~.171) 107, (~:42.205) 110, (~.218) 107};
+audio.volume.STREAM_DTMF.default.maxIndex={(12-29 21:08:40.158) 150};
+audio.volume.STREAM_DTMF.default.minIndex={(12-29 21:08:40.158) 0};
+audio.volume.STREAM_DTMF.speaker.event#={(12-29 21:08:40.177) put, (~) put, (~:42.208) put, (~.218) put, (~) put};
+audio.volume.STREAM_DTMF.speaker.index={(12-29 21:08:40.177) 107, (~:42.208) 110, (~.218) 107};
+audio.volume.STREAM_DTMF.speaker.maxIndex={(12-29 21:08:40.177) 150};
+audio.volume.STREAM_DTMF.speaker.minIndex={(12-29 21:08:40.177) 0};
+audio.volume.STREAM_MUSIC.default.event#={(12-29 21:08:40.158) put};
+audio.volume.STREAM_MUSIC.default.index={(12-29 21:08:40.158) 50};
+audio.volume.STREAM_MUSIC.default.maxIndex={(12-29 21:08:40.158) 150};
+audio.volume.STREAM_MUSIC.default.minIndex={(12-29 21:08:40.158) 0};
+audio.volume.STREAM_MUSIC.speaker.event#={(12-29 21:08:40.179) put, (~:42.209) put};
+audio.volume.STREAM_MUSIC.speaker.index={(12-29 21:08:40.179) 50};
+audio.volume.STREAM_MUSIC.speaker.maxIndex={(12-29 21:08:40.179) 150};
+audio.volume.STREAM_MUSIC.speaker.minIndex={(12-29 21:08:40.179) 0};
+audio.volume.STREAM_NOTIFICATION.default.event#={(12-29 21:08:40.158) put, (~:42.204) put};
+audio.volume.STREAM_NOTIFICATION.default.index={(12-29 21:08:40.158) 50};
+audio.volume.STREAM_NOTIFICATION.default.maxIndex={(12-29 21:08:40.158) 70};
+audio.volume.STREAM_NOTIFICATION.default.minIndex={(12-29 21:08:40.158) 0};
+audio.volume.STREAM_NOTIFICATION.speaker.event#={(12-29 21:08:40.181) put, (~:42.210) put};
+audio.volume.STREAM_NOTIFICATION.speaker.index={(12-29 21:08:40.181) 50};
+audio.volume.STREAM_NOTIFICATION.speaker.maxIndex={(12-29 21:08:40.181) 70};
+audio.volume.STREAM_NOTIFICATION.speaker.minIndex={(12-29 21:08:40.181) 0};
+audio.volume.STREAM_RING.default.event#={(12-29 21:08:40.157) put, (~:42.204) put};
+audio.volume.STREAM_RING.default.index={(12-29 21:08:40.157) 50};
+audio.volume.STREAM_RING.default.maxIndex={(12-29 21:08:40.157) 70};
+audio.volume.STREAM_RING.default.minIndex={(12-29 21:08:40.157) 0};
+audio.volume.STREAM_RING.speaker.event#={(12-29 21:08:40.177) put, (~:42.211) put};
+audio.volume.STREAM_RING.speaker.index={(12-29 21:08:40.177) 50};
+audio.volume.STREAM_RING.speaker.maxIndex={(12-29 21:08:40.177) 70};
+audio.volume.STREAM_RING.speaker.minIndex={(12-29 21:08:40.177) 0};
+audio.volume.STREAM_SYSTEM.default.event#={(12-29 21:08:40.157) put, (~.170) put, (~.171) put, (~:42.204) put, (~.214) put, (~.215) put};
+audio.volume.STREAM_SYSTEM.default.index={(12-29 21:08:40.157) 70, (~.170) 50};
+audio.volume.STREAM_SYSTEM.default.maxIndex={(12-29 21:08:40.157) 70};
+audio.volume.STREAM_SYSTEM.default.minIndex={(12-29 21:08:40.157) 0};
+audio.volume.STREAM_SYSTEM.speaker.event#={(12-29 21:08:40.177) put, (~.178) put, (~:42.212) put, (~.214) put, (~.215) put};
+audio.volume.STREAM_SYSTEM.speaker.index={(12-29 21:08:40.177) 50};
+audio.volume.STREAM_SYSTEM.speaker.maxIndex={(12-29 21:08:40.177) 70};
+audio.volume.STREAM_SYSTEM.speaker.minIndex={(12-29 21:08:40.177) 0};
+audio.volume.STREAM_SYSTEM_ENFORCED.default.event#={(12-29 21:08:40.158) put, (~.171) put, (~) put, (~:42.204) put, (~.217) put, (~.218) put};
+audio.volume.STREAM_SYSTEM_ENFORCED.default.index={(12-29 21:08:40.158) 70, (~.171) 50};
+audio.volume.STREAM_SYSTEM_ENFORCED.default.maxIndex={(12-29 21:08:40.158) 70};
+audio.volume.STREAM_SYSTEM_ENFORCED.default.minIndex={(12-29 21:08:40.158) 0};
+audio.volume.STREAM_SYSTEM_ENFORCED.speaker.event#={(12-29 21:08:40.177) put, (~) put, (~:42.209) put, (~.217) put, (~) put};
+audio.volume.STREAM_SYSTEM_ENFORCED.speaker.index={(12-29 21:08:40.177) 50};
+audio.volume.STREAM_SYSTEM_ENFORCED.speaker.maxIndex={(12-29 21:08:40.177) 70};
+audio.volume.STREAM_SYSTEM_ENFORCED.speaker.minIndex={(12-29 21:08:40.177) 0};
+audio.volume.STREAM_TTS.default.event#={(12-29 21:08:40.159) put, (~.171) put, (~) put, (~:42.218) put, (~.219) put};
+audio.volume.STREAM_TTS.default.index={(12-29 21:08:40.159) 50};
+audio.volume.STREAM_TTS.default.maxIndex={(12-29 21:08:40.159) 150};
+audio.volume.STREAM_TTS.default.minIndex={(12-29 21:08:40.159) 0};
+audio.volume.STREAM_TTS.speaker.event#={(12-29 21:08:40.180) put, (~.181) put, (~:42.212) put, (~.218) put, (~) put};
+audio.volume.STREAM_TTS.speaker.index={(12-29 21:08:40.180) 50};
+audio.volume.STREAM_TTS.speaker.maxIndex={(12-29 21:08:40.180) 150};
+audio.volume.STREAM_TTS.speaker.minIndex={(12-29 21:08:40.180) 0};
+audio.volume.STREAM_VOICE_CALL.default.event#={(12-29 21:08:40.152) put, (~:42.203) put};
+audio.volume.STREAM_VOICE_CALL.default.index={(12-29 21:08:40.152) 30};
+audio.volume.STREAM_VOICE_CALL.default.maxIndex={(12-29 21:08:40.152) 50};
+audio.volume.STREAM_VOICE_CALL.default.minIndex={(12-29 21:08:40.152) 10};
+audio.volume.STREAM_VOICE_CALL.speaker.event#={(12-29 21:08:40.177) put, (~:42.213) put};
+audio.volume.STREAM_VOICE_CALL.speaker.index={(12-29 21:08:40.177) 30};
+audio.volume.STREAM_VOICE_CALL.speaker.maxIndex={(12-29 21:08:40.177) 50};
+audio.volume.STREAM_VOICE_CALL.speaker.minIndex={(12-29 21:08:40.177) 10};
+Prior audioserver state:
+TransactionLog: gc(0)
+Consolidated:
+  {audio.flinger, (12-29 21:08:31.287), (audioserver, 0, 1041), (event#=ctor)}
+Categorized:
+ audio.flinger
+  {audio.flinger, (12-29 21:08:31.287), (audioserver, 0, 1041), (event#=ctor)}
+TimeMachine: gc(0)
+audio.flinger.event#={(12-29 21:08:31.287) ctor};
+AudioPowerUsage empty
+
+Error Heat Map (rejected: 0):
+audio.spatializer: { create: { [ ok : 1 ] }  }
+audio.track: { create: { [ ok : 2 ] } start: { [ ok : 4 ] }  }
+
+Health Message Log:
+12-29 21:08:31.287 AudioFlinger ctor
+12-29 21:08:34.292 AudioPolicy ctor, loadTimeMs:8054.120117
+
+Spatializer Message Log:
+12-29 21:08:34.291 onEvent suffix: 0 item: {audio.spatializer.0, (12-29 21:08:34.291), (audioserver, 0, 1041), (channelMasks=, event#=create, headTrackingModes=, levels=, modes=, status#=0)}
+
+LogSessionId:
+Entries:4  InvalidIds:0
+oMVskgv9EZ3Y-wkU
+uy8yQlyGENvb5Tyd
+vS1MoSzgtjcziNL_
+hrgnuvGSNJcv589z
+
+Statsd atoms:
+ [ 195 : 10 ] [ 197 : 228 ] [ 413 : 2 ] [ 508 : 1 ]
+  12-29 21:09:18.613 result:91 { mediametrics_extractor_reported:197 timestamp_nanos:1798578559000000000 package_name:media package_version_code:0 media_apex_version:0 format:OggExtractor mime:audio/ogg tracks:1 entry_point:other(4) log_session_id: }
+  12-29 21:09:18.617 result:91 { mediametrics_extractor_reported:197 timestamp_nanos:1798578559000000000 package_name:media package_version_code:0 media_apex_version:0 format:OggExtractor mime:audio/ogg tracks:1 entry_point:other(4) log_session_id: }
+  12-29 21:09:18.626 result:91 { mediametrics_extractor_reported:197 timestamp_nanos:1798578559000000000 package_name:media package_version_code:0 media_apex_version:0 format:OggExtractor mime:audio/ogg tracks:1 entry_point:other(4) log_session_id: }
+  12-29 21:09:34.355 result:97 { mediametrics_audiotrackstatus_reported:413 status:1 debug_message: status_subcode:0 uid:10209 event:1 output_flags:8 content_type:0 usage:1 encoding:1 channel_mask:1 buffer_frame_count:16048 sample_rate:44100 speed:1 pitch:1 }
