@@ -99,4 +99,27 @@ describe('Speech Practice takes counted for app health reports', () => {
 
     expect(speechCounts()).toEqual([]);
   });
+
+  it('counts a stopped take that left no file as failed', async () => {
+    installFakeRecorder({ uri: null });
+    render(<SpeechPracticeScreen language="cajun" />);
+
+    fireEvent.press(await screen.findByText('Record'));
+    await waitFor(() => expect(screen.getByText('Stop recording')).toBeOnTheScreen());
+    fireEvent.press(screen.getByText('Stop recording'));
+    await waitFor(() => expect(screen.getByText('Record')).toBeOnTheScreen());
+
+    expect(speechCounts().map((count) => count.outcome)).toEqual(['failed']);
+  });
+
+  it('counts a blocked microphone as refused', async () => {
+    installFakeRecorder();
+    requestRecordingPermissionsAsync.mockResolvedValueOnce({ granted: false, canAskAgain: false });
+    render(<SpeechPracticeScreen language="cajun" />);
+
+    fireEvent.press(screen.getByText('Record'));
+    await screen.findByRole('button', { name: 'Open Settings' });
+
+    expect(speechCounts().map((count) => count.outcome)).toEqual(['refused']);
+  });
 });

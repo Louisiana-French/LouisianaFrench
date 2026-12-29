@@ -142,7 +142,11 @@ export default function SpeechPracticeScreen({
       countSpeechPractice('worked', languageRef.current);
       setTake(moveTo({ phase: 'idle', attempt: { uri, reviewed: false } }));
     } else {
-      if (failure || reason === 'failed' || reason === 'timeout') countSpeechPractice('failed', languageRef.current);
+      // A dropped take and a take that is only too short are not failures.
+      const noFile = (reason === 'stop' || reason === 'interrupted') && (!uri || !Number.isFinite(durationMillis));
+      if (failure || reason === 'failed' || reason === 'timeout' || noFile) {
+        countSpeechPractice('failed', languageRef.current);
+      }
       clearTake({ phase: 'idle', notice: lostTakeStatus(reason, failure, uri) });
     }
   }, [recorder, clearTake]);

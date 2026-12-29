@@ -75,7 +75,8 @@ export function countWordAudio(outcome, language) {
 }
 
 // For app health reports: one try to record in Speech Practice. Worked means a take was kept,
-// failed means the recorder or the permission request threw or the take never started, and
+// failed means the recorder or the permission request threw, the take never started or it left no
+// file, and
 // refused means the learner did not allow the microphone. A take the learner drops or that is
 // too short counts nothing.
 export function countSpeechPractice(outcome, language) {
