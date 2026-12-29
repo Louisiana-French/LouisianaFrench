@@ -1107,7 +1107,7 @@
         "english": "Hello, Mr. Boudreaux!",
         "target": "Bonjour, Monsieur Boudreaux!",
         "audioKey": "u01_w0019_lf",
-        "extraDetails": "In writing, **Monsieur** can be shorterned to: *\"M.\"*",
+        "extraDetails": "In writing, **Monsieur** can be shortened to: *\"M.\"*",
         "variantAltResponse": "\"Bonjour, M. Boudreaux!\""
       },
       {
@@ -1210,7 +1210,7 @@
         "target": "Bonjour, Monsieur Boudreaux!",
         "answer": "Bonjour, Monsieur Boudreaux!",
         "answerDisplay": "Bonjour, Monsieur Boudreaux!",
-        "extraDetails": "In writing, **Monsieur** can be shorterned to: *\"M.\"*",
+        "extraDetails": "In writing, **Monsieur** can be shortened to: *\"M.\"*",
         "variantAltResponse": "\"Bonjour, M. Boudreaux!\"",
         "baseCardId": "cajun:u01_w0019:intro",
         "activityIndex": 4
@@ -1250,7 +1250,7 @@
         "answerDisplay": "Bonjour, Monsieur Boudreaux!",
         "english": "Hello, Mr. Boudreaux!",
         "target": "Bonjour, Monsieur Boudreaux!",
-        "extraDetails": "In writing, **Monsieur** can be shorterned to: *\"M.\"*",
+        "extraDetails": "In writing, **Monsieur** can be shortened to: *\"M.\"*",
         "variantAltResponse": "\"Bonjour, M. Boudreaux!\"",
         "baseCardId": "cajun:u01_w0019:mc",
         "activityIndex": 6
@@ -2062,7 +2062,7 @@
         "answerDisplay": "Bonjour, Monsieur Boudreaux!",
         "english": "Hello, Mr. Boudreaux!",
         "target": "Bonjour, Monsieur Boudreaux!",
-        "extraDetails": "In writing, **Monsieur** can be shorterned to: *\"M.\"*",
+        "extraDetails": "In writing, **Monsieur** can be shortened to: *\"M.\"*",
         "variantAltResponse": "\"Bonjour, M. Boudreaux!\"",
         "baseCardId": "cajun:u01_w0019:mc",
         "activityIndex": 11
@@ -2290,7 +2290,7 @@
         "english": "Hello, Mr. Boudreaux!",
         "target": "Bonjour, Monsieur Boudreaux!",
         "audioKey": "u01_w0019_lf",
-        "extraDetails": "In writing, **Monsieur** can be shorterned to: *\"M.\"*",
+        "extraDetails": "In writing, **Monsieur** can be shortened to: *\"M.\"*",
         "variantAltResponse": "\"Bonjour, M. Boudreaux!\""
       },
       {
@@ -2461,7 +2461,7 @@
         "answerDisplay": "Bonjour, Monsieur Boudreaux!",
         "english": "Hello, Mr. Boudreaux!",
         "target": "Bonjour, Monsieur Boudreaux!",
-        "extraDetails": "In writing, **Monsieur** can be shorterned to: *\"M.\"*",
+        "extraDetails": "In writing, **Monsieur** can be shortened to: *\"M.\"*",
         "variantAltResponse": "\"Bonjour, M. Boudreaux!\"",
         "baseCardId": "cajun:u01_w0019:typing",
         "activityIndex": 5
