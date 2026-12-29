@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { countStory, setReportsChoice, startReporting, type ReportSender } from '../reporting';
-import { isListed, type StoryCount } from '../stories';
+import { listedCount, type StoryCount } from '../stories';
 
 function sender() {
   const count = jest.fn<(count: StoryCount) => void>();
@@ -69,7 +69,43 @@ describe('counts of a step', () => {
     // @ts-expect-error the type already refuses these; the check must hold for untyped callers too
     expect(countStory(unlisted)).toBe(false);
 
-    expect(isListed(unlisted)).toBe(false);
+    expect(listedCount(unlisted)).toBeNull();
+    expect(count).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['a step that changes when read twice', () => {
+      let reads = 0;
+      return { get story() { return reads++ ? 'typed text' : 'answer_saved'; }, outcome: 'worked' };
+    }],
+    ['a Language that appears on the second read', () => {
+      let reads = 0;
+      return { story: 'answer_saved', outcome: 'worked', get language() { return reads++ ? 'typed text' : undefined; } };
+    }],
+    ['an inherited Language', () => Object.assign(Object.create({ language: 'typed text' }), { story: 'answer_saved', outcome: 'worked' })],
+    ['a hidden Language', () => Object.defineProperty({ story: 'answer_saved', outcome: 'worked' }, 'language', { value: 'typed text' })]
+  ])('never sends an unlisted word from %s', async (_name, make) => {
+    const { open, count } = sender();
+    await launch('yes', open);
+
+    countStory(make() as never);
+
+    for (const [sent] of count.mock.calls) {
+      expect(Object.keys(sent).every((key) => ['story', 'outcome', 'language'].includes(key))).toBe(true);
+      expect(JSON.stringify(sent)).not.toContain('typed text');
+    }
+  });
+
+  it.each([
+    ['null', () => null],
+    ['an object that throws when its keys are read', () => new Proxy({}, { ownKeys() { throw new Error('trap'); } })],
+    ['an object that throws when a word is read', () => ({ story: 'answer_saved', outcome: 'worked', get language(): string { throw new Error('trap'); } })]
+  ])('does not throw into the screen for %s', async (_name, make) => {
+    const { open, count } = sender();
+    await launch('yes', open);
+
+    expect(countStory(make() as never)).toBe(false);
+
     expect(count).not.toHaveBeenCalled();
   });
 

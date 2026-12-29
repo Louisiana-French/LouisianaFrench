@@ -22,13 +22,15 @@ export type StoryCount = { story: Story; outcome: Outcome; language?: StoryLangu
 const KEYS = ['story', 'outcome', 'language'];
 const has = (list: readonly string[], value: unknown) => typeof value === 'string' && list.includes(value);
 
-export function isListed(count: unknown): count is StoryCount {
-  if (!count || typeof count !== 'object' || Array.isArray(count)) return false;
-  const found: Record<string, unknown> = { ...count };
-  return (
-    Object.keys(found).every((key) => KEYS.includes(key)) &&
-    has(STORIES, found.story) &&
-    has(OUTCOMES, found.outcome) &&
-    (found.language === undefined || has(LANGUAGES, found.language))
-  );
+// A new object with only the listed words, or null. Each value is read once, so what was checked
+// is what is sent. It throws on an object that throws when read.
+export function listedCount(count: unknown): StoryCount | null {
+  if (!count || typeof count !== 'object' || Array.isArray(count)) return null;
+  if (!Object.keys(count).every((key) => KEYS.includes(key))) return null;
+  const { story, outcome, language }: { story?: unknown; outcome?: unknown; language?: unknown } = count;
+  if (!has(STORIES, story) || !has(OUTCOMES, outcome)) return null;
+  if (language !== undefined && !has(LANGUAGES, language)) return null;
+  const listed: Record<string, unknown> = { story, outcome };
+  if (language !== undefined) listed.language = language;
+  return listed as StoryCount;
 }

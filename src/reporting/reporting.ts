@@ -1,5 +1,5 @@
 import { readReportsChoice, saveReportsChoice, type ReportsChoice } from './choice';
-import { isListed, type StoryCount } from './stories';
+import { listedCount, type StoryCount } from './stories';
 
 // What receives app health reports. It exists only after the learner said yes. Two can be open
 // for a moment, so close() must end only its own sender.
@@ -103,9 +103,10 @@ export function isReporting(): boolean {
 // Counts one try of a step. It does nothing without a yes, drops a count that is not on the list,
 // and never throws into the screen that calls it. True when the count went to the sender.
 export function countStory(count: StoryCount): boolean {
-  if (!sender || !isListed(count)) return false;
   try {
-    sender.count({ story: count.story, outcome: count.outcome, ...(count.language ? { language: count.language } : {}) });
+    const listed = sender ? listedCount(count) : null;
+    if (!sender || !listed) return false;
+    sender.count(listed);
     return true;
   } catch {
     return false;

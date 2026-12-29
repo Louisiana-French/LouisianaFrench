@@ -2,7 +2,7 @@
 
 What learner data exists, where it lives, and how it leaves the device or is deleted. This page is the one list that the in-app Privacy text, the public policy page and the store forms must match. Words such as Learner Progress, Identity and Guest are defined in [CONTEXT.md](../CONTEXT.md).
 
-Two parts of this page are not in the app yet, and each says so: accounts (built, switched off until BIO-75) and app health reports (planned for 1.1.1, nothing built).
+Two parts of this page are not in the app yet, and each says so: accounts (built, switched off until BIO-75) and app health reports (planned for 1.1.1; the answer and the list exist, nothing is sent).
 
 ## On the device
 
@@ -36,7 +36,7 @@ Report a bug builds a mail draft in the learner's own mail app (`src/utils/bugRe
 
 Handling rule: this repository is public. A GitHub issue made from a report must not carry the reporter's name, email address, phone number or street address. Describe the problem in your own words.
 
-## App health reports (planned for 1.1.1, not built)
+## App health reports (planned for 1.1.1, nothing sent yet)
 
 Decided by Logan on Dec 28, 2026. The app will send reports to Sentry so we can see how often its main steps work or fail.
 
@@ -54,7 +54,7 @@ Decided by Logan on Dec 28, 2026. The app will send reports to Sentry so we can 
 <!-- outcomes: worked, failed, refused -->
 <!-- languages: cajun, kreole -->
 
-The three lines above are read by `src/reporting/__tests__/stories.test.ts`, which fails when they differ from the list in `src/reporting/stories.ts`. No screen counts a step yet.
+The three lines above are read by `src/reporting/__tests__/privacyList.test.js`, which fails when they differ from the list in `src/reporting/stories.ts`. No screen counts a step yet.
 
 The steps counted: opening Home, saving an answer, finishing a Lesson, finishing Mistake Review, Daily Review, playing a Word's Audio, Speech Practice, reading saved progress, and moving Card ids at launch. With accounts: sign in, create account, pick a username, reset password, delete account.
 
