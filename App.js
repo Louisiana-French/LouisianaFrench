@@ -18,6 +18,7 @@ import LessonRunner from './src/screens/LessonRunner';
 import LoadingScreen from './src/screens/LoadingScreen';
 import MistakeReviewScreen from './src/screens/MistakeReviewScreen';
 import { requestAgeGroup } from './src/ageSignal/ageSignal';
+import { launchBegan } from './src/reporting/launch';
 import { startReporting } from './src/reporting/reporting';
 import { setAppAudioMode } from './src/utils/audioMode';
 
@@ -39,6 +40,7 @@ export default function App() {
     void requestAgeGroup();
     // Reads the learner's answer on app health reports. It never rejects.
     void startReporting();
+    launchBegan();
   }, []);
 
   return (

@@ -1,4 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { useEffect } from 'react';
 import {
   Image,
   ScrollView,
@@ -9,11 +10,15 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BugReportButton from '../components/BugReportButton';
+import { launchReached } from '../reporting/launch';
 import { markLanguageSelected, setDefaultLanguage } from '../utils/storage';
 import { warn } from '../utils/warn';
 
 export default function LanguageSelectScreen({ navigation }) {
   const insets = useSafeAreaInsets();
+
+  // A first launch ends here: the Language choice is shown.
+  useEffect(() => launchReached(), []);
 
   async function choose(language) {
     await setDefaultLanguage(language).then(markLanguageSelected)

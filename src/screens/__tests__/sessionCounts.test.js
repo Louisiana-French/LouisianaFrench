@@ -27,11 +27,12 @@ afterEach(async () => {
   await startReporting();
 });
 
-// How often each step was counted, as "step outcome": times. Steps counted by storage are left out.
+// How often each step was counted, as "step outcome": times. Steps counted by storage, and Home's
+// own step, are left out.
 function counted() {
   const tally = {};
   for (const [count] of sender.count.mock.calls) {
-    if (['progress_read', 'card_ids_moved'].includes(count.story)) continue;
+    if (['progress_read', 'card_ids_moved', 'open_home'].includes(count.story)) continue;
     expect(count).toEqual({ story: count.story, outcome: count.outcome, language: 'cajun' });
     const name = `${count.story} ${count.outcome}`;
     tally[name] = (tally[name] ?? 0) + 1;
