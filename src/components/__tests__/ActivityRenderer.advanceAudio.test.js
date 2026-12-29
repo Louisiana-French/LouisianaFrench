@@ -57,18 +57,19 @@ describe('ActivityRenderer advance while Word Audio is playing (#335)', () => {
     });
   });
 
-  it('stops and releases Word Audio when Next Question is pressed after a correct answer', async () => {
+  it('stops and releases the sentence when Next Question is pressed after a right build answer', () => {
     const onCorrect = jest.fn();
     render(
       <ActivityRenderer
         language="cajun"
         activity={{
-          cardId: 'test:mc-advance-audio',
-          type: 'multiple_choice',
-          prompt: "Choose the match for 'Hello'",
-          english: 'Hello',
-          answer: 'Bonjour',
-          options: ['Bonjour', 'Merci'],
+          cardId: 'test:build-advance-audio',
+          type: 'sentence_build',
+          prompt: "Build: 'hello friend'",
+          english: 'hello friend',
+          answer: 'Bonjour ami',
+          answerTokens: ['Bonjour', 'ami'],
+          words: ['Bonjour', 'ami'],
           audioKey: 'u01_w0001_lf'
         }}
         onCorrect={onCorrect}
@@ -77,31 +78,16 @@ describe('ActivityRenderer advance while Word Audio is playing (#335)', () => {
     );
 
     fireEvent.press(screen.getByText('Bonjour'));
+    fireEvent.press(screen.getByText('ami'));
     fireEvent.press(screen.getByText('Check'));
-    expect(await screen.findByText('Correct!')).toBeOnTheScreen();
+    expect(screen.getByText('Correct!')).toBeOnTheScreen();
+    expect(players()).toEqual([expect.objectContaining({ playing: true, released: false })]);
 
-    // Replay / play the word while the correct footer is up, then advance.
-    const hear = screen.queryByLabelText(/Play audio|Play the word|Tap/i);
-    if (hear) {
-      fireEvent.press(hear);
-    } else {
-      // Some MC layouts expose the target as a play control after reveal.
-      const playable = screen.queryByLabelText('Play audio: Bonjour');
-      if (playable) fireEvent.press(playable);
-    }
-
-    const beforeAdvance = players().filter((p) => p.playing && !p.released);
     fireEvent.press(screen.getByText('Next Question'));
 
     expect(onCorrect).toHaveBeenCalled();
-    for (const player of beforeAdvance) {
-      expect(player).toMatchObject({
-        playing: false,
-        registered: false,
-        released: true
-      });
-    }
-    // Feedback tone and any word clip that were live must be released.
-    expect(players().every((p) => p.released || !p.playing)).toBe(true);
+    expect(players()).toEqual([
+      expect.objectContaining({ playing: false, registered: false, released: true })
+    ]);
   });
 });

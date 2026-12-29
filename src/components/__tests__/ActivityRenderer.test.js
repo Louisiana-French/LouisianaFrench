@@ -343,9 +343,7 @@ describe('ActivityRenderer requested interaction behavior', () => {
     };
 
     const wordAudioPlayers = () =>
-      createAudioPlayer.mock.results
-        .filter((_, index) => !['correct tone', 'wrong tone'].includes(createAudioPlayer.mock.calls[index][0]))
-        .map(({ value }) => value);
+      createAudioPlayer.mock.results.map(({ value }) => value);
 
     function renderTyping(activity = typingActivity) {
       return render(
@@ -414,7 +412,7 @@ describe('ActivityRenderer requested interaction behavior', () => {
 
       expect(await screen.findByText('Correct!')).toBeOnTheScreen();
       await jest.advanceTimersByTimeAsync(1000);
-      expect(createAudioPlayer.mock.calls).toEqual([['correct tone']]);
+      expect(createAudioPlayer).not.toHaveBeenCalled();
     });
 
     it('stays silent after Try Again', async () => {
@@ -426,7 +424,7 @@ describe('ActivityRenderer requested interaction behavior', () => {
       await user.press(await screen.findByText('Try Again'));
       await jest.advanceTimersByTimeAsync(1000);
 
-      expect(createAudioPlayer.mock.calls).toEqual([['wrong tone']]);
+      expect(createAudioPlayer).not.toHaveBeenCalled();
     });
 
     it('releases the Word Audio when the Activity unmounts', async () => {
@@ -522,9 +520,8 @@ describe('ActivityRenderer requested interaction behavior', () => {
 
     expect(await screen.findByText('Correct!')).toBeOnTheScreen();
 
-    // One call is the correct-answer tone.
-    // The second is the completed sentence's audio.
-    expect(createAudioPlayer).toHaveBeenCalledTimes(2);
+    // Only the completed sentence plays.
+    expect(createAudioPlayer).toHaveBeenCalledTimes(1);
   });
 });
 

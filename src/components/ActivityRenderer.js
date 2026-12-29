@@ -15,23 +15,13 @@ import {
 } from 'react-native';
 import { getAudioSource } from '../data/audioManifest';
 import { resolveAlternativeAudioKey } from '../utils/alternativeAudio';
-import {
-  releaseAudioPlayer,
-  stopLessonAudio,
-  trackLessonFxPlayer,
-  trackLessonWordPlayer
-} from '../utils/audioPlayer';
+import { releaseAudioPlayer, stopLessonAudio, trackLessonWordPlayer } from '../utils/audioPlayer';
 import { normalizeText } from '../utils/normalizeText';
 import { splitAlternativeResponses } from '../utils/splitAlternativeResponses';
 import { warn } from '../utils/warn';
 import TBoySpeechBubble from './TBoySpeechBubble';
 
 const tBoyImage = require('../../assets/images/mainscreen.png');
-
-const FEEDBACK_TONES = {
-  correct: require('../../assets/audio/feedback/correct.wav'),
-  wrong: require('../../assets/audio/feedback/wrong.wav')
-};
 
 function shuffle(arr, randomFn = Math.random) {
   return [...arr].sort(() => randomFn() - 0.5);
@@ -133,14 +123,9 @@ function shouldShowIntroAddOns(activity) {
 
 function useAudio(language) {
   const soundRef = useRef(null);
-  const fxRef = useRef(null);
 
   const stopAudio = useCallback(() => {
     releaseAudioPlayer(soundRef);
-  }, []);
-
-  const stopFx = useCallback(() => {
-    releaseAudioPlayer(fxRef);
   }, []);
 
   const playAudioKey = useCallback(
@@ -167,29 +152,11 @@ function useAudio(language) {
     [language, stopAudio]
   );
 
-  const playFeedback = useCallback(
-    async (kind) => {
-      try {
-        stopFx();
-
-        const player = createAudioPlayer(FEEDBACK_TONES[kind]);
-        fxRef.current = player;
-
-        // Track feedback audio separately.
-        trackLessonFxPlayer(player);
-
-        player.play();
-      } catch {}
-    },
-    [stopFx]
-  );
-
   // Stop all active lesson audio.
   const stopAll = useCallback(() => {
     stopAudio();
-    stopFx();
     stopLessonAudio();
-  }, [stopAudio, stopFx]);
+  }, [stopAudio]);
 
   // Stop audio before running Continue or Next Question.
   const stopThen = useCallback(
@@ -210,7 +177,6 @@ function useAudio(language) {
 
   return {
     playAudioKey,
-    playFeedback,
     stopAll,
     stopThen
   };
@@ -1148,7 +1114,7 @@ function MultipleChoice({
   const [state, setState] = useState('idle');
   const [attempts, setAttempts] = useState(0);
 
-  const { playAudioKey, playFeedback, stopThen } = useAudio(language);
+  const { playAudioKey, stopThen } = useAudio(language);
 
   const targetText = getPrimaryTarget(activity);
   const promptText = getPromptDisplay(activity);
@@ -1166,10 +1132,8 @@ function MultipleChoice({
     if (!selected) return;
 
     if (selected === activity.answer) {
-      playFeedback('correct');
       setState('correct');
     } else {
-      playFeedback('wrong');
       setAttempts((v) => v + 1);
       setState('wrong');
     }
@@ -1181,7 +1145,6 @@ function MultipleChoice({
   }
 
   function skipQuestion() {
-    playFeedback('wrong');
     setState('skipped');
   }
 
@@ -1302,7 +1265,7 @@ function SelectMultiple({
   const [state, setState] = useState('idle');
   const [attempts, setAttempts] = useState(0);
 
-  const { playAudioKey, playFeedback, stopThen } = useAudio(language);
+  const { playAudioKey, stopThen } = useAudio(language);
 
   const answers = Array.isArray(activity.answers)
     ? activity.answers
@@ -1345,10 +1308,8 @@ function SelectMultiple({
       [...answerSet].every((answer) => selectedSet.has(answer));
 
     if (correct) {
-      playFeedback('correct');
       setState('correct');
     } else {
-      playFeedback('wrong');
       setAttempts((value) => value + 1);
       setState('wrong');
     }
@@ -1359,7 +1320,6 @@ function SelectMultiple({
   }
 
   function skipQuestion() {
-    playFeedback('wrong');
     setState('skipped');
   }
 
@@ -1468,7 +1428,7 @@ function ListeningTargetChoice({
   const [state, setState] = useState('idle');
   const [attempts, setAttempts] = useState(0);
 
-  const { playAudioKey, playFeedback, stopThen } = useAudio(language);
+  const { playAudioKey, stopThen } = useAudio(language);
 
   const targetText = getPrimaryTarget(activity);
   const revealAddOns = shouldRevealAfterAnswer(state, attempts);
@@ -1495,10 +1455,8 @@ function ListeningTargetChoice({
     if (!selected) return;
 
     if (selected === activity.answer) {
-      playFeedback('correct');
       setState('correct');
     } else {
-      playFeedback('wrong');
       setAttempts((v) => v + 1);
       setState('wrong');
     }
@@ -1510,7 +1468,6 @@ function ListeningTargetChoice({
   }
 
   function skipQuestion() {
-    playFeedback('wrong');
     setState('skipped');
   }
 
@@ -1650,7 +1607,7 @@ function Typing({
   const [attempts, setAttempts] = useState(0);
   const [hintLevel, setHintLevel] = useState(0);
 
-  const { playAudioKey, playFeedback, stopThen } = useAudio(language);
+  const { playAudioKey, stopThen } = useAudio(language);
 
   const wordBank = useMemo(
     () => makeWordBank(activity.answer),
@@ -1677,10 +1634,8 @@ function Typing({
     Keyboard.dismiss();
 
     if (isTextAnswerCorrect(value, activity) || isAcceptedForm(value, activity)) {
-      playFeedback('correct');
       setState('correct');
     } else {
-      playFeedback('wrong');
       setAttempts((v) => v + 1);
       setState('wrong');
     }
@@ -1692,7 +1647,6 @@ function Typing({
 
   function skipQuestion() {
     Keyboard.dismiss();
-    playFeedback('wrong');
     setState('skipped');
   }
 
@@ -1916,7 +1870,7 @@ function SentenceBuild({
   const [state, setState] = useState('idle');
   const [attempts, setAttempts] = useState(0);
 
-  const { playAudioKey, playFeedback, stopThen } = useAudio(language);
+  const { playAudioKey, stopThen } = useAudio(language);
 
   const targetText = getPrimaryTarget(activity);
   const promptText = getPromptDisplay(activity);
@@ -1950,13 +1904,11 @@ function SentenceBuild({
       isTextAnswerCorrect(selectedText, activity);
 
     if (ok) {
-      playFeedback('correct');
       if (activity.audioKey) {
         playAudioKey(activity.audioKey);
       }
       setState('correct');
     } else {
-      playFeedback('wrong');
       setAttempts((v) => v + 1);
       setState('wrong');
     }
@@ -1967,7 +1919,6 @@ function SentenceBuild({
   }
 
   function skipQuestion() {
-    playFeedback('wrong');
     setState('skipped');
   }
 
@@ -2198,7 +2149,7 @@ function MatchPairs({
   const [state, setState] = useState('idle');
   const [attempts, setAttempts] = useState(0);
 
-  const { playAudioKey, playFeedback, stopThen } = useAudio(language);
+  const { playAudioKey, stopThen } = useAudio(language);
 
   const revealAddOns =
     shouldRevealAfterAnswer(
@@ -2252,11 +2203,9 @@ function MatchPairs({
       setSelectedRight(null);
 
       if (nextMatches.length === activity.pairs.length) {
-        playFeedback('correct');
         setState('correct');
       }
     } else {
-      playFeedback('wrong');
       setAttempts((v) => v + 1);
       setState('wrong');
     }
@@ -2294,7 +2243,6 @@ function MatchPairs({
   }
 
   function skipQuestion() {
-    playFeedback('wrong');
     setState('skipped');
   }
 

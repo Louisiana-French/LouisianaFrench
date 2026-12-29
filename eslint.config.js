@@ -45,7 +45,7 @@ module.exports = defineConfig([
     rules: {
       '@typescript-eslint/no-floating-promises': [
         'error',
-        { allowForKnownSafeCalls: [{ from: 'file', name: ['playAudioKey', 'playFeedback'] }] }
+        { allowForKnownSafeCalls: [{ from: 'file', name: ['playAudioKey'] }] }
       ],
       '@typescript-eslint/no-misused-promises': 'error'
     }

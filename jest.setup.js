@@ -97,10 +97,6 @@ function mockAudioPlayer() {
   return player;
 }
 
-// Every other bundled file is the number 1 in tests, so a test could not tell the two tones apart.
-jest.mock('./assets/audio/feedback/correct.wav', () => 'correct tone');
-jest.mock('./assets/audio/feedback/wrong.wav', () => 'wrong tone');
-
 jest.mock('expo-audio', () => ({
   RecordingPresets: { HIGH_QUALITY: {} },
   getRecordingPermissionsAsync: jest.fn(async () => ({ granted: true })),
