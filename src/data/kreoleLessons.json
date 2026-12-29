@@ -9322,7 +9322,7 @@
       },
       {
         "rowId": "u07_w0018",
-        "english": "She had spoke",
+        "english": "She had spoken",
         "target": "li té parlé",
         "audioKey": "u07_w0018_kreole"
       }
@@ -9543,7 +9543,7 @@
         },
         "answer": "li té parlé",
         "answerDisplay": "li té parlé",
-        "english": "She had spoke",
+        "english": "She had spoken",
         "target": "li té parlé",
         "baseCardId": "kreole:u07_w0018:listening_target",
         "activityIndex": 10
@@ -11229,7 +11229,7 @@
       },
       {
         "rowId": "u09_w0010",
-        "english": "They call it École Saint-landry",
+        "english": "They call it École Saint-Landry",
         "target": "Yé pèl li lékòl Sin-Landri",
         "audioKey": "u09_w0010_kreole"
       },
@@ -11414,7 +11414,7 @@
         "audioKey": "u09_w0010_kreole",
         "type": "intro_card",
         "prompt": "Listen and learn",
-        "english": "They call it École Saint-landry",
+        "english": "They call it École Saint-Landry",
         "target": "Yé pèl li lékòl Sin-Landri",
         "answer": "Yé pèl li lékòl Sin-Landri",
         "answerDisplay": "Yé pèl li lékòl Sin-Landri",
@@ -11426,10 +11426,10 @@
         "rowId": "u09_w0010",
         "audioKey": "u09_w0010_kreole",
         "type": "typing",
-        "prompt": "Type: 'They call it École Saint-landry'",
+        "prompt": "Type: 'They call it École Saint-Landry'",
         "answer": "Yé pèl li lékòl Sin-Landri",
         "answerDisplay": "Yé pèl li lékòl Sin-Landri",
-        "english": "They call it École Saint-landry",
+        "english": "They call it École Saint-Landry",
         "target": "Yé pèl li lékòl Sin-Landri",
         "baseCardId": "kreole:u09_w0010:typing",
         "activityIndex": 11
@@ -11509,7 +11509,7 @@
             "audioKey": "u09_w0008_kreole"
           },
           {
-            "left": "They call it École Saint-landry",
+            "left": "They call it École Saint-Landry",
             "right": "Yé pèl li lékòl Sin-Landri",
             "audioKey": "u09_w0010_kreole"
           },
@@ -11601,7 +11601,7 @@
       },
       {
         "rowId": "u09_w0010",
-        "english": "They call it École Saint-landry",
+        "english": "They call it École Saint-Landry",
         "target": "Yé pèl li lékòl Sin-Landri",
         "audioKey": "u09_w0010_kreole"
       },
@@ -11643,10 +11643,10 @@
         "rowId": "u09_w0010",
         "audioKey": "u09_w0010_kreole",
         "type": "typing",
-        "prompt": "Type: 'They call it École Saint-landry'",
+        "prompt": "Type: 'They call it École Saint-Landry'",
         "answer": "Yé pèl li lékòl Sin-Landri",
         "answerDisplay": "Yé pèl li lékòl Sin-Landri",
-        "english": "They call it École Saint-landry",
+        "english": "They call it École Saint-Landry",
         "target": "Yé pèl li lékòl Sin-Landri",
         "baseCardId": "kreole:u09_w0010:typing",
         "activityIndex": 2
@@ -11884,7 +11884,7 @@
         "prompt": "Match the words",
         "pairs": [
           {
-            "left": "They call it École Saint-landry",
+            "left": "They call it École Saint-Landry",
             "right": "Yé pèl li lékòl Sin-Landri",
             "audioKey": "u09_w0010_kreole"
           },
