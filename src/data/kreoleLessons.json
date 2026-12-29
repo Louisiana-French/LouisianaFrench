@@ -5887,7 +5887,7 @@
         "english": "to meet",
         "target": "fé lakònésans",
         "audioKey": "u05_w0013_kreole",
-        "englishAltResponse": "make acquintance of"
+        "englishAltResponse": "make acquaintance of"
       }
     ],
     "activities": [
@@ -5901,7 +5901,7 @@
         "target": "fé lakònésans",
         "answer": "fé lakònésans",
         "answerDisplay": "fé lakònésans",
-        "englishAltResponse": "make acquintance of",
+        "englishAltResponse": "make acquaintance of",
         "baseCardId": "kreole:u05_w0013:intro",
         "activityIndex": 1
       },
@@ -5927,7 +5927,7 @@
         "answerDisplay": "fé lakònésans",
         "english": "to meet",
         "target": "fé lakònésans",
-        "englishAltResponse": "make acquintance of",
+        "englishAltResponse": "make acquaintance of",
         "baseCardId": "kreole:u05_w0013:mc",
         "activityIndex": 2
       },
@@ -6337,7 +6337,7 @@
         "english": "to meet",
         "target": "fé lakònésans",
         "audioKey": "u05_w0013_kreole",
-        "englishAltResponse": "make acquintance of"
+        "englishAltResponse": "make acquaintance of"
       }
     ],
     "activities": [
@@ -6464,7 +6464,7 @@
         "answerDisplay": "fé lakònésans",
         "english": "to meet",
         "target": "fé lakònésans",
-        "englishAltResponse": "make acquintance of",
+        "englishAltResponse": "make acquaintance of",
         "baseCardId": "kreole:u05_w0013:listening_target",
         "activityIndex": 5
       },

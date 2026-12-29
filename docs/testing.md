@@ -16,7 +16,7 @@ npm run typecheck
 npm test
 ```
 
-`npm test` runs `jest --watchAll=false`. The suite includes the tests under `src/`, `scripts/release/__tests__/plan.test.js`, and `.agents/scripts/__tests__/validateFixtureSep.test.js`.
+`npm test` runs `jest --watchAll=false`. The suite includes the tests under `src/`, `scripts/release/__tests__/plan.test.js`, `scripts/__tests__/wordListSpelling.test.js` (English spelling in the word lists), and `.agents/scripts/__tests__/validateFixtureSep.test.js`.
 
 The tests check Catalog loading, Unit and Lesson ordering, Word handling, Learner Progress storage, Card review scheduling, Unit titles, and the rendered progress header, among other things. Write tests against module interfaces and rendered behavior, not private helpers.
 
@@ -62,8 +62,9 @@ The Python tests use `unittest`. This is the command in the `python` job:
 python -m unittest discover -s scripts -p 'test_*.py'
 ```
 
-Discover loads these three files:
+Discover loads these four files:
 
+- `scripts/test_check_word_list.py`: the [word list rules](catalog.md#check-the-word-lists), and the Lessons made again and compared
 - `scripts/test_generate_lessons.py`
 - `scripts/test_incremental_generation.py`
 - `scripts/test_normalize_audio.py`
@@ -71,6 +72,7 @@ Discover loads these three files:
 Each file also calls `unittest.main()` when you run it directly:
 
 ```bash
+python scripts/test_check_word_list.py
 python scripts/test_generate_lessons.py
 python scripts/test_incremental_generation.py
 python scripts/test_normalize_audio.py

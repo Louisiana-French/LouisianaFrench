@@ -66,6 +66,7 @@
     "@babel/plugin-transform-modules-commonjs": "^7.29.7",
     "@testing-library/react-native": "^13.3.3",
     "@types/react": "~19.3.0",
+    "cspell": "^10.7.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~10.0.0",
     "globals": "^17.7.0",
