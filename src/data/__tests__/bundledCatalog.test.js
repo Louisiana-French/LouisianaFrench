@@ -262,7 +262,7 @@ describe('bundled Catalog', () => {
   );
 
   it.each(languages)(
-    'gives the English of every $language Word in English',
+    'puts no $language word in the English of a Word',
     ({ language }) => {
       const words = getAllWords(language);
       const targetWords = new Set(words.flatMap(({ target }) => longWordsIn(target)));
@@ -272,7 +272,7 @@ describe('bundled Catalog', () => {
             .filter((word) => targetWords.has(word) && !SAME_IN_ENGLISH.has(word))
             .map((word) => `${rowId} "${english}" has "${word}"`));
 
-      // Correct the english columns in the CSV, then run scripts/generate_lessons.py.
+      // Correct the english columns in the CSV, then run scripts/generate_lessons.py. A word both languages share goes in SAME_IN_ENGLISH.
       expect([...new Set(notEnglish)]).toEqual([]);
     }
   );
