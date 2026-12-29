@@ -913,6 +913,34 @@ const scenarios = {
     if (!CONTROL) check('Home shows the finished Lesson', nodes.some((n) => /1 \/ 7 lessons/.test(n.text + n.desc)) || /Part 2/.test(seen(nodes)), seen(nodes));
   },
 
+  // A typing question stays silent until the learner asks for the Word. Counted from the phone's own list of started sounds.
+  async typingSilent() {
+    await start('Louisiana French');
+    const lesson = lessonOf('cajun', 'cajun_u01_l02');
+    const total = lesson.activities.length;
+    if (lesson.activities[1].type !== 'typing') throw new Failed('the second question is not a typing question');
+    const plays = () => new Set((tryShell('dumpsys media.metrics') || '').split('\n').filter((l) => /audio\.track\.\d+/.test(l) && /event#=start,/.test(l))).size;
+    await openLesson('cajun', lesson.id);
+    await find(byText(`1 / ${total}`));
+    await sleep(4000);
+    const word = plays();
+    check('the New word card plays its Word, so sounds can be counted', word > 0, `${word} started`);
+    await tap(label('Continue'), 'Continue');
+    await find(byText(`2 / ${total}`));
+    await sleep(4000);
+    const opened = plays() - word;
+    shot('1-typing-question');
+    check(CONTROL ? 'control: before the change the question plays its Word' : 'the typing question stays silent', CONTROL ? opened > 0 : opened === 0, `${opened} started in 4 seconds`);
+    const before = plays();
+    await tap(label('Play the word'), 'Tap to hear the word');
+    await sleep(3000);
+    check('Tap to hear the word plays it', plays() > before, `${plays() - before} started`);
+    await typeAnswer(plain(lesson.activities[1].answer));
+    await checkBtn();
+    check('the answer is right', (await waitVerdict()) === 'Correct!');
+    shot('2-right-answer');
+  },
+
   // PR 548. Fresh install, nothing seeded.
   async maer() {
     await start('Kouri-Vini');
