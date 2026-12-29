@@ -2,13 +2,32 @@
 
 The Catalog is generated from the root `cajun.csv` (Louisiana French) and `kreole.csv` (Kouri-Vini) files. Run these scripts from the repository root. They need Python 3.
 
+## Check the word lists
+
+```bash
+python3 scripts/check_word_list.py
+npm test -- wordListSpelling
+```
+
+The first command needs only Python. It says which line to fix when:
+
+- a row has no id, English, word or Audio name, or its Audio file does not exist;
+- an id is used twice, looks wrong, or does not agree with the unit;
+- a cell has a stray space, or a comma without quotes adds a cell to the row;
+- the same word is there twice with the same English. If both should stay, add their ids to `ALLOWED_REPEATS` in the script;
+- the Lessons in `src/data/` do not match the lists, because nobody ran `generate_lessons.py` after a change.
+
+The second command checks the spelling of the `english` and `english_alt_response` columns with [cspell](https://cspell.org). When a name or place is spelled right but not known, add it to `scripts/word-list-spelling.yaml`. The notes in `extra_details` are not checked, because they mix English with French and Kouri-Vini.
+
+Every pull request runs both checks. They cannot tell if a Kouri-Vini or Louisiana French word is spelled right, or if its English is the right meaning. A speaker has to check that.
+
 ## Lessons
 
 ```bash
 python3 scripts/generate_lessons.py
 ```
 
-This reads `cajun.csv` and `kreole.csv` and replaces the generated JSON files in `src/data/`. Review the generated data before committing it.
+This reads `cajun.csv` and `kreole.csv` and replaces the generated JSON files in `src/data/`. Review the generated data before committing it. Run it after every change to a word list: the `python` job in CI fails when the Lessons do not match.
 
 A Lesson stops at 15 Activities, so some Words get no question in their Lesson or in the unit Review. The script adds one question for each of them at the end of the unit Review, which can then pass 15. Without a question a Word can never be mastered. `bundledCatalog.test.js` and `shippedMastery.test.js` check this.
 

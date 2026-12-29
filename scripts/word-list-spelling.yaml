@@ -1,0 +1,11 @@
+# English spelling check of the word lists. Run it with: npm test -- wordListSpelling
+version: '0.2'
+language: en-US
+minWordLength: 3
+# Computer words and company names would hide typos.
+dictionaries: ['!softwareTerms', '!companies', '!filetypes', '!public-licenses', '!fullstack', '!node', '!npm', '!typescript', '!css', '!html', '!fonts', '!aws', '!google']
+# Names, places and Louisiana English that are spelled right. Add a word only after checking it.
+# Never add a word just because it is Kouri-Vini or French: the English column needs its English.
+words:
+  - Boudreaux
+  - École
