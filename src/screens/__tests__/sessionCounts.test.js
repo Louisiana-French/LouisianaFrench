@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, screen, within } from '@testing-library/react-native';
+import { createAudioPlayer } from 'expo-audio';
 
 import { startReporting } from '../../reporting/reporting';
 import { answer, failWrites, openHome, openLesson, play, routeNames, settle } from '../../test/playApp';
@@ -29,10 +30,11 @@ afterEach(async () => {
 
 // How often each step was counted, as "step outcome": times. Steps counted by storage, and Home's
 // own step, are left out.
-function counted() {
+function counted({ audio = false } = {}) {
   const tally = {};
   for (const [count] of sender.count.mock.calls) {
     if (['progress_read', 'card_ids_moved', 'open_home'].includes(count.story)) continue;
+    if ((count.story === 'word_audio') !== audio) continue;
     expect(count).toEqual({ story: count.story, outcome: count.outcome, language: 'cajun' });
     const name = `${count.story} ${count.outcome}`;
     tally[name] = (tally[name] ?? 0) + 1;
@@ -75,5 +77,25 @@ describe('steps counted for app health reports in a Session', () => {
       'lesson_finished failed': 1,
       'lesson_finished worked': 1
     });
+  });
+
+  it('counts a Word\'s Audio as worked when the player takes the clip, and as failed when it throws', async () => {
+    await start();
+    await settle();
+    // The first Card plays its Word when it opens.
+    const opened = counted({ audio: true })['word_audio worked'];
+    expect(opened).toBe(1);
+
+    fireEvent.press(screen.getByLabelText('Play audio: Bonjour!'));
+    await settle();
+    expect(counted({ audio: true })).toEqual({ 'word_audio worked': 2 });
+
+    createAudioPlayer.mockImplementationOnce(() => {
+      throw new Error('no player');
+    });
+    fireEvent.press(screen.getByLabelText('Play audio: Bonjour!'));
+    await settle();
+
+    expect(counted({ audio: true })).toEqual({ 'word_audio worked': 2, 'word_audio failed': 1 });
   });
 });

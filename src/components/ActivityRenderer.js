@@ -16,6 +16,7 @@ import {
 import { getAudioSource } from '../data/audioManifest';
 import { resolveAlternativeAudioKey } from '../utils/alternativeAudio';
 import {
+  countWordAudio,
   releaseAudioPlayer,
   stopLessonAudio,
   trackLessonFxPlayer,
@@ -148,7 +149,11 @@ function useAudio(language) {
     async (audioKey) => {
       try {
         const source = getAudioSource(language, audioKey);
-        if (!source) return false;
+        if (!source) {
+          // A Word with no clip named is not a failure; a named clip that is missing is.
+          if (audioKey) countWordAudio('failed', language);
+          return false;
+        }
 
         stopAudio();
 
@@ -160,8 +165,10 @@ function useAudio(language) {
         trackLessonWordPlayer(player);
 
         player.play();
+        countWordAudio('worked', language);
         return true;
       } catch {
+        countWordAudio('failed', language);
         return false;
       }
     },

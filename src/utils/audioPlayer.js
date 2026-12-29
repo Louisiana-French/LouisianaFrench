@@ -1,3 +1,6 @@
+import { countStory } from '../reporting/reporting';
+import { LANGUAGES } from '../reporting/stories';
+
 // release() stops and frees the native player on iOS and Android. remove() must
 // run first: release() does not take the player out of Android's player list,
 // and any call after release() throws. pause() is avoided because on iOS it
@@ -62,4 +65,12 @@ function tearDown(player) {
 
 function warn(step, error) {
   if (__DEV__) console.warn(`Could not ${step} audio player`, error);
+}
+
+// For app health reports: one try to play a Word's clip. Worked means the player took the clip and
+// play() returned; it does not yet prove that sound came out. Failed means the player threw, or a
+// clip that the Catalog names is missing.
+export function countWordAudio(outcome, language) {
+  // A Language the app does not know must not cost the count.
+  countStory(LANGUAGES.includes(language) ? { story: 'word_audio', outcome, language } : { story: 'word_audio', outcome });
 }
