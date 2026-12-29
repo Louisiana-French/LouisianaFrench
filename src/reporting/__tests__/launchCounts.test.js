@@ -50,6 +50,48 @@ describe('counts made at launch, before the stored answer is read', () => {
     await start();
 
     expect(sender.count).toHaveBeenCalledTimes(20);
+    sender.count.mock.calls.forEach(([count]) => expect(count).toEqual({ story: 'open_home', outcome: 'worked' }));
+  });
+});
+
+describe('an answer given while the launch read is still running', () => {
+  it('a yes sends nothing that was counted before it, and opens the sender', async () => {
+    const { reporting, sender, start } = launch();
+
+    reporting.countStory({ story: 'open_home', outcome: 'worked' });
+    const yes = reporting.setReportsChoice('yes');
+    await start();
+    await yes;
+
+    expect(sender.count).not.toHaveBeenCalled();
+    expect(reporting.isReporting()).toBe(true);
+  });
+
+  it('a yes tapped after the read began is kept, and opens the sender', async () => {
+    const { reporting, sender, start } = launch();
+
+    reporting.countStory({ story: 'open_home', outcome: 'worked' });
+    const started = start();
+    await reporting.setReportsChoice('yes');
+    await started;
+
+    expect(sender.count).not.toHaveBeenCalled();
+    expect(reporting.getReportsChoice()).toBe('yes');
+    expect(reporting.isReporting()).toBe(true);
+  });
+
+  it('a no tapped after the read began wins over a stored yes: nothing is sent or opened', async () => {
+    await AsyncStorage.setItem('lf_reports_choice', 'yes');
+    const { reporting, sender, start } = launch();
+
+    reporting.countStory({ story: 'open_home', outcome: 'worked' });
+    const started = start();
+    await reporting.setReportsChoice('no');
+    await started;
+
+    expect(sender.count).not.toHaveBeenCalled();
+    expect(reporting.isReporting()).toBe(false);
+    expect(await AsyncStorage.getItem('lf_reports_choice')).toBe('no');
   });
 });
 
