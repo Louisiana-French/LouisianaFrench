@@ -17,7 +17,7 @@ import ActivityRenderer from '../components/ActivityRenderer';
 import ProgressHeader from '../components/ProgressHeader';
 import SafeScreenView from '../components/SafeScreenView';
 
-import { recordActivityOutcome } from '../utils/activityOutcome';
+import { countedStep, recordActivityOutcome } from '../utils/activityOutcome';
 
 import {
   getDailyReviewQueue
@@ -136,8 +136,10 @@ export default function DailyReviewScreen({
       return;
     }
 
-    await markLanguageDailyReviewDone(language, getTodayKey());
-    const profile = await recordStudyAndXp(language, nextXp);
+    const profile = await countedStep(answer.saved, 'daily_review', language, async () => {
+      await markLanguageDailyReviewDone(language, getTodayKey());
+      return recordStudyAndXp(language, nextXp);
+    });
     navigation.replace('LessonComplete', {
       lessonTitle: 'Daily Review',
       xpEarned: nextXp,

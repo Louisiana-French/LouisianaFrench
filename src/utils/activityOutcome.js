@@ -161,25 +161,31 @@ async function saveActivityOutcome({
   );
 }
 
+// For app health reports, which are off unless the learner said yes: runs `step` and counts it
+// as worked or failed. `saved` belongs to one answer, so one answer counts one failure and one
+// success at most for a step, however often the learner retries. The error is thrown on.
+export async function countedStep(saved, story, language, step) {
+  const once = (outcome) => {
+    const name = `${story}:${outcome}`;
+    if (!saved[name]) countStory({ story, outcome, language });
+    saved[name] = true;
+  };
+  try {
+    const result = await step();
+    once('worked');
+    return result;
+  } catch (error) {
+    once('failed');
+    throw error;
+  }
+}
+
 /**
  * Plans and records the Learner Progress result of one settled Activity.
  * Callers animate or navigate from nextStep; they do not pass Card quality
- * numbers or XP tables.
- *
- * Counts the save as worked or failed for app health reports, which are off unless the learner
- * said yes. One answer counts one failure and one success at most, however often it is retried.
+ * numbers or XP tables. The save is counted as the step `answer_saved`.
  */
-export async function recordActivityOutcome(outcome) {
+export function recordActivityOutcome(outcome) {
   const saved = outcome.saved ?? {};
-  const language = outcome.language;
-  try {
-    const result = await saveActivityOutcome({ ...outcome, saved });
-    if (!saved.workedCounted) countStory({ story: 'answer_saved', outcome: 'worked', language });
-    saved.workedCounted = true;
-    return result;
-  } catch (error) {
-    if (!saved.failureCounted) countStory({ story: 'answer_saved', outcome: 'failed', language });
-    saved.failureCounted = true;
-    throw error;
-  }
+  return countedStep(saved, 'answer_saved', outcome.language, () => saveActivityOutcome({ ...outcome, saved }));
 }
