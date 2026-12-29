@@ -1,0 +1,5 @@
+zot for You (pl.), Y'all: Correct!, also shows Vou: true
+lesson finished: 15 of 15
+exit 0
+saved lf_profile_kreole {"username":"Player","xp":150,"streak":1,"lastStudyDate":"2026-12-29T00:26:10.342Z"}
+saved lf_lesson_progress {"kreole:kreole_u02_l03":{"completed":true,"completedAt":"2026-12-29T00:26:10.354Z"}}

@@ -1,0 +1,6 @@
+Home: Welcome! Let's learn new words.
+Home: Welcome! Let's learn new words.
+exit 0
+saved lf_profile_cajun {"username":"Player","xp":150,"streak":1,"lastStudyDate":"2026-12-29T00:28:42.226Z"}
+saved lf_lesson_progress {"cajun:cajun_u01_l01":{"completed":true,"completedAt":"2026-12-29T00:28:17.616Z"}}
+saved lf_pending_mistakes {}

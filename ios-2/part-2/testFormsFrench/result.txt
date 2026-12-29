@@ -1,0 +1,6 @@
+content for glad: Correct!, also shows contente: true
+nerveuse for nervous: Correct!, also shows nerveux: true
+lesson finished: 15 of 15
+exit 0
+saved lf_profile_cajun {"username":"Player","xp":150,"streak":1,"lastStudyDate":"2026-12-29T00:23:00.718Z"}
+saved lf_lesson_progress {"cajun:cajun_u03_l04":{"completed":true,"completedAt":"2026-12-29T00:23:00.720Z"}}
