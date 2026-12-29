@@ -961,7 +961,15 @@ const scenarios = {
     const lesson = lessonOf('cajun', 'cajun_u01_l02');
     const total = lesson.activities.length;
     if (lesson.activities[1].type !== 'typing') throw new Failed('the second question is not a typing question');
-    const plays = () => new Set((tryShell('dumpsys media.metrics') || '').split('\n').filter((l) => /audio\.track\.\d+/.test(l) && /event#=start,/.test(l))).size;
+    // Only sounds of this app: the phone's own tap clicks are in the same list, under another user id.
+    const uid = shell(`dumpsys package ${APP}`).match(/(?:appId|userId|uid)=(\d+)/)[1];
+    log('app uid', uid);
+    let dumps = 0;
+    const plays = () => {
+      const text = tryShell('dumpsys media.metrics') || '';
+      writeFileSync(join(OUT, `sounds-${++dumps}.txt`), text);
+      return new Set(text.split('\n').filter((l) => /audio\.track\.\d+/.test(l) && /event#=start,/.test(l) && l.includes(`(${uid}, `)).map((l) => l.trim())).size;
+    };
     await openLesson('cajun', lesson.id);
     await find(byText(`1 / ${total}`));
     await sleep(4000);
