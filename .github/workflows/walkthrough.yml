@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 env:
-  NEW: 909167911ecac6f01fddbe6cbcd3234dacd7db2a
+  NEW: 07a63154e64eb4a2b66e0991f480b259d71d92a8
   OLD: 13afe161553d427a8c6320ae5cd0e2b0c34d434c
 
 jobs:
