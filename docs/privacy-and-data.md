@@ -50,6 +50,12 @@ Decided by Logan on Dec 28, 2026. The app will send reports to Sentry so we can 
 | Error | Error type, a code from a fixed list, positions in the app's code, screen name, app version, platform, phone model, system version |
 | Log line | A code from a fixed list, level, screen name, app version, platform |
 
+<!-- steps: open_home, answer_saved, lesson_finished, mistake_review_finished, daily_review, word_audio, speech_practice, progress_read, card_ids_moved -->
+<!-- outcomes: worked, failed, refused -->
+<!-- languages: cajun, kreole -->
+
+The three lines above are read by `src/reporting/__tests__/stories.test.ts`, which fails when they differ from the list in `src/reporting/stories.ts`. No screen counts a step yet.
+
 The steps counted: opening Home, saving an answer, finishing a Lesson, finishing Mistake Review, Daily Review, playing a Word's Audio, Speech Practice, reading saved progress, and moving Card ids at launch. With accounts: sign in, create account, pick a username, reset password, delete account.
 
 **Never in a report:** name, email, username, account id, answers, typed text, the text of an error message, recordings, Learner Progress, the age signal, the phone's own name, location, an advertising id, or any number that identifies the install. For that last reason crash-free sessions and reports of crashes in native code are switched off; those crashes show only in the App Store and Play consoles.
