@@ -345,6 +345,27 @@ const lessonSaved = (store, language, id) => store.lf_lesson_progress?.[`${langu
 // ---- scenarios ----------------------------------------------------------
 
 const scenarios = {
+  // The typo in the second English of "to meet", Kouri-Vini Unit 5. The whole Lesson is played.
+  async acquaintance() {
+    await start('Kouri-Vini');
+    const lesson = lessonOf('kreole', 'kreole_u05_l03');
+    const good = 'make acquaintance of', bad = 'make acquintance of';
+    const look = (name) => async (a) => {
+      if (a.type !== 'intro_card') await answer(a);
+      await tap(label('Translation alternative'), 'Translation alternative');
+      await sleep(900);
+      const words = (await screen()).map((n) => `${n.text} ${n.desc}`).join(' | ');
+      shot(name);
+      check(`${name}: ${CONTROL ? 'control, the typo' : 'spelled right'}`, words.includes(CONTROL ? bad : good) && !words.includes(CONTROL ? good : bad));
+      if (a.type === 'intro_card') await tap(label('Continue'), 'Continue');
+    };
+    const at = (type) => lesson.activities.findIndex((a) => a.type === type && a.rowId === 'u05_w0013');
+    await openLesson('kreole', lesson.id);
+    await playLesson(lesson, { instead: { [at('intro_card')]: look('1-new-word'), [at('multiple_choice')]: look('2-after-answer') } });
+    await home();
+    check('the Lesson finishes and is saved', lessonSaved(readStore(), 'kreole', lesson.id));
+  },
+
   // Issue 609: the English of kouzinn. The whole Lesson is played, with a picture of each place that shows it.
   async kouzinn() {
     await start('Kouri-Vini');
