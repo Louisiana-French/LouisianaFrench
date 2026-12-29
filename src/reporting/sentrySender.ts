@@ -1,5 +1,7 @@
+import Constants from 'expo-constants';
+
 import { listedLog } from './logCodes';
-import type { LoadSender } from './reporting';
+import type { LoadSender, ReportSender } from './reporting';
 import { listedCount } from './stories';
 
 type Loose = Record<string, unknown>;
@@ -66,26 +68,74 @@ export function allowedLog(log: unknown): Loose | null {
   };
 }
 
-// No install number: the native part of Sentry stays off, so there is no stored id, no session
-// and no crash report from native code. No breadcrumbs, no console capture, no tracing.
+// The only parts of Sentry that start. Everything else Sentry would start by default stays out:
+// breadcrumbs (which wrap console, fetch and XHR), tracing (which adds Sentry headers to the app's
+// own requests), device and Expo context, sessions.
+export const SENTRY_PARTS = ['ReactNativeErrorHandlers', 'GlobalHandlers', 'InboundFilters', 'FunctionToString', 'Dedupe', 'RewriteFrames'];
+
+// Sentry stamps a trace id on every count and log line after the filters ran. Left alone it is
+// the same for a whole launch and would tie one launch's reports together like a session. A new
+// random id before each report means the id ties nothing together.
+function freshTrace(): void {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const Sentry = require('@sentry/react-native');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { generateTraceId } = require('@sentry/core');
+  [Sentry.getCurrentScope(), Sentry.getIsolationScope()].forEach((scope) =>
+    scope.setPropagationContext({ traceId: generateTraceId(), sampleRand: Math.random() })
+  );
+}
+const withFreshTrace = (filter: (item: unknown) => Loose | null) => (item: unknown) => {
+  freshTrace();
+  return filter(item);
+};
+
+// Sentry's native part stays off, so there is no stored install id, no session, no app-hang report
+// and no crash report from native code. No breadcrumbs, no console capture, no tracing: leaving
+// tracesSampleRate out matters, because Sentry reads any number there, 0 too, as "tracing on".
 export function sentryOptions(dsn: string): Loose {
+  const version = Constants.expoConfig?.version;
   return {
     dsn,
+    release: version ? `louisiana-languages@${version}` : undefined,
     enableNative: false,
     enableNativeCrashHandling: false,
     enableAppHangTracking: false,
     enableAutoSessionTracking: false,
     sendDefaultPii: false,
+    sendClientReports: false,
     maxBreadcrumbs: 0,
     beforeBreadcrumb: () => null,
-    tracesSampleRate: 0,
+    integrations: (defaults: { name: string }[]) => defaults.filter((part) => SENTRY_PARTS.includes(part.name)),
     beforeSendTransaction: () => null,
+    beforeSendSpan: () => null,
     enableLogs: true,
     enableAutoConsoleLogs: false,
     logsOrigin: 'js',
     beforeSend: allowedError,
-    beforeSendMetric: allowedMetric,
-    beforeSendLog: allowedLog
+    beforeSendMetric: withFreshTrace(allowedMetric),
+    beforeSendLog: withFreshTrace(allowedLog)
+  };
+}
+
+// What reporting.ts talks to. Sentry reads a log line's trace id before the filter runs, so the
+// id is also renewed here, before each report.
+export function senderFor(Sentry: any): ReportSender {
+  return {
+    close: async () => {
+      // A no stops sending at once: what is still queued is dropped, not flushed.
+      const options = Sentry.getClient()?.getOptions();
+      if (options) options.enabled = false;
+      await Sentry.close();
+    },
+    count: (count) => {
+      freshTrace();
+      Sentry.metrics.count('story', 1, { attributes: { ...count } });
+    },
+    log: (line) => {
+      freshTrace();
+      Sentry.logger[line.level](line.code);
+    }
   };
 }
 
@@ -97,11 +147,5 @@ export const loadSentrySender: LoadSender = async () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const Sentry = require('@sentry/react-native');
   Sentry.init(sentryOptions(dsn));
-  return {
-    close: async () => {
-      await Sentry.close();
-    },
-    count: (count) => Sentry.metrics.count('story', 1, { attributes: { ...count } }),
-    log: (line) => Sentry.logger[line.level](line.code)
-  };
+  return senderFor(Sentry);
 };
