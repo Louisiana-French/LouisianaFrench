@@ -1,0 +1,59 @@
+{
+  "scenario": "answersSilent",
+  "control": true,
+  "ok": false,
+  "error": "could not tap Continue. Seen: Greetings & Goodbyes | Part 4 — Mr. and Mrs. Boudreaux, Hello, Mr. Boudreaux!, Thanks, Mrs. Boudreaux! | ⚡ 60 | 7 / 15 | NEW WORD | Listen and learn | Translation alternative | Translation alternative | Louisiana French Alternative | Louisiana French Alternative | Play audio: Merci, Madame Boudreaux! | Merci, Madame Boudreaux! | Thanks, Mrs. Boudreaux! | Tap the word to hear it again | Thanks, Mrs. Boudreaux! | In writing, Madame can be shortened to: Mme (no period) | T-Boy | Continue",
+  "seconds": 226,
+  "results": [
+    {
+      "name": "control, question 2, sentence_build, wrong: a beep plays today",
+      "pass": true,
+      "detail": "2 started, 0 of them Words"
+    },
+    {
+      "name": "control, question 2, sentence_build, right: a beep plays today",
+      "pass": true,
+      "detail": "4 started, 1 of them Words"
+    },
+    {
+      "name": "the built sentence still plays",
+      "pass": true,
+      "detail": "4 started"
+    },
+    {
+      "name": "control, question 3, listening_target_choice, wrong: a beep plays today",
+      "pass": true,
+      "detail": "2 started, 0 of them Words"
+    },
+    {
+      "name": "control, question 3, listening_target_choice, right: a beep plays today",
+      "pass": true,
+      "detail": "2 started, 0 of them Words"
+    },
+    {
+      "name": "control, question 5, typing, wrong: a beep plays today",
+      "pass": true,
+      "detail": "2 started, 0 of them Words"
+    },
+    {
+      "name": "control, question 5, typing, right: a beep plays today",
+      "pass": true,
+      "detail": "2 started, 0 of them Words"
+    },
+    {
+      "name": "control, question 6, multiple_choice, wrong: a beep plays today",
+      "pass": true,
+      "detail": "2 started, 0 of them Words"
+    },
+    {
+      "name": "control, question 6, multiple_choice, right: a beep plays today",
+      "pass": true,
+      "detail": "2 started, 0 of them Words"
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
