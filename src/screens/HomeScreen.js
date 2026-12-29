@@ -25,6 +25,7 @@ import HomeAboutMenu from '../components/HomeAboutMenu';
 import ReportsAskCard from '../components/ReportsAskCard';
 import ReportsSwitch from '../components/ReportsSwitch';
 import { ABOUT_TEXT } from '../data/aboutContent';
+import { launchReached } from '../reporting/launch';
 import { registerTBoyTap } from '../utils/debugCatalogUnlock';
 import { getHomeProjection } from '../utils/homeProjection';
 import { accentFor } from '../theme/languageAccent';
@@ -373,6 +374,7 @@ export default function HomeScreen() {
 
         shownDay = day;
         setProjection(loadedProjection);
+        launchReached(language);
         if (initialExpansionLanguage.current !== language) {
           initialExpansionLanguage.current = language;
           setExpandedUnit(
