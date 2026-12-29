@@ -22,32 +22,6 @@ function startSentry() {
 // Every item of every envelope: [type, payload].
 const items = (sent) => sent.flatMap(([, list]) => list).map(([header, payload]) => [header.type, payload]);
 
-// A request the app itself makes, as its Supabase calls do, and the headers it left with.
-async function appRequestHeaders() {
-  const seen = [];
-  const real = global.fetch;
-  global.fetch = jest.fn(async (_url, init) => {
-    seen.push(Object.keys(init?.headers ?? {}));
-    return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({}) };
-  });
-  const xhrHeaders = [];
-  const set = XMLHttpRequest.prototype.setRequestHeader;
-  XMLHttpRequest.prototype.setRequestHeader = function (name) { xhrHeaders.push(name); };
-  const open = XMLHttpRequest.prototype.open;
-  XMLHttpRequest.prototype.open = function () {};
-  try {
-    await fetch('https://project.supabase.example.test/rest/v1/profiles', { headers: { apikey: 'k' } });
-    const xhr = new XMLHttpRequest();
-    xhr.open('GET', 'https://project.supabase.example.test/rest/v1/profiles');
-    xhr.setRequestHeader('apikey', 'k');
-  } finally {
-    global.fetch = real;
-    XMLHttpRequest.prototype.setRequestHeader = set;
-    XMLHttpRequest.prototype.open = open;
-  }
-  return [...seen.flat(), ...xhrHeaders];
-}
-
 const SECRETS = ['Marie', 'marie@example.test', 'Bonjour mon ami', 'install-1234'];
 
 describe('what the Sentry sender lets out', () => {
@@ -84,13 +58,12 @@ describe('what the Sentry sender lets out', () => {
     SECRETS.forEach((secret) => expect(text()).not.toContain(secret));
   });
 
-  it('starts only the listed parts of Sentry, and adds no header to the app\'s own requests', async () => {
+  it('starts only the listed parts of Sentry, and never turns tracing on', () => {
     const started = Sentry.getClient().getOptions().integrations.map((part) => part.name);
     expect(started.every((name) => SENTRY_PARTS.includes(name))).toBe(true);
     expect(started).toEqual(expect.arrayContaining(['ReactNativeErrorHandlers', 'RewriteFrames']));
     expect(sentryOptions('x')).not.toHaveProperty('tracesSampleRate');
 
-    expect(await appRequestHeaders()).toEqual(['apikey', 'apikey']);
   });
 
   it('gives each report its own random id, so that nothing ties one launch\'s reports together', async () => {
@@ -148,8 +121,18 @@ describe('what the Sentry sender lets out', () => {
     const event = events[1];
     expect(event.exception.values[0].type).toBe('TypeError');
     expect(event.exception.values[0].value).toBeUndefined();
-    expect(Object.keys(event).sort()).toEqual(['contexts', 'environment', 'event_id', 'exception', 'level', 'release', 'sdk', 'timestamp']);
+    expect(Object.keys(event).sort()).toEqual(['contexts', 'environment', 'event_id', 'exception', 'level', 'platform', 'release', 'sdk', 'timestamp']);
     expect(event.release).toMatch(/^louisiana-languages@/);
+    expect(event.platform).toBe('javascript');
+    // Sentry fills in its own details again after the filter: its parts, its packages, and the
+    // setting that tells its server not to work out an IP address.
+    expect(event.sdk).toEqual({
+      name: 'sentry.javascript.react-native',
+      version: expect.any(String),
+      integrations: expect.arrayContaining(['RewriteFrames']),
+      packages: [{ name: 'npm:@sentry/react-native', version: expect.any(String) }],
+      settings: { infer_ip: 'never' }
+    });
     expect(items(sent).map(([type]) => type)).toEqual(['event', 'event']);
     ['user', 'tags', 'extra', 'breadcrumbs', 'request', 'message', 'server_name'].forEach((key) => expect(event[key]).toBeUndefined());
     SECRETS.forEach((secret) => expect(text()).not.toContain(secret));

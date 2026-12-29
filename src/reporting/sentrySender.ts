@@ -24,7 +24,10 @@ export function allowedError(event: unknown): Loose | null {
   if (record(event).message !== undefined || !Array.isArray(values) || !values.length) return null;
   if (values.some((value) => record(record(value).mechanism).synthetic)) return null;
   return {
-    ...pick(event, ['event_id', 'timestamp', 'platform', 'level', 'release', 'dist', 'environment', 'sdk']),
+    ...pick(event, ['event_id', 'timestamp', 'level', 'release', 'dist', 'environment']),
+    // Sentry needs the platform to read the code positions. Of its own details, name and version only.
+    platform: 'javascript',
+    sdk: pick(record(event).sdk, ['name', 'version']),
     exception: {
       values: values.map((value) => ({
         // An error's name is code, but code can set it to anything: only a plain name is kept.
