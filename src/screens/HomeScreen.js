@@ -25,6 +25,7 @@ import HomeAboutMenu from '../components/HomeAboutMenu';
 import { ABOUT_TEXT } from '../data/aboutContent';
 import { registerTBoyTap } from '../utils/debugCatalogUnlock';
 import { getHomeProjection } from '../utils/homeProjection';
+import { onSavedLate } from '../utils/lateSave';
 import { accentFor } from '../theme/languageAccent';
 import { getNow } from '../utils/clock';
 import {
@@ -403,10 +404,12 @@ export default function HomeScreen() {
     const foreground = AppState.addEventListener('change', (state) => {
       if (state === 'active') loadIfNewDay();
     });
+    const savedLate = onSavedLate(() => void loadHome());
     return () => {
       latestLoad += 1;
       clearTimeout(midnightTimer);
       foreground.remove();
+      savedLate.remove();
     };
   }, [language]));
 

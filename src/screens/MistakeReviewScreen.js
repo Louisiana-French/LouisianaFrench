@@ -23,6 +23,7 @@ import {
 import SafeScreenView from '../components/SafeScreenView';
 
 import { saveOnce } from '../utils/activityOutcome';
+import { closedDuringSave } from '../utils/lateSave';
 import {
   updateCardReview
 } from '../utils/spacedRepetition';
@@ -318,6 +319,7 @@ export default function MistakeReviewScreen({
 
     // The Lesson saved its own XP before this screen opened.
     const updatedProfile = await recordStudyAndXp(language, 10);
+    if (closedDuringSave(navigation)) return;
 
     if (homeMode) {
       navigation.popTo(

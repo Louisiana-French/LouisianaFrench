@@ -18,6 +18,7 @@ import ProgressHeader from '../components/ProgressHeader';
 import SafeScreenView from '../components/SafeScreenView';
 
 import { recordActivityOutcome } from '../utils/activityOutcome';
+import { closedDuringSave } from '../utils/lateSave';
 
 import {
   getDailyReviewQueue
@@ -138,6 +139,7 @@ export default function DailyReviewScreen({
 
     await markLanguageDailyReviewDone(language, getTodayKey());
     const profile = await recordStudyAndXp(language, nextXp);
+    if (closedDuringSave(navigation)) return;
     navigation.replace('LessonComplete', {
       lessonTitle: 'Daily Review',
       xpEarned: nextXp,

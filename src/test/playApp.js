@@ -116,6 +116,34 @@ export function failWrites(key, times = 1) {
   return { failed: () => times - left, restore: () => AsyncStorage.setItem.mockImplementation(real) };
 }
 
+// The next write of `key` waits until `finish` is called.
+export function slowWrite(key) {
+  const real = AsyncStorage.setItem.getMockImplementation();
+  let finish;
+  const finished = new Promise((resolve) => {
+    finish = resolve;
+  });
+  let waiting = false;
+  AsyncStorage.setItem.mockImplementation(async (k, value) => {
+    if (k === key && !waiting) {
+      waiting = true;
+      await finished;
+    }
+    return real(k, value);
+  });
+  return {
+    waiting: () => waiting,
+    finish: async () => {
+      finish();
+      await settle();
+    },
+    restore: () => {
+      finish();
+      AsyncStorage.setItem.mockImplementation(real);
+    }
+  };
+}
+
 // The words in the element with this testID, or 'not shown'. A failed toBeNull() on an element
 // cannot be printed under React Navigation, so tests compare text.
 export function textOf(testID, { all = false } = {}) {

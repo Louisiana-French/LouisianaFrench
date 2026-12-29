@@ -344,7 +344,7 @@ describe('ActivityRenderer requested interaction behavior', () => {
 
     const wordAudioPlayers = () =>
       createAudioPlayer.mock.results
-        .filter((_, index) => !createAudioPlayer.mock.calls[index][0]?.uri)
+        .filter((_, index) => !['correct tone', 'wrong tone'].includes(createAudioPlayer.mock.calls[index][0]))
         .map(({ value }) => value);
 
     function renderTyping(activity = typingActivity) {

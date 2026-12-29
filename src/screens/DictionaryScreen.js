@@ -146,6 +146,8 @@ export default function DictionaryScreen({ route, navigation }) {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
+        style={styles.unitTabsRow}
+        testID="dictionary-units"
         contentContainerStyle={styles.unitTabs}
       >
         <TouchableOpacity
@@ -250,6 +252,8 @@ const styles = StyleSheet.create({
     borderColor: '#CBD5E1',
     color: '#0F172A'
   },
+  // A ScrollView grows by default, so this row took half of the space a short list leaves free.
+  unitTabsRow: { flexGrow: 0 },
   unitTabs: {
     paddingHorizontal: 18,
     paddingBottom: 12,

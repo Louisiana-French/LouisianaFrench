@@ -11,7 +11,9 @@ import {
   play,
   routeNames,
   saved,
-  settle
+  settle,
+  slowWrite,
+  textOf
 } from '../../test/playApp';
 import { setupAppTests } from '../../test/setupAppTest';
 import { updateCardReview } from '../../utils/spacedRepetition';
@@ -40,6 +42,18 @@ afterEach(() => {
 async function start() {
   const app = await openHome();
   return { ...app, lesson: await openLesson(app.navigationRef, 'cajun', ID) };
+}
+
+// One Card is due, so Daily Review holds one question.
+async function openDailyReview() {
+  const card = getAllActivities('cajun').find((one) => one.type === 'multiple_choice');
+  jest.setSystemTime(new Date('2026-12-20T15:00:00Z'));
+  await updateCardReview(card.cardId, 4);
+  jest.setSystemTime(new Date('2026-12-26T15:00:00Z'));
+  const { navigationRef } = await openHome();
+  await act(async () => navigationRef.navigate('DailyReview', { language: 'cajun' }));
+  await settle();
+  return { navigationRef, card };
 }
 
 async function pressAgain(label) {
@@ -191,13 +205,7 @@ describe('a retry after a failed save', () => {
   it.each([
     'lf_word_progress', 'lf_daily_review_log_v2_cajun', 'lf_profile_cajun'
   ])('counts a Daily Review answer once when %s fails', async (key) => {
-    const card = getAllActivities('cajun').find((one) => one.type === 'multiple_choice');
-    jest.setSystemTime(new Date('2026-12-20T15:00:00Z'));
-    await updateCardReview(card.cardId, 4);
-    jest.setSystemTime(new Date('2026-12-26T15:00:00Z'));
-    const { navigationRef } = await openHome();
-    await act(async () => navigationRef.navigate('DailyReview', { language: 'cajun' }));
-    await settle();
+    const { card } = await openDailyReview();
     writes = failWrites(key);
     await answer(card);
     expect(writes.failed()).toBe(1);
@@ -208,5 +216,65 @@ describe('a retry after a failed save', () => {
     expect((await saved('cajun', ID)).xp).toBe(8);
     expect((await getReviewState())[card.cardId].repetitions).toBe(2);
     expect((await getWordProgress())[`cajun:${card.rowId}`].seen).toBe(1);
+  });
+});
+
+describe('Back while the last answer is still being saved', () => {
+  async function leaveDuringSave(navigationRef, activity, from) {
+    writes = slowWrite('lf_profile_cajun');
+    await answer(activity);
+    expect(writes.waiting()).toBe(true);
+    expect(routeNames(navigationRef)).toEqual(['Home', from]);
+    expect(await hardwareBack()).toBe('stayed in the app');
+    expect(routeNames(navigationRef)).toEqual(['Home']);
+    await writes.finish();
+  }
+
+  it('stays on Home after a Lesson, and still saves it', async () => {
+    const { navigationRef, lesson } = await start();
+    await play(lesson, { stopBefore: 1 });
+    await leaveDuringSave(navigationRef, lesson.activities.at(-1), 'Lesson');
+    expect(routeNames(navigationRef)).toEqual(['Home']);
+    expect(await saved('cajun', ID)).toMatchObject({ xp: 150, lessonDone: true });
+    expect(textOf('home-current-unit')).toContain('Part 2');
+  });
+
+  it('stays on Home after a Lesson with a mistake, and keeps the mistake', async () => {
+    const { navigationRef, lesson } = await start();
+    await play(lesson, { skip: MISSED, stopBefore: 1 });
+    await leaveDuringSave(navigationRef, lesson.activities.at(-1), 'Lesson');
+    expect(routeNames(navigationRef)).toEqual(['Home']);
+    expect(await saved('cajun', ID)).toMatchObject({ xp: 140, lessonDone: true, pendingMistakes: 1 });
+    expect(textOf('home-current-unit')).toContain('Part 2');
+  });
+
+  it('stays on Home after Mistake Review, and still gives its XP', async () => {
+    const { navigationRef, lesson } = await start();
+    await play(lesson, { skip: MISSED });
+    await leaveDuringSave(navigationRef, lesson.activities[MISSED], 'MistakeReview');
+    expect(routeNames(navigationRef)).toEqual(['Home']);
+    expect(await saved('cajun', ID)).toMatchObject({ xp: 150, pendingMistakes: 0 });
+  });
+
+  it('stays in the Dictionary when a Mistake Review from Home ends late', async () => {
+    const { navigationRef, lesson } = await start();
+    await play(lesson, { skip: MISSED });
+    await hardwareBack();
+    fireEvent.press(screen.getByTestId('home-mistakes-control'));
+    await settle();
+    writes = slowWrite('lf_profile_cajun');
+    await answer(lesson.activities[MISSED]);
+    await hardwareBack();
+    fireEvent.press(screen.getByTestId('home-dictionary-control'));
+    await settle();
+    await writes.finish();
+    expect(routeNames(navigationRef)).toEqual(['Home', 'Dictionary']);
+  });
+
+  it('stays on Home after Daily Review, and still gives its XP', async () => {
+    const { navigationRef, card } = await openDailyReview();
+    await leaveDuringSave(navigationRef, card, 'DailyReview');
+    expect(routeNames(navigationRef)).toEqual(['Home']);
+    expect((await saved('cajun', ID)).xp).toBe(8);
   });
 });

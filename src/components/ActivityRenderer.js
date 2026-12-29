@@ -28,11 +28,10 @@ import TBoySpeechBubble from './TBoySpeechBubble';
 
 const tBoyImage = require('../../assets/images/mainscreen.png');
 
-const CORRECT_TONE_URI =
-  'data:audio/wav;base64,UklGRtAUAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YawUAAAAAFoGTgx9EZUVUhiLGSoZNhfOEyoPkglhA/v8xfYi8W3s8ujo5nDmkec66j/uYPNM+aP//wX8CzkRYhU1GIQZOhldFwkUdA/oCb4DWP0c927xquwbOZ25wnq/O0P8/L4Rv+kBakL';
-
-const WRONG_TONE_URI =
-  'data:audio/wav;base64,UklGRtAUAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YawUAAAAAJoBMwPJBFoG5AdnCeAKTgywDQQPSRB9EaASsROtFJUVZxYiF8YXUhjGGCEZYhmLGZkZjRloGSoZ0hhhGNcXNhd9Fq4VyBTOE8ASnxFtECoP1w13DAoLkgkRCIcG9wRhA8kBLgCV/vv8';
+const FEEDBACK_TONES = {
+  correct: require('../../assets/audio/feedback/correct.wav'),
+  wrong: require('../../assets/audio/feedback/wrong.wav')
+};
 
 function shuffle(arr, randomFn = Math.random) {
   return [...arr].sort(() => randomFn() - 0.5);
@@ -173,12 +172,7 @@ function useAudio(language) {
       try {
         stopFx();
 
-        const uri =
-          kind === 'correct'
-            ? CORRECT_TONE_URI
-            : WRONG_TONE_URI;
-
-        const player = createAudioPlayer({ uri });
+        const player = createAudioPlayer(FEEDBACK_TONES[kind]);
         fxRef.current = player;
 
         // Track feedback audio separately.
