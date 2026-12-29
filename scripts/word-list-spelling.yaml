@@ -2,6 +2,9 @@
 version: '0.2'
 language: en-US
 minWordLength: 3
+# List every mistake, not only the first few.
+maxDuplicateProblems: 1000
+maxNumberOfProblems: 1000
 # Computer words and company names would hide typos.
 dictionaries: ['!softwareTerms', '!companies', '!filetypes', '!public-licenses', '!fullstack', '!node', '!npm', '!typescript', '!css', '!html', '!fonts', '!aws', '!google']
 # Names, places and Louisiana English that are spelled right. Add a word only after checking it.

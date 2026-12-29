@@ -124,7 +124,11 @@ def row_problems(language, rows, audio_dir):
 
 
 def lesson_problems(root):
-    """Makes the Lessons again in a temporary folder and compares them with the saved ones."""
+    """
+    Makes the Lessons again in a temporary folder and compares them with the saved ones.
+
+    The generator keeps the Card ids it finds in the saved Lessons, so a Card id changed by hand is not found.
+    """
     with tempfile.TemporaryDirectory() as folder:
         copy = Path(folder)
         (copy / "src/data").mkdir(parents=True)

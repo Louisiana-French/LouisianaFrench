@@ -9,7 +9,9 @@ const CSPELL = path.join(ROOT, 'node_modules', 'cspell', 'bin.mjs');
 // Only these columns are English. The others hold Kouri-Vini, French or notes that mix languages.
 const ENGLISH_COLUMNS = ['english', 'english_alt_response'];
 
-function parseCsv(text) {
+// Like Python's csv reader, a quote counts only at the start of a cell, so both checks read the same rows.
+function parseCsv(csv) {
+  const text = csv.replace(/^\uFEFF/, '');
   const rows = [[]];
   let cell = '';
   let quoted = false;
@@ -19,13 +21,14 @@ function parseCsv(text) {
       if (char !== '"') cell += char;
       else if (text[i + 1] === '"') cell += text[++i];
       else quoted = false;
-    } else if (char === '"') quoted = true;
+    } else if (char === '"' && cell === '') quoted = true;
     else if (char === ',' || char === '\n') {
       rows.at(-1).push(cell);
       cell = '';
       if (char === '\n') rows.push([]);
     } else if (char !== '\r') cell += char;
   }
+  if (quoted) throw new Error('A quote (") at the start of a cell is never closed, so the rows after it cannot be read.');
   rows.at(-1).push(cell);
   const [header, ...body] = rows.filter((row) => row.some(Boolean));
   return body.map((row) => Object.fromEntries(header.map((name, i) => [name, row[i] ?? ''])));
@@ -82,5 +85,15 @@ describe('English spelling in the word lists', () => {
     expect(found).toHaveLength(2);
     expect(found[0]).toMatch(/^kreole\.csv u01_w0001: "acquintance" in "english_alt_response".*acquaintance/);
     expect(found[1]).toMatch(/^kreole\.csv u01_w0002: "kouzinn" in "english" /);
+  });
+
+  it('still reads every row after a loose quote, and lists every copy of a typo', () => {
+    const typos = Array.from({ length: 8 }, (_, i) => `u01_w000${i + 2},acquintance,,bon`);
+    const csv = ['\uFEFFid,english,english_alt_response,extra_details', 'u01_w0001,tall,,5" tall', ...typos].join('\n');
+
+    expect(misspelled('kreole.csv', csv).map((problem) => problem.split(':')[0])).toEqual(
+      typos.map((row) => `kreole.csv ${row.split(',')[0]}`)
+    );
+    expect(() => misspelled('kreole.csv', 'id,english,english_alt_response\nu01_w0001,"hello,')).toThrow('never closed');
   });
 });
