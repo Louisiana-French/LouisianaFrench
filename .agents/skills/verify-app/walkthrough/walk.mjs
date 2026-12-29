@@ -991,6 +991,69 @@ const scenarios = {
     shot('2-right-answer');
   },
 
+  // Answering makes no beep. Plays Unit 1 Lesson 4: each question wrong, then right; the second of a type is skipped.
+  // Counts the sounds this app starts from the moment of the answer, from the phone's own list.
+  async answersSilent() {
+    await start('Louisiana French');
+    const lesson = lessonOf('cajun', 'cajun_u01_l04');
+    const total = lesson.activities.length;
+    const uid = shell(`dumpsys package ${APP}`).match(/(?:appId|userId|uid)=(\d+)/)[1];
+    const starts = () => new Set((tryShell('dumpsys media.metrics') || '').split('\n').filter((l) => /audio\.track\.\d+/.test(l) && /event#=start,/.test(l) && l.includes(`(${uid}, `)).map((l) => l.trim()));
+    const during = async (act) => {
+      await sleep(1200);
+      const old = starts();
+      await act();
+      await sleep(1800);
+      return [...starts()].filter((l) => !old.has(l)).length;
+    };
+    const judge = (name, n, words) => {
+      if (CONTROL) check(`control, ${name}: a beep plays today`, n > words, `${n} started, ${words} of them Words`);
+      else check(`${name}: no beep`, n <= words, `${n} started, up to ${words} expected`);
+    };
+    const bottom = { pick: (hits) => hits.reduce((x, y) => (y.y1 >= x.y1 ? y : x)) };
+    await openLesson('cajun', lesson.id);
+    const seenTypes = {};
+    const shots = new Set();
+    for (let i = 0; i < total; i++) {
+      const a = lesson.activities[i];
+      const at = `question ${i + 1}, ${a.type}`;
+      await find(byText(`${i + 1} / ${total}`), { what: at });
+      if (a.type === 'intro_card') { await tap(label('Continue'), 'Continue'); continue; }
+      const nth = (seenTypes[a.type] = (seenTypes[a.type] ?? 0) + 1);
+      await sleep(2500);
+      if (nth === 2) {
+        judge(`${at}, skipped`, await during(async () => { await tap(label('Skip'), 'Skip'); await find(byText('Skipped')); }), 0);
+        await tap(label('Continue'), 'Continue');
+        continue;
+      }
+      if (a.type === 'match_pairs') {
+        const j = a.pairs.findIndex((p) => p.right !== a.pairs[0].right && p.left !== a.pairs[0].left);
+        await tap((n) => n.desc === a.pairs[0].left && mid(n)[0] < 540, 'a left item');
+        judge(`${at}, wrong`, await during(async () => { await tap((n) => n.desc === a.pairs[j].right && mid(n)[0] >= 540, 'a wrong right item'); await find(byText('Not quite')); }), a.pairs[j].audioKey ? 1 : 0);
+        await tap(label('Try Again'), 'Try Again');
+        judge(`${at}, right`, await during(() => answer(a)), a.pairs.filter((p) => p.audioKey).length);
+      } else {
+        if (a.type === 'typing') await typeAnswer('zzz');
+        else if (a.type === 'sentence_build') { for (const w of [...a.answerTokens].reverse()) { await tap(label(w), w, bottom); await sleep(200); } }
+        else { const o = a.options.find((x) => x !== a.answer); await tap((n) => n.desc === o && n.clickable, o); }
+        judge(`${at}, wrong`, await during(async () => { await checkBtn(); await find(byText('Not quite')); }), 0);
+        if (!shots.has('wrong')) { shots.add('wrong'); shot('1-wrong-answer'); }
+        await tap(label('Try Again'), 'Try Again');
+        await sleep(600);
+        if (a.type === 'typing') await typeAnswer(plain(a.answer));
+        else if (a.type === 'sentence_build') {
+          // The words are still in the answer line, so take them back first.
+          for (const w of a.answerTokens) { await tap(label(w), w, { pick: (hits) => hits.reduce((x, y) => (y.y1 < x.y1 ? y : x)) }); await sleep(200); }
+          for (const w of a.answerTokens) { await tap(label(w), w, bottom); await sleep(200); }
+        } else await tap((n) => n.desc === a.answer && n.clickable, a.answer);
+        const n = await during(async () => { await checkBtn(); await correct(); });
+        judge(`${at}, right`, n, a.type === 'sentence_build' ? 1 : 0);
+        if (a.type === 'sentence_build') { check('the built sentence still plays', n > 0, `${n} started`); shot('2-right-sentence'); }
+      }
+      await next();
+    }
+  },
+
   // PR 548. Fresh install, nothing seeded.
   async maer() {
     await start('Kouri-Vini');
