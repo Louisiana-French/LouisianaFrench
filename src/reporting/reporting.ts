@@ -54,6 +54,18 @@ async function open(): Promise<void> {
   else await close(loaded);
 }
 
+let started: Promise<ReportsChoice | null> | null = null;
+let firstStartDone: (choice: ReportsChoice | null) => void = () => {};
+const firstStart = new Promise<ReportsChoice | null>((resolve) => {
+  firstStartDone = resolve;
+});
+
+// Settles once the stored answer has been read at launch. It never starts reporting itself, so a
+// screen can wait for the answer without a second read and without choosing the sender.
+export function reportingStarted(): Promise<ReportsChoice | null> {
+  return started ?? firstStart;
+}
+
 // Reads the stored answer and loads the sender only after a yes. Call once when the app starts.
 export function startReporting(load: LoadSender = noSender): Promise<ReportsChoice | null> {
   started = inTurn(async () => {
@@ -64,15 +76,8 @@ export function startReporting(load: LoadSender = noSender): Promise<ReportsChoi
     if (choice === 'yes') await open();
     return choice;
   });
+  void started.then(firstStartDone);
   return started;
-}
-
-let started: Promise<ReportsChoice | null> | null = null;
-
-// Settles once the stored answer has been read. It starts reporting when the app has not yet, so
-// a screen can wait for the answer without a second read.
-export function reportingStarted(): Promise<ReportsChoice | null> {
-  return started ?? startReporting();
 }
 
 // A no stops reports at once and is saved before the sender is closed. A yes counts only once it

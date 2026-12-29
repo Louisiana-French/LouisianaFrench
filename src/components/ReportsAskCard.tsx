@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { getReportsChoice, reportingStarted, setReportsChoice } from '../reporting/reporting';
 
@@ -53,9 +53,12 @@ export default function ReportsAskCard({ accentColor }: { accentColor: string })
     <Modal visible transparent animationType="fade" onRequestClose={() => setOpen(false)}>
       <View style={styles.overlay}>
         <View testID="reports-ask" accessibilityViewIsModal style={styles.card}>
-          <Text accessibilityRole="header" style={styles.title}>{REPORTS_ASK.title}</Text>
-          <Text style={styles.body}>{REPORTS_ASK.body}</Text>
-          <Text style={styles.body}>{REPORTS_ASK.change}</Text>
+          {/* Large system text can make the words taller than the screen: they scroll, the buttons stay. */}
+          <ScrollView testID="reports-ask-scroll" style={styles.words}>
+            <Text accessibilityRole="header" style={styles.title}>{REPORTS_ASK.title}</Text>
+            <Text style={styles.body}>{REPORTS_ASK.body}</Text>
+            <Text style={styles.body}>{REPORTS_ASK.change}</Text>
+          </ScrollView>
           {failed ? (
             <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.failed}>
               {REPORTS_ASK.failed}
@@ -87,7 +90,8 @@ export default function ReportsAskCard({ accentColor }: { accentColor: string })
 
 const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: 'rgba(16, 42, 67, 0.6)' },
-  card: { padding: 20, borderRadius: 18, backgroundColor: '#FFFFFF' },
+  card: { maxHeight: '100%', padding: 20, borderRadius: 18, backgroundColor: '#FFFFFF' },
+  words: { flexGrow: 0, flexShrink: 1 },
   title: { marginBottom: 10, color: '#102A43', fontSize: 20, fontWeight: '900' },
   body: { marginBottom: 10, color: '#486581', fontSize: 15, lineHeight: 22, fontWeight: '600' },
   failed: { marginBottom: 10, color: '#B91C1C', fontSize: 14, lineHeight: 20, fontWeight: '700' },

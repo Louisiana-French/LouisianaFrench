@@ -40,7 +40,7 @@ Handling rule: this repository is public. A GitHub issue made from a report must
 
 Decided by Logan on Dec 28, 2026. The app will send reports to Sentry so we can see how often its main steps work or fail.
 
-**Consent.** The app asks once, after the Language choice. Nothing is recorded or sent before a yes. No answer means off. The learner can change the answer on the Privacy page (the pelican on Home, then About Us, then Privacy). The choice belongs to the device. When it is off, the app does not start Sentry.
+**Consent.** A card on Home asks, on a fresh install right after the Language choice and on an updated install at the first launch. It asks until the learner answers; closing it with the system back button stores nothing, and it asks again at the next launch. Nothing is recorded or sent before a yes. No answer means off. The learner can change the answer on the Privacy page (the pelican on Home, then About Us, then Privacy). The choice belongs to the device. When it is off, the app does not start Sentry.
 
 **What a report may hold.** Code may send only what is on this list. A test will fail when code tries to send a field that is not listed here.
 
