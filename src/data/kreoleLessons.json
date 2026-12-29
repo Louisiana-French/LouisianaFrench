@@ -12621,7 +12621,7 @@
     "unit": "u10",
     "unitTitle": "Family, People & Pets",
     "lessonNumberInUnit": 3,
-    "lessonTitle": "Part 3 — grandfather, cousin (male), kouzinn (female)",
+    "lessonTitle": "Part 3 — grandfather, cousin (male), cousin (female)",
     "type": "core",
     "wordCount": 5,
     "words": [
@@ -12640,7 +12640,7 @@
       },
       {
         "rowId": "u10_w0015",
-        "english": "kouzinn (female)",
+        "english": "cousin (female)",
         "target": "kouzinn",
         "audioKey": "u10_w0015_kreole"
       },
@@ -12780,7 +12780,7 @@
         "audioKey": "u10_w0015_kreole",
         "type": "intro_card",
         "prompt": "Listen and learn",
-        "english": "kouzinn (female)",
+        "english": "cousin (female)",
         "target": "kouzinn",
         "answer": "kouzinn",
         "answerDisplay": "kouzinn",
@@ -12872,7 +12872,7 @@
         },
         "answer": "kouzinn",
         "answerDisplay": "kouzinn",
-        "english": "kouzinn (female)",
+        "english": "cousin (female)",
         "target": "kouzinn",
         "baseCardId": "kreole:u10_w0015:listening_target",
         "activityIndex": 11
@@ -12920,7 +12920,7 @@
         "rowId": "u10_w0015",
         "audioKey": "u10_w0015_kreole",
         "type": "multiple_choice",
-        "prompt": "Choose the match for 'kouzinn (female)'",
+        "prompt": "Choose the match for 'cousin (female)'",
         "options": [
           "kouzinn",
           "nonm-la",
@@ -12935,7 +12935,7 @@
         },
         "answer": "kouzinn",
         "answerDisplay": "kouzinn",
-        "english": "kouzinn (female)",
+        "english": "cousin (female)",
         "target": "kouzinn",
         "baseCardId": "kreole:u10_w0015:mc",
         "activityIndex": 14
@@ -12961,7 +12961,7 @@
             "audioKey": "u10_w0013_kreole"
           },
           {
-            "left": "kouzinn (female)",
+            "left": "cousin (female)",
             "right": "kouzinn",
             "audioKey": "u10_w0015_kreole"
           }
@@ -13808,7 +13808,7 @@
       },
       {
         "rowId": "u10_w0015",
-        "english": "kouzinn (female)",
+        "english": "cousin (female)",
         "target": "kouzinn",
         "audioKey": "u10_w0015_kreole"
       },
