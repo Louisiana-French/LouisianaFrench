@@ -73,7 +73,7 @@ function ReleasedAccount({ children }) {
         setVisible(false);
         if (recovering.current) {
           recovering.current = false;
-          connector.getIdentity().then(setIdentity).catch(warn('Identity could not load', 'identity_load_failed'));
+          connector.getIdentity().then(setIdentity).catch(warn('Identity could not load', 'identity_reload_failed'));
         }
         if (RESET_ON_CLOSE.has(view.kind)) dispatch({ type: 'opened', identity: null });
       }

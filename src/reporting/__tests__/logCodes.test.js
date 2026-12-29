@@ -71,6 +71,29 @@ describe('coded log lines', () => {
     expect(sender.log.mock.calls).toEqual([[{ code: 'card_ids_not_moved', level: 'warn' }]]);
   });
 
+  it('held at launch are dropped by an answer given before the launch read ends', async () => {
+    const { warn, reporting, sender, start } = launch();
+
+    warn('Card ids could not be moved yet', 'card_ids_not_moved')(new Error('disk'));
+    const yes = reporting.setReportsChoice('yes');
+    await start();
+    await yes;
+
+    expect(sender.log).not.toHaveBeenCalled();
+    expect(reporting.logCode('home_load_failed')).toBe(true);
+  });
+
+  it('stop at once after a no', async () => {
+    await AsyncStorage.setItem('lf_reports_choice', 'yes');
+    const { reporting, sender, start } = launch();
+    await start();
+
+    await reporting.setReportsChoice('no');
+
+    expect(reporting.logCode('home_load_failed')).toBe(false);
+    expect(sender.log).not.toHaveBeenCalled();
+  });
+
   it('do not stop a sender that takes no log lines', async () => {
     await AsyncStorage.setItem('lf_reports_choice', 'yes');
     const { reporting } = launch();
@@ -102,6 +125,13 @@ describe('the codes used in the app', () => {
       }
     }
 
+    // The patterns above read one shape of call. Any other shape, such as double quotes or a call
+    // over two lines, would be skipped without notice, so every call must be of that shape.
+    for (const [path, source] of sources) {
+      if (path.endsWith(join('utils', 'warn.js')) || path.endsWith('audioPlayer.js') || path.endsWith('reporting.ts')) continue;
+      expect([path, (source.match(/(?<!\.)\bwarn\(/g) ?? []).length]).toEqual([path, (source.match(/\bwarn\('[^']*'(?:, '[a-z_]+')?\)/g) ?? []).length]);
+      expect([path, (source.match(/\blogCode\(/g) ?? []).length]).toEqual([path, (source.match(/\blogCode\('[a-z_]+'/g) ?? []).length]);
+    }
     expect(uncoded).toEqual([]);
     expect([...used].sort()).toEqual([...LOG_CODES].sort());
   });
