@@ -1,7 +1,7 @@
 name: Walkthrough of 1.0.6
 
 # One-off: drives version 1.0.6 on an emulator, next to 1.0.5. Runs only on this branch; not for main.
-# NEW is the main commit that the 1.0.6 test builds were made from. OLD is the commit of the Android 1.0.5 build.
+# NEW is the branch with the three small fixes after 1.0.6. OLD is the main commit of the 1.0.6 test builds.
 # Both are built the way a store build is, without the test switches, with an address that cannot resolve.
 on:
   push:
@@ -14,8 +14,8 @@ permissions:
   contents: read
 
 env:
-  NEW: c678df2bf1e7fa4125f87adcea2dd7953eef859d
-  OLD: e2328664f78ff59f890134b2b1625344cac40b6d
+  NEW: d4dd842b47a3e80e4a5f2de1185e4639d1793cea
+  OLD: c678df2bf1e7fa4125f87adcea2dd7953eef859d
 
 jobs:
   build:
@@ -68,7 +68,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { build: NEW, group: report, scenarios: bugReport }
+          - { build: NEW, group: dictionary, scenarios: dictionary }
+          - { build: NEW, group: late, scenarios: lateSave }
+          - { build: OLD, group: late, scenarios: lateSave }
     env:
       NAME: ${{ matrix.group }}-${{ matrix.build }}
       LFV_APK: ${{ github.workspace }}/app/android/app/build/outputs/apk/release/app-release.apk

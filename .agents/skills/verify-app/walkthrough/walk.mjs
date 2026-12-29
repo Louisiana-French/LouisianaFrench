@@ -870,6 +870,49 @@ const scenarios = {
     check('the Lesson goes on once saving works again', true);
   },
 
+  // Back while the last answer of a Lesson is still being saved. The phone's database counts to a high
+  // number each time the XP is saved, so that one save takes seconds.
+  async lateSave() {
+    await start('Louisiana French');
+    const lesson = lessonOf('cajun', 'cajun_u01_l01');
+    seed({}, `create view slow as with recursive c(x) as (values(1) union all select x + 1 from c where x < 40000000) select count(*) as n from c;
+      create trigger slow_xp before insert on catalystLocalStorage when new.key = 'lf_profile_cajun' begin select n from slow; end;`);
+    launch();
+    await tap(byId('home-plan-cta'), 'Start your new lesson');
+    const last = lesson.activities.length - 1;
+    await playLesson(lesson, { to: 1 });
+    const second = lesson.activities[1];
+    await find(byText(`2 / ${last + 1}`));
+    tryShell('dumpsys media.metrics --clear');
+    await tap((n) => n.desc === second.options.find((o) => o !== second.answer) && n.clickable, 'a wrong option');
+    await checkBtn();
+    await find(byText('Not quite'));
+    await sleep(1500);
+    writeFileSync(join(OUT, 'sound-of-a-wrong-answer.txt'), `${tryShell('dumpsys media.metrics')}\n====\n${tryShell('dumpsys media.audio_flinger')}`);
+    await tap(label('Try again'), 'Try again');
+    await answer(second);
+    await next();
+    await playLesson(lesson, { from: 2, to: last });
+    await find(byText(`${last + 1} / ${last + 1}`));
+    await answer(lesson.activities[last]);
+    const button = await find(label('Next Question'));
+    const [x, y] = mid(button);
+    const t0 = Date.now();
+    shell(`input tap ${x} ${y}; sleep 0.4; input keyevent KEYCODE_BACK`);
+    const left = await appears(byId('home-scroll'), 5000);
+    shot('1-home-while-the-lesson-is-saved');
+    const before = left && !lessonSaved(readStore(), 'cajun', lesson.id);
+    if (!check('Back opens Home before the Lesson is saved', left && before, `${Date.now() - t0} ms after Next Question`)) throw new Failed('the setup did not hold');
+    for (let i = 0; i < 40 && !lessonSaved(readStore(), 'cajun', lesson.id); i++) await sleep(1000);
+    check('the Lesson is saved later', lessonSaved(readStore(), 'cajun', lesson.id), `${Date.now() - t0} ms, XP ${readStore().lf_profile_cajun?.xp}`);
+    await sleep(3000);
+    const nodes = await screen();
+    shot('2-after-the-save');
+    const stayed = nodes.some(byId('home-scroll'));
+    check(CONTROL ? 'control: in 1.0.6 the end screen takes the place of Home' : 'Home stays open', stayed !== CONTROL, seen(nodes));
+    if (!CONTROL) check('Home shows the finished Lesson', nodes.some((n) => /1 \/ 7 lessons/.test(n.text + n.desc)) || /Part 2/.test(seen(nodes)), seen(nodes));
+  },
+
   // PR 548. Fresh install, nothing seeded.
   async maer() {
     await start('Kouri-Vini');
