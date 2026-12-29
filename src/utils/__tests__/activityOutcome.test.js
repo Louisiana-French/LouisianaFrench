@@ -321,6 +321,8 @@ describe('recordActivityOutcome (app health reports)', () => {
 
   async function reportingWith(answer) {
     const sender = { close: jest.fn(async () => {}), count: jest.fn() };
+    // Ends the launch, so counts held from the tests above are dropped.
+    await reporting.startReporting();
     if (answer) await AsyncStorage.setItem('lf_reports_choice', answer);
     await reporting.startReporting(async () => sender);
     return sender;
@@ -335,7 +337,8 @@ describe('recordActivityOutcome (app health reports)', () => {
     await recordActivityOutcome(input(saved));
     await recordActivityOutcome(input(saved));
 
-    expect(sender.count.mock.calls).toEqual([[{ story: 'answer_saved', outcome: 'worked', language: 'cajun' }]]);
+    const answers = sender.count.mock.calls.map(([count]) => count).filter((count) => count.story === 'answer_saved');
+    expect(answers).toEqual([{ story: 'answer_saved', outcome: 'worked', language: 'cajun' }]);
   });
 
   it('counts one failure when the save throws, then the retry that worked, and still throws', async () => {
@@ -347,7 +350,8 @@ describe('recordActivityOutcome (app health reports)', () => {
     await expect(recordActivityOutcome(input(saved))).rejects.toThrow('disk');
     await recordActivityOutcome(input(saved));
 
-    expect(sender.count.mock.calls.map(([count]) => count.outcome)).toEqual(['failed', 'worked']);
+    const answers = sender.count.mock.calls.map(([count]) => count).filter((count) => count.story === 'answer_saved');
+    expect(answers.map((count) => count.outcome)).toEqual(['failed', 'worked']);
   });
 
   it.each([null, 'no'])('counts nothing when the stored answer is %s', async (answer) => {

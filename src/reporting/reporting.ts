@@ -9,6 +9,7 @@ export type LoadSender = () => Promise<ReportSender | null>;
 // No sender ships yet, so a yes is stored and nothing is sent.
 const noSender: LoadSender = async () => null;
 const CLOSE_MS = 2000;
+const HELD_MAX = 20;
 
 let loadSender: LoadSender = noSender;
 let sender: ReportSender | null = null;
@@ -54,6 +55,27 @@ async function open(): Promise<void> {
   else await close(loaded);
 }
 
+// Steps at launch run before the stored answer has been read. Their counts wait here, in memory
+// only, and go to the sender after a stored yes. With any other answer they are dropped.
+let launching = true;
+// How many answers the learner has given in this launch.
+let answers = 0;
+let held: StoryCount[] = [];
+
+function endLaunch(): void {
+  const waiting = held;
+  launching = false;
+  held = [];
+  if (!sender) return;
+  for (const count of waiting) {
+    try {
+      sender.count(count);
+    } catch {
+      // Reporting must never stop the app.
+    }
+  }
+}
+
 let started: Promise<ReportsChoice | null> | null = null;
 let firstStartDone: (choice: ReportsChoice | null) => void = () => {};
 const firstStart = new Promise<ReportsChoice | null>((resolve) => {
@@ -68,12 +90,19 @@ export function reportingStarted(): Promise<ReportsChoice | null> {
 
 // Reads the stored answer and loads the sender only after a yes. Call once when the app starts.
 export function startReporting(load: LoadSender = noSender): Promise<ReportsChoice | null> {
+  const answersBefore = answers;
   started = inTurn(async () => {
     loadSender = load;
     await close(drop());
-    choice = await readReportsChoice();
-    wanted = choice;
-    if (choice === 'yes') await open();
+    const stored = await readReportsChoice();
+    // An answer given while this read ran is newer than what was stored. Its own turn comes next
+    // and saves it, so this turn must not put the old answer back or open a sender for it.
+    if (answers === answersBefore) {
+      choice = stored;
+      wanted = stored;
+      if (stored === 'yes') await open();
+    }
+    endLaunch();
     return choice;
   });
   void started.then(firstStartDone);
@@ -83,6 +112,9 @@ export function startReporting(load: LoadSender = noSender): Promise<ReportsChoi
 // A no stops reports at once and is saved before the sender is closed. A yes counts only once it
 // is saved.
 export function setReportsChoice(next: ReportsChoice): Promise<void> {
+  answers += 1;
+  // Counts held from before this answer were made without it, so none of them is sent.
+  held = [];
   wanted = next;
   if (next === 'no') {
     choice = 'no';
@@ -115,11 +147,16 @@ export function isReporting(): boolean {
 }
 
 // Counts one try of a step. It does nothing without a yes, drops a count that is not on the list,
-// and never throws into the screen that calls it. True when the count went to the sender.
+// and never throws into the screen that calls it. True when the count went to the sender. A
+// count made before the launch read has finished waits for it.
 export function countStory(count: StoryCount): boolean {
   try {
-    const listed = sender ? listedCount(count) : null;
-    if (!sender || !listed) return false;
+    const listed = sender || launching ? listedCount(count) : null;
+    if (!listed) return false;
+    if (!sender) {
+      if (held.length < HELD_MAX) held.push(listed);
+      return false;
+    }
     sender.count(listed);
     return true;
   } catch {
