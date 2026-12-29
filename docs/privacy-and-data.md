@@ -1,0 +1,80 @@
+# Privacy and data
+
+What learner data exists, where it lives, and how it leaves the device or is deleted. This page is the one list that the in-app Privacy text, the public policy page and the store forms must match. Words such as Learner Progress, Identity and Guest are defined in [CONTEXT.md](../CONTEXT.md).
+
+Two parts of this page are not in the app yet, and each says so: accounts (built, switched off until BIO-75) and app health reports (planned for 1.1.1, nothing built).
+
+## On the device
+
+| Data | Where | Leaves the device | Removed by |
+| --- | --- | --- | --- |
+| Learner Progress: Lesson completion, Word mastery, Card review, XP, streaks, Daily Review and practice logs, pending Mistakes with the answer given, last Unit worked on, local username (`Player` by default), local leaderboard | AsyncStorage, keys starting `lf_` (`src/utils/storage.js`) | Never | Uninstalling the app |
+| Language choice, notes already read | AsyncStorage | Never | Uninstalling the app |
+| Speech Practice recordings | Files the recorder writes on the device. The app uses only the latest take and does not delete older files itself | Never | Uninstalling the app; the system may clear them earlier |
+| Identity session (accounts only) | Ciphertext in app storage, with its key in the platform keystore; `localStorage` on web ([Identity connector](identity-connector.md)) | Only to Supabase Auth | Sign out, or delete account |
+
+The age signal the app asks the store or the system for at launch (California AB 1043) is not stored, sent or used (`App.js`, `src/ageSignal/ageSignal.ts`).
+
+## On Supabase (accounts only)
+
+Account is switched off (`ACCOUNTS_RELEASED` in `src/constants/accounts.js`), so no learner has an Identity today. When it is on, Supabase Auth holds the email, the password hash, the provider identity (email or Google, with what Google shares about the profile), the username asked for at sign-up and the session, and `public.profiles` holds the username. See [Backend](backend.md). Learner Progress is not uploaded.
+
+Supabase keeps its own request logs for a short time. They include the caller's IP address.
+
+### Delete account
+
+A signed-in learner types DELETE in the Account window. The `delete-account` Edge Function deletes the user in Supabase Auth, and the `profiles` row goes with it. Learner Progress stays on the device and the learner continues as a Guest. Revoking Apple tokens on delete is BIO-72 and is not built.
+
+## Bug reports
+
+Report a bug builds a mail draft in the learner's own mail app (`src/utils/bugReport.js`). The learner sends it, or not. It goes to the support address in `app.json` and holds:
+
+- name and reply-to email, as typed
+- what happened, as typed, up to 2,000 characters
+- app version, platform, system name, version and build id, phone brand and model, phone or tablet, Language, screen name, time
+
+Handling rule: this repository is public. A GitHub issue made from a report must not carry the reporter's name, email address, phone number or street address. Describe the problem in your own words.
+
+## App health reports (planned for 1.1.1, not built)
+
+Decided by Logan on Dec 28, 2026. The app will send reports to Sentry so we can see how often its main steps work or fail.
+
+**Consent.** The app asks once, after the Language choice. Nothing is recorded or sent before a yes. No answer means off. The learner can change the answer on the Privacy page (the pelican on Home, then About Us, then Privacy). The choice belongs to the device. When it is off, the app does not start Sentry.
+
+**What a report may hold.** Code may send only what is on this list. A test will fail when code tries to send a field that is not listed here.
+
+| Report | Fields |
+| --- | --- |
+| Count of a step | Step name, outcome (worked, failed, refused), Language, app version, platform |
+| Error | Error type, a code from a fixed list, positions in the app's code, screen name, app version, platform, phone model, system version |
+| Log line | A code from a fixed list, level, screen name, app version, platform |
+
+The steps counted: opening Home, saving an answer, finishing a Lesson, finishing Mistake Review, Daily Review, playing a Word's Audio, Speech Practice, reading saved progress, and moving Card ids at launch. With accounts: sign in, create account, pick a username, reset password, delete account.
+
+**Never in a report:** name, email, username, account id, answers, typed text, the text of an error message, recordings, Learner Progress, the age signal, the phone's own name, location, an advertising id, or any number that identifies the install. For that last reason crash-free sessions and reports of crashes in native code are switched off; those crashes show only in the App Store and Play consoles.
+
+**IP address.** Every request to Sentry carries the phone's IP address, as any internet request does. The Sentry project is set not to store it.
+
+**Kept for** 30 days, by Sentry, on its free plan.
+
+**What "off" does not stop:** the crash reports Apple and Google collect under the phone's own settings, the stores' download records, and a bug report the learner chooses to send.
+
+## What must match this page
+
+- The in-app Privacy text and FAQ (`src/data/aboutContent.js`). Today it says "No ads, no analytics" and "We do not create an account". Both lines change in the release that turns the matching feature on, not before.
+- The public privacy policy page.
+- The App Store privacy label and the Play Data safety form. With app health reports: diagnostics (errors, performance) and usage data (the step counts), not linked to the learner, not used for tracking, optional. With accounts: email address, name and user id, for app functionality. Tracked in BIO-228.
+
+## Draft wording for app health reports
+
+Not approved yet. English only; the Louisiana French and Kouri-Vini text comes from fluent speakers.
+
+The card:
+
+> **Help us fix problems?**
+> If you say yes, the app sends reports to Sentry, a service we use: errors, your phone's model and system version, the app version, and counts of whether steps such as saving an answer or playing a sound worked. Reports don't include your name, email, answers or recordings. You can change this any time: tap the pelican on Home, then About Us, then Privacy.
+> [ Share reports ] [ No thanks ]
+
+The Privacy page and the policy:
+
+> **App health reports.** If you say yes, the app sends reports to Sentry, a service we use, to help us find and fix problems: errors, your phone's model and system version, the app version, and counts of whether steps such as saving an answer or playing a sound worked. Reports don't include your name, email, answers or recordings, and they carry no number that identifies you or your phone. Sentry keeps them for 30 days. You can change your answer at any time on this page.
