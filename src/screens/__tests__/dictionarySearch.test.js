@@ -51,6 +51,12 @@ describe('Dictionary search', () => {
     expect(screen.getByText('No matches found.')).toBeOnTheScreen();
   });
 
+  // Tests have no layout. A row of Units that may grow pushes a short list down the screen.
+  it('keeps the row of Units at its own height', async () => {
+    await openDictionary('cajun');
+    expect(screen.getByTestId('dictionary-units')).toHaveStyle({ flexGrow: 0 });
+  });
+
   it('does not show every Word for text without plain letters', async () => {
     await openDictionary('cajun');
     const questions = getAllWords('cajun').filter((word) => `${word.english}${word.target}`.includes('?'));
