@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { countStory } from '../reporting/reporting';
 import legacyCardIds from '../data/legacyCardIds.json';
 import { getAllActivities, getLessonsByLanguage } from '../data/lessonLoader';
 import { getNow } from './clock';
@@ -52,11 +53,22 @@ function readStoredJson(raw, fallback) {
 // Saved progress that could not be read, by key, until a copy of it is stored.
 const unreadable = new Map();
 
+// For app health reports: the first read of stored progress that works in a launch counts once,
+// and each key found unreadable counts once. Only the step name is counted, never the key.
+let readCounted = false;
+
 async function readProgress(key, fallback) {
   const raw = await AsyncStorage.getItem(key);
   const value = readStoredJson(raw, null);
-  if (value) return value;
-  if (raw && !unreadable.has(key)) unreadable.set(key, raw);
+  if (value) {
+    if (!readCounted) countStory({ story: 'progress_read', outcome: 'worked' });
+    readCounted = true;
+    return value;
+  }
+  if (raw && !unreadable.has(key)) {
+    unreadable.set(key, raw);
+    countStory({ story: 'progress_read', outcome: 'failed' });
+  }
   return fallback;
 }
 
@@ -301,10 +313,21 @@ export async function migrateLegacyCardIds() {
   try {
     await moveLegacyCardIds();
     cardIdsFailed = false;
+    countCardIds('worked');
   } catch (error) {
     cardIdsFailed = true;
+    countCardIds('failed');
     throw error;
   }
+}
+
+// For app health reports: a launch counts the pass once as failed and once as worked at most,
+// however often a failed pass is run again.
+const cardIdsCounted = new Set();
+function countCardIds(outcome) {
+  if (cardIdsCounted.has(outcome)) return;
+  cardIdsCounted.add(outcome);
+  countStory({ story: 'card_ids_moved', outcome });
 }
 
 // After a failed startup pass, Cards may still be saved under old ids. Whatever reads them next

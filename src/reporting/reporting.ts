@@ -9,6 +9,7 @@ export type LoadSender = () => Promise<ReportSender | null>;
 // No sender ships yet, so a yes is stored and nothing is sent.
 const noSender: LoadSender = async () => null;
 const CLOSE_MS = 2000;
+const HELD_MAX = 20;
 
 let loadSender: LoadSender = noSender;
 let sender: ReportSender | null = null;
@@ -54,6 +55,25 @@ async function open(): Promise<void> {
   else await close(loaded);
 }
 
+// Steps at launch run before the stored answer has been read. Their counts wait here, in memory
+// only, and go to the sender after a stored yes. With any other answer they are dropped.
+let launching = true;
+let held: StoryCount[] = [];
+
+function endLaunch(): void {
+  const waiting = held;
+  launching = false;
+  held = [];
+  if (!sender) return;
+  for (const count of waiting) {
+    try {
+      sender.count(count);
+    } catch {
+      // Reporting must never stop the app.
+    }
+  }
+}
+
 let started: Promise<ReportsChoice | null> | null = null;
 let firstStartDone: (choice: ReportsChoice | null) => void = () => {};
 const firstStart = new Promise<ReportsChoice | null>((resolve) => {
@@ -74,6 +94,7 @@ export function startReporting(load: LoadSender = noSender): Promise<ReportsChoi
     choice = await readReportsChoice();
     wanted = choice;
     if (choice === 'yes') await open();
+    endLaunch();
     return choice;
   });
   void started.then(firstStartDone);
@@ -115,11 +136,16 @@ export function isReporting(): boolean {
 }
 
 // Counts one try of a step. It does nothing without a yes, drops a count that is not on the list,
-// and never throws into the screen that calls it. True when the count went to the sender.
+// and never throws into the screen that calls it. True when the count went to the sender. A
+// count made before the launch read has finished waits for it.
 export function countStory(count: StoryCount): boolean {
   try {
-    const listed = sender ? listedCount(count) : null;
-    if (!sender || !listed) return false;
+    const listed = sender || launching ? listedCount(count) : null;
+    if (!listed) return false;
+    if (!sender) {
+      if (held.length < HELD_MAX) held.push(listed);
+      return false;
+    }
     sender.count(listed);
     return true;
   } catch {
