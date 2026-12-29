@@ -8,16 +8,16 @@ Two parts of this page are not in the app yet, and each says so: accounts (built
 
 | Data | Where | Leaves the device | Removed by |
 | --- | --- | --- | --- |
-| Learner Progress: Lesson completion, Word mastery, Card review, XP, streaks, Daily Review and practice logs, pending Mistakes, local username (`Player` by default), local leaderboard | AsyncStorage, keys starting `lf_` (`src/utils/storage.js`) | Never | Uninstalling the app |
+| Learner Progress: Lesson completion, Word mastery, Card review, XP, streaks, Daily Review and practice logs, pending Mistakes with the answer given, last Unit worked on, local username (`Player` by default), local leaderboard | AsyncStorage, keys starting `lf_` (`src/utils/storage.js`) | Never | Uninstalling the app |
 | Language choice, notes already read | AsyncStorage | Never | Uninstalling the app |
-| Speech Practice recordings | A file in the app's own storage, replaced by the next take | Never | Uninstalling the app; the system may clear it earlier |
+| Speech Practice recordings | Files the recorder writes on the device. The app uses only the latest take and does not delete older files itself | Never | Uninstalling the app; the system may clear them earlier |
 | Identity session (accounts only) | Ciphertext in app storage, with its key in the platform keystore; `localStorage` on web ([Identity connector](identity-connector.md)) | Only to Supabase Auth | Sign out, or delete account |
 
-The age signal the app asks the store for at launch (California AB 1043) is not stored, sent or used (`App.js`, `src/ageSignal/ageSignal.ts`).
+The age signal the app asks the store or the system for at launch (California AB 1043) is not stored, sent or used (`App.js`, `src/ageSignal/ageSignal.ts`).
 
 ## On Supabase (accounts only)
 
-Account is switched off (`ACCOUNTS_RELEASED` in `src/constants/accounts.js`), so no store user has an account today. When it is on, Supabase Auth holds the email, the provider identity (email or Google) and the session, and `public.profiles` holds the username. See [Backend](backend.md). Learner Progress is not uploaded.
+Account is switched off (`ACCOUNTS_RELEASED` in `src/constants/accounts.js`), so no learner has an Identity today. When it is on, Supabase Auth holds the email, the password hash, the provider identity (email or Google, with what Google shares about the profile), the username asked for at sign-up and the session, and `public.profiles` holds the username. See [Backend](backend.md). Learner Progress is not uploaded.
 
 Supabase keeps its own request logs for a short time. They include the caller's IP address.
 
@@ -30,7 +30,7 @@ A signed-in learner types DELETE in the Account window. The `delete-account` Edg
 Report a bug builds a mail draft in the learner's own mail app (`src/utils/bugReport.js`). The learner sends it, or not. It goes to the support address in `app.json` and holds:
 
 - name and reply-to email, as typed
-- what happened, as typed
+- what happened, as typed, up to 2,000 characters
 - app version, platform, system name, version and build id, phone brand and model, phone or tablet, Language, screen name, time
 
 Handling rule: this repository is public. A GitHub issue made from a report must not carry the reporter's name, email address, phone number or street address. Describe the problem in your own words.
@@ -63,7 +63,7 @@ The steps counted: opening Home, saving an answer, finishing a Lesson, finishing
 
 - The in-app Privacy text and FAQ (`src/data/aboutContent.js`). Today it says "No ads, no analytics" and "We do not create an account". Both lines change in the release that turns the matching feature on, not before.
 - The public privacy policy page.
-- The App Store privacy label and the Play Data safety form. With app health reports: diagnostics (errors, performance) and usage data (the step counts), not linked to the learner, not used for tracking, optional. With accounts: email address and user id, for app functionality. Tracked in BIO-228.
+- The App Store privacy label and the Play Data safety form. With app health reports: diagnostics (errors, performance) and usage data (the step counts), not linked to the learner, not used for tracking, optional. With accounts: email address, name and user id, for app functionality. Tracked in BIO-228.
 
 ## Draft wording for app health reports
 
