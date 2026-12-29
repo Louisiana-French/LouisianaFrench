@@ -1,0 +1,5 @@
+typed ca va: field "ca va", found something: true
+typed jaime: field "jaime", found something: true
+typed lekol: field "lekol", found something: true
+typed maer: field "maer", found something: true
+exit 0

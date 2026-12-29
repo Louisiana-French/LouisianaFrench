@@ -1,0 +1,9 @@
+a system question on first open: false
+a system question on second open: false
+12 taps on T-Boy open nothing
+no Account row in the About menu
+an account link opens no account window
+a whole Lesson is saved: true
+exit 0
+saved lf_profile_kreole {"username":"Player","xp":150,"streak":1,"lastStudyDate":"2026-12-29T13:36:11.591Z"}
+saved lf_lesson_progress {"kreole:kreole_u01_l01":{"completed":true,"completedAt":"2026-12-29T13:36:11.594Z"}}
