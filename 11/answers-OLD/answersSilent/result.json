@@ -1,0 +1,109 @@
+{
+  "scenario": "answersSilent",
+  "control": true,
+  "ok": false,
+  "error": null,
+  "seconds": 407,
+  "results": [
+    {
+      "name": "the first card plays one Word, so sounds can be counted",
+      "pass": true,
+      "detail": "2 lines for one Word"
+    },
+    {
+      "name": "control, question 2, sentence_build, wrong: a beep plays today",
+      "pass": true,
+      "detail": "1 started, 0 of them Words"
+    },
+    {
+      "name": "control, question 2, sentence_build, right: a beep plays today",
+      "pass": true,
+      "detail": "2 started, 1 of them Words"
+    },
+    {
+      "name": "the built sentence still plays",
+      "pass": true,
+      "detail": "2 started"
+    },
+    {
+      "name": "control, question 3, listening_target_choice, wrong: a beep plays today",
+      "pass": true,
+      "detail": "1 started, 0 of them Words"
+    },
+    {
+      "name": "control, question 3, listening_target_choice, right: a beep plays today",
+      "pass": true,
+      "detail": "1 started, 0 of them Words"
+    },
+    {
+      "name": "control, question 5, typing, wrong: a beep plays today",
+      "pass": true,
+      "detail": "1 started, 0 of them Words"
+    },
+    {
+      "name": "control, question 5, typing, right: a beep plays today",
+      "pass": true,
+      "detail": "1 started, 0 of them Words"
+    },
+    {
+      "name": "control, question 6, multiple_choice, wrong: a beep plays today",
+      "pass": true,
+      "detail": "1 started, 0 of them Words"
+    },
+    {
+      "name": "control, question 6, multiple_choice, right: a beep plays today",
+      "pass": true,
+      "detail": "1 started, 0 of them Words"
+    },
+    {
+      "name": "control, question 8, listening_target_choice, skipped: a beep plays today",
+      "pass": true,
+      "detail": "1 started, 0 of them Words"
+    },
+    {
+      "name": "control, question 9, typing, skipped: a beep plays today",
+      "pass": true,
+      "detail": "1 started, 0 of them Words"
+    },
+    {
+      "name": "control, question 11, listening_target_choice, wrong: a beep plays today",
+      "pass": true,
+      "detail": "1 started, 0 of them Words"
+    },
+    {
+      "name": "control, question 11, listening_target_choice, right: a beep plays today",
+      "pass": true,
+      "detail": "1 started, 0 of them Words"
+    },
+    {
+      "name": "control, question 12, listening_target_choice, wrong: a beep plays today",
+      "pass": true,
+      "detail": "0.5 started, 0 of them Words"
+    },
+    {
+      "name": "control, question 12, listening_target_choice, right: a beep plays today",
+      "pass": true,
+      "detail": "0.5 started, 0 of them Words"
+    },
+    {
+      "name": "control, question 14, multiple_choice, skipped: a beep plays today",
+      "pass": true,
+      "detail": "0.5 started, 0 of them Words"
+    },
+    {
+      "name": "control, question 15, match_pairs, wrong: a beep plays today",
+      "pass": false,
+      "detail": "1 started, 1 of them Words"
+    },
+    {
+      "name": "control, question 15, match_pairs, right: a beep plays today",
+      "pass": false,
+      "detail": "2.5 started, 4 of them Words"
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
