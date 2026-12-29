@@ -69,8 +69,22 @@ describe('ReportsSwitch', () => {
 
     fireEvent(screen.getByTestId('reports-switch'), 'valueChange', false);
 
-    expect(await screen.findByText(REPORTS_SWITCH.failed)).toBeOnTheScreen();
+    expect(await screen.findByText(REPORTS_SWITCH.noNotSaved)).toBeOnTheScreen();
     expect(screen.getByTestId('reports-switch')).toHaveProp('value', false);
     expect(getReportsChoice()).toBe('no');
+  });
+
+  it('keeps quiet about an older save that fails after a newer answer saved', async () => {
+    await launchWith(null);
+    render(<ReportsSwitch accentColor="#2771CB" />);
+    jest.spyOn(AsyncStorage, 'setItem').mockRejectedValueOnce(new Error('disk'));
+
+    fireEvent(screen.getByTestId('reports-switch'), 'valueChange', true);
+    fireEvent(screen.getByTestId('reports-switch'), 'valueChange', false);
+
+    await waitFor(async () => expect(await AsyncStorage.getItem(KEY)).toBe('no'));
+    expect(screen.queryByText(REPORTS_SWITCH.failed)).toBeNull();
+    expect(screen.queryByText(REPORTS_SWITCH.noNotSaved)).toBeNull();
+    expect(screen.getByTestId('reports-switch')).toHaveProp('value', false);
   });
 });

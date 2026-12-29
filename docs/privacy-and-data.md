@@ -2,7 +2,7 @@
 
 What learner data exists, where it lives, and how it leaves the device or is deleted. This page is the one list that the in-app Privacy text, the public policy page and the store forms must match. Words such as Learner Progress, Identity and Guest are defined in [CONTEXT.md](../CONTEXT.md).
 
-Two parts of this page are not in the app yet, and each says so: accounts (built, switched off until BIO-75) and app health reports (planned for 1.1.1; the answer and the list exist, nothing is sent).
+Two parts of this page are not in the app yet, and each says so: accounts (built, switched off until BIO-75) and app health reports (planned for 1.1.1; the answer, its switch on the Privacy page and the list exist, nothing is sent).
 
 ## On the device
 
@@ -10,7 +10,7 @@ Two parts of this page are not in the app yet, and each says so: accounts (built
 | --- | --- | --- | --- |
 | Learner Progress: Lesson completion, Word mastery, Card review, XP, streaks, Daily Review and practice logs, pending Mistakes with the answer given, last Unit worked on, local username (`Player` by default), local leaderboard | AsyncStorage, keys starting `lf_` (`src/utils/storage.js`) | Never | Uninstalling the app |
 | Language choice, notes already read | AsyncStorage | Never | Uninstalling the app |
-| The answer to the app health reports question, yes or no (`lf_reports_choice`, `src/reporting/`). No screen asks it yet | AsyncStorage | Never | Uninstalling the app |
+| The answer to the app health reports question, yes or no (`lf_reports_choice`, `src/reporting/`). The switch on the Privacy page sets it (`src/components/ReportsSwitch.tsx`); the card that asks once is not built yet | AsyncStorage | Never | Uninstalling the app |
 | Speech Practice recordings | Files the recorder writes on the device. The app uses only the latest take and does not delete older files itself | Never | Uninstalling the app; the system may clear them earlier |
 | Identity session (accounts only) | Ciphertext in app storage, with its key in the platform keystore; `localStorage` on web ([Identity connector](identity-connector.md)) | Only to Supabase Auth | Sign out, or delete account |
 
@@ -68,7 +68,7 @@ The steps counted: opening Home, saving an answer, finishing a Lesson, finishing
 
 ## What must match this page
 
-- The in-app Privacy text and FAQ (`src/data/aboutContent.js`). Today it says "No ads, no analytics" and "We do not create an account". Both lines change in the release that turns the matching feature on, not before.
+- The in-app Privacy text and FAQ (`src/data/aboutContent.js`). On branch `1.1.1` it already has the "App health reports" section and says "No ads, no selling of information, no tracking across other apps", because 1.1.1 is released only with the sender in it. Until then that text is ahead of the code: a yes sends nothing. "We do not create an account" changes in the release that turns accounts on, not before.
 - The public privacy policy page.
 - The App Store privacy label and the Play Data safety form. With app health reports: diagnostics (errors, performance) and usage data (the step counts), not linked to the learner, not used for tracking, optional. With accounts: email address, name and user id, for app functionality. Tracked in BIO-228.
 
