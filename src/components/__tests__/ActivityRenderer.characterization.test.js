@@ -458,7 +458,7 @@ describe('ActivityRenderer characterization (#243)', () => {
       await press(user, 'Check');
 
       expect(createAudioPlayer).toHaveBeenCalledTimes(1);
-      expect(createAudioPlayer.mock.calls[0][0].uri).toMatch(/^data:audio/);
+      expect(createAudioPlayer).toHaveBeenCalledWith('wrong tone');
     });
 
     it('shows answer feedback after a second wrong build', async () => {
