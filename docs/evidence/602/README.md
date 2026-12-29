@@ -6,4 +6,4 @@ This change has nothing new to see. The grabs show a Lesson still saving answers
 - `02-second-activity.png`: after "Continue". XP reads 10 and one Card was saved.
 - `03-answer-saved.png`: "Bonjour!" picked and checked: "Correct!".
 
-A whole Lesson, its Mistake Review and a failed save are played by `src/screens/__tests__/sessionCounts.test.js`.
+A whole Lesson, its Mistake Review and a Lesson save that fails once are played by `src/screens/__tests__/sessionCounts.test.js`.

@@ -185,7 +185,7 @@ export async function countedStep(saved, story, language, step) {
  * Callers animate or navigate from nextStep; they do not pass Card quality
  * numbers or XP tables. The save is counted as the step `answer_saved`.
  */
-export function recordActivityOutcome(outcome) {
+export async function recordActivityOutcome(outcome) {
   const saved = outcome.saved ?? {};
   return countedStep(saved, 'answer_saved', outcome.language, () => saveActivityOutcome({ ...outcome, saved }));
 }
