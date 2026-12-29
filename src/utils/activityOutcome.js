@@ -165,9 +165,10 @@ async function saveActivityOutcome({
  * Plans and records the Learner Progress result of one settled Activity.
  * Callers animate or navigate from nextStep; they do not pass Card quality
  * numbers or XP tables.
+ *
+ * Counts the save as worked or failed for app health reports, which are off unless the learner
+ * said yes. One answer counts one failure and one success at most, however often it is retried.
  */
-// Counts the save as worked or failed for app health reports, which are off unless the learner
-// said yes. One answer counts one failure and one success at most, however often it is retried.
 export async function recordActivityOutcome(outcome) {
   const saved = outcome.saved ?? {};
   const language = outcome.language;

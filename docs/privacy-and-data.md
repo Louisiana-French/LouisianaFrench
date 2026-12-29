@@ -54,7 +54,7 @@ Decided by Logan on Dec 28, 2026. The app will send reports to Sentry so we can 
 <!-- outcomes: worked, failed, refused -->
 <!-- languages: cajun, kreole -->
 
-The three lines above are read by `src/reporting/__tests__/privacyList.test.js`, which fails when they differ from the list in `src/reporting/stories.ts`. So far the app counts one step: saving an answer (`recordActivityOutcome` in `src/utils/activityOutcome.js`), once per answer as worked and once at most as failed. The other steps are listed but not counted yet.
+The three lines above are read by `src/reporting/__tests__/privacyList.test.js`, which fails when they differ from the list in `src/reporting/stories.ts`. So far the app counts one step: saving an answer (`recordActivityOutcome` in `src/utils/activityOutcome.js`), once per answer as worked and once at most as failed. That covers Lessons and Daily Review; answers in Mistake Review are not counted yet. The other steps are listed but not counted yet.
 
 The steps counted: opening Home, saving an answer, finishing a Lesson, finishing Mistake Review, Daily Review, playing a Word's Audio, Speech Practice, reading saved progress, and moving Card ids at launch. With accounts: sign in, create account, pick a username, reset password, delete account.
 
