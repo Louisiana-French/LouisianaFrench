@@ -1,0 +1,109 @@
+{
+  "scenario": "answersSilent",
+  "control": false,
+  "ok": true,
+  "error": null,
+  "seconds": 404,
+  "results": [
+    {
+      "name": "the first card plays one Word, so sounds can be counted",
+      "pass": true,
+      "detail": "2 lines for one Word"
+    },
+    {
+      "name": "question 2, sentence_build, wrong: no beep",
+      "pass": true,
+      "detail": "0 started, up to 0 expected"
+    },
+    {
+      "name": "question 2, sentence_build, right: no beep",
+      "pass": true,
+      "detail": "1 started, up to 1 expected"
+    },
+    {
+      "name": "the built sentence still plays",
+      "pass": true,
+      "detail": "1 started"
+    },
+    {
+      "name": "question 3, listening_target_choice, wrong: no beep",
+      "pass": true,
+      "detail": "0 started, up to 0 expected"
+    },
+    {
+      "name": "question 3, listening_target_choice, right: no beep",
+      "pass": true,
+      "detail": "0 started, up to 0 expected"
+    },
+    {
+      "name": "question 5, typing, wrong: no beep",
+      "pass": true,
+      "detail": "0 started, up to 0 expected"
+    },
+    {
+      "name": "question 5, typing, right: no beep",
+      "pass": true,
+      "detail": "0 started, up to 0 expected"
+    },
+    {
+      "name": "question 6, multiple_choice, wrong: no beep",
+      "pass": true,
+      "detail": "0 started, up to 0 expected"
+    },
+    {
+      "name": "question 6, multiple_choice, right: no beep",
+      "pass": true,
+      "detail": "0 started, up to 0 expected"
+    },
+    {
+      "name": "question 8, listening_target_choice, skipped: no beep",
+      "pass": true,
+      "detail": "0 started, up to 0 expected"
+    },
+    {
+      "name": "question 9, typing, skipped: no beep",
+      "pass": true,
+      "detail": "0 started, up to 0 expected"
+    },
+    {
+      "name": "question 11, listening_target_choice, wrong: no beep",
+      "pass": true,
+      "detail": "0 started, up to 0 expected"
+    },
+    {
+      "name": "question 11, listening_target_choice, right: no beep",
+      "pass": true,
+      "detail": "0 started, up to 0 expected"
+    },
+    {
+      "name": "question 12, listening_target_choice, wrong: no beep",
+      "pass": true,
+      "detail": "0 started, up to 0 expected"
+    },
+    {
+      "name": "question 12, listening_target_choice, right: no beep",
+      "pass": true,
+      "detail": "0 started, up to 0 expected"
+    },
+    {
+      "name": "question 14, multiple_choice, skipped: no beep",
+      "pass": true,
+      "detail": "0 started, up to 0 expected"
+    },
+    {
+      "name": "question 15, match_pairs, wrong: no beep",
+      "pass": true,
+      "detail": "1 started, up to 1 expected"
+    },
+    {
+      "name": "question 15, match_pairs, right: no beep",
+      "pass": true,
+      "detail": "2.5 started, up to 4 expected"
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
