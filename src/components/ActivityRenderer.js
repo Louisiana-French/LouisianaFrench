@@ -1651,20 +1651,6 @@ function Typing({
   const [hintLevel, setHintLevel] = useState(0);
 
   const { playAudioKey, playFeedback, stopThen } = useAudio(language);
-  const stateRef = useRef(state);
-
-  useEffect(() => {
-    stateRef.current = state;
-  }, [state]);
-
-  useEffect(() => {
-    if (!activity.audioKey) return undefined;
-
-    const timer = setTimeout(() => {
-      if (stateRef.current === 'idle') playAudioKey(activity.audioKey);
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [activity.audioKey, playAudioKey]);
 
   const wordBank = useMemo(
     () => makeWordBank(activity.answer),
