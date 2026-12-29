@@ -1,0 +1,34 @@
+{
+  "scenario": "typingSilent",
+  "control": true,
+  "ok": true,
+  "error": null,
+  "seconds": 84,
+  "results": [
+    {
+      "name": "the New word card plays its Word, so sounds can be counted",
+      "pass": true,
+      "detail": "2 started"
+    },
+    {
+      "name": "control: before the change the question plays its Word",
+      "pass": true,
+      "detail": "2 started in 4 seconds"
+    },
+    {
+      "name": "Tap to hear the word plays it",
+      "pass": true,
+      "detail": "2 started"
+    },
+    {
+      "name": "the answer is right",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
