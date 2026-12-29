@@ -1,0 +1,46 @@
+{"id":"","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.widget.LinearLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"com.louisianalanguages.app:id/action_bar_root","text":"","desc":"","cls":"android.widget.LinearLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"android:id/content","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.widget.FrameLayout","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":2400}
+{"id":"","text":"Greetings & Goodbyes","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":47,"y1":183,"x2":927,"y2":254}
+{"id":"","text":"Part 4 — Mr. and Mrs. Boudreaux, Hello, Mr. Boudreaux!, Thanks, Mrs. Boudreaux!","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":47,"y1":264,"x2":927,"y2":358}
+{"id":"","text":"⚡ 60","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":926,"y1":243,"x2":1032,"y2":297}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":47,"y1":385,"x2":1033,"y2":417}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":47,"y1":385,"x2":510,"y2":417}
+{"id":"","text":"7 / 15","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":47,"y1":437,"x2":1033,"y2":488}
+{"id":"lesson-activity-shell","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":47,"y1":515,"x2":1033,"y2":2290}
+{"id":"activity-scroll","text":"","desc":"","cls":"android.widget.ScrollView","clickable":false,"enabled":true,"x1":47,"y1":515,"x2":1033,"y2":2290}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":47,"y1":515,"x2":1033,"y2":2290}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":89,"y1":557,"x2":991,"y2":2290}
+{"id":"","text":"NEW WORD","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":144,"y1":612,"x2":936,"y2":659}
+{"id":"","text":"Listen and learn","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":144,"y1":680,"x2":936,"y2":759}
+{"id":"","text":"","desc":"Translation alternative","cls":"android.view.ViewGroup","clickable":true,"enabled":true,"x1":324,"y1":791,"x2":756,"y2":886}
+{"id":"","text":"Translation alternative","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":360,"y1":814,"x2":718,"y2":861}
+{"id":"","text":"","desc":"Louisiana French Alternative","cls":"android.view.ViewGroup","clickable":true,"enabled":true,"x1":276,"y1":906,"x2":804,"y2":1000}
+{"id":"","text":"Louisiana French Alternative","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":312,"y1":929,"x2":766,"y2":976}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":144,"y1":1042,"x2":936,"y2":1549}
+{"id":"","text":"","desc":"Play audio: Merci, Madame Boudreaux!","cls":"android.widget.Button","clickable":true,"enabled":true,"x1":207,"y1":1105,"x2":872,"y2":1316}
+{"id":"","text":"Merci, Madame Boudreaux!","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":207,"y1":1105,"x2":872,"y2":1316}
+{"id":"","text":"Thanks, Mrs. Boudreaux!","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":270,"y1":1342,"x2":809,"y2":1407}
+{"id":"","text":"Tap the word to hear it again","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":315,"y1":1438,"x2":763,"y2":1485}
+{"id":"tboy-callout","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":144,"y1":1643,"x2":936,"y2":2192}
+{"id":"tboy-speech-bubble","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":144,"y1":1643,"x2":936,"y2":1898}
+{"id":"tboy-heading","text":"Thanks, Mrs. Boudreaux!","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":188,"y1":1682,"x2":890,"y2":1732}
+{"id":"tboy-text","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":189,"y1":1743,"x2":891,"y2":1859}
+{"id":"","text":"In writing, Madame can be shortened to: Mme (no period)","desc":"","cls":"android.widget.TextView","clickable":false,"enabled":true,"x1":189,"y1":1743,"x2":890,"y2":1859}
+{"id":"tboy-image","text":"","desc":"T-Boy","cls":"android.widget.ImageView","clickable":false,"enabled":true,"x1":401,"y1":1909,"x2":679,"y2":2187}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":468,"y1":1868,"x2":528,"y2":1928}
+{"id":"","text":"","desc":"Continue","cls":"android.view.ViewGroup","clickable":true,"enabled":true,"x1":144,"y1":2256,"x2":936,"y2":2290}
+{"id":"","text":"","desc":"","cls":"android.view.ViewGroup","clickable":false,"enabled":true,"x1":0,"y1":0,"x2":1080,"y2":304}

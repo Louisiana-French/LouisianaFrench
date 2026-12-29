@@ -1,0 +1,59 @@
+{
+  "scenario": "answersSilent",
+  "control": false,
+  "ok": false,
+  "error": "could not tap Continue. Seen: Greetings & Goodbyes | Part 4 — Mr. and Mrs. Boudreaux, Hello, Mr. Boudreaux!, Thanks, Mrs. Boudreaux! | ⚡ 60 | 7 / 15 | NEW WORD | Listen and learn | Translation alternative | Translation alternative | Louisiana French Alternative | Louisiana French Alternative | Play audio: Merci, Madame Boudreaux! | Merci, Madame Boudreaux! | Thanks, Mrs. Boudreaux! | Tap the word to hear it again | Thanks, Mrs. Boudreaux! | In writing, Madame can be shortened to: Mme (no period) | T-Boy | Continue",
+  "seconds": 231,
+  "results": [
+    {
+      "name": "question 2, sentence_build, wrong: no beep",
+      "pass": true,
+      "detail": "0 started, up to 0 expected"
+    },
+    {
+      "name": "question 2, sentence_build, right: no beep",
+      "pass": false,
+      "detail": "2 started, up to 1 expected"
+    },
+    {
+      "name": "the built sentence still plays",
+      "pass": true,
+      "detail": "2 started"
+    },
+    {
+      "name": "question 3, listening_target_choice, wrong: no beep",
+      "pass": true,
+      "detail": "0 started, up to 0 expected"
+    },
+    {
+      "name": "question 3, listening_target_choice, right: no beep",
+      "pass": true,
+      "detail": "0 started, up to 0 expected"
+    },
+    {
+      "name": "question 5, typing, wrong: no beep",
+      "pass": true,
+      "detail": "0 started, up to 0 expected"
+    },
+    {
+      "name": "question 5, typing, right: no beep",
+      "pass": true,
+      "detail": "0 started, up to 0 expected"
+    },
+    {
+      "name": "question 6, multiple_choice, wrong: no beep",
+      "pass": true,
+      "detail": "0 started, up to 0 expected"
+    },
+    {
+      "name": "question 6, multiple_choice, right: no beep",
+      "pass": true,
+      "detail": "0 started, up to 0 expected"
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
