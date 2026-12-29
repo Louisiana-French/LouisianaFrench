@@ -37,6 +37,7 @@
     "@react-navigation/native": "^7.5.1",
     "@react-navigation/stack": "^7.12.1",
     "@ronradtke/react-native-markdown-display": "^9.0.3",
+    "@sentry/react-native": "~8.28.0",
     "@supabase/supabase-js": "^2.117.3",
     "aes-js": "^3.1.2",
     "expo": "^58.0.0",
@@ -81,7 +82,7 @@
       "<rootDir>/jest.setup.js"
     ],
     "transformIgnorePatterns": [
-      "/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|react-navigation|@react-navigation|@sentry/react-native|native-base|@ronradtke/react-native-markdown-display|react-native-fit-image))"
+      "/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|react-navigation|@react-navigation|@sentry/.*|native-base|@ronradtke/react-native-markdown-display|react-native-fit-image))"
     ]
   },
   "expo": {
