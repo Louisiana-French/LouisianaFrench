@@ -56,9 +56,16 @@ export const ABOUT_TEXT = {
         ]
       },
       {
+        heading: 'App health reports',
+        paragraphs: [
+          'If you turn on the switch on this page, the app sends reports to Sentry, a service we use, to help us find and fix problems: errors, your phone\'s model and system version, the app version, and counts of whether steps such as saving an answer or playing Audio worked.',
+          'Reports don\'t include your name, email, answers or recordings, and they carry no number that identifies you or your phone. Sentry keeps them for 30 days. You can change your answer at any time with the switch on this page.'
+        ]
+      },
+      {
         heading: 'What we do not collect',
         paragraphs: [
-          'No ads, no analytics, no selling of information. Lessons and pronunciation Audio ship with the app.'
+          'No ads, no selling of information, no tracking across other apps. Lessons and pronunciation Audio ship with the app.'
         ]
       },
       {
