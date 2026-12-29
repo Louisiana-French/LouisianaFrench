@@ -1,7 +1,10 @@
-# A fresh install: pick LANGUAGE on the first screen and land on Home.
+# A fresh install: pick LANGUAGE on the first screen, answer no to app health reports and land on Home.
 appId: com.louisianalanguages.app
 ---
 - launchApp: { clearState: true }
 - extendedWaitUntil: { visible: { id: language-select-scroll }, timeout: 60000 }
 - tapOn: ${LANGUAGE}
+# The card that asks once about app health reports. No keeps reports off.
+- extendedWaitUntil: { visible: { id: reports-ask-no }, timeout: 30000 }
+- tapOn: { id: reports-ask-no }
 - runFlow: { file: home.yaml, env: { LESSONS: '0' } }

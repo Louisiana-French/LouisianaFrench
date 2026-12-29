@@ -16,6 +16,10 @@ const STEPS = [
   ['wait', 'id:language-select-scroll'],
   ['shot', '01-language-select'],
   ['tap', 'desc:French, Louisiana French'],
+  // The card that asks once about app health reports. No keeps reports off.
+  ['wait', 'id:reports-ask-no', '30'],
+  ['shot', '01b-reports-ask'],
+  ['tap', 'id:reports-ask-no'],
   ['wait', 'id:home-scroll', '30'],
   ['shot', '02-home-day1'],
   ['tap', 'id:home-plan-cta'],
