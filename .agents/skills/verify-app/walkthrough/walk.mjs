@@ -345,6 +345,27 @@ const lessonSaved = (store, language, id) => store.lf_lesson_progress?.[`${langu
 // ---- scenarios ----------------------------------------------------------
 
 const scenarios = {
+  // Issue 609: the English of kouzinn. The whole Lesson is played, with a picture of each place that shows it.
+  async kouzinn() {
+    await start('Kouri-Vini');
+    const lesson = lessonOf('kreole', 'kreole_u10_l03');
+    const good = 'cousin (female)', bad = 'kouzinn (female)';
+    const look = (name) => async (a) => {
+      await sleep(900);
+      const words = (await screen()).map((n) => `${n.text} ${n.desc}`).join(' | ');
+      shot(name);
+      check(`${name}: ${CONTROL ? 'control, the old English' : 'the right English'}`, words.includes(CONTROL ? bad : good) && !words.includes(CONTROL ? good : bad));
+      if (!a) return;
+      if (a.type === 'intro_card') await tap(label('Continue'), 'Continue');
+      else await answer(a);
+    };
+    const at = (type) => lesson.activities.findIndex((a) => a.type === type && (a.rowId === 'u10_w0015' || a.pairs?.some((p) => p.right === 'kouzinn')));
+    await openLesson('kreole', lesson.id);
+    await playLesson(lesson, { instead: { [at('intro_card')]: look('1-new-word'), [at('multiple_choice')]: look('2-choice'), [at('match_pairs')]: look('3-match') } });
+    await home();
+    check('the Lesson finishes and is saved', lessonSaved(readStore(), 'kreole', lesson.id));
+  },
+
   // Version, permissions, one Home, hidden test screen, account links.
   async basics() {
     await start('Louisiana French');

@@ -1,7 +1,7 @@
 name: Walkthrough of 1.0.6
 
 # One-off: drives version 1.0.6 on an emulator, next to 1.0.5. Runs only on this branch; not for main.
-# NEW is the branch with the three small fixes after 1.0.6. OLD is the main commit of the 1.0.6 test builds.
+# NEW is the fix for issue 609. OLD is the main commit before it.
 # Both are built the way a store build is, without the test switches, with an address that cannot resolve.
 on:
   push:
@@ -14,8 +14,8 @@ permissions:
   contents: read
 
 env:
-  NEW: d4dd842b47a3e80e4a5f2de1185e4639d1793cea
-  OLD: c678df2bf1e7fa4125f87adcea2dd7953eef859d
+  NEW: 7f00288eddfa941e696c1a3f1ba415eb4398359b
+  OLD: 49c0d77246c840ce666cd4f2965b41bea5be4b5f
 
 jobs:
   build:
@@ -68,9 +68,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { build: NEW, group: dictionary, scenarios: dictionary }
-          - { build: NEW, group: late, scenarios: lateSave }
-          - { build: OLD, group: late, scenarios: lateSave }
+          - { build: NEW, group: kouzinn, scenarios: kouzinn }
+          - { build: OLD, group: kouzinn, scenarios: kouzinn }
     env:
       NAME: ${{ matrix.group }}-${{ matrix.build }}
       LFV_APK: ${{ github.workspace }}/app/android/app/build/outputs/apk/release/app-release.apk
