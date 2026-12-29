@@ -1,0 +1,29 @@
+{
+  "scenario": "lateSave",
+  "control": true,
+  "ok": true,
+  "error": null,
+  "seconds": 206,
+  "results": [
+    {
+      "name": "Back opens Home before the Lesson is saved",
+      "pass": true,
+      "detail": "3088 ms after Next Question"
+    },
+    {
+      "name": "the Lesson is saved later",
+      "pass": true,
+      "detail": "5389 ms, XP 150"
+    },
+    {
+      "name": "control: in 1.0.6 the end screen takes the place of Home",
+      "pass": true,
+      "detail": "Session Complete 🎉 | Greetings & Goodbyes — Part 1 — Hello!, How’s it going?, Is it going okay? | ⚡ 150 | XP earned | 📝 0 | Mistakes reviewed | 🔥 Streak: 1 | Back to Home | Back to Home | Report a bug | "
+    },
+    {
+      "name": "no crash in the phone log",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
