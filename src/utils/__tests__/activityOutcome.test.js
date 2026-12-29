@@ -321,6 +321,8 @@ describe('recordActivityOutcome (app health reports)', () => {
 
   async function reportingWith(answer) {
     const sender = { close: jest.fn(async () => {}), count: jest.fn() };
+    // Ends the launch, so counts held from the tests above are dropped.
+    await reporting.startReporting();
     if (answer) await AsyncStorage.setItem('lf_reports_choice', answer);
     await reporting.startReporting(async () => sender);
     return sender;
