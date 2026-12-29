@@ -8,7 +8,7 @@ export default function LeaderboardScreen() {
   const [rows, setRows] = useState([]);
 
   useEffect(() => {
-    load().catch(warn('Leaderboard could not load'));
+    load().catch(warn('Leaderboard could not load', 'leaderboard_load_failed'));
   }, []);
 
   async function load() {

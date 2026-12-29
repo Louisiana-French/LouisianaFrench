@@ -1,9 +1,14 @@
 import { readReportsChoice, saveReportsChoice, type ReportsChoice } from './choice';
+import { listedLog, type LogLine } from './logCodes';
 import { listedCount, type StoryCount } from './stories';
 
 // What receives app health reports. It exists only after the learner said yes. Two can be open
 // for a moment, so close() must end only its own sender.
-export type ReportSender = { close: () => Promise<void>; count: (count: StoryCount) => void };
+export type ReportSender = {
+  close: () => Promise<void>;
+  count: (count: StoryCount) => void;
+  log?: (line: LogLine) => void;
+};
 export type LoadSender = () => Promise<ReportSender | null>;
 
 // No sender ships yet, so a yes is stored and nothing is sent.
@@ -60,22 +65,22 @@ async function open(): Promise<void> {
 let launching = true;
 // How many answers the learner has given in this launch.
 let answers = 0;
-let held: StoryCount[] = [];
+let held: ({ count: StoryCount } | { log: LogLine })[] = [];
 
 function endLaunch(): void {
   const waiting = held;
   launching = false;
   held = [];
   if (!sender) return;
-  for (const count of waiting) {
+  for (const item of waiting) {
     try {
-      sender.count(count);
+      if ('count' in item) sender.count(item.count);
+      else sender.log?.(item.log);
     } catch {
       // Reporting must never stop the app.
     }
   }
 }
-
 let started: Promise<ReportsChoice | null> | null = null;
 let firstStartDone: (choice: ReportsChoice | null) => void = () => {};
 const firstStart = new Promise<ReportsChoice | null>((resolve) => {
@@ -113,7 +118,7 @@ export function startReporting(load: LoadSender = noSender): Promise<ReportsChoi
 // is saved.
 export function setReportsChoice(next: ReportsChoice): Promise<void> {
   answers += 1;
-  // Counts held from before this answer were made without it, so none of them is sent.
+  // Counts and log lines held from before this answer were made without it, so none is sent.
   held = [];
   wanted = next;
   if (next === 'no') {
@@ -154,10 +159,28 @@ export function countStory(count: StoryCount): boolean {
     const listed = sender || launching ? listedCount(count) : null;
     if (!listed) return false;
     if (!sender) {
-      if (held.length < HELD_MAX) held.push(listed);
+      if (held.length < HELD_MAX) held.push({ count: listed });
       return false;
     }
     sender.count(listed);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Sends one coded log line. Like countStory: nothing without a yes, nothing that is not on the
+// list, never a throw, and a line from before the launch read waits for it. True when the line
+// went to the sender.
+export function logCode(code: unknown, level: unknown = 'warn'): boolean {
+  try {
+    const listed = sender || launching ? listedLog(code, level) : null;
+    if (!listed) return false;
+    if (!sender) {
+      if (held.length < HELD_MAX) held.push({ log: listed });
+      return false;
+    }
+    sender.log?.(listed);
     return true;
   } catch {
     return false;

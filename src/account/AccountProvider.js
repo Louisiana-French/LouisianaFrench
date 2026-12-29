@@ -34,7 +34,7 @@ function ReleasedAccount({ children }) {
     function rememberIdentity(next) {
       if (live && !recovering.current) setIdentity(next);
     }
-    connector.getIdentity().then(rememberIdentity).catch(warn('Identity could not load'));
+    connector.getIdentity().then(rememberIdentity).catch(warn('Identity could not load', 'identity_load_failed'));
     const unsubscribe = connector.subscribe(rememberIdentity);
 
     async function openLink(url) {
@@ -45,7 +45,7 @@ function ReleasedAccount({ children }) {
       setVisible(true);
     }
 
-    const linkFailed = warn('Account link could not open');
+    const linkFailed = warn('Account link could not open', 'account_link_failed');
     Linking.getInitialURL().then((url) => (url ? openLink(url) : null)).catch(linkFailed);
     const linking = Linking.addEventListener('url', ({ url }) => {
       openLink(url).catch(linkFailed);
@@ -73,7 +73,7 @@ function ReleasedAccount({ children }) {
         setVisible(false);
         if (recovering.current) {
           recovering.current = false;
-          connector.getIdentity().then(setIdentity).catch(warn('Identity could not load'));
+          connector.getIdentity().then(setIdentity).catch(warn('Identity could not load', 'identity_load_failed'));
         }
         if (RESET_ON_CLOSE.has(view.kind)) dispatch({ type: 'opened', identity: null });
       }

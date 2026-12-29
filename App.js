@@ -19,7 +19,7 @@ import LoadingScreen from './src/screens/LoadingScreen';
 import MistakeReviewScreen from './src/screens/MistakeReviewScreen';
 import { requestAgeGroup } from './src/ageSignal/ageSignal';
 import { launchBegan } from './src/reporting/launch';
-import { startReporting } from './src/reporting/reporting';
+import { logCode, startReporting } from './src/reporting/reporting';
 import { setAppAudioMode } from './src/utils/audioMode';
 
 const Stack = createStackNavigator();
@@ -31,6 +31,7 @@ export default function App() {
         await setAppAudioMode();
       } catch (error) {
         console.log('Audio setup error:', error);
+        logCode('audio_setup_failed');
       }
     }
 

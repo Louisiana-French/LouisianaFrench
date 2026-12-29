@@ -25,6 +25,7 @@ import {
 import { normalizeText } from '../utils/normalizeText';
 import { splitAlternativeResponses } from '../utils/splitAlternativeResponses';
 import { warn } from '../utils/warn';
+import { logCode } from '../reporting/reporting';
 import TBoySpeechBubble from './TBoySpeechBubble';
 
 const tBoyImage = require('../../assets/images/mainscreen.png');
@@ -763,6 +764,7 @@ function FeedbackFooter({
       setSubmitted(false);
       if (__DEV__ && process.env.NODE_ENV !== 'test') {
         console.warn('Activity advance failed; re-enabling footer', error);
+        logCode('activity_advance_failed');
       }
     }
   }
@@ -1028,7 +1030,7 @@ function IntroCard({
       await onCorrect();
     } catch (error) {
       setSubmitted(false);
-      warn('New word could not be saved')(error);
+      warn('New word could not be saved', 'new_word_not_saved')(error);
     }
   }
 

@@ -76,7 +76,7 @@ async function readProgress(key, fallback) {
 // The first copy stays: it holds the most progress.
 async function writeProgress(key, value) {
   if (unreadable.has(key)) {
-    await copyUnreadable(key).catch(warn('Unreadable progress could not be copied'));
+    await copyUnreadable(key).catch(warn('Unreadable progress could not be copied', 'progress_copy_failed'));
   }
   await AsyncStorage.setItem(key, JSON.stringify(value));
 }
@@ -412,12 +412,12 @@ async function moveLegacyCardIds() {
   } else if (dropped) {
     // Dead records do no harm where they are, so a failed removal must not keep progress from being read.
     await AsyncStorage.setItem(KEYS.REVIEW_STATE, JSON.stringify(reviewStore.value))
-      .catch(warn('Old Card reviews could not be removed'));
+      .catch(warn('Old Card reviews could not be removed', 'old_reviews_not_removed'));
   }
   if (mistakesDirty) {
     await AsyncStorage.setItem(KEYS.PENDING_MISTAKES, JSON.stringify(mistakeStore.value));
   }
-  await AsyncStorage.setItem(KEYS.CARD_ID_MIGRATION, '1').catch(warn('Card id pass could not be noted'));
+  await AsyncStorage.setItem(KEYS.CARD_ID_MIGRATION, '1').catch(warn('Card id pass could not be noted', 'card_id_pass_not_noted'));
 }
 
 export async function getReviewState() {
@@ -680,7 +680,7 @@ export function recordStudyAndXp(language, xpEarned) {
     await saveProfile(language, updated);
 
     // No screen shows the board, and the XP is already stored, so its failure changes nothing.
-    await upsertLeaderboard(updated.username || 'Player', updated.xp).catch(warn('Leaderboard could not be saved'));
+    await upsertLeaderboard(updated.username || 'Player', updated.xp).catch(warn('Leaderboard could not be saved', 'leaderboard_not_saved'));
 
     return updated;
   });

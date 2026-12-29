@@ -140,12 +140,12 @@ export default function LessonRunner({
       await setLastWorkedUnit(
         language,
         lesson.unit
-      ).catch(warn('Last Unit could not be saved'));
+      ).catch(warn('Last Unit could not be saved', 'last_unit_not_saved'));
 
       const due =
         await getDueReviewItems(
           lesson.activities || []
-        ).catch(warn('Due Cards could not load')) ?? [];
+        ).catch(warn('Due Cards could not load', 'due_cards_load_failed')) ?? [];
 
       const dueIds =
         new Set(
@@ -231,7 +231,7 @@ export default function LessonRunner({
       }
     }
 
-    checkPreface().catch(warn('Unit preface could not load'));
+    checkPreface().catch(warn('Unit preface could not load', 'unit_preface_load_failed'));
   }, [
     lesson,
     unitPreface,
@@ -303,7 +303,7 @@ export default function LessonRunner({
           // The Lesson starts even when this fails. The note then shows again next time.
           await markPrefaceRead(
             unitPreface.id
-          ).catch(warn('Unit note could not be marked as read'));
+          ).catch(warn('Unit note could not be marked as read', 'unit_note_not_marked'));
         }
 
         setPrefaceVisible(

@@ -145,7 +145,7 @@ export default function MistakeReviewScreen({
           await removePendingMistake(
             language,
             record.cardId
-          ).catch(warn('Old Card could not be removed'));
+          ).catch(warn('Old Card could not be removed', 'old_card_not_removed'));
         }
       }
 
@@ -178,7 +178,7 @@ export default function MistakeReviewScreen({
     }
 
     loadPendingQueue().catch((error) => {
-      warn('Mistakes could not load')(error);
+      warn('Mistakes could not load', 'mistakes_load_failed')(error);
       if (gone) return;
       if (navigation.canGoBack()) navigation.goBack();
       else navigation.popTo('Home', { language });
