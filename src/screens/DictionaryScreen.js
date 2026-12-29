@@ -15,7 +15,7 @@ import BugReportButton from '../components/BugReportButton';
 import SafeScreenView from '../components/SafeScreenView';
 import { getAudioSource } from '../data/audioManifest';
 import { getAllWords } from '../data/lessonLoader';
-import { releaseAudioPlayer } from '../utils/audioPlayer';
+import { countWordAudio, releaseAudioPlayer } from '../utils/audioPlayer';
 import { normalizeText } from '../utils/normalizeText';
 import { getWordProgress } from '../utils/storage';
 import { warn } from '../utils/warn';
@@ -60,6 +60,7 @@ export default function DictionaryScreen({ route, navigation }) {
     try {
       const source = getAudioSource(language, audioKey);
       if (!source) {
+        if (audioKey) countWordAudio('failed', language);
         Alert.alert('Audio missing', `No local audio found for ${audioKey || 'this word'}.`);
         return;
       }
@@ -69,7 +70,9 @@ export default function DictionaryScreen({ route, navigation }) {
       const player = createAudioPlayer(source);
       soundRef.current = player;
       player.play();
+      countWordAudio('worked', language);
     } catch (_e) {
+      countWordAudio('failed', language);
       Alert.alert('Audio error', 'Could not play this audio file.');
     }
   }
