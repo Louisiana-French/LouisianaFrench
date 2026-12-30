@@ -20,7 +20,10 @@ jest.mock('../../identity/connector', () => ({
     getSessionUserId: async () => mockIdentity?.id ?? null,
     subscribe(listener) { mockListeners.add(listener); return () => mockListeners.delete(listener); },
     stop() {},
-    account: { bind() {}, consumeAuthUrl: async () => null },
+    account: {
+      bind() {}, consumeAuthUrl: async () => null,
+      appleAvailable: async () => false, checkAppleLink: async () => false, onAppleRevoked: () => () => {}
+    },
     leaderboard: { getLeaderboard: (query) => mockGetLeaderboard(query), recordXp: async () => ({ ok: false, reason: 'network' }) }
   })
 }));

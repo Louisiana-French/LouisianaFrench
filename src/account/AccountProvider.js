@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { Linking } from 'react-native';
+import { AppState, Linking } from 'react-native';
 
 import { AccountModal } from '../components/account/AccountModal';
 import { ACCOUNTS_RELEASED } from '../constants/accounts';
@@ -8,6 +8,7 @@ import { startSendingXp } from '../leaderboard/xpQueue';
 import { accentFor } from '../theme/languageAccent';
 import { getDefaultLanguage } from '../utils/storage';
 import { warn } from '../utils/warn';
+import { asProvider } from './accountMachine';
 import { useAccountMachine } from './useAccountMachine';
 
 const RESET_ON_CLOSE = new Set(['signIn', 'create', 'forgot', 'inbox']);
@@ -31,7 +32,7 @@ function asAccountIdentity(identity) {
     id: identity.id,
     email: identity.email || '',
     username: identity.username ?? null,
-    provider: identity.provider === 'google' ? 'google' : 'email'
+    provider: asProvider(identity.provider)
   };
 }
 
@@ -40,6 +41,7 @@ function ReleasedAccount({ children }) {
   const [identity, setIdentity] = useState(null);
   const [visible, setVisible] = useState(false);
   const [accentColor, setAccentColor] = useState(accentFor('cajun'));
+  const [appleAvailable, setAppleAvailable] = useState(false);
   const { view, dispatch } = useAccountMachine(connector.account, null);
   const recovering = useRef(false);
   // A screen sent the learner to the username only. The window closes after it, saved or not.
@@ -51,7 +53,15 @@ function ReleasedAccount({ children }) {
       if (live && !recovering.current) setIdentity(next);
     }
     connector.getIdentity().then(rememberIdentity).catch(warn('Identity could not load'));
+    connector.account.appleAvailable().then((available) => live && setAppleAvailable(available)).catch(warn('Apple sign-in could not be checked'));
     const unsubscribe = connector.subscribe(rememberIdentity);
+
+    const checkApple = () => {
+      connector.account.checkAppleLink().then((ended) => ended && live && dispatch({ type: 'opened', identity: null })).catch(warn('The link with Apple could not be checked'));
+    };
+    checkApple();
+    const foreground = AppState.addEventListener('change', (state) => state === 'active' && checkApple());
+    const stopApple = connector.account.onAppleRevoked(checkApple);
 
     async function openLink(url) {
       const event = await connector.account.consumeAuthUrl(url);
@@ -75,6 +85,8 @@ function ReleasedAccount({ children }) {
       live = false;
       unsubscribe();
       linking.remove();
+      foreground.remove();
+      stopApple();
       connector.stop();
     };
   }, [connector, dispatch]);
@@ -107,18 +119,20 @@ function ReleasedAccount({ children }) {
     // `at` goes past the first screen: to Create an account for a Guest, or to the username.
     open(language, at) {
       setAccentColor(accentFor(language));
+      setVisible(true);
+      // An account can be deleted after the window closed. The learner still has to see it.
+      if (view.kind === 'accountDeleted') return;
       dispatch({ type: 'opened', identity: asAccountIdentity(identity) });
       if (at === 'create') dispatch({ type: 'navigated', to: 'create' });
       if (at === 'username') dispatch({ type: 'usernameEntryChosen' });
       usernameOnly.current = at === 'username';
-      setVisible(true);
     }
   };
   // The window sits above every screen, so a link or a screen can open it from anywhere.
   return (
     <AccountContext.Provider value={account}>
       {children}
-      <AccountModal accentColor={accentColor} dispatch={dispatch} leaderboard={connector.leaderboard} onClose={close} view={view} visible={visible} />
+      <AccountModal accentColor={accentColor} appleAvailable={appleAvailable} dispatch={dispatch} leaderboard={connector.leaderboard} onClose={close} view={view} visible={visible} />
     </AccountContext.Provider>
   );
 }

@@ -124,6 +124,15 @@ jest.mock('expo-audio', () => ({
   }))
 }));
 
+// Without a stand-in, jest-expo's own one gives a listener that cannot be removed.
+jest.mock('expo-apple-authentication', () => ({
+  ...jest.requireActual('expo-apple-authentication'),
+  isAvailableAsync: jest.fn(async () => false),
+  signInAsync: jest.fn(),
+  getCredentialStateAsync: jest.fn(async () => 1),
+  addRevokeListener: jest.fn(() => ({ remove() {} }))
+}));
+
 jest.mock('react-native-gesture-handler', () => {
   const React = require('react');
   const { View } = require('react-native');

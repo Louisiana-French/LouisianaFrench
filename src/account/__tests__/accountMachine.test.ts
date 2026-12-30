@@ -13,14 +13,12 @@ import {
   type AuthResult,
   type DeleteResult,
   type Identity,
-  type Provider,
   type Submit,
   usernameSaveBlocked
 } from '../accountMachine';
 import { isValidUsernameFormat } from '../usernameFormat';
 
 type Assert<T extends true> = T;
-type IncludesApple = 'apple' extends Provider ? true : false;
 type IncludesDisplayName = 'displayName' extends keyof Extract<AccountView, { kind: 'create' }>
   ? true
   : false;
@@ -133,11 +131,9 @@ describe('isValidUsernameFormat', () => {
 });
 
 describe('account types', () => {
-  it('has no apple provider and no displayName on create', () => {
-    const noApple: Assert<IncludesApple extends false ? true : false> = true;
+  it('has no displayName on create', () => {
     const noDisplayName: Assert<IncludesDisplayName extends false ? true : false> = true;
     const noCancel: Assert<StoresCancel extends false ? true : false> = true;
-    expect(noApple).toBe(true);
     expect(noDisplayName).toBe(true);
     expect(noCancel).toBe(true);
   });
@@ -237,6 +233,26 @@ describe('sign in', () => {
     expect(send({ password: 'abc' })).toEqual({ status: 'submitting' });
   });
 
+  it('runs Apple like Google: it locks the other ways in and a failure names Apple', () => {
+    for (const form of [signIn(), create()]) {
+      const started = step(form, { type: 'providerChosen', provider: 'apple' });
+      expect(submitOf(started.next)).toEqual({ status: 'oauth', provider: 'apple' });
+      expect(started.effect).toEqual({ run: 'signInWithProvider', provider: 'apple' });
+      expect(canDismiss(started.next)).toBe(false);
+      for (const event of [{ type: 'providerChosen', provider: 'google' }, { type: 'submitted' }, { type: 'edited', field: 'email', value: 'x' }] as const) {
+        expect(reduce(started.next, event)).toBe(started.next);
+      }
+      expect(submitOf(reduce(started.next, { type: 'authSettled', result: { ok: false, failure: 'oauthCancelled' } }))).toEqual({ status: 'editing' });
+      expect(submitOf(reduce(started.next, { type: 'authSettled', result: { ok: false, failure: 'oauthFailed' } }))).toEqual({
+        status: 'failed', failure: 'oauthFailed', provider: 'apple'
+      });
+      const first: Identity = { ...ada, provider: 'apple', username: null };
+      expect(reduce(started.next, { type: 'authSettled', result: { ok: true, profileRead: true, identity: first } })).toMatchObject({
+        kind: 'username', draft: '', mode: 'first'
+      });
+    }
+  });
+
   it('settles a password sign-in to signed in, a failure, or a cancelled Google attempt', () => {
     const submitting = reduce(signIn(), { type: 'submitted' });
     const oauth = reduce(signIn(), { type: 'providerChosen', provider: 'google' });
@@ -266,7 +282,7 @@ describe('sign in', () => {
     expect(reduce(oauth, {
       type: 'authSettled',
       result: { ok: false, failure: 'oauthFailed' }
-    })).toEqual({ ...signIn(), submit: { status: 'failed', failure: 'oauthFailed' } });
+    })).toEqual({ ...signIn(), submit: { status: 'failed', failure: 'oauthFailed', provider: 'google' } });
   });
 
   it('clears a failure on the next edit', () => {
@@ -552,7 +568,7 @@ describe('signed in, sign out, and delete', () => {
     expect(reduce(short, { type: 'deleteConfirmed' })).toBe(short);
     const armed = step(confirmDelete('DELETE'), { type: 'deleteConfirmed' });
     expect(armed.next).toEqual(deleting());
-    expect(armed.effect).toEqual({ run: 'deleteAccount' });
+    expect(armed.effect).toEqual({ run: 'deleteAccount', id: ada.id });
     expect(canDismiss(confirmDelete('DELETE'))).toBe(true);
   });
 
@@ -589,6 +605,35 @@ describe('signed in, sign out, and delete', () => {
       password: '',
       submit: editing
     });
+  });
+
+  it('shows Account deleted when a delete works after the learner chose Keep my account', () => {
+    const kept: AccountView = { kind: 'signedIn', identity: ada, signingOut: false };
+    expect(reduce(kept, { type: 'deleteSettled', result: { ok: true, appleRevoked: false } })).toEqual({ kind: 'accountDeleted', appleStaysLinked: true });
+    expect(reduce(kept, { type: 'deleteSettled', result: { ok: false, failure: 'network' } })).toEqual(kept);
+  });
+
+  it('shows Account deleted from the username too, but not to a Guest or the next learner who signs in', () => {
+    const done: AccountEvent = { type: 'deleteSettled', result: { ok: true, appleRevoked: false } };
+    const username = reduce({ kind: 'signedIn', identity: ada, signingOut: false }, { type: 'usernameEntryChosen' });
+    expect(username.kind).toBe('username');
+    expect(reduce(username, done)).toEqual({ kind: 'accountDeleted', appleStaysLinked: true });
+    expect(reduce({ kind: 'usernameSaved', identity: { ...ada, username: 'Ada' } }, done)).toEqual({ kind: 'accountDeleted', appleStaysLinked: true });
+    expect(reduce(initialView(null), done)).toEqual(initialView(null));
+  });
+
+  it('shows the learner who signed in while another account was being deleted', () => {
+    const bob = { ...ada, id: 'bob', email: 'bob@example.com' };
+    const replaced: AccountEvent = { type: 'deleteSettled', result: { ok: false, failure: 'replaced', identity: bob } };
+    for (const view of [deleting(), confirmDelete('', 'network'), signedIn()]) expect(reduce(view, replaced)).toEqual(initialView(bob));
+    expect(reduce(deleting(), { type: 'opened', identity: bob })).toEqual(initialView(bob));
+    // The answer to the first learner's delete must not end the wait for the delete of the next.
+    const next: AccountView = { kind: 'deleteAccount', identity: bob, deletion: { phase: 'deleting' } };
+    expect(reduce(next, replaced)).toBe(next);
+  });
+
+  it('goes back to the empty question when the learner closes Apple’s sheet', () => {
+    expect(reduce(deleting(), { type: 'deleteSettled', result: { ok: false, failure: 'cancelled' } })).toEqual(confirmDelete(''));
   });
 
   it('keeps deleting through a session clear, then finishes at account deleted', () => {

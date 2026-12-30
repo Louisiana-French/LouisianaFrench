@@ -32,13 +32,13 @@ export function installSupabase({ accountsOn = true } = {}) {
     Object.defineProperty(globalThis, 'crypto', { value: webcrypto, configurable: true });
   }
   const server = {
-    requests: [], codes: new Map(), usernames: { u1: 'Ada' }, onBoard: new Set(), xp: {}, refreshes: 0, override: null, expiresIn: 3600,
+    requests: [], codes: new Map(), usernames: { u1: 'Ada' }, onBoard: new Set(), xp: {}, refreshes: 0, override: null, expiresIn: 3600, began: 'password',
     user: { id: 'u1', aud: 'authenticated', email: 'ada@example.com', app_metadata: { provider: 'email' }, user_metadata: {} }
   };
   const session = () => {
     const exp = Math.floor(Date.now() / 1000) + server.expiresIn;
     return {
-      access_token: `${part({ alg: 'none' })}.${part({ sub: server.user.id, exp, session_id: 's1' })}.x`,
+      access_token: `${part({ alg: 'none' })}.${part({ sub: server.user.id, exp, session_id: 's1', amr: [{ method: server.began, timestamp: 1 }] })}.sign`,
       token_type: 'bearer', expires_in: server.expiresIn, expires_at: exp,
       refresh_token: `refresh-${server.refreshes += 1}`, user: server.user
     };
@@ -62,6 +62,7 @@ export function installSupabase({ accountsOn = true } = {}) {
         if (!user) return failure(404, 'flow_state_not_found', 'invalid flow state, no valid flow state found');
         return reply(200, session());
       }
+      case 'POST /auth/v1/token?id_token':
       case 'POST /auth/v1/token?password':
       case 'POST /auth/v1/token?refresh_token': return reply(200, session());
       case 'POST /auth/v1/signup': return reply(200, { ...server.user, email: body.email, confirmation_sent_at: 'now' });
