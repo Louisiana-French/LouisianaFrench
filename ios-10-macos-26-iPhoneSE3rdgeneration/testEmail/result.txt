@@ -1,0 +1,17 @@
+fields assistive technology finds on Sign in: 1 text, 1 secure
+account-email: fields on screen for assistive technology: 1 text, 1 secure, by id true
+account-email: keyboard 1, by id once focused true
+account-email: ends at 166, keyboard from 451
+account-password: fields on screen for assistive technology: 1 text, 1 secure, by id true
+account-password: keyboard 1, by id once focused true
+account-password: ends at 217, keyboard from 451
+account-submit: reachable true after 0 swipes, ends at 279, keyboard from 451
+after a tap beside the window: keyboard 0, window true, email kept Optional(learner@example.com)
+account-submit: reachable true after 0 swipes, ends at 279, keyboard from 451
+iOS offered to save the password
+account-sign-out: reachable true after 0 swipes, ends at 524, keyboard from 667
+account-email: fields on screen for assistive technology: 1 text, 0 secure, by id true
+account-email: keyboard 1, by id once focused true
+account-email: ends at 273, keyboard from 451
+account-send: reachable true after 0 swipes, ends at 335, keyboard from 451
+exit 0
