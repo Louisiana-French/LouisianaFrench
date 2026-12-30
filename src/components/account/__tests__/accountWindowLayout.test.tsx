@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { Keyboard, StyleSheet, TextInput } from 'react-native';
+import { Keyboard, ScrollView, StyleSheet, TextInput } from 'react-native';
 
 import type { AccountView } from '../../../account/accountMachine';
 import { accentFor } from '../../../theme/languageAccent';
@@ -42,6 +42,12 @@ describe('the Account window', () => {
     expect(scroll.props.keyboardShouldPersistTaps).toBe('handled');
   });
 
+  it('keeps the header small at the largest type, so that the rest has room', () => {
+    open();
+    const header = within(screen.getByTestId('account-header'));
+    for (const words of ['Sign in', 'Close']) expect(header.getByText(words).props.maxFontSizeMultiplier).toBe(1.6);
+  });
+
   it('puts the keyboard away on the first tap beside it, and closes on the next', () => {
     const onClose = jest.fn();
     const visible = jest.spyOn(Keyboard, 'isVisible').mockReturnValue(true);
@@ -59,8 +65,10 @@ describe('the Account window', () => {
     open();
     const field = { measureLayout: jest.fn((_content: unknown, done: (x: number, y: number) => void) => done(0, 300)) };
     jest.spyOn(TextInput.State, 'currentlyFocusedInput').mockReturnValue(field as never);
+    const { scrollTo } = screen.UNSAFE_getByType(ScrollView).instance as { scrollTo: jest.Mock };
+    scrollTo.mockClear();
     act(() => { shown?.(); });
-    expect(field.measureLayout).toHaveBeenCalledTimes(1);
+    expect(scrollTo).toHaveBeenCalledWith({ y: 268, animated: true });
     screen.unmount();
     expect(shown).toBeUndefined();
   });
