@@ -166,8 +166,18 @@ export function startSendingXp(next: XpSender): () => void {
   };
 }
 
+let lastLogged: Promise<boolean> = Promise.resolve(false);
+
+// True once the last XP earned is on the server, false when it is not or could not be sent.
+export const lastXpSent = () => lastLogged;
+
 // Nobody has to wait for this. The XP is already saved, so a failure here costs only its place on the board.
-export async function logXp(language: Language, amount: number, earnedAt: Date): Promise<boolean> {
+export function logXp(language: Language, amount: number, earnedAt: Date): Promise<boolean> {
+  lastLogged = log(language, amount, earnedAt);
+  return lastLogged;
+}
+
+async function log(language: Language, amount: number, earnedAt: Date): Promise<boolean> {
   try {
     const userId = (await sender?.getLearnerId().catch(() => null)) ?? null;
     const event: LoggedXp = {

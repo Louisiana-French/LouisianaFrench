@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import type { RecordXpResult, XpEvent } from '../leaderboardRpc';
-import { logXp, startSendingXp, weeklyXp, type XpSender } from '../xpQueue';
+import { lastXpSent, logXp, startSendingXp, weeklyXp, type XpSender } from '../xpQueue';
 
 const LOG = 'lf_xp_queue_v1';
 const DAY = 24 * 60 * 60 * 1000;
@@ -455,4 +455,27 @@ describe('XP of this week on this device', () => {
     await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
     expect(await weeklyXp('cajun', NOW)).toBe(15);
   });
+});
+
+it('tells when the last XP is on the server, also for XP earned while other XP is being sent', async () => {
+  let release = () => {};
+  const phone = connect('ada', (events) => new Promise((resolve) => { release = () => resolve(stored(events) as RecordXpResult); }));
+  phone.start();
+  await idle();
+  void logXp('cajun', 1, NOW);
+  await idle();
+  void logXp('cajun', 2, NOW);
+  let sent: boolean | 'not yet' = 'not yet';
+  void lastXpSent().then((answer) => { sent = answer; });
+  await idle();
+  release();
+  await idle();
+  expect(phone.amounts()).toEqual([[1], [2]]);
+  expect(sent).toBe('not yet');
+  release();
+  await idle();
+  expect(sent).toBe(true);
+  phone.answer = offline;
+  void logXp('cajun', 3, NOW);
+  expect(await lastXpSent()).toBe(false);
 });
