@@ -20,7 +20,7 @@ type LoggedXp = XpEvent & { userId: string | null; status: 'pending' | 'sent' | 
 
 // The part of the Identity connector that sending needs.
 export type XpSender = {
-  getIdentity(): Promise<{ id: string } | null>;
+  getLearnerId(): Promise<string | null>;
   getSessionUserId(): Promise<string | null>;
   leaderboard: { recordXp(events: XpEvent[]): Promise<RecordXpResult> };
 };
@@ -83,7 +83,7 @@ function claimGuestXp(userId: string): Promise<void> {
 
 // False when there is something left to send later.
 async function sendPending(sender: XpSender): Promise<boolean> {
-  const userId = (await sender.getIdentity())?.id;
+  const userId = await sender.getLearnerId();
   if (!userId) return true;
   await claimGuestXp(userId).catch(warn('Guest XP could not be claimed'));
   const pending = (await inTurn(readLog)).filter((event) => event.status === 'pending' && event.userId === userId);
@@ -144,7 +144,7 @@ export function startSendingXp(next: XpSender): () => void {
 // Nobody waits for this. The XP is already saved, so a failure here costs only its place on the board.
 export async function logXp(language: Language, amount: number, earnedAt: Date): Promise<void> {
   try {
-    const userId = (await sender?.getIdentity().catch(() => null))?.id ?? null;
+    const userId = (await sender?.getLearnerId().catch(() => null)) ?? null;
     const event: LoggedXp = {
       clientEventId: randomUUID(), amount, language, earnedAt: earnedAt.toISOString(), userId, status: 'pending'
     };

@@ -27,6 +27,13 @@ type AuthCall = {
   error?: AuthError | null
 }
 type Browser = (url: string) => Promise<{ url: string } | null>
+// Ends requests whose answer must no longer change the session.
+type Requests = { stop(secret: string): void; refuse(secret: string): void }
+// The session as this phone keeps it, in seconds like supabase-js.
+type StoredSession = { read(): Promise<{ expires_at?: number } | null>; forget(): Promise<void> }
+// supabase-js renews a session this long before its end.
+const RENEWAL_MARGIN_MS = 90 * 1000
+const PROFILE_LIMIT_MS = 5000
 
 export type AccountClient = {
   auth: {
@@ -39,7 +46,9 @@ export type AccountClient = {
     updateUser(input: { password: string }): Promise<AuthCall>
     signInWithOAuth(input: { provider: 'google'; options: { redirectTo: string; skipBrowserRedirect: boolean } }): Promise<AuthCall>
     exchangeCodeForSession(code: string): Promise<AuthCall>
-    getSession(): Promise<{ data?: { session?: { access_token?: string; user?: User | null } | null } | null }>
+    getSession(): Promise<{
+      data?: { session?: { access_token?: string; user?: User | null } | null } | null; error?: AuthError | null
+    }>
     signOut(input: { scope: 'local' }): Promise<{ error?: AuthError | null }>
   }
   functions: {
@@ -99,7 +108,8 @@ async function signedIn(client: AccountClient, user: User | null | undefined, fa
   const waiting = profile.ok && profile.username === null ? user.user_metadata?.requested_username : null
   const name = typed || waiting
   if (typeof name !== 'string' || !name) return result
-  const saved = await setName(client, name)
+  const asked = await firstOf(setName(client, name), PROFILE_LIMIT_MS)
+  const saved = asked === 'timeout' ? { ok: false as const, reason: 'network' as const } : asked
   if (!saved.ok) return { ...result, usernameFailed: saved, requestedUsername: name }
   return { ...result, identity: { ...identity, username: saved.username } }
 }
@@ -132,7 +142,7 @@ function asDeleteBody(value: unknown): DeleteBody | null {
 function isNetwork(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false
   const named = error as { name?: string; message?: string }
-  if (named.name === 'FunctionsFetchError') return true
+  if (named.name === 'FunctionsFetchError' || named.name === 'AuthRetryableFetchError') return true
   return mapAuthFailure({ message: named.message }) === 'network'
 }
 
@@ -157,7 +167,8 @@ async function invokeDelete(client: AccountClient | null): Promise<DeleteResult>
   try {
     const session = await client.auth.getSession()
     const token = session.data?.session?.access_token
-    if (!token) return { ok: false, failure: 'notSignedIn' }
+    // Without network there is no token once it has run out, but the learner is still signed in.
+    if (!token) return { ok: false, failure: isNetwork(session.error) ? 'network' : 'notSignedIn' }
     const invoked = await client.functions.invoke('delete-account', {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}` }
@@ -200,12 +211,16 @@ function exchangeFailed(client: AccountClient, kind: 'oauth' | 'recovery' | 'con
 export function createAccountConnector({
   client,
   openBrowser,
+  requests,
+  stored,
   timeoutMs = 15000,
   redirectTo,
   onIdentity = () => {}
 }: {
   client: AccountClient | null
   openBrowser?: Browser
+  requests?: Requests
+  stored?: StoredSession
   timeoutMs?: number
   redirectTo: string
   onIdentity?: (next: Identity | null | ((previous: Identity | null) => Identity | null)) => void
@@ -217,9 +232,21 @@ export function createAccountConnector({
   let sessionsEnded = 0
   let oauthInFlight = false
   let onLate: (event: AccountEvent) => void = () => {}
+  // How to give up each request that can still change the session, by attempt.
+  const waiting = new Map<number, () => void>()
+  let signedOut = false
+  function giveUpBefore(id: number) {
+    for (const [older, giveUp] of [...waiting]) if (older < id) giveUp()
+  }
   function beginAttempt() {
     attempt += 1
     return attempt
+  }
+  // A new way in gives up the ones before it. A link does so only once it works.
+  function beginOnly() {
+    const mine = beginAttempt()
+    giveUpBefore(mine)
+    return mine
   }
   function noteSuccess(id: number) {
     if (id > succeeded) succeeded = id
@@ -241,13 +268,34 @@ export function createAccountConnector({
       })
     })
   }
-  function announce<T extends AuthResult>(result: T): T {
-    if (result.ok && 'identity' in result) onIdentity(result.identity)
+  // The time limit is for this request alone, so a slow profile can't make a sign-in late.
+  async function openSession(work: Promise<AuthCall>, mine: number, giveUp: () => void): Promise<AuthCall | 'timeout'> {
+    waiting.set(mine, giveUp)
+    const pending = caught(work)
+    void pending.then(() => waiting.delete(mine))
+    const answer = await firstOf(pending, timeoutMs)
+    if (answer === 'timeout') {
+      giveUp()
+      settleLate(pending, mine, (result) => !!result.data?.session?.user)
+    } else if (answer.data?.session?.user) {
+      giveUpBefore(mine)
+      noteSuccess(mine)
+    }
+    return answer
+  }
+  function announce<T extends AuthResult>(result: T, mine: number): T {
+    // Another way in can have opened its session while this one read the profile.
+    if (mine === succeeded && result.ok && 'identity' in result) onIdentity(result.identity)
     return result
   }
   async function endLocalSession() {
     sessionsEnded += 1
-    if (client) {
+    signedOut = true
+    const session = await stored?.read()
+    if (stored && (session?.expires_at ?? 0) * 1000 - Date.now() < RENEWAL_MARGIN_MS) {
+      // supabase-js would renew it first. Without network it then keeps it, and the learner stays signed in here.
+      await stored.forget().catch(() => undefined)
+    } else if (client) {
       try { await client.auth.signOut({ scope: 'local' }) } catch { /* The learner still leaves this device. */ }
     }
     onIdentity(null)
@@ -255,18 +303,22 @@ export function createAccountConnector({
   return {
     async signIn(email: string, password: string): Promise<AuthResult> {
       if (!client) return unavailable
-      const { data, error } = await client.auth.signInWithPassword({ email, password })
-      if (error || !data?.session?.user) return fail(error)
-      return announce(await signedIn(client, data.session.user, 'email'))
+      const mine = beginOnly()
+      const opened = await openSession(client.auth.signInWithPassword({ email, password }), mine, () => requests?.stop(password))
+      if (opened === 'timeout') return { ok: false, failure: 'network' }
+      if (opened.error || !opened.data?.session?.user) return fail(opened.error)
+      return announce(await signedIn(client, opened.data.session.user, 'email'), mine)
     },
     async signUp(email: string, password: string, username: string | null): Promise<AuthResult> {
       if (!client) return unavailable
-      const { data, error } = await client.auth.signUp({
+      const mine = beginOnly()
+      const opened = await openSession(client.auth.signUp({
         email, password, ...(username ? { options: { data: { requested_username: username } } } : {})
-      })
-      if (error) return fail(error)
-      if (!data?.session?.user) return { ok: true, pending: 'confirmSignUp' }
-      return announce(await signedIn(client, data.session.user, 'email', username))
+      }), mine, () => requests?.stop(password))
+      if (opened === 'timeout') return { ok: false, failure: 'network' }
+      if (opened.error) return fail(opened.error)
+      if (!opened.data?.session?.user) return { ok: true, pending: 'confirmSignUp' }
+      return announce(await signedIn(client, opened.data.session.user, 'email', username), mine)
     },
     async sendReset(email: string): Promise<AuthResult> {
       if (!client) return unavailable
@@ -280,8 +332,10 @@ export function createAccountConnector({
     },
     async updatePassword(password: string): Promise<AuthResult> {
       if (!client) return unavailable
-      const mine = beginAttempt()
+      const mine = beginOnly()
+      waiting.set(mine, () => requests?.stop(password))
       const pending = caught(client.auth.updateUser({ password }))
+      void pending.then(() => waiting.delete(mine))
       const updated = await firstOf(pending, timeoutMs)
       if (updated === 'timeout') {
         // The late save signs the recovery session out. Sign in can be dismissed.
@@ -296,12 +350,12 @@ export function createAccountConnector({
         return { ok: false, failure: 'unknown' }
       }
       noteSuccess(mine)
-      return announce(await signedIn(client, user, 'email'))
+      return announce(await signedIn(client, user, 'email'), mine)
     },
     async signInWithProvider(provider: string): Promise<AuthResult> {
       if (provider !== 'google') return { ok: false, failure: 'oauthFailed' }
       if (!client || !openBrowser) return unavailable
-      const mine = beginAttempt()
+      const mine = beginOnly()
       const started = await firstOf(caught(client.auth.signInWithOAuth({
         provider: 'google',
         options: { redirectTo, skipBrowserRedirect: true }
@@ -320,23 +374,25 @@ export function createAccountConnector({
       if (mine !== attempt || !returned?.url) return { ok: false, failure: 'oauthCancelled' }
       const link = parseAuthUrl(returned.url, redirectTo)
       if (!('code' in link)) return { ok: false, failure: 'oauthFailed' }
-      const pending = caught(client.auth.exchangeCodeForSession(link.code))
-      const exchanged = await firstOf(pending, timeoutMs)
-      if (exchanged === 'timeout') {
-        settleLate(pending, mine, (result) => !!result.data?.session?.user)
-        return { ok: false, failure: 'network' }
-      }
-      if (mine !== attempt) return { ok: false, failure: 'oauthCancelled' }
-      if (exchanged.error || !exchanged.data?.session?.user) return googleFail(exchanged.error)
-      noteSuccess(mine)
-      return announce(await signedIn(client, exchanged.data.session.user, 'google'))
+      const exchanged = await openSession(client.auth.exchangeCodeForSession(link.code), mine, () => requests?.refuse(link.code))
+      if (exchanged === 'timeout') return { ok: false, failure: 'network' }
+      if (exchanged.data?.session?.user) return announce(await signedIn(client, exchanged.data.session.user, 'google'), mine)
+      return mine === attempt ? googleFail(exchanged.error) : { ok: false, failure: 'oauthCancelled' }
     },
     async signOut() {
       await endLocalSession()
     },
+    // supabase-js tells every open tab of the web app about these.
+    sessionChanged(event: string) {
+      if (event === 'SIGNED_IN') signedOut = false
+      // A renewal that was being saved during Sign out brings the session back.
+      if (event === 'TOKEN_REFRESHED' && signedOut) void stored?.forget().catch(() => undefined)
+    },
     async setUsername(name: string): Promise<SetUsernameResult> {
+      const ended = sessionsEnded
       const saved = await setName(client, name)
-      if (saved.ok) onIdentity((previous) => previous && { ...previous, username: saved.username })
+      // Someone else can have signed in before a slow answer.
+      if (saved.ok && ended === sessionsEnded) onIdentity((previous) => previous && { ...previous, username: saved.username })
       return saved
     },
     async checkUsername(candidate: string) {
@@ -346,9 +402,6 @@ export function createAccountConnector({
     bind(listener: (event: AccountEvent) => void) {
       onLate = listener
     },
-    beginAttempt,
-    noteSuccess,
-    orphaned,
     async consumeAuthUrl(url: string): Promise<AccountEvent | null> {
       const link = parseAuthUrl(url, redirectTo)
       if ((link.kind === 'oauth' || link.kind === 'failed') && oauthInFlight) return null
@@ -356,23 +409,20 @@ export function createAccountConnector({
       if (link.kind === 'expired') return linkFailed(client, 'linkExpired', link.email)
       if (link.kind === 'failed') return linkFailed(client, 'unknown')
       const mine = beginAttempt()
-      const pending = caught(client.auth.exchangeCodeForSession(link.code))
-      const exchanged = await firstOf(pending, timeoutMs)
-      if (exchanged === 'timeout') {
-        settleLate(pending, mine, (result) => !!result.data?.session?.user)
-        return exchangeFailed(client, link.kind, { message: 'timeout' })
-      }
+      const exchanged = await openSession(client.auth.exchangeCodeForSession(link.code), mine, () => requests?.refuse(link.code))
+      // The learner has signed in another way since: this link has nothing left to say.
+      if (succeeded > mine) return null
+      if (exchanged === 'timeout') return exchangeFailed(client, link.kind, { message: 'timeout' })
       if (exchanged.error || !exchanged.data?.session?.user) return exchangeFailed(client, link.kind, exchanged.error)
-      noteSuccess(mine)
       if (link.kind === 'recovery') {
         const ended = sessionsEnded
         void signedIn(client, exchanged.data.session.user, 'email').then((result) => {
           // The learner can leave Set new password before the profile is read.
-          if (ended === sessionsEnded) announce(result)
+          if (ended === sessionsEnded) announce(result, mine)
         })
         return { type: 'recoveryLinkOpened' }
       }
-      const result = announce(await signedIn(client, exchanged.data.session.user, link.kind === 'oauth' ? 'google' : 'email'))
+      const result = announce(await signedIn(client, exchanged.data.session.user, link.kind === 'oauth' ? 'google' : 'email'), mine)
       return openedBy(result) ?? { type: 'linkFailed', failure: 'unknown' }
     },
     async deleteAccount(): Promise<DeleteResult> {

@@ -34,7 +34,7 @@ function connect(learner: string | null, answer: Answer = stored) {
     start() {
       stop();
       const sender: XpSender = {
-        getIdentity: async () => (phone.learner ? { id: phone.learner } : null),
+        getLearnerId: async () => phone.learner,
         getSessionUserId: async () => phone.session,
         leaderboard: { recordXp: async (events) => { phone.batches.push(events); return phone.answer(events); } }
       };
@@ -391,10 +391,30 @@ it('a phone that cannot name its learner logs the XP as a Guest’s', async () =
   await phone.start();
   stop();
   stop = startSendingXp({
-    getIdentity: () => Promise.reject(new Error('keystore')),
+    getLearnerId: () => Promise.reject(new Error('keystore')),
     getSessionUserId: async () => null,
     leaderboard: { recordXp: async (events) => stored(events) }
   });
   await award(6);
   expect(await statuses()).toEqual([[6, null, 'pending']]);
+});
+
+it('a failure from before a restart does not hold up the same connector', async () => {
+  let fail: (result: RecordXpResult) => void = () => {};
+  let calls = 0;
+  const connector: XpSender = {
+    getLearnerId: async () => 'ada',
+    getSessionUserId: async () => 'ada',
+    leaderboard: { recordXp: (events) => ((calls += 1) === 1 ? new Promise((resolve) => { fail = resolve; }) : Promise.resolve(stored(events))) }
+  };
+  await saveLog([event()]);
+  startSendingXp(connector)();
+  const before = startSendingXp(connector);
+  await idle();
+  before();
+  stop = startSendingXp(connector);
+  fail({ ok: false, reason: 'network' });
+  await idle();
+  expect(calls).toBe(2);
+  expect((await log()).map(({ status }) => status)).toEqual(['sent']);
 });
