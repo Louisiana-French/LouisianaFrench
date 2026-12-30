@@ -1,0 +1,12 @@
+appId: com.louisianalanguages.app
+---
+- runFlow: { file: steps/open.yaml, env: { LANGUAGE: 'Kouri-Vini, Louisiana Creole' } }
+- tapOn: { id: account-google }
+- extendedWaitUntil: { visible: 'Choose a username', timeout: 15000 }
+- takeScreenshot: google-1-username
+- tapOn: { id: account-username-skip }
+- assertVisible: '.*Google.*'
+- takeScreenshot: google-2-signed-in
+- back
+- assertVisible: { id: home-scroll }
+- assertNotVisible: { id: account-modal }

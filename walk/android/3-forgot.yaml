@@ -1,0 +1,22 @@
+appId: com.louisianalanguages.app
+---
+- runFlow: { file: steps/open.yaml, env: { LANGUAGE: 'French, Louisiana French' } }
+- tapOn: { id: account-forgot }
+- tapOn: { id: account-email }
+- inputText: 'learner@example.com'
+- takeScreenshot: forgot-1-keyboard
+- tapOn: { id: account-send }
+- waitForAnimationToEnd
+- takeScreenshot: forgot-2-inbox
+- openLink: 'com.westleysturhan.louisianafrench://auth/callback?code=learner@example.com&type=recovery'
+- extendedWaitUntil: { visible: { id: account-new-password }, timeout: 15000 }
+# Back does not leave an unfinished new password.
+- back
+- assertVisible: { id: account-new-password }
+- tapOn: { id: account-new-password }
+- inputText: 'password2'
+- takeScreenshot: forgot-3-new-password-keyboard
+- scrollUntilVisible: { element: { id: account-submit }, direction: DOWN, timeout: 8000 }
+- tapOn: { id: account-submit }
+- waitForAnimationToEnd
+- takeScreenshot: forgot-4-saved

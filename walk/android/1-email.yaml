@@ -1,0 +1,51 @@
+appId: com.louisianalanguages.app
+---
+- runFlow: { file: steps/open.yaml, env: { LANGUAGE: 'French, Louisiana French' } }
+- assertNotVisible: { id: account-apple }
+- takeScreenshot: email-1-sign-in
+- tapOn: { id: account-submit }
+- takeScreenshot: email-2-empty
+- tapOn: { id: account-email }
+- inputText: 'learner@example.com'
+- takeScreenshot: email-3-email-keyboard
+- tapOn: { id: account-password }
+- inputText: 'wrong-one'
+- takeScreenshot: email-4-password-keyboard
+# Without putting the keyboard away.
+- scrollUntilVisible: { element: { id: account-submit }, direction: DOWN, timeout: 8000 }
+- takeScreenshot: email-5-submit-above-keyboard
+- tapOn: { id: account-submit }
+- assertVisible: 'That email or password is not right.'
+- takeScreenshot: email-6-wrong
+- tapOn: { id: account-password }
+- eraseText: 20
+- inputText: 'password1'
+- tapOn: { point: '3%,12%' }
+- assertVisible: { id: account-modal }
+- takeScreenshot: email-7-tap-beside-keeps-window
+- tapOn: { id: account-submit }
+- assertVisible: 'Ada_E2E'
+- takeScreenshot: email-8-signed-in
+- tapOn: { id: account-username-entry }
+- tapOn: { id: account-username }
+- eraseText: 20
+- inputText: 'Ada_Two'
+- extendedWaitUntil: { visible: 'Ada_Two is available.', timeout: 8000 }
+- takeScreenshot: email-9-username
+- scrollUntilVisible: { element: { id: account-username-save }, direction: DOWN, timeout: 8000 }
+- tapOn: { id: account-username-save }
+- extendedWaitUntil: { visible: 'Username saved', timeout: 8000 }
+- takeScreenshot: email-10-username-saved
+- tapOn: { id: account-continue }
+- assertVisible: 'Ada_Two'
+- tapOn: { id: account-delete }
+- takeScreenshot: email-11-delete
+- tapOn: { id: account-delete-input }
+- inputText: 'DELETE'
+- takeScreenshot: email-12-delete-keyboard
+- scrollUntilVisible: { element: { id: account-delete-confirm }, direction: DOWN, timeout: 8000 }
+- tapOn: { id: account-delete-confirm }
+- extendedWaitUntil: { visible: 'Account deleted', timeout: 8000 }
+- takeScreenshot: email-13-deleted
+- tapOn: { id: account-deleted-back }
+- assertVisible: { id: home-scroll }

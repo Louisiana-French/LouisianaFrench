@@ -1,0 +1,111 @@
+name: Account walk, Android
+
+# One-off: the account screens of 1.1.0 on an Android emulator, in a test build with a fake account server. Not for main.
+on:
+  push:
+    branches: [claude/walk-1.1.0]
+    paths: ['walk/android/**', '.github/workflows/walk-android.yml']
+
+permissions:
+  contents: read
+
+env:
+  APP_SHA: 8e1f76bbf0dac41ab15fe2f13ccc278329a98b5e
+
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [pixel_7, small]
+    timeout-minutes: 75
+    env:
+      LFV_APK: ${{ github.workspace }}/android/app/build/outputs/apk/release/app-release.apk
+      LFV_EVIDENCE: ${{ github.workspace }}/smoke-evidence
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ env.APP_SHA }}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: walker
+      # Outside the app, or Metro finds everything twice.
+      - run: mv walker "$RUNNER_TEMP/walker"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+      # A step timeout fails the job. The job timeout would cancel it, which looks like a replaced run.
+      - run: npm ci
+        timeout-minutes: 10
+      - name: Build the release APK
+        timeout-minutes: 20
+        run: grep -q 'ACCOUNTS_RELEASED = true' src/constants/accounts.js && node .agents/skills/verify-app/scripts/lfv.mjs build
+      # Pinned by checksum. Bump the version and the sum together.
+      - name: Install Maestro 2.14.0
+        timeout-minutes: 5
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/maestro.zip" \
+            https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.14.0/maestro.zip
+          echo "8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  $RUNNER_TEMP/maestro.zip" | sha256sum -c
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      # The emulator action installs these with its output sent to /dev/null; on this runner that
+      # install left no emulator binary. Installing first shows any error and fails fast.
+      - name: Install the emulator and system image
+        timeout-minutes: 10
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null
+          "$sdkmanager" --install emulator 'system-images;android-35;google_apis;x86_64'
+          test -x "$ANDROID_HOME/emulator/emulator"
+          "$ANDROID_HOME/emulator/emulator" -version | head -1
+      - name: Run the smoke flow on an emulator
+        timeout-minutes: 25
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          LFV_ATTACH: '1'
+          LFV_EMU_PORT: '5554'
+          MAESTRO_CLI_NO_ANALYTICS: '1'
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: '180000'
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          # Same phone as the local lf-api35 AVD. The action's default screen is 320x640, where
+          # Check answer sits below the fold and the smoke can't find it.
+          profile: ${{ matrix.profile == 'small' && 'Nexus 4' || 'pixel_7' }}
+          disable-animations: true
+          # Both smokes run even if the first fails, so their results can be compared night by night.
+          # Maestro drives the app the first one installed. It is one line because each line here gets
+          # its own shell.
+          script: |
+            bash "$RUNNER_TEMP/walker/walk/android/run.sh"
+      - name: Save the pictures on the evidence branch
+        if: always()
+        run: |
+          [ -d "$LFV_EVIDENCE" ] || exit 0
+          cd "$RUNNER_TEMP/walker"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for try in 1 2 3 4 5; do
+            git fetch -q --depth 1 origin claude/walk-1.1.0-evidence && git checkout -qf -B evidence FETCH_HEAD
+            d="android-$GITHUB_RUN_NUMBER-${{ matrix.profile }}"; rm -rf "$d"; mkdir -p "$d"; cp -r "$LFV_EVIDENCE/." "$d/"
+            git add "$d"; git commit -qm "Evidence: Android run $GITHUB_RUN_NUMBER"
+            git push -q origin evidence:claude/walk-1.1.0-evidence && exit 0
+            sleep $((RANDOM % 10 + 2))
+          done
+          exit 1

@@ -1,0 +1,26 @@
+appId: com.louisianalanguages.app
+---
+- runFlow: { file: steps/open.yaml, env: { LANGUAGE: 'Kouri-Vini, Louisiana Creole' } }
+- tapOn: { id: account-create }
+- takeScreenshot: create-1
+- tapOn: { id: account-username }
+- inputText: 'Newcomer'
+- takeScreenshot: create-2-username-keyboard
+- tapOn: { id: account-email }
+- inputText: 'new@example.com'
+- scrollUntilVisible: { element: { id: account-password }, direction: DOWN, timeout: 8000 }
+- tapOn: { id: account-password }
+- inputText: 'password1'
+- takeScreenshot: create-3-password-keyboard
+- scrollUntilVisible: { element: { id: account-submit }, direction: DOWN, timeout: 8000 }
+- takeScreenshot: create-4-submit-above-keyboard
+- tapOn: { id: account-submit }
+- extendedWaitUntil: { visible: '.*new@example.com.*', timeout: 8000 }
+- takeScreenshot: create-5-inbox
+# The link in that email.
+- openLink: 'com.westleysturhan.louisianafrench://auth/callback?code=new@example.com'
+- extendedWaitUntil: { visible: '.*Newcomer.*', timeout: 15000 }
+- takeScreenshot: create-6-confirmed
+- tapOn: { id: account-sign-out }
+- waitForAnimationToEnd
+- takeScreenshot: create-7-signed-out
