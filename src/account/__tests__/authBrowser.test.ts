@@ -28,6 +28,7 @@ function client(): AccountClient {
       async signInWithOAuth() {
         return { data: { url: 'https://accounts.google.com/o' }, error: null };
       },
+      async signInWithIdToken() { return { data: { session: null }, error: null }; },
       async exchangeCodeForSession(code: string) {
         return {
           data: {

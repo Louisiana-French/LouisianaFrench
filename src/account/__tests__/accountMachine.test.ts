@@ -13,14 +13,12 @@ import {
   type AuthResult,
   type DeleteResult,
   type Identity,
-  type Provider,
   type Submit,
   usernameSaveBlocked
 } from '../accountMachine';
 import { isValidUsernameFormat } from '../usernameFormat';
 
 type Assert<T extends true> = T;
-type IncludesApple = 'apple' extends Provider ? true : false;
 type IncludesDisplayName = 'displayName' extends keyof Extract<AccountView, { kind: 'create' }>
   ? true
   : false;
@@ -133,11 +131,9 @@ describe('isValidUsernameFormat', () => {
 });
 
 describe('account types', () => {
-  it('has no apple provider and no displayName on create', () => {
-    const noApple: Assert<IncludesApple extends false ? true : false> = true;
+  it('has no displayName on create', () => {
     const noDisplayName: Assert<IncludesDisplayName extends false ? true : false> = true;
     const noCancel: Assert<StoresCancel extends false ? true : false> = true;
-    expect(noApple).toBe(true);
     expect(noDisplayName).toBe(true);
     expect(noCancel).toBe(true);
   });
@@ -237,6 +233,26 @@ describe('sign in', () => {
     expect(send({ password: 'abc' })).toEqual({ status: 'submitting' });
   });
 
+  it('runs Apple like Google: it locks the other ways in and a failure names Apple', () => {
+    for (const form of [signIn(), create()]) {
+      const started = step(form, { type: 'providerChosen', provider: 'apple' });
+      expect(submitOf(started.next)).toEqual({ status: 'oauth', provider: 'apple' });
+      expect(started.effect).toEqual({ run: 'signInWithProvider', provider: 'apple' });
+      expect(canDismiss(started.next)).toBe(false);
+      for (const event of [{ type: 'providerChosen', provider: 'google' }, { type: 'submitted' }, { type: 'edited', field: 'email', value: 'x' }] as const) {
+        expect(reduce(started.next, event)).toBe(started.next);
+      }
+      expect(submitOf(reduce(started.next, { type: 'authSettled', result: { ok: false, failure: 'oauthCancelled' } }))).toEqual({ status: 'editing' });
+      expect(submitOf(reduce(started.next, { type: 'authSettled', result: { ok: false, failure: 'oauthFailed' } }))).toEqual({
+        status: 'failed', failure: 'oauthFailed', provider: 'apple'
+      });
+      const first: Identity = { ...ada, provider: 'apple', username: null };
+      expect(reduce(started.next, { type: 'authSettled', result: { ok: true, profileRead: true, identity: first } })).toMatchObject({
+        kind: 'username', draft: '', mode: 'first'
+      });
+    }
+  });
+
   it('settles a password sign-in to signed in, a failure, or a cancelled Google attempt', () => {
     const submitting = reduce(signIn(), { type: 'submitted' });
     const oauth = reduce(signIn(), { type: 'providerChosen', provider: 'google' });
@@ -266,7 +282,7 @@ describe('sign in', () => {
     expect(reduce(oauth, {
       type: 'authSettled',
       result: { ok: false, failure: 'oauthFailed' }
-    })).toEqual({ ...signIn(), submit: { status: 'failed', failure: 'oauthFailed' } });
+    })).toEqual({ ...signIn(), submit: { status: 'failed', failure: 'oauthFailed', provider: 'google' } });
   });
 
   it('clears a failure on the next edit', () => {

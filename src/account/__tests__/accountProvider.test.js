@@ -1,6 +1,7 @@
 // The real supabase-js, navigator and screens: one client for the app, and each account link answered once.
 import { createClient } from '@supabase/supabase-js';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import * as Apple from 'expo-apple-authentication';
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 
@@ -16,6 +17,9 @@ jest.mock('../../constants/accounts', () => ({
   get ACCOUNTS_RELEASED() { return mockReleased; }
 }));
 jest.mock('expo-secure-store', () => require('../../test/fakeSupabaseServer').mockSecureStore());
+jest.mock('expo-apple-authentication', () => ({
+  ...jest.requireActual('expo-apple-authentication'), isAvailableAsync: jest.fn(async () => false), signInAsync: jest.fn()
+}));
 jest.mock('expo-web-browser', () => ({ openAuthSessionAsync: jest.fn(), dismissBrowser: jest.fn() }));
 jest.mock('@supabase/supabase-js', () => {
   const actual = jest.requireActual('@supabase/supabase-js');
@@ -116,6 +120,46 @@ it('Google sign-in on Android ends signed in after a visit to another screen', a
   } finally {
     Platform.OS = os;
   }
+});
+
+describe('Apple', () => {
+  async function openSignIn() {
+    installLinks();
+    await openHome();
+    fireEvent.press(screen.getByTestId('home-pelican'));
+    fireEvent.press(screen.getByTestId('about-menu-account'));
+    await settle();
+  }
+
+  it('signs in through Supabase and opens the username step for a new learner', async () => {
+    server.user = { ...server.user, email: 'x1@privaterelay.appleid.com', app_metadata: { provider: 'apple' } };
+    server.usernames = {};
+    Apple.isAvailableAsync.mockResolvedValue(true);
+    Apple.signInAsync.mockResolvedValue({ identityToken: 'apple-token' });
+    await openSignIn();
+    fireEvent(screen.getByTestId('account-apple'), 'buttonPress');
+    await settle();
+    const [{ body }] = server.requests.filter(({ call }) => call.includes('token?id_token'));
+    expect(body).toMatchObject({ provider: 'apple', id_token: 'apple-token', nonce: expect.stringMatching(/^[0-9a-f]{64}$/) });
+    expect(windows()).toEqual([expect.stringContaining('Choose a username')]);
+    expect(screen.getByText('Signed in with Apple')).toBeOnTheScreen();
+    fireEvent.press(screen.getByTestId('account-username-skip'));
+    expect(screen.getByText('Signed in with Apple')).toBeOnTheScreen();
+    expect(screen.queryByText(/privaterelay/)).toBeNull();
+  });
+
+  it('shows no button on Android', async () => {
+    const os = Platform.OS;
+    Platform.OS = 'android';
+    Apple.isAvailableAsync.mockResolvedValue(true);
+    try {
+      await openSignIn();
+      expect(screen.getByTestId('account-google')).toBeOnTheScreen();
+      expect(screen.queryByTestId('account-apple')).toBeNull();
+    } finally {
+      Platform.OS = os;
+    }
+  });
 });
 
 describe('the real App', () => {

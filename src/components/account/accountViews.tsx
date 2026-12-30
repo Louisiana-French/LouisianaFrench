@@ -1,16 +1,21 @@
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
+import { AppleAuthenticationButton, AppleAuthenticationButtonStyle, AppleAuthenticationButtonType } from 'expo-apple-authentication';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { ActivityIndicator, Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { canLeaveNewPassword, DELETE_WORD, isDeleteArmed, usernameSaveBlocked, type AccountEvent, type AccountView, type Identity, type Submit, type SubmitFailure } from '../../account/accountMachine';
+import { canLeaveNewPassword, DELETE_WORD, isDeleteArmed, usernameSaveBlocked, type AccountEvent, type AccountView, type Identity, type OAuthProvider, type Submit, type SubmitFailure } from '../../account/accountMachine';
 import { usernameFormatIssue } from '../../account/usernameFormat';
 import TBoySpeechBubble from '../TBoySpeechBubble';
 import { DestructiveButton, Field, LinkButton, PrimaryButton, SecondaryButton } from './formControls';
 // English placeholders. Louisiana French and Kouri-Vini are TBD-copy.
 const GOOGLE = { // TBD-copy
   label: 'Continue with Google',
-  or: 'or',
-  failed: 'Google sign-in did not finish. Try again.'
+  or: 'or'
+};
+
+const OAUTH_FAILED = { // TBD-copy
+  apple: 'Apple sign-in did not finish. Try again.',
+  google: 'Google sign-in did not finish. Try again.'
 };
 
 const MISSING = { // TBD-copy
@@ -21,6 +26,7 @@ const MISSING = { // TBD-copy
 const SIGN_IN = { // TBD-copy
   title: 'Sign in',
   says: 'Sign in with Google or your email. I only keep what the app needs.',
+  saysApple: 'Sign in with Apple, Google, or your email. I only keep what the app needs.',
   email: 'Email',
   password: 'Password',
   submit: 'Sign in',
@@ -134,6 +140,7 @@ const SIGNED_IN = { // TBD-copy
   guest: 'Learner',
   email: 'Signed in with Email',
   google: 'Signed in with Google',
+  apple: 'Signed in with Apple',
   note: 'Lessons, XP, and streaks stay on this device.',
   signOut: 'Sign out',
   prompt: 'Choose a username so people know you on the board.',
@@ -146,7 +153,7 @@ const SIGNED_IN = { // TBD-copy
 const DELETE = { // TBD-copy
   previous: 'Back',
   title: 'Delete your account?',
-  goes: (email: string) => `This permanently deletes your account for ${email}:`,
+  goes: (email: string | null) => email ? `This permanently deletes your account for ${email}:` : 'This permanently deletes your account:',
   lost: ['Your sign-in and username', 'Anything saved to your account'],
   stays: 'Lessons and progress on this phone stay here. You can keep learning as a guest.',
   label: 'Type DELETE to confirm',
@@ -214,10 +221,17 @@ function ProviderLine({ provider, centered }: { provider: Identity['provider']; 
     <View style={[styles.provider, centered && styles.selfCentered]} testID="account-provider-line">
       {provider === 'google'
         ? <Image source={GOOGLE_G} style={styles.googleMark} accessible={false} testID="account-provider-mark" />
-        : <Feather accessible={false} color="#64748B" name="mail" size={16} testID="account-provider-icon" />}
-      <Text style={styles.providerText}>{provider === 'google' ? SIGNED_IN.google : SIGNED_IN.email}</Text>
+        : provider === 'apple'
+          ? <MaterialCommunityIcons accessible={false} color="#64748B" name="apple" size={18} testID="account-provider-icon" />
+          : <Feather accessible={false} color="#64748B" name="mail" size={16} testID="account-provider-icon" />}
+      <Text style={styles.providerText}>{SIGNED_IN[provider]}</Text>
     </View>
   );
+}
+
+// An address Apple made to hide the learner's own. It means nothing to them.
+function shownEmail({ email }: Identity): string | null {
+  return email.toLowerCase().endsWith('@privaterelay.appleid.com') ? null : email;
 }
 
 function formatError(draft: string): string | undefined {
@@ -247,10 +261,10 @@ function busy(status: string): boolean {
   return status === 'submitting' || status === 'oauth';
 }
 
-type Site = 'google' | 'username' | 'email' | 'password';
+type Site = 'provider' | 'username' | 'email' | 'password';
 const SITE: Record<SubmitFailure, Site> = {
   linkExpired: 'email', linkOffline: 'email',
-  oauthFailed: 'google', invalidUsername: 'username', weakPassword: 'password', wrongCredentials: 'password',
+  oauthFailed: 'provider', invalidUsername: 'username', weakPassword: 'password', wrongCredentials: 'password',
   passwordMissing: 'password', emailMissing: 'email', emailTaken: 'email', emailNotConfirmed: 'email', rateLimited: 'email', network: 'email', unavailable: 'email', unknown: 'email'
 };
 
@@ -270,19 +284,17 @@ function otherFailure(failure: string, copy: { network: string; unavailable: str
   return copy.failed;
 }
 
-export function SignInView({ view, dispatch, accentColor }: { view: SignIn; dispatch: Dispatch; accentColor: string }) {
+export function SignInView({ view, dispatch, accentColor, appleAvailable }: { view: SignIn; dispatch: Dispatch; accentColor: string; appleAvailable: boolean }) {
   const locked = busy(view.submit.status);
-  const oauth = view.submit.status === 'oauth';
   return (
     <View style={styles.stack}>
-      <TBoySays text={SIGN_IN.says} accentColor={accentColor} />
+      <TBoySays text={appleAvailable ? SIGN_IN.saysApple : SIGN_IN.says} accentColor={accentColor} />
       {view.notice ? (
         <View style={[styles.callout, { backgroundColor: tint(accentColor, 0.08), borderColor: tint(accentColor, 0.3) }]} testID="account-notice">
           <Text accessibilityLiveRegion="polite">{SIGN_IN[view.notice]}</Text>
         </View>
       ) : null}
-      {failedAt(view.submit, 'google') ? <GoogleError /> : null}
-      <GoogleButton locked={locked} oauth={oauth} dispatch={dispatch} accentColor={accentColor} />
+      <ProviderButtons submit={view.submit} type={AppleAuthenticationButtonType.SIGN_IN} dispatch={dispatch} accentColor={accentColor} appleAvailable={appleAvailable} />
       <OrDivider rules />
       <Field
         label={SIGN_IN.email}
@@ -333,15 +345,14 @@ export function SignInView({ view, dispatch, accentColor }: { view: SignIn; disp
   );
 }
 
-export function CreateView({ view, dispatch, accentColor }: { view: Create; dispatch: Dispatch; accentColor: string }) {
+export function CreateView({ view, dispatch, accentColor, appleAvailable }: { view: Create; dispatch: Dispatch; accentColor: string; appleAvailable: boolean }) {
   const locked = busy(view.submit.status);
   const usernameError = errorAt(view.submit, 'username', () => formatError(view.username));
   const weak = errorAt(view.submit, 'password', (failure) => failure === 'weakPassword' ? CREATE.passwordShort : undefined);
   return (
     <View style={styles.stack}>
       <TBoySays text={CREATE.says} accentColor={accentColor} />
-      {failedAt(view.submit, 'google') ? <GoogleError /> : null}
-      <GoogleButton locked={locked} oauth={view.submit.status === 'oauth'} dispatch={dispatch} accentColor={accentColor} />
+      <ProviderButtons submit={view.submit} type={AppleAuthenticationButtonType.SIGN_UP} dispatch={dispatch} accentColor={accentColor} appleAvailable={appleAvailable} />
       <OrDivider />
       <Field
         label={CREATE.username}
@@ -445,6 +456,43 @@ function CheckingRing({ color }: { color: string }) {
   return <Animated.View testID="account-username-checking" style={[styles.ring, { borderColor: color, transform: [{ rotate }] }]} />;
 }
 
+function ProviderButtons({ submit, type, dispatch, accentColor, appleAvailable }: {
+  submit: Submit; type: AppleAuthenticationButtonType; dispatch: Dispatch; accentColor: string; appleAvailable: boolean;
+}) {
+  const locked = busy(submit.status);
+  const waiting = submit.status === 'oauth' ? submit.provider : null;
+  return (
+    <>
+      {failedAt(submit, 'provider') ? <ProviderError provider={(submit.status === 'failed' && submit.provider) || 'google'} /> : null}
+      {appleAvailable ? <AppleButton type={type} locked={locked} waiting={waiting === 'apple'} dispatch={dispatch} /> : null}
+      <GoogleButton locked={locked} oauth={waiting === 'google'} dispatch={dispatch} accentColor={accentColor} />
+    </>
+  );
+}
+
+// Apple's own button: iOS draws it and translates its label. It has no disabled state.
+function AppleButton({ type, locked, waiting, dispatch }: {
+  type: AppleAuthenticationButtonType; locked: boolean; waiting: boolean; dispatch: Dispatch;
+}) {
+  if (waiting) {
+    return <View style={[styles.apple, styles.appleWaiting]}><ActivityIndicator color="#FFFFFF" testID="account-apple-spinner" /></View>;
+  }
+  return (
+    <View accessibilityElementsHidden={locked} pointerEvents={locked ? 'none' : 'auto'} style={locked ? styles.locked : null} testID="account-apple-box">
+      <AppleAuthenticationButton
+        buttonStyle={AppleAuthenticationButtonStyle.BLACK}
+        buttonType={type}
+        cornerRadius={12}
+        onPress={() => {
+          if (!locked) dispatch({ type: 'providerChosen', provider: 'apple' });
+        }}
+        style={styles.apple}
+        testID="account-apple"
+      />
+    </View>
+  );
+}
+
 function GoogleButton({ locked, oauth, dispatch, accentColor }: {
   locked: boolean; oauth: boolean; dispatch: Dispatch; accentColor: string;
 }) {
@@ -480,10 +528,10 @@ function OrDivider({ rules = false }: { rules?: boolean }) {
   );
 }
 
-function GoogleError() {
+function ProviderError({ provider }: { provider: OAuthProvider }) {
   return <View style={styles.error}>
     <Feather accessible={false} color="#B91C1C" name="alert-circle" size={16} />
-    <Text accessibilityRole="alert" style={styles.errorText} testID="account-google-error">{GOOGLE.failed}</Text>
+    <Text accessibilityRole="alert" style={styles.errorText} testID={`account-${provider}-error`}>{OAUTH_FAILED[provider]}</Text>
   </View>;
 }
 
@@ -499,7 +547,7 @@ export function UsernameView({ view, dispatch, accentColor }: { view: Username; 
   return (
     <View style={styles.stack}>
       <TBoySays text={changing ? USERNAME.change.says : USERNAME.says} accentColor={accentColor} />
-      {view.identity.provider === 'google' && !changing ? <ProviderLine provider="google" centered /> : null}
+      {view.identity.provider !== 'email' && !changing ? <ProviderLine provider={view.identity.provider} centered /> : null}
       <Field
         label={USERNAME.label}
         value={view.draft}
@@ -633,6 +681,7 @@ export function UsernameSavedView({ view, onContinue, accentColor }: { view: Nam
 export function SignedInView({ view, dispatch, accentColor }: { view: SignedIn; dispatch: Dispatch; accentColor: string }) {
   const { identity, signingOut } = view;
   const name = identity.username ?? SIGNED_IN.guest;
+  const email = shownEmail(identity);
   const chooseUsername = () => dispatch({ type: 'usernameEntryChosen' });
   return (
     <View style={styles.stack}>
@@ -644,7 +693,7 @@ export function SignedInView({ view, dispatch, accentColor }: { view: SignedIn; 
         {identity.username === null ? null : (
           <LinkButton label={SIGNED_IN.change} accessibilityLabel={SIGNED_IN.changeLabel} onPress={chooseUsername} accentColor={accentColor} disabled={signingOut} testID="account-username-entry" />
         )}
-        <Text style={styles.helper} testID="account-email">{identity.email}</Text>
+        {email ? <Text style={styles.helper} testID="account-email">{email}</Text> : null}
         <ProviderLine provider={identity.provider} />
       </View>
       <View style={[styles.card, { backgroundColor: tint(accentColor, 0.08) }]} testID="account-note">
@@ -676,7 +725,7 @@ export function DeleteAccountView({ view, dispatch, accentColor }: { view: Delet
     <View style={styles.stack}>
       <Text style={styles.title}>{DELETE.title}</Text>
       <View style={styles.lost}>
-        <Text>{DELETE.goes(view.identity.email)}</Text>
+        <Text>{DELETE.goes(shownEmail(view.identity))}</Text>
         {DELETE.lost.map((item) => (
           <View key={item} style={styles.bullet}>
             <Text accessible={false}>•</Text>
@@ -750,6 +799,8 @@ const styles = StyleSheet.create({
     alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#64748B', borderRadius: 12,
     borderWidth: 1, flexDirection: 'row', gap: 8, justifyContent: 'center', minHeight: 48
   },
+  apple: { height: 48 },
+  appleWaiting: { alignItems: 'center', backgroundColor: '#000000', borderRadius: 12, justifyContent: 'center' },
   googleLabel: { color: '#102A43', fontSize: 15, fontWeight: '800' },
   googleMark: { height: 18, width: 18 },
   or: { alignItems: 'center', flexDirection: 'row', gap: 10, justifyContent: 'center' },

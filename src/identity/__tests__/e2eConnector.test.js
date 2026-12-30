@@ -5,6 +5,8 @@ jest.mock('@supabase/supabase-js', () => ({
 }));
 
 // eslint-disable-next-line import/first -- jest.mock must run before these imports
+import { Platform } from 'react-native';
+// eslint-disable-next-line import/first -- jest.mock must run before these imports
 import { createClient } from '@supabase/supabase-js';
 // eslint-disable-next-line import/first -- jest.mock must run before these imports
 import { createSupabaseIdentityConnector } from '../connector';
@@ -46,6 +48,21 @@ describe('E2E flag', () => {
 });
 
 describe('fake account client', () => {
+  it('answers for Apple’s sheet on iOS, and offers no Apple on Android', async () => {
+    const apple = account();
+    expect(await apple.appleAvailable()).toBe(true);
+    expect(await apple.signInWithProvider('apple')).toMatchObject({
+      ok: true, profileRead: true, identity: { provider: 'apple', username: null, email: 'e2e-learner@privaterelay.appleid.com' }
+    });
+    const os = Platform.OS;
+    Platform.OS = 'android';
+    try {
+      expect(await account().appleAvailable()).toBe(false);
+    } finally {
+      Platform.OS = os;
+    }
+  });
+
   it('signs in the seeded learner with their profile username', async () => {
     expect(await account().signIn('learner@example.com', 'password1')).toEqual({
       ok: true,

@@ -2,7 +2,8 @@ import type { SetUsernameResult } from '../identity/username';
 import type { LinkEmail } from './authLink';
 import { isValidUsernameFormat } from './usernameFormat';
 
-export type Provider = 'email' | 'google';
+export type OAuthProvider = 'google' | 'apple';
+export type Provider = 'email' | OAuthProvider;
 export type Identity = { id: string; email: string; username: string | null; provider: Provider };
 export type FieldName = 'username' | 'email' | 'password';
 export type AuthFailure =
@@ -13,8 +14,8 @@ export type SubmitFailure = Exclude<AuthFailure, 'oauthCancelled'>
 export type Submit =
   | { status: 'editing' }
   | { status: 'submitting' }
-  | { status: 'oauth'; provider: 'google' }
-  | { status: 'failed'; failure: SubmitFailure };
+  | { status: 'oauth'; provider: OAuthProvider }
+  | { status: 'failed'; failure: SubmitFailure; provider?: OAuthProvider };
 export type Deletion =
   | { phase: 'confirm'; typed: string; failure?: 'network' | 'unknown' }
   | { phase: 'deleting' };
@@ -55,7 +56,7 @@ export type AccountEvent =
   | { type: 'navigated'; to: 'signIn' | 'create' | 'forgot' }
   | { type: 'edited'; field: FieldName | 'typed'; value: string }
   | { type: 'submitted' }
-  | { type: 'providerChosen'; provider: 'google' }
+  | { type: 'providerChosen'; provider: OAuthProvider }
   | { type: 'authSettled'; result: AuthResult }
   | { type: 'usernameEdited'; value: string }
   | { type: 'usernameChecked'; value: string; result: { status: UsernameReply } }
@@ -70,7 +71,7 @@ export type AccountEvent =
 export type Effect =
   | { run: 'signIn'; email: string; password: string }
   | { run: 'signUp'; email: string; password: string; username: string | null }
-  | { run: 'signInWithProvider'; provider: 'google' }
+  | { run: 'signInWithProvider'; provider: OAuthProvider }
   | { run: 'sendReset'; email: string }
   | { run: 'sendConfirm'; email: string }
   | { run: 'updatePassword'; password: string }
@@ -86,6 +87,11 @@ type FormView = Extract<AccountView, { kind: 'signIn' | 'create' | 'forgot' | 's
 type SignedInView = Extract<AccountView, { kind: 'signedIn' }>;
 type DeleteView = Extract<AccountView, { kind: 'deleteAccount' }>;
 type UsernameView = Extract<AccountView, { kind: 'username' }>;
+
+// The first sign-in method of an account, as Supabase names it.
+export function asProvider(value: unknown): Provider {
+  return value === 'google' || value === 'apple' ? value : 'email';
+}
 
 export function initialView(identity: Identity | null): AccountView {
   if (identity) return { kind: 'signedIn', identity, signingOut: false };
@@ -172,8 +178,8 @@ export function effectFor(prev: AccountView, next: AccountView): Effect | null {
     if (next.kind === 'forgot') return { run: next.confirm ? 'sendConfirm' : 'sendReset', email: next.email };
     if (next.kind === 'setNewPassword') return { run: 'updatePassword', password: next.password };
   }
-  if (entered(prev, next, 'oauth') && (next.kind === 'signIn' || next.kind === 'create')) {
-    return { run: 'signInWithProvider', provider: 'google' };
+  if (entered(prev, next, 'oauth') && (next.kind === 'signIn' || next.kind === 'create') && next.submit.status === 'oauth') {
+    return { run: 'signInWithProvider', provider: next.submit.provider };
   }
   if (signingOut(next) && !signingOut(prev)) {
     return { run: 'signOut' };
@@ -199,7 +205,7 @@ function reduceForm(view: FormView, event: AccountEvent): AccountView {
   if (event.type === 'providerChosen') {
     if (view.kind !== 'signIn' && view.kind !== 'create') return view;
     if (formBusy(view.submit)) return view;
-    return { ...view, submit: { status: 'oauth', provider: 'google' } };
+    return { ...view, submit: { status: 'oauth', provider: event.provider } };
   }
   if (event.type === 'authSettled') return applyAuth(view, event.result);
   if (event.type === 'navigated') return formBusy(view.submit) ? view : navigate(view, event.to);
@@ -297,7 +303,10 @@ function applyAuth(view: FormView, result: AuthResult): AccountView {
     if (result.failure === 'wrongCredentials' && view.kind === 'signIn') {
       return { ...view, password: '', submit: { status: 'failed', failure: 'wrongCredentials' } };
     }
-    const failed: Submit = { status: 'failed', failure: result.failure };
+    const failed: Submit = {
+      status: 'failed', failure: result.failure,
+      ...(view.submit.status === 'oauth' ? { provider: view.submit.provider } : {})
+    };
     return view.kind === 'setNewPassword' ? { ...view, submit: failed, exit: 'offered' } : { ...view, submit: failed };
   }
   if ('identity' in result) {

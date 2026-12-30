@@ -40,7 +40,7 @@ In the dashboard, sign-in methods are under Authentication → Sign In / Provide
 | --- | --- | --- |
 | Email and password | Built | BIO-61 |
 | Google | Built (Supabase OAuth with PKCE) | BIO-61 |
-| Apple | Planned, iOS only. Not built yet | BIO-61, BIO-71, BIO-72, BIO-73 |
+| Apple | Built, iOS only. It works once the Apple provider is on in Supabase | BIO-61, BIO-71, BIO-72, BIO-73 |
 | Facebook | Removed | BIO-61 |
 
 Account is still switched off (`ACCOUNTS_RELEASED = false` in `src/constants/accounts.js`): the Home menu has no Account row, and account links do nothing. Turning it on is BIO-75, the release decision for Identity.
@@ -97,6 +97,7 @@ All calls go through `src/account/accountConnector.ts`. Only the public key is i
 - New confirmation email, offered after an old confirm link: `resend` with type `signup`.
 - Forgot password: `resetPasswordForEmail` with the recovery redirect. Set new password: `updateUser`.
 - Google: `signInWithOAuth`, then `exchangeCodeForSession`.
+- Apple: Apple's own sheet on the phone (`expo-apple-authentication`), then `signInWithIdToken` with the raw nonce. The app asks for the email and never for the name.
 - Sign out: `signOut({ scope: 'local' })`. It ends the session on this device only.
 - Delete account: `functions.invoke('delete-account')`, then a local sign-out.
 

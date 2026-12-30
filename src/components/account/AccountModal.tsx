@@ -9,9 +9,10 @@ type Props = {
   dispatch: (event: AccountEvent) => void;
   onClose: () => void;
   accentColor: string;
+  appleAvailable?: boolean;
 };
 
-export function AccountModal({ visible, view, dispatch, onClose, accentColor }: Props) {
+export function AccountModal({ visible, view, dispatch, onClose, accentColor, appleAvailable = false }: Props) {
   const dismiss = canDismiss(view);
   const heading = accountHeading(view);
   const showClose = dismiss && view.kind !== 'usernameSaved';
@@ -46,10 +47,10 @@ export function AccountModal({ visible, view, dispatch, onClose, accentColor }: 
             </View>
           ) : null}
           {view.kind === 'signIn' ? (
-            <SignInView view={view} dispatch={dispatch} accentColor={accentColor} />
+            <SignInView view={view} dispatch={dispatch} accentColor={accentColor} appleAvailable={appleAvailable} />
           ) : null}
           {view.kind === 'create' ? (
-            <CreateView view={view} dispatch={dispatch} accentColor={accentColor} />
+            <CreateView view={view} dispatch={dispatch} accentColor={accentColor} appleAvailable={appleAvailable} />
           ) : null}
           {view.kind === 'forgot' ? (
             <ForgotView view={view} dispatch={dispatch} accentColor={accentColor} />

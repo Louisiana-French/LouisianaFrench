@@ -146,7 +146,92 @@ describe('account connector', () => {
     });
   });
 
-  it('returns oauthFailed for a provider other than google and does not call Supabase', async () => {
+  describe('Sign in with Apple', () => {
+    const APPLE_USER = { id: 'learner-1', email: 'x1@privaterelay.appleid.com', app_metadata: { provider: 'apple' } };
+    const credential = { token: 'apple-token', nonce: 'raw-nonce' };
+
+    function withApple(signIn: () => Promise<typeof credential | null>, auth: Record<string, unknown> = {}, timeoutMs?: number) {
+      const sent: unknown[] = [];
+      const announced: unknown[] = [];
+      const connector = openConnector({
+        timeoutMs,
+        client: client({
+          signInWithIdToken: async (input: unknown) => {
+            sent.push(input);
+            return { data: { session: { user: APPLE_USER } }, error: null };
+          },
+          ...auth
+        }),
+        apple: { available: async () => true, signIn },
+        onIdentity: (next) => announced.push(next)
+      });
+      return { connector, sent, announced };
+    }
+
+    it('gives Supabase the token and the raw nonce, and returns an Apple identity', async () => {
+      const { connector, sent, announced } = withApple(async () => credential);
+      const identity = { id: 'learner-1', email: 'x1@privaterelay.appleid.com', username: null, provider: 'apple' };
+      expect(await connector.signInWithProvider('apple')).toMatchObject({ ok: true, identity });
+      expect(sent).toEqual([{ provider: 'apple', ...credential }]);
+      expect(announced).toEqual([identity]);
+    });
+
+    it('is idle again when the learner closes the sheet, and sends nothing', async () => {
+      const { connector, sent } = withApple(async () => null);
+      expect(await connector.signInWithProvider('apple')).toEqual({ ok: false, failure: 'oauthCancelled' });
+      expect(sent).toEqual([]);
+    });
+
+    it('fails when Apple fails or Supabase refuses the token, and says so when offline', async () => {
+      const broken = withApple(async () => { throw new Error('ERR_REQUEST_FAILED'); });
+      expect(await broken.connector.signInWithProvider('apple')).toEqual({ ok: false, failure: 'oauthFailed' });
+      expect(broken.sent).toEqual([]);
+      const refuse = (error: unknown) => withApple(async () => credential, { signInWithIdToken: async () => ({ data: { session: null }, error }) });
+      expect(await refuse({ message: 'Unacceptable audience in id_token' }).connector.signInWithProvider('apple')).toEqual({ ok: false, failure: 'oauthFailed' });
+      expect(await refuse({ message: 'Network request failed' }).connector.signInWithProvider('apple')).toEqual({ ok: false, failure: 'network' });
+    });
+
+    it('does not time the learner out while the sheet is open', async () => {
+      const { connector } = withApple(() => new Promise((resolve) => { setTimeout(() => resolve(credential), 40); }), {}, 10);
+      expect(await connector.signInWithProvider('apple')).toMatchObject({ ok: true });
+    });
+
+    it('times out a slow Supabase and signs out if that sign-in later succeeds', async () => {
+      let release: (value: unknown) => void = () => {};
+      const signOut = jest.fn(async (_scope: { scope: string }) => ({ error: null }));
+      const { connector } = withApple(async () => credential, {
+        signInWithIdToken: () => new Promise((resolve) => { release = resolve; }),
+        signOut
+      }, 10);
+      expect(await connector.signInWithProvider('apple')).toEqual({ ok: false, failure: 'network' });
+      expect(signOut).not.toHaveBeenCalled();
+      release({ data: { session: { user: APPLE_USER } }, error: null });
+      await act(async () => {});
+      expect(signOut).toHaveBeenCalledWith({ scope: 'local' });
+    });
+
+    it('drops a sheet that settles after a newer attempt', async () => {
+      let close: (value: typeof credential) => void = () => {};
+      const { connector, sent } = withApple(() => new Promise((resolve) => { close = resolve; }));
+      const first = connector.signInWithProvider('apple');
+      connector.beginAttempt();
+      close(credential);
+      expect(await first).toEqual({ ok: false, failure: 'oauthCancelled' });
+      expect(sent).toEqual([]);
+    });
+
+    it('is available only with a client and where iOS offers it', async () => {
+      const at = (available: boolean) => openConnector({ client: client({}), apple: { available: async () => available, signIn: async () => null } });
+      expect(await at(true).appleAvailable()).toBe(true);
+      expect(await at(false).appleAvailable()).toBe(false);
+      expect(await openConnector({ client: client({}) }).appleAvailable()).toBe(false);
+      const offline = openConnector({ client: null, apple: { available: async () => true, signIn: async () => credential } });
+      expect(await offline.appleAvailable()).toBe(false);
+      expect(await offline.signInWithProvider('apple')).toEqual({ ok: false, failure: 'unavailable' });
+    });
+  });
+
+  it('returns oauthFailed for a provider other than google or apple and does not call Supabase', async () => {
     const calls: unknown[] = [];
     const connector = openConnector({
       client: client({
@@ -1250,6 +1335,9 @@ function client(
       },
       async signInWithOAuth() {
         return { data: {}, error: null };
+      },
+      async signInWithIdToken() {
+        return { data: { session: null }, error: { message: 'missing' } };
       },
       async exchangeCodeForSession() {
         return { data: { session: null }, error: { message: 'missing' } };
