@@ -7,6 +7,7 @@ import { canLeaveNewPassword, DELETE_WORD, isDeleteArmed, usernameSaveBlocked, t
 import { usernameFormatIssue } from '../../account/usernameFormat';
 import TBoySpeechBubble from '../TBoySpeechBubble';
 import { DestructiveButton, Field, LinkButton, PrimaryButton, SecondaryButton } from './formControls';
+import { LeaderboardRow, type LeaderboardChoice } from './LeaderboardRow';
 // English placeholders. Louisiana French and Kouri-Vini are TBD-copy.
 const GOOGLE = { // TBD-copy
   label: 'Continue with Google',
@@ -133,7 +134,7 @@ const SAVED = { // TBD-copy
 
 const USERNAME_SAVED = { // TBD-copy
   title: 'Username saved',
-  says: (name: string) => `You're on the board as ${name}.`,
+  says: (name: string) => `Other learners will see you as ${name}.`,
   next: 'Continue'
 };
 
@@ -143,7 +144,7 @@ const SIGNED_IN = { // TBD-copy
   email: 'Signed in with Email',
   google: 'Signed in with Google',
   apple: 'Signed in with Apple',
-  note: 'Lessons, XP, and streaks stay on this device.',
+  note: 'Lessons and streaks stay on this device. Your XP goes to your account for the weekly leaderboard.',
   signOut: 'Sign out',
   prompt: 'Choose a username so people know you on the board.',
   setUsername: 'Set a username',
@@ -687,7 +688,9 @@ export function UsernameSavedView({ view, onContinue, accentColor }: { view: Nam
   );
 }
 
-export function SignedInView({ view, dispatch, accentColor }: { view: SignedIn; dispatch: Dispatch; accentColor: string }) {
+type BoardProps = { leaderboard?: LeaderboardChoice; onLeavingBoard?: (leaving: boolean) => void };
+
+export function SignedInView({ view, dispatch, accentColor, leaderboard, onLeavingBoard }: { view: SignedIn; dispatch: Dispatch; accentColor: string } & BoardProps) {
   const { identity, signingOut } = view;
   const name = identity.username ?? SIGNED_IN.guest;
   const email = shownEmail(identity);
@@ -714,6 +717,7 @@ export function SignedInView({ view, dispatch, accentColor }: { view: SignedIn; 
           <PrimaryButton label={SIGNED_IN.setUsername} onPress={chooseUsername} accentColor={accentColor} disabled={signingOut} testID="account-username-entry" />
         </View>
       ) : null}
+      {leaderboard ? <LeaderboardRow key={identity.id} accentColor={accentColor} disabled={signingOut} leaderboard={leaderboard} onLeaving={onLeavingBoard} /> : null}
       <SecondaryButton
         label={SIGNED_IN.signOut}
         onPress={() => dispatch({ type: 'signOutRequested' })}

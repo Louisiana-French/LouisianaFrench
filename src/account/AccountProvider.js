@@ -133,7 +133,7 @@ function ReleasedAccount({ children }) {
   return (
     <AccountContext.Provider value={account}>
       {children}
-      <AccountModal accentColor={accentColor} appleAvailable={appleAvailable} dispatch={dispatch} onClose={close} view={view} visible={visible} />
+      <AccountModal accentColor={accentColor} appleAvailable={appleAvailable} dispatch={dispatch} leaderboard={connector.leaderboard} onClose={close} view={view} visible={visible} />
     </AccountContext.Provider>
   );
 }
