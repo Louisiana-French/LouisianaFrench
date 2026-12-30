@@ -110,15 +110,13 @@ function Leaderboard({ route, navigation, account }: Props & { account: Account 
   const { readUsernameAgain } = account;
   const nameMissing = me !== undefined && me.state !== 'guest' && me.state !== 'no_username' && !username;
   useEffect(() => { if (me && nameMissing) void readUsernameAgain(); }, [me, nameMissing, readUsernameAgain]);
-  const [nameFailed, setNameFailed] = useState(false);
+  // The board that was on screen when the username could not be read. A newer board starts afresh.
+  const [namelessBoard, setNamelessBoard] = useState<typeof board>(null);
+  const nameFailed = nameMissing && board !== null && namelessBoard === board;
   async function openJoinSheet() {
     const named = username !== null || await readUsernameAgain();
-    setNameFailed(!named);
+    setNamelessBoard(named ? null : board);
     if (named) setJoiner(learnerId);
-  }
-  function tryAgain() {
-    setNameFailed(false);
-    void reload();
   }
   const placed = me?.state === 'ranked' || me?.state === 'no_xp';
 
@@ -154,7 +152,7 @@ function Leaderboard({ route, navigation, account }: Props & { account: Account 
           <View accessibilityLiveRegion="polite" style={styles.card} testID="leaderboard-error">
             <Text style={styles.cardTitle}>{board ? "Couldn't update the board" : "Couldn't load the board"}</Text>
             <Text style={styles.body}>Check your connection, then try again. Your XP is saved on this phone.</Text>
-            <PrimaryButton accentColor={theme.accent} label="Try again" onPress={tryAgain} testID="leaderboard-retry" />
+            <PrimaryButton accentColor={theme.accent} label="Try again" onPress={() => void reload()} testID="leaderboard-retry" />
           </View>
         ) : null}
         {board && placed && username ? (
