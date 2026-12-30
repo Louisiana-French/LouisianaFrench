@@ -79,9 +79,3 @@ it.each(['while Home stays open', 'when the app comes back'])('outside Central T
   await settle();
   expect(stats()).toHaveTextContent(/^⚡ 0 this week/);
 });
-
-it('has no way to a leaderboard while accounts are off', async () => {
-  await openHome();
-  expect(screen.getByTestId('home-hub-control')).toBeOnTheScreen();
-  expect(screen.queryByTestId('home-leaderboard-control')).toBeNull();
-});

@@ -31,9 +31,18 @@ async function leaveOldSession() {
   server.requests.length = 0;
 }
 
-describe('Account is not released', () => {
-  it('is off in the code', () => {
-    expect(jest.requireActual('../../constants/accounts').ACCOUNTS_RELEASED).toBe(false);
+it('Account is on in the code', () => {
+  expect(jest.requireActual('../../constants/accounts').ACCOUNTS_RELEASED).toBe(true);
+});
+
+describe('with Account switched off', () => {
+  it('Home has no Account row and no way to the leaderboard', async () => {
+    await openHome();
+    expect(screen.getByTestId('home-hub-control')).toBeOnTheScreen();
+    expect(screen.queryByTestId('home-leaderboard-control')).toBeNull();
+    fireEvent.press(screen.getByTestId('home-pelican'));
+    expect(screen.getByTestId('about-menu-support')).toBeOnTheScreen();
+    expect(screen.queryByTestId('about-menu-account')).toBeNull();
   });
 
   it.each([
