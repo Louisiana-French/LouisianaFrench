@@ -1,4 +1,5 @@
 // The real supabase-js, navigator and screens: one client for the app, and each account link answered once.
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as Apple from 'expo-apple-authentication';
@@ -11,7 +12,7 @@ import { createSupabaseIdentityConnector } from '../../identity/connector';
 import { installLinks, installSupabase, LINK, settle } from '../../test/fakeSupabaseServer';
 import { openHome, textOf } from '../../test/playApp';
 import { setupAppTests } from '../../test/setupAppTest';
-import { markLanguageSelected } from '../../utils/storage';
+import { markLanguageSelected, recordStudyAndXp } from '../../utils/storage';
 
 let mockReleased = true;
 jest.mock('../../constants/accounts', () => ({
@@ -118,6 +119,55 @@ it('Google sign-in on Android ends signed in after a visit to another screen', a
   } finally {
     Platform.OS = os;
   }
+});
+
+describe('XP for the leaderboard', () => {
+  const sent = () => server.calls('/rpc/record_xp').map(({ body, auth }) => ({
+    amounts: body.events.map(({ amount }) => amount), withToken: auth.split('.').length === 3
+  }));
+  const online = (call, body) => (call.endsWith('/rpc/record_xp')
+    ? server.reply(200, { accepted: body.events.map((event) => event.client_event_id), duplicate: [], rejected: [] })
+    : null);
+  async function award(amount) {
+    await recordStudyAndXp('cajun', amount);
+    await settle();
+  }
+  async function signIn() {
+    fireEvent.press(screen.getByTestId('home-pelican'));
+    fireEvent.press(screen.getByTestId('about-menu-account'));
+    await settle();
+    fireEvent.changeText(screen.getByTestId('account-email'), 'ada@example.com');
+    fireEvent.changeText(screen.getByTestId('account-password'), 'long-enough-1');
+    fireEvent.press(screen.getByTestId('account-submit'));
+    await settle();
+    expect(windows()).toEqual([expect.stringContaining('Ada')]);
+  }
+
+  it('waits while the learner is a Guest, goes up at sign-in, and then after each award', async () => {
+    installLinks();
+    server.override = online;
+    await openHome();
+    await award(10);
+    expect(sent()).toEqual([]);
+    await signIn();
+    expect(sent()).toEqual([{ amounts: [10], withToken: true }]);
+    await award(20);
+    expect(sent().at(-1)).toEqual({ amounts: [20], withToken: true });
+  });
+
+  it('goes up at the next app start when it was earned without a network', async () => {
+    installLinks();
+    server.override = online;
+    const { view } = await openHome();
+    await signIn();
+    server.override = (call) => { if (call.includes('/rpc/')) throw new TypeError('Network request failed'); };
+    await award(10);
+    view.unmount();
+    server.requests.length = 0;
+    server.override = online;
+    await openHome();
+    expect(sent()).toEqual([{ amounts: [10], withToken: true }]);
+  });
 });
 
 describe('Apple', () => {
@@ -282,7 +332,10 @@ describe('the real App', () => {
     await settle(4000);
     expect(screen.getByTestId('home-stats')).toBeOnTheScreen();
     await links.open(`${LINK}?code=good`);
+    await recordStudyAndXp('cajun', 10);
+    await settle();
     expect(windows()).toEqual([]);
+    expect(JSON.parse(await AsyncStorage.getItem('lf_xp_queue_v1'))).toMatchObject([{ amount: 10, userId: null, status: 'pending' }]);
     expect(createClient).not.toHaveBeenCalled();
     expect(server.requests).toEqual([]);
   });

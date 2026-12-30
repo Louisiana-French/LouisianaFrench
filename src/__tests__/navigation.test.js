@@ -28,10 +28,6 @@ describe('navigation graph', () => {
     expect(screen.getByText('Louisiana Languages')).toBeOnTheScreen();
   });
 
-  it('quarantines the unregistered Leaderboard contract pending Issue #27', () => {
-    expect(routesDeclaredInAppSource()).not.toContain('Leaderboard');
-  });
-
   it('navigates Home → Daily Review with Language params', async () => {
     const user = setupUser();
 
