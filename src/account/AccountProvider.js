@@ -41,7 +41,7 @@ function ReleasedAccount({ children }) {
     const unsubscribe = connector.subscribe(rememberIdentity);
 
     const checkApple = () => {
-      connector.account.checkAppleLink().catch(warn('The link with Apple could not be checked'));
+      connector.account.checkAppleLink().then((ended) => ended && live && dispatch({ type: 'opened', identity: null })).catch(warn('The link with Apple could not be checked'));
     };
     checkApple();
     const foreground = AppState.addEventListener('change', (state) => state === 'active' && checkApple());

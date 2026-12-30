@@ -20,7 +20,7 @@ const GOOGLE = {
   provider: 'google' as const
 };
 
-const LINK_KEPT = { linkState: async () => 'kept' as const, onRevoked: () => () => {} };
+const LINK_KEPT = { stopped: async () => false, onRevoked: () => () => {} };
 
 describe('account connector', () => {
   it('requires the redirect address', () => {
@@ -1248,39 +1248,45 @@ describe('account connector', () => {
   describe('when the learner stops the app in iOS Settings', () => {
     const APPLE = { id: 'apple-sub', provider: 'apple' };
     const EMAIL = { id: 'learner-1', provider: 'email' };
-    type State = 'kept' | 'revoked' | 'missing';
 
-    async function check(identities: object[] | undefined, linkState: () => Promise<State>, available = true) {
+    async function check(identities: object[] | undefined, stopped: () => Promise<boolean>, { available = true, then = identities } = {}) {
       const signOut = jest.fn(async (_scope: { scope: string }) => ({ error: null }));
       const announced: unknown[] = [];
-      const asked = jest.fn((_appleId: string) => linkState());
+      let reads = 0;
+      const asked = jest.fn((_appleId: string) => stopped());
       const connector = openConnector({
-        client: client({ signOut, getSession: async () => ({ data: { session: identities ? { access_token: 't', user: { id: 'learner-1', identities } } : null } }) }),
-        apple: { available: async () => available, signIn: async () => null, authorize: async () => null, onRevoked: () => () => {}, linkState: asked },
+        client: client({
+          signOut,
+          getSession: async () => {
+            const now = (reads += 1) === 1 ? identities : then;
+            return { data: { session: now ? { access_token: 't', user: { id: 'learner-1', identities: now } } : null } };
+          }
+        }),
+        apple: { available: async () => available, signIn: async () => null, authorize: async () => null, onRevoked: () => () => {}, stopped: asked },
         onIdentity: (next) => announced.push(next)
       });
-      await connector.checkAppleLink();
-      return { signOuts: signOut.mock.calls, announced, asked: asked.mock.calls };
+      return { ended: await connector.checkAppleLink(), signOuts: signOut.mock.calls, announced, asked: asked.mock.calls };
     }
 
     it('signs out on this phone alone, for the Apple account in the session', async () => {
-      const revoked = await check([EMAIL, APPLE], async () => 'revoked');
-      expect(revoked).toEqual({ signOuts: [[{ scope: 'local' }]], announced: [null], asked: [['apple-sub']] });
-      expect((await check([APPLE], async () => 'missing')).signOuts).toHaveLength(1);
+      expect(await check([APPLE], async () => true)).toEqual({ ended: true, signOuts: [[{ scope: 'local' }]], announced: [null], asked: [['apple-sub']] });
     });
 
     it('keeps the learner signed in otherwise', async () => {
-      const kept = { signOuts: [], announced: [], asked: [['apple-sub']] };
-      expect(await check([APPLE], async () => 'kept')).toEqual(kept);
+      const kept = { ended: false, signOuts: [], announced: [], asked: [['apple-sub']] };
+      expect(await check([APPLE], async () => false)).toEqual(kept);
       expect(await check([APPLE], async () => { throw new Error('simulator'); })).toEqual(kept);
-      expect(await check([EMAIL, APPLE], async () => 'missing')).toEqual(kept);
+      expect(await check([APPLE], async () => true, { then: [{ ...APPLE, id: 'someone-else' }] })).toEqual(kept);
+      expect(await check([APPLE], async () => true, { then: [] })).toEqual(kept);
     });
 
-    it('asks nothing for a Guest, for a learner without Apple, or off iOS', async () => {
-      const nothing = { signOuts: [], announced: [], asked: [] };
-      expect(await check(undefined, async () => 'revoked')).toEqual(nothing);
-      expect(await check([EMAIL], async () => 'revoked')).toEqual(nothing);
-      expect(await check([APPLE], async () => 'revoked', false)).toEqual(nothing);
+    it('asks nothing for a Guest, for a learner with another way in, or off iOS', async () => {
+      const nothing = { ended: false, signOuts: [], announced: [], asked: [] };
+      expect(await check(undefined, async () => true)).toEqual(nothing);
+      expect(await check([EMAIL], async () => true)).toEqual(nothing);
+      expect(await check([EMAIL, APPLE], async () => true)).toEqual(nothing);
+      expect(await check([APPLE, EMAIL], async () => true)).toEqual(nothing);
+      expect(await check([APPLE], async () => true, { available: false })).toEqual(nothing);
     });
   });
 

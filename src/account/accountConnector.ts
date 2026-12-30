@@ -407,16 +407,18 @@ export function createAccountConnector({
       const result = announce(await signedIn(client, exchanged.data.session.user, link.kind === 'oauth' ? 'google' : 'email'))
       return openedBy(result) ?? { type: 'linkFailed', failure: 'unknown' }
     },
-    // Signs out on this phone when the learner stopped the app from using their Apple account.
-    async checkAppleLink(): Promise<void> {
-      if (!client || !apple) return
-      const identities = (await client.auth.getSession())?.data?.session?.user?.identities ?? []
-      const link = identities.find(({ provider }) => provider === 'apple')
-      if (!link?.id || !(await apple.available())) return
-      // The simulator, and a phone that can't reach Apple, throw. The learner stays signed in.
-      const state = await apple.linkState(link.id).catch(() => 'kept')
-      // Someone with another way in may be on a phone that never saw their Apple account.
-      if (state === 'revoked' || (state === 'missing' && identities.length === 1)) await endLocalSession()
+    // Signs out on this phone when the learner stopped the app from using their Apple account. True when it did.
+    async checkAppleLink(): Promise<boolean> {
+      if (!client || !apple) return false
+      const identities = async () => (await client.auth.getSession())?.data?.session?.user?.identities ?? []
+      const [link, ...others] = await identities()
+      // Someone with another way in keeps it: Apple would say the same again after each new sign-in.
+      if (link?.provider !== 'apple' || !link.id || others.length || !(await apple.available())) return false
+      if (!(await apple.stopped(link.id).catch(() => false))) return false
+      // Someone else can have signed in meanwhile.
+      if ((await identities())[0]?.id !== link.id) return false
+      await endLocalSession()
+      return true
     },
     onAppleRevoked(listener: () => void): () => void {
       return client && apple ? apple.onRevoked(listener) : () => {}

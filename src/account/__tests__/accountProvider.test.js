@@ -164,12 +164,18 @@ describe('Apple', () => {
       const earlier = createSupabaseIdentityConnector();
       await earlier.account.signIn('ada@example.com', 'long-enough-1');
       earlier.stop();
-      const appState = jest.spyOn(AppState, 'addEventListener').mockReturnValue({ remove() {} });
+      const stopped = jest.fn();
+      Apple.addRevokeListener.mockReturnValue({ remove: stopped });
+      const listening = new Set();
+      jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
+        listening.add(listener);
+        return { remove: () => listening.delete(listener) };
+      });
       await openSignIn();
       expect(windows()).toEqual([expect.stringContaining('Ada')]);
       fireEvent.press(screen.getByTestId('account-close'));
-      const change = (state) => act(async () => { for (const [, listener] of appState.mock.calls) listener(state); });
-      return { change, reopen: async () => {
+      const change = (state) => act(async () => { for (const listener of [...listening]) listener(state); });
+      return { change, stopped, reopen: async () => {
         await settle();
         fireEvent.press(screen.getByTestId('home-pelican'));
         fireEvent.press(screen.getByTestId('about-menu-account'));
@@ -186,6 +192,25 @@ describe('Apple', () => {
       expect(Apple.getCredentialStateAsync).toHaveBeenCalledTimes(1);
       await change('active');
       expect(await reopen()).toEqual(guest);
+    });
+
+    it('an open Account window goes back to Sign in', async () => {
+      const { change, reopen } = await openWithApple();
+      await reopen();
+      Apple.getCredentialStateAsync.mockResolvedValue(REVOKED);
+      await change('active');
+      await settle();
+      expect(windows()).toEqual(guest);
+    });
+
+    it('stops listening when the app closes', async () => {
+      const { change, stopped } = await openWithApple();
+      screen.unmount();
+      expect(stopped).toHaveBeenCalledTimes(1);
+      Apple.getCredentialStateAsync.mockClear();
+      await change('active');
+      await settle();
+      expect(Apple.getCredentialStateAsync).not.toHaveBeenCalled();
     });
 
     it('the learner is a guest as soon as iOS tells the app', async () => {

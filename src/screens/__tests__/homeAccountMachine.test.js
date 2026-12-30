@@ -51,7 +51,7 @@ jest.mock('../../identity/connector', () => ({
       },
       appleAvailable: async () => false,
       appleProof: async () => null,
-      checkAppleLink: async () => {},
+      checkAppleLink: async () => false,
       onAppleRevoked: () => () => {},
       deleteAccount: () => mockDeleteAccount(),
       consumeAuthUrl: (url) => mockConsumeAuthUrl(url),

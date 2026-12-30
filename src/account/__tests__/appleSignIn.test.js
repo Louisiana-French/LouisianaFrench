@@ -62,10 +62,10 @@ describe('appleSignIn', () => {
     await expect(appleSignIn.authorize()).rejects.toThrow('no authorization code');
   });
 
-  it('names the states of the link', async () => {
-    for (const [state, name] of [[0, 'revoked'], [1, 'kept'], [2, 'missing'], [3, 'kept']]) {
+  it('says stopped only when Apple says revoked', async () => {
+    for (const [state, stopped] of [[0, true], [1, false], [2, false], [3, false]]) {
       Apple.getCredentialStateAsync.mockResolvedValue(state);
-      expect(await appleSignIn.linkState('apple-sub')).toBe(name);
+      expect(await appleSignIn.stopped('apple-sub')).toBe(stopped);
     }
     expect(Apple.getCredentialStateAsync).toHaveBeenLastCalledWith('apple-sub');
   });

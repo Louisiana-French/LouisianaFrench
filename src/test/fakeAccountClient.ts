@@ -115,7 +115,7 @@ export function createFakeAccount() {
     available: async () => Platform.OS === 'ios',
     signIn: async () => ({ token: APPLE_EMAIL, nonce: '' }),
     authorize: async () => 'e2e-code',
-    linkState: async () => 'kept',
+    stopped: async () => false,
     onRevoked: () => () => {}
   };
   return { client, apple, openBrowser: async (url: string) => ({ url }) };
