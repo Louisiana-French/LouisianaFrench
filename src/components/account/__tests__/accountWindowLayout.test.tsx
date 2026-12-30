@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { Keyboard, ScrollView, StyleSheet, TextInput } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, PixelRatio, ScrollView, StyleSheet, TextInput } from 'react-native';
 
 import type { AccountView } from '../../../account/accountMachine';
 import { accentFor } from '../../../theme/languageAccent';
@@ -42,6 +42,20 @@ describe('the Account window', () => {
     expect(scroll.props.keyboardShouldPersistTaps).toBe('handled');
   });
 
+  it('moves up for the keyboard, and lets a tap beside it through', () => {
+    open();
+    const room = screen.UNSAFE_getByType(KeyboardAvoidingView);
+    expect(room.props).toMatchObject({ behavior: 'padding', pointerEvents: 'box-none' });
+    expect(within(room).getByTestId('account-modal').props.accessibilityViewIsModal).toBe(true);
+  });
+
+  it('starts each step at its top', () => {
+    open();
+    const before = screen.UNSAFE_getByType(ScrollView).instance;
+    screen.rerender(<AccountModal visible view={{ ...signIn, kind: 'forgot' } as AccountView} dispatch={() => {}} accentColor={accentFor('cajun')} onClose={() => {}} />);
+    expect(screen.UNSAFE_getByType(ScrollView).instance).not.toBe(before);
+  });
+
   it('keeps the header small at the largest type, so that the rest has room', () => {
     open();
     const header = within(screen.getByTestId('account-header'));
@@ -67,8 +81,13 @@ describe('the Account window', () => {
     jest.spyOn(TextInput.State, 'currentlyFocusedInput').mockReturnValue(field as never);
     const { scrollTo } = screen.UNSAFE_getByType(ScrollView).instance as { scrollTo: jest.Mock };
     scrollTo.mockClear();
+    const type = jest.spyOn(PixelRatio, 'getFontScale').mockReturnValue(1);
     act(() => { shown?.(); });
     expect(scrollTo).toHaveBeenCalledWith({ y: 268, animated: true });
+    // The label grows with the phone's type size.
+    type.mockReturnValue(3);
+    act(() => { shown?.(); });
+    expect(scrollTo).toHaveBeenLastCalledWith({ y: 220, animated: true });
     screen.unmount();
     expect(shown).toBeUndefined();
   });
