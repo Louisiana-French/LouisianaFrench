@@ -60,6 +60,16 @@ Deno.test('a thrown getUser is an unknown JSON response', async () => {
   await assertUnknown(async () => new Response('{', { status: 200 }))
 })
 
+Deno.test('the Apple account comes from the identity Supabase Auth returns', async () => {
+  const user = (identities: unknown) => loadUser(URL, KEY, 'jwt', jsonFetch(200, { id: 'user-1', identities }))
+  const google = { identity_id: 'uuid-1', id: 'google-sub', provider: 'google' }
+  const apple = { identity_id: 'uuid-2', id: 'apple-sub', provider: 'apple', identity_data: { sub: 'not-this' } }
+  assert.deepEqual(await user([google, apple]), { kind: 'user', user: { id: 'user-1', appleSub: 'apple-sub' } })
+  for (const identities of [[google], [], undefined, null, [null]]) {
+    assert.deepEqual(await user(identities), { kind: 'user', user: { id: 'user-1' } })
+  }
+})
+
 async function assertUnknown(fetchImpl: typeof fetch) {
   let response: Response
   try {
@@ -101,6 +111,10 @@ function depsWith(fetchImpl: typeof fetch): DeleteAccountDeps {
         return { ok: true }
       }
     },
-    db: { async deleteCallerRows() {} }
+    db: { async deleteCallerRows() {} },
+    async revokeApple() {
+      throw new Error('Apple must not be called')
+    },
+    log() {}
   }
 }

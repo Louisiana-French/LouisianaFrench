@@ -40,7 +40,7 @@ In the dashboard, sign-in methods are under Authentication → Sign In / Provide
 | --- | --- | --- |
 | Email and password | Built | BIO-61 |
 | Google | Built (Supabase OAuth with PKCE) | BIO-61 |
-| Apple | Planned, iOS only. Not built yet | BIO-61, BIO-71, BIO-72, BIO-73 |
+| Apple | iOS only. The delete part is built (BIO-72); the button is not | BIO-61, BIO-71, BIO-72, BIO-73 |
 | Facebook | Removed | BIO-61 |
 
 Account is still switched off (`ACCOUNTS_RELEASED = false` in `src/constants/accounts.js`): the Home menu has no Account row, and account links do nothing. Turning it on is BIO-75, the release decision for Identity.
@@ -122,16 +122,29 @@ Which migrations are applied on Dev and on Prod today: run `node scripts/db/migr
 
 ### The `delete-account` function
 
-A signed-in learner calls it to delete their own account. It works the same for every sign-in method.
+A signed-in learner calls it to delete their own account.
 
 1. It accepts `POST` only, with `Authorization: Bearer <access token>`.
-2. It checks the token with Supabase Auth. The user id comes only from that check.
-3. It deletes the user with the Auth admin API. The `profiles` row and the identities go with it by cascade.
-4. A second call for a user who is already gone returns `{ ok: true }`.
+2. It checks the token with Supabase Auth. The user id, and the Apple account if one is linked, come only from that check.
+3. For a learner with Apple, it first revokes the app's access to their Apple account (see below).
+4. It deletes the user with the Auth admin API. The `profiles` row and the identities go with it by cascade.
+5. A second call for a user who is already gone returns `{ ok: true }`.
 
-It returns `{ ok: true }` or `{ ok: false, failure: 'notSignedIn' | 'unknown' }`. The app keeps local lessons and Learner Progress, and the learner becomes a Guest. Revoking Apple tokens on delete is BIO-72 and is not built yet.
+It returns `{ ok: true }` or `{ ok: false, failure: 'notSignedIn' | 'appleReauthRequired' | 'unknown' }`. The app keeps local lessons and Learner Progress, and the learner becomes a Guest.
 
-The function reads `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Supabase injects both into every Edge Function, so you do not set them.
+Apple asks apps to revoke access when an account is deleted. For a learner with Apple, the body and the answer are:
+
+| Body | Result |
+| --- | --- |
+| Neither field below | 400 `appleReauthRequired`. Nothing is deleted |
+| `{ "appleAuthorizationCode": "<code>" }`, from a new Apple sign-in on the phone | Access is revoked, the account is deleted, and the answer adds `appleRevoked: true` |
+| The same, but the code belongs to another Apple account | 403 `appleReauthRequired`. Nothing is deleted |
+| The same, but Apple does not answer or refuses, or a secret is missing | The account is deleted and the answer adds `appleRevoked: false`. The app then shows how to remove the access by hand |
+| `{ "appleReauth": "unavailable" }`, from a phone that cannot show Apple sign-in | The same as the line above, without a call to Apple |
+
+When a step at Apple fails, the function logs one reason and nothing about the learner: `apple_config_missing`, `apple_exchange_failed` or `apple_revoke_failed`.
+
+The function reads `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Supabase injects both into every Edge Function, so you do not set them. The four `APPLE_*` secrets are read only when a learner with Apple deletes their account ([Where secrets live](#where-secrets-live)). Everyone else can delete without them.
 
 CI runs `deno check` and `deno test` on every pull request (`.github/workflows/deno.yml`). To run them locally:
 

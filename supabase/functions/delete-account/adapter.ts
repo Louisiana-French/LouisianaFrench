@@ -1,3 +1,4 @@
+import { revokeApple } from './apple.ts'
 import { type DeleteAccountDeps, type GetUserResult } from './handler.ts'
 
 export function accountDeps(): DeleteAccountDeps {
@@ -12,7 +13,9 @@ export function accountDeps(): DeleteAccountDeps {
       async deleteCallerRows() {
         // public.profiles and auth.identities cascade from auth.users.
       }
-    }
+    },
+    revokeApple,
+    log: (reason) => console.error(reason)
   }
 }
 
@@ -39,9 +42,17 @@ export async function loadUser(
     if (response.status !== 403) await drain(response)
     return { kind: classifyGetUserStatus(response.status, errorCode) }
   }
-  const body = await response.json() as { id?: unknown }
+  const body = await response.json() as { id?: unknown; identities?: unknown }
   if (typeof body.id !== 'string' || body.id.length === 0) return { kind: 'invalid' }
-  return { kind: 'user', user: { id: body.id } }
+  const appleSub = appleSubOf(body.identities)
+  return { kind: 'user', user: appleSub ? { id: body.id, appleSub } : { id: body.id } }
+}
+
+// Supabase Auth sends an identity's provider_id as "id".
+function appleSubOf(identities: unknown): string | null {
+  if (!Array.isArray(identities)) return null
+  const apple = identities.find((identity) => identity?.provider === 'apple')
+  return typeof apple?.id === 'string' && apple.id ? apple.id : null
 }
 
 async function removeUser(url: string, serviceRoleKey: string, id: string) {
