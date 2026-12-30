@@ -54,6 +54,10 @@ export function createIdentityConnector({ client, openBrowser } = {}) {
       await ready;
       return identity;
     },
+    // Whose token a call carries. At a sign-in it changes before the Identity, which waits for the username.
+    async getSessionUserId() {
+      return (await client?.auth.getSession())?.data?.session?.user?.id ?? null;
+    },
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);

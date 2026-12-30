@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import legacyCardIds from '../data/legacyCardIds.json';
 import { getAllActivities, getLessonsByLanguage } from '../data/lessonLoader';
+import { logXp } from '../leaderboard/xpQueue';
 import { getNow } from './clock';
 import { streakAfterStudy } from './streak';
 import { warn } from './warn';
@@ -623,6 +624,7 @@ export function recordStudyAndXp(language, xpEarned) {
     };
 
     await saveProfile(language, updated);
+    if (xpEarned > 0) void logXp(language, xpEarned, now);
 
     return updated;
   });

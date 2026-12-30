@@ -14,7 +14,7 @@ src/utils/                Learner Progress storage and Card review logic
 src/constants/            Shared labels and Unit titles
 src/identity/             Identity sign-in, session storage, and usernames
 src/account/              Account state machine and sign-in links
-src/leaderboard/          Calls to the weekly leaderboard on the server
+src/leaderboard/          XP log, and calls to the weekly leaderboard on the server
 src/speechPractice/       Word selection for Speech Practice
 src/theme/                Per-Language accent colors
 src/test/                 Shared test helpers and fixtures
