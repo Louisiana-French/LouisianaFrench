@@ -42,7 +42,7 @@ export default function LessonCompleteScreen({ route, navigation }) {
           {streak ? <Text style={styles.streak} testID="lesson-complete-streak">🔥 Streak: {streak}</Text> : null}
 
           {account?.identity && language ? (
-            <RankTile language={language} learnerId={account.identity.id} leaderboard={account.leaderboard} />
+            <RankTile key={account.identity.id} language={language} learnerId={account.identity.id} leaderboard={account.leaderboard} />
           ) : null}
 
           <TouchableOpacity

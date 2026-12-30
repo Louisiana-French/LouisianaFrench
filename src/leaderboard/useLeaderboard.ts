@@ -33,7 +33,8 @@ export function useLeaderboard(reader: Reader, language: Language, learner: stri
     setShown((before) => ({
       of, failed: !result.ok, board: result.ok ? result.board : before?.of === of ? before.board : null
     }));
-    if (inTime === 'timeout' && await sent && mine === latest.current) await again.current();
+    // Nobody waits for this part, so a pulled board stops turning.
+    if (inTime === 'timeout') void sent.then((done) => { if (done && mine === latest.current) void again.current(); });
   }, [reader, language, of]);
   useEffect(() => { again.current = load; }, [load]);
 

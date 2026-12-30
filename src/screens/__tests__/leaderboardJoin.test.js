@@ -139,7 +139,8 @@ it('reads a username that could not be read at the start, so Join works', async 
   expect(shows('leaderboard-join-sheet')).toBe(false);
   expect(screen.getByTestId('leaderboard-error')).toHaveTextContent(/Couldn't update the board/);
   server.override = null;
-  await press('leaderboard-retry');
+  await act(async () => { screen.getByTestId('leaderboard-scroll').props.refreshControl.props.onRefresh(); });
+  await settle();
   expect(shows('leaderboard-error')).toBe(false);
   expect(shows('leaderboard-join-sheet')).toBe(false);
   await press('leaderboard-join');
