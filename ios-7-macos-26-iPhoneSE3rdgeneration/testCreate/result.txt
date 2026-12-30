@@ -1,0 +1,11 @@
+account-username: fields on screen for assistive technology: 2 text, 1 secure, by id true
+account-username: keyboard 1, by id once focused true
+account-username: ends at 166, keyboard from 451
+account-email: fields on screen for assistive technology: 2 text, 1 secure, by id true
+account-email: keyboard 1, by id once focused true
+account-email: ends at 166, keyboard from 451
+account-password: fields on screen for assistive technology: 2 text, 1 secure, by id true
+account-password: keyboard 1, by id once focused true
+account-password: ends at 245, keyboard from 451
+account-submit: reachable true after 0 swipes, ends at 335, keyboard from 451
+exit 0
