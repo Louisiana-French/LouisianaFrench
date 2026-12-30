@@ -1,0 +1,12 @@
+fields assistive technology finds on Sign in: 1 text, 1 secure
+account-email: fields on screen for assistive technology: 1 text, 1 secure, by id true
+account-email: keyboard 1, by id once focused true
+account-email: ends at 166, keyboard from 451
+account-password: fields on screen for assistive technology: 1 text, 1 secure, by id true
+account-password: keyboard 1, by id once focused true
+account-password: ends at 217, keyboard from 451
+account-submit: reachable true after 0 swipes, ends at 279, keyboard from 451
+after a tap beside the window: keyboard 0, window true, email kept Optional(ler@example.com)
+account-submit: reachable true after 0 swipes, ends at 279, keyboard from 451
+exit 65
+/Users/runner/work/LouisianaFrench/LouisianaFrench/proj/Walk.swift:20: error: -[Walk.Walk testEmail] : XCTAssertTrue failed - not on screen: Signed in as Ada_E2E
