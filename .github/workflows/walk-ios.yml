@@ -1,0 +1,110 @@
+name: Account walk, iPhone
+
+# One-off: the account screens of 1.1.0 on an iPhone simulator, in a test build with a fake account server. Not for main.
+on:
+  push:
+    branches: [claude/walk-1.1.0]
+    paths: ['walk/ios/**', '.github/workflows/walk-ios.yml']
+
+permissions:
+  contents: read
+
+env:
+  APP_SHA: 49363d0758865fc6395705cd9a49a533859b82a6
+  TESTS: testAppleFrench testAppleKouriVini
+  BUNDLE: com.westleysturhan.louisianafrench
+
+jobs:
+  walk:
+    runs-on: macos-26
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ env.APP_SHA }}
+          path: app
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: walker
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
+      - id: app
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: walk-app.tar.gz
+          key: walk-ios-accounts-${{ env.APP_SHA }}
+      - name: Build with accounts on and the fake account server
+        if: steps.app.outputs.cache-hit != 'true'
+        working-directory: app
+        env:
+          EXPO_NO_DOTENV: '1'
+          EXPO_PUBLIC_E2E: '1'
+          EXPO_PUBLIC_SUPABASE_URL: https://supabase.e2e.invalid
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: e2e-fake
+          EXPO_NO_TELEMETRY: '1'
+        run: |
+          set -o pipefail
+          sed -i '' 's/ACCOUNTS_RELEASED = false/ACCOUNTS_RELEASED = true/' src/constants/accounts.js
+          grep -q 'ACCOUNTS_RELEASED = true' src/constants/accounts.js
+          npm ci
+          npx expo prebuild --clean --platform ios --no-install
+          (cd ios && pod install)
+          workspace=$(ls -d ios/*.xcworkspace)
+          scheme=$(basename "$workspace" .xcworkspace)
+          xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath dd ARCHS=arm64 ONLY_ACTIVE_ARCH=NO build > build.log 2>&1 \
+            || { grep -E "error:|BUILD FAILED" build.log | head -40; tail -40 build.log; exit 1; }
+          app=$(ls -d dd/Build/Products/Release-iphonesimulator/*.app | head -1)
+          mv "$app" Walk.app && tar czf ../walk-app.tar.gz Walk.app
+      - if: steps.app.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: walk-app.tar.gz
+          key: walk-ios-accounts-${{ env.APP_SHA }}
+      - name: Walk
+        run: |
+          set -o pipefail
+          root=$PWD; out=$root/evidence; mkdir -p "$out" proj
+          tar xzf walk-app.tar.gz
+          cp walker/walk/ios/Walk.swift proj/
+          ruby walker/walk/ios/project.rb "$root/proj"
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          udid=$(xcrun simctl create walk 'iPhone 17' || xcrun simctl create walk 'iPhone 16')
+          xcrun simctl boot "$udid" && xcrun simctl bootstatus "$udid" -b > /dev/null
+          xcrun simctl spawn "$udid" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
+          xcodebuild build-for-testing -project proj/Walk.xcodeproj -scheme Walk -destination "id=$udid" -derivedDataPath tdd > build.log 2>&1 \
+            || { grep -E 'error:' build.log | sort -u | head -20; exit 1; }
+          failed=0
+          for test in $TESTS; do
+            export TEST_RUNNER_OUT="$out/$test"; mkdir -p "$TEST_RUNNER_OUT"
+            xcrun simctl uninstall "$udid" "$BUNDLE" || true
+            xcrun simctl install "$udid" Walk.app
+            xcrun simctl io "$udid" recordVideo --codec h264 --force "$TEST_RUNNER_OUT/walk.mov" & rec=$!
+            status=0
+            xcodebuild test-without-building -project proj/Walk.xcodeproj -scheme Walk -destination "id=$udid" -derivedDataPath tdd \
+              -only-testing:Walk/Walk/$test > "$test.log" 2>&1 || status=$?
+            kill -INT $rec; wait $rec || true
+            echo "== $test"; grep -E "WALK |error:|Executed|TEST (EXECUTE )?(SUCC|FAIL)" "$test.log" | sort -u | tail -40 || true
+            { echo "exit $status"; grep -E "error:" "$test.log" | sort -u | head -10; } >> "$TEST_RUNNER_OUT/result.txt" || true
+            [ $status = 0 ] || failed=1
+          done
+          exit $failed
+      - name: Save the pictures on the evidence branch
+        if: always()
+        run: |
+          [ -d evidence ] || exit 0
+          out=$PWD/evidence; cd walker
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for try in 1 2 3 4 5; do
+            if git fetch -q --depth 1 origin claude/walk-1.1.0-evidence; then git checkout -qf -B evidence FETCH_HEAD; else git checkout -qf --orphan evidence && git rm -rfq .; fi
+            d="ios-$GITHUB_RUN_NUMBER"; rm -rf "$d"; mkdir -p "$d"; cp -r "$out/." "$d/"
+            git add "$d"; git commit -qm "Evidence: iPhone run $GITHUB_RUN_NUMBER"
+            git push -q origin evidence:claude/walk-1.1.0-evidence && exit 0
+            sleep $((RANDOM % 10 + 2))
+          done
+          exit 1
