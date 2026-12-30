@@ -6,7 +6,7 @@ Home shows the chosen Language, Today's plan (a stepper and a main button), the 
 
 - `home-plan` shows the stepper (`home-plan-step-<id>`), the status, the helper line, and the plan button.
 - `home-current-unit` shows the current Unit progress and its Start/Continue button.
-- `home-controls` covers the Review, Dictionary, Hub, and Mistakes controls, and Ranks (`home-leaderboard-control`, `desc:Leaderboard`) when accounts are on.
+- `home-controls` covers the Review, Dictionary, Hub, and Mistakes controls, and Ranks (`home-leaderboard-control`, `desc:Ranks, weekly leaderboard`) when accounts are on.
 - `home-stats` shows, from day 2 on, the XP of this week (Monday 00:00 Central), the streak and the share of mastered Words.
 - `home-units` covers the Unit list toggles (`unit-toggle-u01`, …) and starting a Lesson from a row.
 - `home-plan-later` covers the day-2 plan: Review due, Mistakes, Practice Speech, and all done.

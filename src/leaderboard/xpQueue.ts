@@ -147,6 +147,12 @@ async function sendAll(): Promise<boolean> {
   return allSent;
 }
 
+// For a learner who looks at the board: it must not wait for the pause after a failure, as after a time without network.
+export function sendWaitingXp(): Promise<boolean> {
+  retryAt = 0;
+  return send();
+}
+
 // Called at app start and whenever another learner signs in. Returns the way to stop.
 export function startSendingXp(next: XpSender): () => void {
   // A new object each time, so that send() can tell one start from the next.

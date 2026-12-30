@@ -29,6 +29,9 @@ type Props = {
   };
 };
 
+// The header does not scroll, so at the largest type it would leave no room for the board.
+const HEADER_SCALE = 1.5;
+
 function ResetPill({ endsAt }: { endsAt: string }) {
   const [now, setNow] = useState(getNow);
   useEffect(() => {
@@ -38,7 +41,7 @@ function ResetPill({ endsAt }: { endsAt: string }) {
   return (
     <View style={styles.pill} testID="leaderboard-reset-pill">
       <Feather accessible={false} color="#FFFFFF" name="clock" size={14} />
-      <Text style={styles.pillText}>{resetText(endsAt, now)}</Text>
+      <Text maxFontSizeMultiplier={HEADER_SCALE} style={styles.pillText}>{resetText(endsAt, now)}</Text>
     </View>
   );
 }
@@ -107,6 +110,16 @@ function Leaderboard({ route, navigation, account }: Props & { account: Account 
   const { readUsernameAgain } = account;
   const nameMissing = me !== undefined && me.state !== 'guest' && me.state !== 'no_username' && !username;
   useEffect(() => { if (me && nameMissing) void readUsernameAgain(); }, [me, nameMissing, readUsernameAgain]);
+  const [nameFailed, setNameFailed] = useState(false);
+  async function openJoinSheet() {
+    const named = username !== null || await readUsernameAgain();
+    setNameFailed(!named);
+    if (named) setJoiner(learnerId);
+  }
+  function tryAgain() {
+    setNameFailed(false);
+    void reload();
+  }
   const placed = me?.state === 'ranked' || me?.state === 'no_xp';
 
   return (
@@ -119,13 +132,13 @@ function Leaderboard({ route, navigation, account }: Props & { account: Account 
             style={styles.home} testID="leaderboard-home"
           >
             <Feather accessible={false} color="#FFFFFF" name="home" size={20} />
-            <Text style={styles.homeText}>Home</Text>
+            <Text maxFontSizeMultiplier={HEADER_SCALE} style={styles.homeText}>Home</Text>
           </Pressable>
           <Image accessibilityLabel={`${theme.name} flag`} accessible source={theme.flag} style={styles.flag} />
         </View>
         <View>
-          <Text accessibilityRole="header" style={styles.title}>Weekly Leaderboard</Text>
-          <Text style={[styles.subtitle, { color: theme.subtitle }]} testID="leaderboard-week">
+          <Text accessibilityRole="header" maxFontSizeMultiplier={HEADER_SCALE} style={styles.title}>Weekly Leaderboard</Text>
+          <Text maxFontSizeMultiplier={HEADER_SCALE} style={[styles.subtitle, { color: theme.subtitle }]} testID="leaderboard-week">
             {board ? `${theme.name} · ${weekDates(board.weekStart)}` : theme.name}
           </Text>
         </View>
@@ -137,11 +150,11 @@ function Leaderboard({ route, navigation, account }: Props & { account: Account 
         refreshControl={<RefreshControl onRefresh={() => void refresh()} refreshing={refreshing} tintColor={theme.accent} colors={[theme.accent]} />}
         testID="leaderboard-scroll"
       >
-        {failed ? (
+        {failed || nameFailed ? (
           <View accessibilityLiveRegion="polite" style={styles.card} testID="leaderboard-error">
             <Text style={styles.cardTitle}>{board ? "Couldn't update the board" : "Couldn't load the board"}</Text>
             <Text style={styles.body}>Check your connection, then try again. Your XP is saved on this phone.</Text>
-            <PrimaryButton accentColor={theme.accent} label="Try again" onPress={() => void reload()} testID="leaderboard-retry" />
+            <PrimaryButton accentColor={theme.accent} label="Try again" onPress={tryAgain} testID="leaderboard-retry" />
           </View>
         ) : null}
         {board && placed && username ? (
@@ -149,7 +162,7 @@ function Leaderboard({ route, navigation, account }: Props & { account: Account 
         ) : null}
         {me && !placed ? (
           <JoinCard
-            actions={{ create: () => account.open(language, 'create'), signIn: () => account.open(language), setUsername: chooseUsername, join: () => setJoiner(learnerId) }}
+            actions={{ create: () => account.open(language, 'create'), signIn: () => account.open(language), setUsername: chooseUsername, join: () => void openJoinSheet() }}
             me={me} theme={theme}
           />
         ) : null}
@@ -170,7 +183,7 @@ function Leaderboard({ route, navigation, account }: Props & { account: Account 
       </ScrollView>
       {joining ? (
         <JoinSheet
-          join={() => leaderboard.setLeaderboardOptIn(true)} onChangeUsername={chooseUsername} onClose={() => setJoiner(null)}
+          join={() => leaderboard.setLeaderboardOptIn(true)} onChangeUsername={chooseUsername} onClose={(unsure) => { setJoiner(null); if (unsure) void reload(); }}
           onJoined={() => { setJoiner(null); void reload(); }} theme={theme} username={username}
         />
       ) : null}

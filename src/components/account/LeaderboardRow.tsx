@@ -54,6 +54,12 @@ export function LeaderboardRow({ leaderboard, accentColor, disabled, onLeaving }
     setPlace('off');
   }
 
+  function stay() {
+    // The server may have taken them off, although its answer did not come.
+    if (leaving === 'failed') void check();
+    setLeaving('no');
+  }
+
   return (
     <View style={styles.box} testID="account-leaderboard-row">
       <View style={styles.line}>
@@ -73,7 +79,7 @@ export function LeaderboardRow({ leaderboard, accentColor, disabled, onLeaving }
           <Text accessibilityRole="header" ref={focusOnShow} style={styles.title}>Leave the leaderboard?</Text>
           <Text style={styles.body}>This takes you off both Language boards. Your username, your XP and your past badges stay. You can join again from the board.</Text>
           {leaving === 'failed' ? <Text accessibilityLiveRegion="assertive" accessibilityRole="alert" style={styles.error} testID="leaderboard-leave-error">{"We couldn't confirm that. Check your connection, then try again."}</Text> : null}
-          <SecondaryButton accentColor={accentColor} disabled={waiting} label="Stay on the board" onPress={() => setLeaving('no')} testID="leaderboard-leave-cancel" />
+          <SecondaryButton accentColor={accentColor} disabled={waiting} label="Stay on the board" onPress={stay} testID="leaderboard-leave-cancel" />
           <View style={styles.outline}>
             <DestructiveButton accentColor={accentColor} disabled={disabled} icon="log-out" label="Leave the board" loading={waiting} onPress={() => void leave()} testID="leaderboard-leave-confirm" />
           </View>

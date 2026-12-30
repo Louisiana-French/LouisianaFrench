@@ -99,6 +99,19 @@ it('Skip for now goes back to the card and opens no sheet, now or for the next l
   expect(shows('leaderboard-join-sheet')).toBe(false);
 });
 
+it('an account link that comes while a learner chooses a username shows the account it opened', async () => {
+  await open({ username: null });
+  await press('leaderboard-join');
+  server.user = { ...server.user, id: 'u2', email: 'bob@example.com' };
+  server.codes.set('bob', server.user);
+  const asking = createSupabaseIdentityConnector();
+  await act(() => asking.account.sendReset('bob@example.com'));
+  asking.stop();
+  await links.open(`${LINK}?code=bob&type=signup`);
+  await settle();
+  expect(textOf('account-modal', { all: true })).toEqual([expect.stringContaining('bob@example.com')]);
+});
+
 it('the sheet of one learner does not open for the next', async () => {
   await open();
   await press('leaderboard-join');
@@ -122,10 +135,14 @@ it('reads a username that could not be read at the start, so Join works', async 
   await open({ override: (call) => (call.includes('profiles') ? server.reply(503, {}) : null) });
   await settle(6000);
   await press('leaderboard-join');
+  await settle(6000);
   expect(shows('leaderboard-join-sheet')).toBe(false);
+  expect(screen.getByTestId('leaderboard-error')).toHaveTextContent(/Couldn't update the board/);
   server.override = null;
-  await act(async () => { screen.getByTestId('leaderboard-scroll').props.refreshControl.props.onRefresh(); });
-  await settle();
+  await press('leaderboard-retry');
+  expect(shows('leaderboard-error')).toBe(false);
+  expect(shows('leaderboard-join-sheet')).toBe(false);
+  await press('leaderboard-join');
   expect(screen.getByTestId('leaderboard-join-sheet')).toHaveTextContent(/You'll appear as Ada/);
   await press('leaderboard-join-confirm');
   expect(screen.getByTestId('leaderboard-your-week')).toBeOnTheScreen();
@@ -188,11 +205,25 @@ it('without a connection the sheet stays, says so, and Join works again', async 
   await press('leaderboard-join');
   server.override = (call) => (call.includes('opt_in') ? server.reply(503, {}) : null);
   await press('leaderboard-join-confirm');
-  expect(screen.getByTestId('leaderboard-join-error')).toHaveTextContent(/didn't go through/);
+  expect(screen.getByTestId('leaderboard-join-error')).toHaveTextContent(/couldn't confirm that/);
   server.override = null;
   await press('leaderboard-join-confirm');
   expect(shows('leaderboard-join-sheet')).toBe(false);
   expect(screen.getByTestId('leaderboard-you-row')).toBeOnTheScreen();
+});
+
+it('a learner who gives up after a lost answer sees that they are on the board', async () => {
+  await open();
+  await press('leaderboard-join');
+  server.override = (call) => {
+    if (!call.includes('opt_in')) return null;
+    server.onBoard.add('u1');
+    return server.reply(503, {});
+  };
+  await press('leaderboard-join-confirm');
+  await press('leaderboard-join-cancel');
+  expect(shows('leaderboard-not-joined')).toBe(false);
+  expect(screen.getByTestId('leaderboard-your-week')).toBeOnTheScreen();
 });
 
 it('while the answer is not there, the sheet cannot close and Join is not sent twice', async () => {

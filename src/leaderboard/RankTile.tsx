@@ -1,5 +1,5 @@
-import { useNavigation } from '@react-navigation/native';
-import { useEffect, useState } from 'react';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useCallback, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { firstOf } from '../account/accountConnector';
@@ -33,7 +33,10 @@ export function RankTile({ language, learnerId, leaderboard }: Props) {
   const navigation = useNavigation<{ navigate(screen: 'Leaderboard', params: { language: Language; join?: true }): void }>();
   const [words, setWords] = useState<Words | null>(null);
 
-  useEffect(() => {
+  // A learner who comes back from the board may have joined. A rank stays as it was told.
+  const told = useRef(false);
+  useFocusEffect(useCallback(() => {
+    if (told.current) return undefined;
     let live = true;
     async function read() {
       if (!(await lastXpSent())) return null;
@@ -44,11 +47,14 @@ export function RankTile({ language, learnerId, leaderboard }: Props) {
       const board = await firstOf(read(), LIMIT_MS);
       if (!live || !board || board === 'timeout') return;
       const last = await replaceLastRank(learnerId, board);
-      if (live) setWords(wordsFor(board.me, last, theme.name));
+      if (!live) return;
+      const next = wordsFor(board.me, last, theme.name);
+      told.current = next?.join === false;
+      setWords(next);
     }
     void show();
     return () => { live = false; };
-  }, [language, learnerId, leaderboard, theme.name]);
+  }, [language, learnerId, leaderboard, theme.name]));
 
   if (!words) return null;
   return (

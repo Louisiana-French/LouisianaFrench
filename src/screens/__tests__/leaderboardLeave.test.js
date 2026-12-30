@@ -70,6 +70,19 @@ it('a failure says so, keeps the learner on the board, and can be tried again', 
   expect(place()).toHaveTextContent('Not on the board');
 });
 
+it('a learner who gives up after a lost answer sees that they are off the board', async () => {
+  await openAccount();
+  await press('account-leaderboard-leave');
+  server.override = (call) => {
+    if (!call.includes('opt_in')) return null;
+    server.onBoard.delete('u1');
+    return server.reply(503, {});
+  };
+  await press('leaderboard-leave-confirm');
+  await press('leaderboard-leave-cancel');
+  expect(place()).toHaveTextContent('Not on the board');
+});
+
 it('while it waits, it is sent once and Stay is off', async () => {
   await openAccount();
   await press('account-leaderboard-leave');

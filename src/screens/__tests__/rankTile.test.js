@@ -102,6 +102,42 @@ it('a learner who has not joined goes from the tile to the sheet', async () => {
   expect(screen.getByTestId('leaderboard-join-sheet')).toBeOnTheScreen();
   await press('leaderboard-join-cancel');
   expect(screen.queryByTestId('leaderboard-join-sheet')).toBeNull();
+  await press('leaderboard-join');
+  await press('leaderboard-join-confirm');
+  await act(async () => navigation.goBack());
+  await settle();
+  expect(tile()).toHaveTextContent(/^(Now|Still) \d/);
+});
+
+it('XP earned without network counts when the learner opens the board, or pulls it, once the network is back', async () => {
+  const navigation = await start();
+  server.override = (call) => (call.includes('/rpc/') ? Promise.reject(new TypeError('Network request failed')) : null);
+  await finish(navigation, { xp: 50 });
+  expect(tile()).toBeNull();
+  server.override = countXp;
+  await act(async () => navigation.navigate('Leaderboard', { language: 'cajun' }));
+  await settle();
+  expect(screen.getByTestId('leaderboard-your-week')).toHaveTextContent(/150/);
+  server.override = (call) => (call.includes('/rpc/') ? Promise.reject(new TypeError('Network request failed')) : null);
+  await act(async () => { await recordStudyAndXp('cajun', 7); });
+  await settle();
+  server.override = countXp;
+  await act(async () => { screen.getByTestId('leaderboard-scroll').props.refreshControl.props.onRefresh(); });
+  await settle();
+  expect(screen.getByTestId('leaderboard-your-week')).toHaveTextContent(/157/);
+});
+
+it('the board does not wait long for XP that is slow to go up, and then counts it', async () => {
+  const navigation = await start();
+  let release;
+  server.override = (call, body) => (call.includes('record_xp') ? new Promise((resolve) => { release = () => resolve(countXp(call, body)); }) : null);
+  await act(async () => { await recordStudyAndXp('cajun', 50); });
+  await act(async () => navigation.navigate('Leaderboard', { language: 'cajun' }));
+  await settle(3500);
+  expect(screen.getByTestId('leaderboard-your-week')).toHaveTextContent(/100/);
+  await act(async () => release());
+  await settle();
+  expect(screen.getByTestId('leaderboard-your-week')).toHaveTextContent(/150/);
 });
 
 it('a learner without a username goes from the tile to the username, then to the sheet', async () => {

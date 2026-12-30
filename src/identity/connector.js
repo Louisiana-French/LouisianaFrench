@@ -55,10 +55,11 @@ export function createIdentityConnector({ client, openBrowser, apple, requests, 
   });
   // An app that started without network could not read the username.
   async function readUsernameAgain() {
-    if (!identity || identity.username !== null) return;
+    if (!identity || identity.username !== null) return Boolean(identity);
     const { id } = identity;
     const username = await loadProfileUsername(client, id);
     if (username && identity?.id === id && identity.username === null) announce({ ...identity, username });
+    return Boolean(username) && identity?.id === id;
   }
   const found = client ? storedUser(client, stored) : Promise.resolve(null);
   const ready = found.then((user) => identityOf(client, user)).then((next) => {

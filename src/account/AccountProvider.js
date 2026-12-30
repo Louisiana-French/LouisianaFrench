@@ -20,7 +20,7 @@ const AccountContext = createContext(null);
  *   identity: import('./accountMachine').Identity | null,
  *   leaderboard: ReturnType<typeof import('../leaderboard/leaderboardRpc').createLeaderboard>,
  *   windowOpen: boolean,
- *   readUsernameAgain(): Promise<void>,
+ *   readUsernameAgain(): Promise<boolean>,
  *   open(language: import('../leaderboard/leaderboardRpc').Language, at?: 'create' | 'username'): void
  * }}
  */
@@ -67,6 +67,7 @@ function ReleasedAccount({ children }) {
       const event = await connector.account.consumeAuthUrl(url);
       if (!live || !event) return;
       if (event.type === 'recoveryLinkOpened') recovering.current = true;
+      usernameOnly.current = false;
       dispatch(event);
       // The learner can be on any screen, so the window takes the color of the Language they use.
       const language = await getDefaultLanguage().catch(() => null);

@@ -662,7 +662,7 @@ export default function HomeScreen() {
               iconId="home-leaderboard-icon"
               icon="award"
               label="Ranks"
-              accessibilityLabel="Leaderboard"
+              accessibilityLabel="Ranks, weekly leaderboard"
               reduceMotion={reduceMotion}
               onPress={() => navigation.navigate('Leaderboard', { language })}
             />

@@ -1,12 +1,15 @@
 import { useFocusEffect } from '@react-navigation/native';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
+import { firstOf } from '../account/accountConnector';
 import { getNow } from '../utils/clock';
 import type { Board, Language, LeaderboardResult } from './leaderboardRpc';
+import { sendWaitingXp } from './xpQueue';
 
 type Reader = { getLeaderboard(query: { language: Language }): Promise<LeaderboardResult> };
 const ASK_AGAIN_MS = 30 * 1000;
+const XP_LIMIT_MS = 3000;
 
 type Shown = { of: string; board: Board | null; failed: boolean };
 
@@ -18,14 +21,21 @@ export function useLeaderboard(reader: Reader, language: Language, learner: stri
   const [refreshing, setRefreshing] = useState(false);
   const latest = useRef(0);
 
+  const again = useRef<() => Promise<void>>(async () => {});
   const load = useCallback(async () => {
     const mine = ++latest.current;
+    // XP earned without network goes up first, so that the board counts it. The board does not wait long for it.
+    const sent = sendWaitingXp();
+    const inTime = await firstOf(sent, XP_LIMIT_MS);
+    if (mine !== latest.current) return;
     const result = await reader.getLeaderboard({ language });
     if (mine !== latest.current) return;
     setShown((before) => ({
       of, failed: !result.ok, board: result.ok ? result.board : before?.of === of ? before.board : null
     }));
+    if (inTime === 'timeout' && await sent && mine === latest.current) await again.current();
   }, [reader, language, of]);
+  useEffect(() => { again.current = load; }, [load]);
 
   useFocusEffect(useCallback(() => {
     void load();

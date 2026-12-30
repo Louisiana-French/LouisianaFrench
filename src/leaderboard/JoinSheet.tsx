@@ -20,7 +20,8 @@ type Props = {
   theme: LanguageTheme;
   join(): Promise<OptInResult>;
   onJoined(): void;
-  onClose(): void;
+  // `unsure`: the last answer did not come, so the learner may be on the board.
+  onClose(unsure: boolean): void;
   onChangeUsername(): void;
 };
 
@@ -40,7 +41,7 @@ export function JoinSheet({ username, theme, join, onJoined, onClose, onChangeUs
     if (result.ok || result.reason === 'no_username' || result.reason === 'not_signed_in') onJoined();
     else setFailed(true);
   }
-  const close = () => { if (!joining) onClose(); };
+  const close = () => { if (!joining) onClose(failed); };
   const latestClose = useRef(close);
   useEffect(() => { latestClose.current = close; });
   useEffect(() => {
@@ -70,7 +71,7 @@ export function JoinSheet({ username, theme, join, onJoined, onClose, onChangeUs
               </View>
             ))}
           </View>
-          {failed ? <Text accessibilityLiveRegion="assertive" accessibilityRole="alert" style={styles.error} testID="leaderboard-join-error">{"That didn't go through. Check your connection, then try again."}</Text> : null}
+          {failed ? <Text accessibilityLiveRegion="assertive" accessibilityRole="alert" style={styles.error} testID="leaderboard-join-error">{"We couldn't confirm that. Check your connection, then try again."}</Text> : null}
           <PrimaryButton accentColor={theme.accent} label="Join leaderboard" loading={joining} onPress={() => void confirm()} testID="leaderboard-join-confirm" />
           <LinkButton accentColor="#475569" disabled={joining} label="Not now" onPress={close} testID="leaderboard-join-cancel" />
         </ScrollView>
