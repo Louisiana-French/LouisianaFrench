@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  APP_SHA: 49363d0758865fc6395705cd9a49a533859b82a6
+  APP_SHA: 60a294e79a4cca46076c81b6ba8f9b5f5783a0c6
   TESTS: testAppleFrench testAppleKouriVini
   BUNDLE: com.westleysturhan.louisianafrench
 

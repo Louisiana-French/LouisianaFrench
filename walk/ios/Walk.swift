@@ -50,6 +50,13 @@ final class Walk: XCTestCase {
     XCTAssertFalse(text("privaterelay").exists)
     tap("account-delete"); sleep(1)
     shot("5-delete"); XCTAssertFalse(text("privaterelay").exists)
+    type("account-delete-input", "DELETE")
+    tap("account-delete-confirm")
+    need(text("Account deleted"), "Account deleted"); sleep(1)
+    shot("6-account-deleted"); note("the way to finish by hand shows: \(id("account-apple-finish").exists)")
+    XCTAssertTrue(id("account-apple-finish").exists)
+    tap("account-deleted-back"); sleep(1); openAccount()
+    XCTAssertTrue(id("account-apple").exists); note("after the delete the learner is a guest again")
   }
   func testAppleFrench() { apple("Louisiana French") }
   func testAppleKouriVini() { apple("Kouri-Vini") }
