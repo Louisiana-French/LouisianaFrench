@@ -40,7 +40,7 @@ In the dashboard, sign-in methods are under Authentication → Sign In / Provide
 | --- | --- | --- |
 | Email and password | Built | BIO-61 |
 | Google | Built (Supabase OAuth with PKCE) | BIO-61 |
-| Apple | iOS only. The delete part is built (BIO-72); the button is not | BIO-61, BIO-71, BIO-72, BIO-73 |
+| Apple | Built, iOS only. It works once the Apple provider is on in Supabase | BIO-61, BIO-71, BIO-72, BIO-73 |
 | Facebook | Removed | BIO-61 |
 
 Account is still switched off (`ACCOUNTS_RELEASED = false` in `src/constants/accounts.js`): the Home menu has no Account row, and account links do nothing. Turning it on is BIO-75, the release decision for Identity.
@@ -97,8 +97,9 @@ All calls go through `src/account/accountConnector.ts`. Only the public key is i
 - New confirmation email, offered after an old confirm link: `resend` with type `signup`.
 - Forgot password: `resetPasswordForEmail` with the recovery redirect. Set new password: `updateUser`.
 - Google: `signInWithOAuth`, then `exchangeCodeForSession`.
+- Apple: Apple's own sheet on the phone (`expo-apple-authentication`), then `signInWithIdToken` with the raw nonce. The app asks for the email and never for the name.
 - Sign out: `signOut({ scope: 'local' })`. It ends the session on this device only.
-- Delete account: `functions.invoke('delete-account')`, then a local sign-out.
+- Delete account: `functions.invoke('delete-account')`, then a local sign-out. A learner with Apple confirms on Apple's sheet first, and the code from it goes with the call. If the server asks for a code and the app sent none, the app opens the sheet. If the server refuses the code, this phone has another Apple Account than the learner's. The app then says that it cannot confirm, as below. Where the phone cannot show the sheet, the app says so in the call and then tells the learner how to end the link with Apple by hand.
 
 The leaderboard calls go through `src/leaderboard/leaderboardRpc.ts`, which the Identity connector gives out as `leaderboard`: `recordXp`, `setLeaderboardOptIn` and `getLeaderboard`. That file is the one place that reads their answers. No screen uses them yet.
 

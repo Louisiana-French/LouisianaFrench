@@ -11,12 +11,9 @@ const ada: Identity = {
   provider: 'email'
 };
 
-const authEffects: Effect[] = [
-  { run: 'signIn', email: 'ada@example.com', password: 'secret' },
-  { run: 'signUp', email: 'ada@example.com', password: 'secret', username: null },
+const emailEffects: Effect[] = [
   { run: 'sendReset', email: 'ada@example.com' },
-  { run: 'sendConfirm', email: 'ada@example.com' },
-  { run: 'updatePassword', password: 'secret' }
+  { run: 'sendConfirm', email: 'ada@example.com' }
 ];
 
 function hang<T>(): Promise<T> {
@@ -24,18 +21,13 @@ function hang<T>(): Promise<T> {
 }
 
 describe('runAccountEffect', () => {
-  it('settles every auth effect, and a timeout is a network failure', async () => {
+  it('settles an email or a delete that hangs, and a timeout is a network failure', async () => {
     const hanging = port({
-      signIn: () => hang<AuthResult>(),
-      signUp: () => hang<AuthResult>(),
-      signInWithProvider: () => hang<AuthResult>(),
       sendReset: () => hang<AuthResult>(),
       sendConfirm: () => hang<AuthResult>(),
-      updatePassword: () => hang<AuthResult>(),
-      signOut: () => hang<void>(),
       deleteAccount: () => hang<DeleteResult>()
     });
-    for (const effect of authEffects) {
+    for (const effect of emailEffects) {
       const events: unknown[] = [];
       await runAccountEffect(effect, hanging, (event) => events.push(event), 20);
       expect(events).toEqual([{ type: 'authSettled', result: { ok: false, failure: 'network' } }]);
@@ -44,7 +36,7 @@ describe('runAccountEffect', () => {
     const deleted: unknown[] = [];
     const deleteOutcome = await Promise.race([
       runAccountEffect(
-        { run: 'deleteAccount' },
+        { run: 'deleteAccount', id: 'learner-1' },
         hanging,
         (event) => deleted.push(event),
         20
@@ -56,7 +48,7 @@ describe('runAccountEffect', () => {
 
     const thrown: unknown[] = [];
     await runAccountEffect(
-      authEffects[0],
+      { run: 'signIn', email: 'ada@example.com', password: 'secret' },
       { ...hanging, signIn: async () => { throw new Error('down'); } },
       (event) => thrown.push(event),
       20
@@ -64,111 +56,24 @@ describe('runAccountEffect', () => {
     expect(thrown).toEqual([{ type: 'authSettled', result: { ok: false, failure: 'unknown' } }]);
   });
 
-  it('signs out when a timed-out sign-in later succeeds and nothing has retried', async () => {
-    let release: (value: AuthResult) => void = () => {};
-    const signOuts: string[] = [];
+  it('drops the answer to an older form', async () => {
+    let answer: (value: AuthResult) => void = () => {};
     const events: unknown[] = [];
     const connector = port({
-      signIn: () => new Promise((resolve) => {
-        release = resolve;
-      }),
-      signOut: async () => {
-        signOuts.push('local');
-      }
+      signIn: () => new Promise((resolve) => { answer = resolve; }),
+      updatePassword: () => Promise.resolve({ ok: false, failure: 'weakPassword' })
     });
-    const running = runAccountEffect(
-      { run: 'signIn', email: 'ada@example.com', password: 'secret' },
-      connector,
-      (event) => events.push(event),
-      20
-    );
-    await waitFor(() => events.length === 1);
-    release({ ok: true, identity: ada });
-    await running;
-    await waitFor(() => signOuts.length === 1);
-    expect(events).toEqual([{ type: 'authSettled', result: { ok: false, failure: 'network' } }]);
-    expect(signOuts).toEqual(['local']);
+    const older = runAccountEffect({ run: 'signIn', email: 'ada@example.com', password: 'secret' }, connector, (event) => events.push(event));
+    const newer = runAccountEffect({ run: 'updatePassword', password: 'secret' }, connector, (event) => events.push(event));
+    answer({ ok: true, identity: ada });
+    await Promise.all([older, newer]);
+    expect(events).toEqual([{ type: 'authSettled', result: { ok: false, failure: 'weakPassword' } }]);
   });
 
-  it('signs out when a timed-out sign-in succeeds after a failed retry', async () => {
-    let releaseFirst: (value: AuthResult) => void = () => {};
-    let calls = 0;
-    const signOuts: string[] = [];
+  it('gives up saving a username that hangs', async () => {
     const events: unknown[] = [];
-    const connector = port({
-      signIn: () => {
-        calls += 1;
-        if (calls === 1) {
-          return new Promise((resolve) => {
-            releaseFirst = resolve;
-          });
-        }
-        return Promise.resolve({ ok: false, failure: 'wrongCredentials' });
-      },
-      signOut: async () => {
-        signOuts.push('local');
-      }
-    });
-    const first = runAccountEffect(
-      { run: 'signIn', email: 'ada@example.com', password: 'secret' },
-      connector,
-      (event) => events.push(event),
-      20
-    );
-    await waitFor(() => events.length === 1);
-    await runAccountEffect(
-      { run: 'signIn', email: 'ada@example.com', password: 'secret' },
-      connector,
-      (event) => events.push(event),
-      20
-    );
-    releaseFirst({ ok: true, identity: ada });
-    await first;
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(signOuts).toEqual(['local']);
-  });
-
-  it('leaves the session when a newer sign-in has already succeeded', async () => {
-    let releaseFirst: (value: AuthResult) => void = () => {};
-    let calls = 0;
-    const signOuts: string[] = [];
-    const events: unknown[] = [];
-    const dispatch = (event: unknown) => events.push(event);
-    const connector = port({
-      signIn: () => {
-        calls += 1;
-        if (calls === 1) {
-          return new Promise((resolve) => {
-            releaseFirst = resolve;
-          });
-        }
-        return Promise.resolve({ ok: true, identity: ada });
-      },
-      signOut: async () => {
-        signOuts.push('local');
-      }
-    });
-    const first = runAccountEffect(
-      { run: 'signIn', email: 'ada@example.com', password: 'secret' },
-      connector,
-      dispatch,
-      20
-    );
-    await waitFor(() => events.length === 1);
-    await runAccountEffect(
-      { run: 'signIn', email: 'ada@example.com', password: 'secret' },
-      connector,
-      dispatch,
-      20
-    );
-    releaseFirst({ ok: true, identity: ada });
-    await first;
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(signOuts).toEqual([]);
-    expect(events).toEqual([
-      { type: 'authSettled', result: { ok: false, failure: 'network' } },
-      { type: 'authSettled', result: { ok: true, identity: ada } }
-    ]);
+    await runAccountEffect({ run: 'setUsername', name: 'Ada' }, port({ setUsername: () => hang() }), (event) => events.push(event), 20);
+    expect(events).toEqual([{ type: 'usernameSettled', result: { ok: false, reason: 'network' } }]);
   });
 
   it('dispatches signedOut after a sign-out request even when sign-out throws', async () => {
@@ -188,7 +93,7 @@ describe('runAccountEffect', () => {
   it('turns any delete error into deleteSettled, with unknown as the fallback', async () => {
     const thrown: unknown[] = [];
     await runAccountEffect(
-      { run: 'deleteAccount' },
+      { run: 'deleteAccount', id: 'learner-1' },
       port({
         deleteAccount: async () => {
           throw new Error('database');
@@ -282,9 +187,93 @@ describe('runAccountEffect', () => {
   });
 });
 
+describe('delete with Apple', () => {
+  const REFUSED: DeleteResult = { ok: false, failure: 'appleReauthRequired' };
+  type Proof = Parameters<AccountConnector['deleteAccount']>[1] | 'cancelled' | 'offline';
+
+  async function run(proofs: Proof[], results: DeleteResult[], timeoutMs = 50, proofTakes = 0) {
+    const asked: (boolean | undefined)[] = [];
+    const sent: unknown[] = [];
+    const events: unknown[] = [];
+    await runAccountEffect({ run: 'deleteAccount', id: 'learner-1' }, port({
+      appleProof: async (required) => {
+        asked.push(required);
+        await new Promise((resolve) => setTimeout(resolve, proofTakes));
+        return proofs[asked.length - 1] ?? null;
+      },
+      deleteAccount: async (_id, proof) => { sent.push(proof); return results[sent.length - 1]; }
+    }), (event) => events.push(event), timeoutMs);
+    return { asked, sent, events };
+  }
+
+  it('sends nothing when the learner closes Apple’s sheet', async () => {
+    const { sent, events } = await run(['cancelled'], []);
+    expect(sent).toEqual([]);
+    expect(events).toEqual([{ type: 'deleteSettled', result: { ok: false, failure: 'cancelled' } }]);
+  });
+
+  it('asks Apple when the server requires it, and goes without when this phone has another Apple Account', async () => {
+    const late = await run([null, { code: 'b' }], [REFUSED, { ok: true, appleRevoked: true }]);
+    expect(late.asked).toEqual([undefined, true]);
+    expect(late.sent).toEqual([null, { code: 'b' }]);
+    expect(late.events).toEqual([{ type: 'deleteSettled', result: { ok: true, appleRevoked: true } }]);
+    const other = await run([{ code: 'a' }], [REFUSED, { ok: true, appleRevoked: false }]);
+    expect(other.asked).toEqual([undefined]);
+    expect(other.sent).toEqual([{ code: 'a' }, 'unavailable']);
+    expect(other.events).toEqual([{ type: 'deleteSettled', result: { ok: true, appleRevoked: false } }]);
+    const never = await run([null, { code: 'b' }], [REFUSED, REFUSED, REFUSED]);
+    expect(never.sent).toEqual([null, { code: 'b' }, 'unavailable']);
+    expect(never.events).toEqual([{ type: 'deleteSettled', result: REFUSED }]);
+  });
+
+  it('stops with a network failure when the session cannot be read in time, and sends nothing', async () => {
+    const { sent, events } = await run(['offline'], []);
+    expect(sent).toEqual([]);
+    expect(events).toEqual([{ type: 'deleteSettled', result: { ok: false, failure: 'network' } }]);
+  });
+
+  it('tells the window when a delete that ran out of time worked after all', async () => {
+    let finish: (result: DeleteResult) => void = () => {};
+    const events: unknown[] = [];
+    await runAccountEffect({ run: 'deleteAccount', id: 'learner-1' }, port({
+      deleteAccount: () => new Promise((resolve) => { finish = resolve; })
+    }), (event) => events.push(event), 10);
+    expect(events).toEqual([{ type: 'deleteSettled', result: { ok: false, failure: 'network' } }]);
+    finish({ ok: true, appleRevoked: false });
+    await waitFor(() => events.length === 2);
+    expect(events[1]).toEqual({ type: 'deleteSettled', result: { ok: true, appleRevoked: false } });
+  });
+
+  it('tells the window when someone else signed in before a delete that ran out of time ended', async () => {
+    const replaced: DeleteResult = { ok: false, failure: 'replaced', identity: null };
+    let finish: (result: DeleteResult) => void = () => {};
+    const events: unknown[] = [];
+    await runAccountEffect({ run: 'deleteAccount', id: 'learner-1' }, port({
+      deleteAccount: () => new Promise((resolve) => { finish = resolve; })
+    }), (event) => events.push(event), 10);
+    finish(replaced);
+    await waitFor(() => events.length === 2);
+    expect(events[1]).toEqual({ type: 'deleteSettled', result: replaced });
+  });
+
+  it('keeps quiet about a delete that ran out of time and then failed', async () => {
+    let finish: (result: DeleteResult) => void = () => {};
+    const events: unknown[] = [];
+    await runAccountEffect({ run: 'deleteAccount', id: 'learner-1' }, port({
+      deleteAccount: () => new Promise((resolve) => { finish = resolve; })
+    }), (event) => events.push(event), 10);
+    finish({ ok: false, failure: 'unknown' });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(events).toHaveLength(1);
+  });
+
+  it('does not count the time on Apple’s sheet against the server', async () => {
+    const { events } = await run([{ code: 'a' }], [{ ok: true, appleRevoked: true }], 10, 40);
+    expect(events).toEqual([{ type: 'deleteSettled', result: { ok: true, appleRevoked: true } }]);
+  });
+});
+
 function port(overrides: Partial<AccountConnector>): AccountConnector {
-  let attempt = 0;
-  let succeeded = 0;
   return {
     signIn: async () => ({ ok: false, failure: 'unknown' }),
     signUp: async () => ({ ok: false, failure: 'unknown' }),
@@ -297,18 +286,13 @@ function port(overrides: Partial<AccountConnector>): AccountConnector {
     setUsername: async () => ({ ok: false, reason: 'network' }),
     checkUsername: async () => ({ status: 'error' }),
     consumeAuthUrl: async () => null,
-    ...overrides,
-    beginAttempt() {
-      attempt += 1;
-      return attempt;
-    },
-    noteSuccess(id: number) {
-      if (id > succeeded) succeeded = id;
-    },
-    orphaned(id: number) {
-      return !(succeeded > id);
-    },
-    bind() {}
+    appleAvailable: async () => false,
+    appleProof: async () => null,
+    checkAppleLink: async () => false,
+    onAppleRevoked: () => () => {},
+    sessionChanged: () => {},
+    bind() {},
+    ...overrides
   };
 }
 

@@ -1,12 +1,17 @@
+import { Platform } from 'react-native';
+
 import type { AccountClient } from '../account/accountConnector';
+import type { OAuthProvider } from '../account/accountMachine';
+import type { AppleSignIn } from '../account/appleSignIn';
 
 // Only builds made with EXPO_PUBLIC_E2E=1 bundle this module. `npm run check:no-e2e-fake`
 // fails when this marker shows up in the production export.
 export const FAKE_ACCOUNT_MARKER = 'lf-e2e-fake-account-client';
 
-type FakeAccount = { id: string; email: string; password: string; username: string | null; confirmed: boolean; provider: 'email' | 'google'; requested?: string };
+type FakeAccount = { id: string; email: string; password: string; username: string | null; confirmed: boolean; provider: 'email' | OAuthProvider; requested?: string };
 
 const GOOGLE_EMAIL = 'google.learner@example.com';
+const APPLE_EMAIL = 'e2e-learner@privaterelay.appleid.com';
 // Named outcomes are chosen by the email's local part, so a walkthrough picks one by typing it.
 const OFFLINE = { name: 'AuthRetryableFetchError', message: 'Network request failed' };
 const SLOW_SAVE_MS = 20000;
@@ -60,6 +65,9 @@ export function createFakeAccount() {
       async signInWithOAuth({ options }) {
         return { data: { url: `${options.redirectTo}?code=${encodeURIComponent(GOOGLE_EMAIL)}` }, error: null };
       },
+      async signInWithIdToken({ token }) {
+        return signedIn(accounts.get(token) ?? add(token, { provider: 'apple' }));
+      },
       // The code in a fake link is the email it was sent to.
       async exchangeCodeForSession(code) {
         const found = accounts.get(code) ?? add(code, { provider: code === GOOGLE_EMAIL ? 'google' : 'email' });
@@ -80,7 +88,8 @@ export function createFakeAccount() {
         if (!found) return { data: { ok: false, failure: 'notSignedIn' }, error: null };
         accounts.delete(found.email);
         session = null;
-        return { data: { ok: true }, error: null };
+        // Nobody asks Apple here, so the account stays linked and the app says how to finish.
+        return { data: found.provider === 'apple' ? { ok: true, appleRevoked: false } : { ok: true }, error: null };
       }
     },
     async rpc(fn, args) {
@@ -102,5 +111,13 @@ export function createFakeAccount() {
       })
     })
   };
-  return { client, openBrowser: async (url: string) => ({ url }) };
+  // Simulators have no Apple account to sign in with, so the fake answers for Apple's sheet.
+  const apple: AppleSignIn = {
+    available: async () => Platform.OS === 'ios',
+    signIn: async () => ({ token: APPLE_EMAIL, nonce: '' }),
+    authorize: async () => 'e2e-code',
+    stopped: async () => false,
+    onRevoked: () => () => {}
+  };
+  return { client, apple, openBrowser: async (url: string) => ({ url }) };
 }
