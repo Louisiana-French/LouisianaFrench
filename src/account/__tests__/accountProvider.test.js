@@ -157,7 +157,8 @@ describe('Apple', () => {
 
   describe('stopped in iOS Settings', () => {
     const REVOKED = 0;
-    async function openWithApple() {
+    async function openWithApple(began = 'oauth') {
+      server.began = began;
       server.user = { ...server.user, app_metadata: { provider: 'apple' }, identities: [{ id: 'apple-sub', provider: 'apple' }] };
       Apple.isAvailableAsync.mockResolvedValue(true);
       Apple.getCredentialStateAsync.mockReset().mockResolvedValue(1);
@@ -201,6 +202,14 @@ describe('Apple', () => {
       await change('active');
       await settle();
       expect(windows()).toEqual(guest);
+    });
+
+    it('a learner who came back with a new password stays signed in', async () => {
+      const { change, reopen } = await openWithApple('password');
+      Apple.getCredentialStateAsync.mockResolvedValue(REVOKED);
+      await change('active');
+      expect(await reopen()).toEqual([expect.stringContaining('Ada')]);
+      expect(Apple.getCredentialStateAsync).not.toHaveBeenCalled();
     });
 
     it('stops listening when the app closes', async () => {

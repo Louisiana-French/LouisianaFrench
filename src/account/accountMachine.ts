@@ -214,7 +214,15 @@ function reduceForm(view: FormView, event: AccountEvent): AccountView {
   return view;
 }
 
+// Also after a time limit: the account can be gone while the window still shows it.
+function afterDelete(event: AccountEvent): AccountView | null {
+  if (event.type !== 'deleteSettled' || !event.result.ok) return null;
+  return event.result.appleRevoked === false ? { kind: 'accountDeleted', appleStaysLinked: true } : { kind: 'accountDeleted' };
+}
+
 function reduceSignedIn(view: SignedInView, event: AccountEvent): AccountView {
+  const deleted = afterDelete(event);
+  if (deleted) return deleted;
   if (event.type === 'signOutRequested') return view.signingOut ? view : { ...view, signingOut: true };
   if (event.type === 'signedOut') return view.signingOut ? initialView(null) : view;
   if (event.type === 'usernameEntryChosen') {
@@ -230,10 +238,8 @@ function reduceSignedIn(view: SignedInView, event: AccountEvent): AccountView {
 }
 
 function reduceDelete(view: DeleteView, event: AccountEvent): AccountView {
-  // Also after a time limit: the account can be gone while Confirm shows a network failure.
-  if (event.type === 'deleteSettled' && event.result.ok) {
-    return event.result.appleRevoked === false ? { kind: 'accountDeleted', appleStaysLinked: true } : { kind: 'accountDeleted' };
-  }
+  const deleted = afterDelete(event);
+  if (deleted) return deleted;
   if (view.deletion.phase === 'deleting') {
     if (event.type !== 'deleteSettled' || event.result.ok) return view;
     if (event.result.failure === 'notSignedIn') return initialView(null);

@@ -24,11 +24,9 @@ function connector(signIn: AccountConnector['signIn']): AccountConnector {
     appleProof: async () => null,
     checkAppleLink: async () => false,
     onAppleRevoked: () => () => {},
+    sessionChanged: () => {},
     setUsername: async () => ({ ok: false, reason: 'network' }),
     checkUsername: async () => ({ status: 'error' }),
-    beginAttempt: () => 1,
-    noteSuccess: () => {},
-    orphaned: () => true,
     bind: () => {}
   };
 }
@@ -61,11 +59,9 @@ describe('useAccountMachine', () => {
     appleProof: async () => null,
     checkAppleLink: async () => false,
     onAppleRevoked: () => () => {},
+      sessionChanged: () => {},
       setUsername: async () => ({ ok: false as const, reason: 'network' as const }),
       checkUsername: async () => ({ status: 'error' as const }),
-      beginAttempt: () => 1,
-      noteSuccess: () => {},
-      orphaned: () => true,
       bind: () => {},
       onAuthStateChange(next: () => void) {
         listener = next;
