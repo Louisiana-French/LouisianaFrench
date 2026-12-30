@@ -49,7 +49,7 @@ function connect(learner: string | null, answer: Answer = stored) {
   };
   return phone;
 }
-const award = async (amount: number, earnedAt = new Date()) => { await logXp('cajun', amount, earnedAt); await idle(); };
+const award = async (amount: number, earnedAt = new Date()) => { void logXp('cajun', amount, earnedAt); await idle(); };
 
 let warned: jest.SpiedFunction<typeof console.warn>;
 beforeEach(async () => {
@@ -66,8 +66,9 @@ afterEach(async () => {
 
 describe('the XP log', () => {
   it('keeps one event for each award, with its own id, Language and time', async () => {
-    await logXp('cajun', 150, NOW);
-    await logXp('kreole', 1, new Date(NOW.getTime() + 1000));
+    void logXp('cajun', 150, NOW);
+    void logXp('kreole', 1, new Date(NOW.getTime() + 1000));
+    await idle();
 
     const [first, second] = await log();
     expect(first).toEqual({
@@ -79,7 +80,8 @@ describe('the XP log', () => {
   });
 
   it('keeps every award when several are made at once', async () => {
-    await Promise.all([1, 2, 3, 4].map((amount) => logXp('cajun', amount, NOW)));
+    for (const amount of [1, 2, 3, 4]) void logXp('cajun', amount, NOW);
+    await idle();
     expect((await log()).map(({ amount }) => amount)).toEqual([1, 2, 3, 4]);
   });
 

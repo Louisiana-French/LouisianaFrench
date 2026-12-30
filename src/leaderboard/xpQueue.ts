@@ -116,9 +116,16 @@ let askedAgain = false;
 let failures = 0;
 let retryAt = 0;
 
-async function send(): Promise<void> {
+// True when all XP that can count is on the server.
+let running: Promise<boolean> = Promise.resolve(false);
+function send(): Promise<boolean> {
   askedAgain = true;
-  if (sending) return;
+  if (!sending) running = sendAll();
+  return running;
+}
+
+async function sendAll(): Promise<boolean> {
+  let allSent = false;
   sending = true;
   while (askedAgain && sender && performance.now() >= retryAt) {
     askedAgain = false;
@@ -129,10 +136,12 @@ async function send(): Promise<void> {
     });
     // A failure of the learner who just left does not hold up the next one.
     if (from !== sender) continue;
+    allSent = done;
     failures = done ? 0 : failures + 1;
     retryAt = done ? 0 : performance.now() + Math.min(FIRST_RETRY_MS * 2 ** (failures - 1), LONGEST_RETRY_MS);
   }
   sending = false;
+  return allSent;
 }
 
 // Called at app start and whenever another learner signs in. Returns the way to stop.
@@ -148,8 +157,18 @@ export function startSendingXp(next: XpSender): () => void {
   };
 }
 
-// Nobody waits for this. The XP is already saved, so a failure here costs only its place on the board.
-export async function logXp(language: Language, amount: number, earnedAt: Date): Promise<void> {
+let lastLogged: Promise<boolean> = Promise.resolve(false);
+
+// True once the last XP earned is on the server, false when it is not or could not be sent.
+export const lastXpSent = () => lastLogged;
+
+// Nobody has to wait for this. The XP is already saved, so a failure here costs only its place on the board.
+export function logXp(language: Language, amount: number, earnedAt: Date): Promise<boolean> {
+  lastLogged = log(language, amount, earnedAt);
+  return lastLogged;
+}
+
+async function log(language: Language, amount: number, earnedAt: Date): Promise<boolean> {
   try {
     const userId = (await sender?.getLearnerId().catch(() => null)) ?? null;
     const event: LoggedXp = {
@@ -158,7 +177,7 @@ export async function logXp(language: Language, amount: number, earnedAt: Date):
     await changeLog((log) => [...log, event]);
   } catch (error) {
     warn('XP could not be logged for the leaderboard')(error);
-    return;
+    return false;
   }
-  await send();
+  return send();
 }

@@ -1,9 +1,12 @@
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useAccount } from '../account/AccountProvider';
 import BugReportButton from '../components/BugReportButton';
 import SafeScreenView from '../components/SafeScreenView';
+import { RankTile } from '../leaderboard/RankTile';
 
 export default function LessonCompleteScreen({ route, navigation }) {
   const { lessonTitle, xpEarned, mistakesCount, streak, language } = route.params;
+  const account = useAccount();
   const accent = language === 'kreole' ? '#08834C' : '#2771CB';
   const softBackground = language === 'kreole' ? '#E7F5EE' : '#EFF6FF';
 
@@ -37,6 +40,10 @@ export default function LessonCompleteScreen({ route, navigation }) {
           </View>
 
           {streak ? <Text style={styles.streak} testID="lesson-complete-streak">🔥 Streak: {streak}</Text> : null}
+
+          {account?.identity && language ? (
+            <RankTile language={language} learnerId={account.identity.id} leaderboard={account.leaderboard} />
+          ) : null}
 
           <TouchableOpacity
             style={[styles.primaryBtn, { backgroundColor: accent }]}
