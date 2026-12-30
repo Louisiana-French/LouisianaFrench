@@ -29,11 +29,9 @@ function connector(signIn: AccountConnector['signIn']): AccountConnector {
     consumeAuthUrl: async () => null,
     appleAvailable: async () => false,
     appleProof: async () => null,
+    sessionChanged: () => {},
     setUsername: async () => ({ ok: false, reason: 'network' }),
     checkUsername: async () => ({ status: 'error' }),
-    beginAttempt: () => 1,
-    noteSuccess: () => {},
-    orphaned: () => true,
     bind: () => {}
   };
 }

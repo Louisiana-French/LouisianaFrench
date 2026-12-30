@@ -607,6 +607,12 @@ describe('signed in, sign out, and delete', () => {
     });
   });
 
+  it('shows Account deleted when a delete works after the learner chose Keep my account', () => {
+    const kept: AccountView = { kind: 'signedIn', identity: ada, signingOut: false };
+    expect(reduce(kept, { type: 'deleteSettled', result: { ok: true, appleRevoked: false } })).toEqual({ kind: 'accountDeleted', appleStaysLinked: true });
+    expect(reduce(kept, { type: 'deleteSettled', result: { ok: false, failure: 'network' } })).toEqual(kept);
+  });
+
   it('keeps deleting through a session clear, then finishes at account deleted', () => {
     const view = deleting();
     const stayed = reduce(view, { type: 'opened', identity: null });
