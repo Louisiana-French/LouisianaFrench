@@ -33,6 +33,7 @@ final class Walk: XCTestCase {
   // Apple: the real button, with the test build's answer in place of Apple's sheet.
   func apple(_ language: String) {
     start(language)
+    sleep(2); shot("0-home")
     openAccount()
     need(id("account-apple"), "Apple's button")
     shot("1-sign-in")

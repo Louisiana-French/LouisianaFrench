@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  APP_SHA: 68b5fb4b480c340735f70349b3eae50e82a35271
+  APP_SHA: b968bb3473a615d73992dd3a6014378835e806a6
   TESTS: testAppleFrench testAppleKouriVini
   BUNDLE: com.westleysturhan.louisianafrench
 
@@ -55,6 +55,8 @@ jobs:
           sed -i '' 's/ACCOUNTS_RELEASED = false/ACCOUNTS_RELEASED = true/' src/constants/accounts.js
           grep -q 'ACCOUNTS_RELEASED = true' src/constants/accounts.js
           npm ci
+          # Xcode 26.3 does not know this iOS 26.4 call. The walk never reaches it.
+          perl -0pi -e 's/try await AgeRangeService\.shared\.showSignificantUpdateAcknowledgment\(.*?\n        \)\n/_ = windowScene\n/s' node_modules/expo-age-range/ios/AgeRangeModule.swift
           npx expo prebuild --clean --platform ios --no-install
           (cd ios && pod install)
           workspace=$(ls -d ios/*.xcworkspace)
