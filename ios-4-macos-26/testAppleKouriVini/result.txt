@@ -1,0 +1,4 @@
+Apple's button: label "", height 48.0; Google's height 48.0
+Apple sign-in opened the username step
+exit 65
+/Users/runner/work/LouisianaFrench/LouisianaFrench/proj/Walk.swift:20: error: -[Walk.Walk testAppleKouriVini] : XCTAssertTrue failed - not on screen: account-username
