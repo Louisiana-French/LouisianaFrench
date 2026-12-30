@@ -11,6 +11,7 @@ type Props = {
   dispatch: (event: AccountEvent) => void;
   onClose: () => void;
   accentColor: string;
+  appleAvailable?: boolean;
 };
 
 // The header stays on screen, so at the largest type it would break words and leave no room to scroll.
@@ -18,7 +19,7 @@ const HEADER_SCALE = 1.6;
 // Keeps the label of the field in view.
 const labelRoom = () => 8 + 24 * PixelRatio.getFontScale();
 
-export function AccountModal({ visible, view, dispatch, onClose, accentColor }: Props) {
+export function AccountModal({ visible, view, dispatch, onClose, accentColor, appleAvailable = false }: Props) {
   const insets = useSafeAreaInsets();
   const scroll = useRef<ScrollViewInstance>(null);
   const content = useRef<ViewInstance>(null);
@@ -75,10 +76,10 @@ export function AccountModal({ visible, view, dispatch, onClose, accentColor }: 
             >
               <View ref={content}>
                 {view.kind === 'signIn' ? (
-                  <SignInView view={view} dispatch={dispatch} accentColor={accentColor} />
+                  <SignInView view={view} dispatch={dispatch} accentColor={accentColor} appleAvailable={appleAvailable} />
                 ) : null}
                 {view.kind === 'create' ? (
-                  <CreateView view={view} dispatch={dispatch} accentColor={accentColor} />
+                  <CreateView view={view} dispatch={dispatch} accentColor={accentColor} appleAvailable={appleAvailable} />
                 ) : null}
                 {view.kind === 'forgot' ? (
                   <ForgotView view={view} dispatch={dispatch} accentColor={accentColor} />
@@ -114,6 +115,7 @@ export function AccountModal({ visible, view, dispatch, onClose, accentColor }: 
                 ) : null}
                 {view.kind === 'accountDeleted' ? (
                   <AccountDeletedView
+                    view={view}
                     accentColor={accentColor}
                     onBack={() => {
                       dispatch({ type: 'opened', identity: null });
