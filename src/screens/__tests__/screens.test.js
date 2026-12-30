@@ -864,7 +864,7 @@ describe('HomeScreen', () => {
       overflow: 'hidden',
       backgroundColor: '#FFFFFF'
     });
-    expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 40 · 🔥 2 · 25% mastered');
+    expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 0 this week · 🔥 2 · 25% mastered');
     expect(screen.getByTestId('home-language-flag-image')).toHaveStyle({
       width: 60,
       height: 38,
@@ -957,7 +957,7 @@ describe('HomeScreen', () => {
       });
 
       expect(await screen.findByText('Projected Unit')).toBeOnTheScreen();
-      expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 91 · 🔥 7 · 50% mastered');
+      expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 91 this week · 🔥 7 · 50% mastered');
       expect(screen.getByTestId('review-count')).toHaveTextContent('4');
       expect(screen.getByTestId('mistakes-count')).toHaveTextContent('2');
       expect(screen.getByText('Projected lesson')).toBeOnTheScreen();
@@ -1143,7 +1143,7 @@ describe('HomeScreen', () => {
       });
 
       expect(screen.getByText('Kouri-Vini')).toBeOnTheScreen();
-      expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 73 · 🔥 7 · 50% mastered');
+      expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 73 this week · 🔥 7 · 50% mastered');
       expect(getProjection).toHaveBeenCalledWith('cajun');
       expect(getProjection).toHaveBeenCalledWith('kreole');
     } finally {
@@ -1180,7 +1180,7 @@ describe('HomeScreen', () => {
     });
 
     expect(await screen.findByTestId('home-stats')).toHaveTextContent(
-      '⚡ 12 · 🔥 5 · 0% mastered'
+      '⚡ 0 this week · 🔥 5 · 0% mastered'
     );
   });
 
@@ -1213,32 +1213,32 @@ describe('HomeScreen', () => {
     await openHomeWithSevenDayStreak(lastStudyDate);
 
     expect(await screen.findByTestId('home-stats')).toHaveTextContent(
-      `⚡ 40 · 🔥 ${shownStreak} · 0% mastered`
+      `⚡ 0 this week · 🔥 ${shownStreak} · 0% mastered`
     );
   });
 
   it('shows the broken streak when the app returns to the foreground on a later day', async () => {
     jest.setSystemTime(new Date(2026, 0, 20, 23));
     await openHomeWithSevenDayStreak(new Date(2026, 0, 19, 9).toISOString());
-    expect(await screen.findByTestId('home-stats')).toHaveTextContent('⚡ 40 · 🔥 7 · 0% mastered');
+    expect(await screen.findByTestId('home-stats')).toHaveTextContent('⚡ 0 this week · 🔥 7 · 0% mastered');
 
     jest.setSystemTime(new Date(2026, 0, 21, 8));
     returnToForeground();
 
     await waitFor(() =>
-      expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 40 · 🔥 0 · 0% mastered')
+      expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 0 this week · 🔥 0 · 0% mastered')
     );
   });
 
   it('shows the broken streak at midnight while Home stays open', async () => {
     jest.setSystemTime(new Date(2026, 0, 20, 23, 59));
     await openHomeWithSevenDayStreak(new Date(2026, 0, 19, 9).toISOString());
-    expect(await screen.findByTestId('home-stats')).toHaveTextContent('⚡ 40 · 🔥 7 · 0% mastered');
+    expect(await screen.findByTestId('home-stats')).toHaveTextContent('⚡ 0 this week · 🔥 7 · 0% mastered');
 
     act(() => jest.advanceTimersByTime(2 * 60 * 1000));
 
     await waitFor(() =>
-      expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 40 · 🔥 0 · 0% mastered')
+      expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 0 this week · 🔥 0 · 0% mastered')
     );
   });
 
@@ -1265,7 +1265,7 @@ describe('HomeScreen', () => {
       returnToForeground();
       await waitFor(() => expect(loads).toHaveLength(2));
       await act(() => loads[1].resolve(projectionFixture({ xp: 22 })));
-      expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 22 · 🔥 7 · 50% mastered');
+      expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 22 this week · 🔥 7 · 50% mastered');
     }
 
     it('keeps the newest load when an older one finishes last', async () => {
@@ -1273,7 +1273,7 @@ describe('HomeScreen', () => {
 
       await act(() => loads[0].resolve(projectionFixture({ xp: 11 })));
 
-      expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 22 · 🔥 7 · 50% mastered');
+      expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 22 this week · 🔥 7 · 50% mastered');
     });
 
     it('opens the last worked Unit once, even when an older load finishes last', async () => {
@@ -1309,7 +1309,7 @@ describe('HomeScreen', () => {
         await new Promise((resolve) => jest.requireActual('timers').setImmediate(resolve));
       });
 
-      expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 11 · 🔥 7 · 50% mastered');
+      expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 11 this week · 🔥 7 · 50% mastered');
     });
   });
 
@@ -1328,7 +1328,7 @@ describe('HomeScreen', () => {
       });
 
       expect(await screen.findByTestId('home-stats')).toHaveTextContent(
-        '⚡ 40 · 🔥 2 · 0% mastered'
+        '⚡ 0 this week · 🔥 2 · 0% mastered'
       );
     } finally {
       getAllWords.mockRestore();
@@ -1368,13 +1368,13 @@ describe('HomeScreen', () => {
       backgroundColor: '#FFCD00'
     });
     expect(screen.getByTestId('mistakes-count')).toHaveTextContent('1');
-    expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 40 · 🔥 2 · 0% mastered');
+    expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 0 this week · 🔥 2 · 0% mastered');
     await user.press(screen.getByLabelText('Louisiana French flag'));
 
     expect(await screen.findByText('Kouri-Vini')).toBeOnTheScreen();
     expect(screen.getByTestId('review-count')).toHaveTextContent('1');
     expect(screen.getByTestId('mistakes-count')).toHaveTextContent('1');
-    expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 12 · 🔥 5 · 0% mastered');
+    expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 0 this week · 🔥 5 · 0% mastered');
     expect(await getDefaultLanguage()).toBe('kreole');
   });
 
@@ -1443,11 +1443,11 @@ describe('HomeScreen', () => {
       initialParams: { language: 'kreole' }
     });
 
-    expect(await screen.findByTestId('home-stats')).toHaveTextContent('⚡ 40 · 🔥 2 · 0% mastered');
+    expect(await screen.findByTestId('home-stats')).toHaveTextContent('⚡ 0 this week · 🔥 2 · 0% mastered');
     await user.press(screen.getByLabelText('Kouri-Vini flag'));
 
     expect(await screen.findByText('Louisiana French')).toBeOnTheScreen();
-    expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 0 · 🔥 0 · 0% mastered');
+    expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 0 this week · 🔥 0 · 0% mastered');
   });
 
   it('counts only Cards due now in the Review badge', async () => {
@@ -1535,7 +1535,7 @@ describe('HomeScreen', () => {
       });
 
       expect(await screen.findByTestId('home-stats')).toHaveTextContent(
-        '⚡ 0 · 🔥 0 · 0% mastered'
+        '⚡ 0 this week · 🔥 0 · 0% mastered'
       );
       await user.press(screen.getByTestId('home-review-control'));
 
@@ -1553,7 +1553,7 @@ describe('HomeScreen', () => {
       });
 
       expect(await screen.findByTestId('home-stats')).toHaveTextContent(
-        '⚡ 40 · 🔥 2 · 25% mastered'
+        '⚡ 0 this week · 🔥 2 · 25% mastered'
       );
     } finally {
       backHandler.mockRestore();

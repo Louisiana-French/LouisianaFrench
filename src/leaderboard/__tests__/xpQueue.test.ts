@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import type { RecordXpResult, XpEvent } from '../leaderboardRpc';
-import { logXp, startSendingXp, type XpSender } from '../xpQueue';
+import { logXp, startSendingXp, weeklyXp, type XpSender } from '../xpQueue';
 
 const LOG = 'lf_xp_queue_v1';
 const DAY = 24 * 60 * 60 * 1000;
@@ -419,4 +419,40 @@ it('a failure from before a restart does not hold up the same connector', async 
   await idle();
   expect(calls).toBe(2);
   expect((await log()).map(({ status }) => status)).toEqual(['sent']);
+});
+
+describe('XP of this week on this device', () => {
+  it('counts pending, sent, rejected and Guest XP of one Language since Monday 00:00 Central', async () => {
+    await saveLog([
+      event({ amount: 1, earnedAt: new Date(MONDAY - 1).toISOString() }),
+      event({ amount: 2, earnedAt: new Date(MONDAY).toISOString() }),
+      event({ amount: 4, status: 'sent' }), event({ amount: 8, status: 'rejected' }), event({ amount: 16, userId: null }),
+      event({ amount: 32, language: 'kreole' })
+    ]);
+    expect(await weeklyXp('cajun', NOW)).toBe(30);
+    expect(await weeklyXp('kreole', NOW)).toBe(32);
+    expect(await weeklyXp('cajun', new Date(MONDAY - 1))).toBe(1);
+    expect(await weeklyXp('cajun', new Date(MONDAY + 7 * DAY))).toBe(0);
+  });
+
+  it('leaves out XP from a day that has not come, earned while the clock was ahead', async () => {
+    await saveLog([event({ amount: 500, earnedAt: new Date(NOW.getTime() + 11 * DAY).toISOString() }), event({ amount: 5 })]);
+    expect(await weeklyXp('cajun', NOW)).toBe(5);
+  });
+
+  // The clocks change on Sunday 2027-03-14 and 2027-11-07.
+  it.each([['2027-03-15T05:00:00Z'], ['2027-11-08T06:00:00Z']])('starts again at %s', async (monday) => {
+    const start = Date.parse(monday);
+    await saveLog([event({ amount: 3, earnedAt: new Date(start - 1).toISOString() })]);
+    expect(await weeklyXp('cajun', new Date(start - 1))).toBe(3);
+    expect(await weeklyXp('cajun', new Date(start))).toBe(0);
+  });
+
+  it('includes XP whose write has not finished', async () => {
+    void logXp('cajun', 10, NOW);
+    await idle();
+    void logXp('cajun', 5, NOW);
+    await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+    expect(await weeklyXp('cajun', NOW)).toBe(15);
+  });
 });

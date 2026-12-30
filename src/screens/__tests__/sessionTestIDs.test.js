@@ -215,7 +215,7 @@ describe('session testIDs', () => {
 
     renderApp({ initialRouteName: 'Home', initialParams: { language: 'cajun' } });
 
-    expect(await screen.findByTestId('home-stats')).toHaveTextContent('⚡ 40 · 🔥 2 · 25% mastered');
+    expect(await screen.findByTestId('home-stats')).toHaveTextContent('⚡ 40 this week · 🔥 2 · 25% mastered');
     expect(screen.getByTestId('home-review-control')).toBeOnTheScreen();
     expect(screen.getByTestId('review-count')).toBeOnTheScreen();
     expect(screen.getByTestId('home-mistakes-control')).toBeOnTheScreen();

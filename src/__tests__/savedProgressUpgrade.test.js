@@ -65,7 +65,8 @@ function expectBadge(testId, count) {
 async function expectHomeShows(language, shown) {
   expect(await screen.findByText(LANGUAGE_NAMES[language])).toBeOnTheScreen();
   expect(await screen.findByTestId('home-stats')).toHaveTextContent(
-    new RegExp(`^⚡ ${shown.xp} · 🔥 ${shown.streak} · ${shown.masteryPercent}% mastered$`)
+    // The older releases showed all XP ever. It stays in storage, and the week starts at 0.
+    new RegExp(`^⚡ 0 this week · 🔥 ${shown.streak} · ${shown.masteryPercent}% mastered$`)
   );
   const unit = shown.currentUnit;
   if (unit) {
