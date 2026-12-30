@@ -4,6 +4,7 @@ import { Linking } from 'react-native';
 import { ACCOUNTS_RELEASED } from '../constants/accounts';
 import { createSupabaseIdentityConnector } from '../identity/connector';
 import { warn } from '../utils/warn';
+import { asProvider } from './accountMachine';
 import { useAccountMachine } from './useAccountMachine';
 
 const RESET_ON_CLOSE = new Set(['signIn', 'create', 'forgot', 'inbox']);
@@ -18,7 +19,7 @@ function asAccountIdentity(identity) {
     id: identity.id,
     email: identity.email || '',
     username: identity.username ?? null,
-    provider: identity.provider === 'google' ? 'google' : 'email'
+    provider: asProvider(identity.provider)
   };
 }
 
@@ -26,6 +27,7 @@ function ReleasedAccount({ children }) {
   const [connector] = useState(() => createSupabaseIdentityConnector());
   const [identity, setIdentity] = useState(null);
   const [visible, setVisible] = useState(false);
+  const [appleAvailable, setAppleAvailable] = useState(false);
   const { view, dispatch } = useAccountMachine(connector.account, null);
   const recovering = useRef(false);
 
@@ -35,6 +37,7 @@ function ReleasedAccount({ children }) {
       if (live && !recovering.current) setIdentity(next);
     }
     connector.getIdentity().then(rememberIdentity).catch(warn('Identity could not load'));
+    connector.account.appleAvailable().then((available) => live && setAppleAvailable(available)).catch(warn('Apple sign-in could not be checked'));
     const unsubscribe = connector.subscribe(rememberIdentity);
 
     async function openLink(url) {
@@ -69,6 +72,7 @@ function ReleasedAccount({ children }) {
       visible,
       view,
       dispatch,
+      appleAvailable,
       onClose() {
         setVisible(false);
         if (recovering.current) {

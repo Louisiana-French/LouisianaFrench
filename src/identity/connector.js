@@ -4,6 +4,8 @@ import * as WebBrowser from 'expo-web-browser';
 import { Linking, Platform } from 'react-native';
 
 import { createAccountConnector } from '../account/accountConnector';
+import { asProvider } from '../account/accountMachine';
+import { appleSignIn } from '../account/appleSignIn';
 import { openAuthBrowser } from '../account/authBrowser';
 import { resolveAuthRedirect } from '../account/authLink';
 import { createAuthRequests } from './authRequests';
@@ -23,11 +25,11 @@ async function storedIdentity(client, stored) {
     id: user.id,
     email: user.email || '',
     username: await loadProfileUsername(client, user.id),
-    provider: user.app_metadata?.provider === 'google' ? 'google' : 'email'
+    provider: asProvider(user.app_metadata?.provider)
   };
 }
 
-export function createIdentityConnector({ client, openBrowser, requests, stored } = {}) {
+export function createIdentityConnector({ client, openBrowser, apple, requests, stored } = {}) {
   const listeners = new Set();
   let identity = null;
   let announced = false;
@@ -39,7 +41,7 @@ export function createIdentityConnector({ client, openBrowser, requests, stored 
     if (identity === null && previous === null) return;
     for (const listener of listeners) listener(identity);
   }
-  const account = createAccountConnector({ client, openBrowser, requests, stored, redirectTo: AUTH_REDIRECT, onIdentity: announce });
+  const account = createAccountConnector({ client, openBrowser, apple, requests, stored, redirectTo: AUTH_REDIRECT, onIdentity: announce });
   // supabase-js ends the session itself when the server refuses to renew it. It keeps it without network.
   client?.auth.onAuthStateChange?.((event) => {
     if (event === 'SIGNED_OUT') announce(null);
@@ -120,6 +122,7 @@ export function createSupabaseIdentityConnector(env = {
 
   return createIdentityConnector({
     client,
+    apple: appleSignIn,
     requests,
     stored: storedSession(storage, storageKey),
     openBrowser: (url) => openAuthBrowser(url, AUTH_REDIRECT, {

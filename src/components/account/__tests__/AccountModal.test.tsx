@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, useState } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
+import { AppleAuthenticationButtonStyle, AppleAuthenticationButtonType } from 'expo-apple-authentication';
 import { Modal, StyleSheet } from 'react-native';
 import { readLearnerProgress, SEEDED_PROGRESS, resetDeviceAndSeedLearnerProgress } from '../../../test/fixtures/learnerProgress/learnerProgressOnDevice';
 
@@ -26,6 +27,7 @@ function connector(signIn: AccountConnector['signIn']): AccountConnector {
     signOut: async () => {},
     deleteAccount: async () => ({ ok: false, failure: 'unknown' }),
     consumeAuthUrl: async () => null,
+    appleAvailable: async () => false,
     sessionChanged: () => {},
     setUsername: async () => ({ ok: false, reason: 'network' }),
     checkUsername: async () => ({ status: 'error' }),
@@ -1020,6 +1022,77 @@ describe('Sign in and Create, as on boards 1A, 3A, 3C and 20A', () => {
       expect(screen.getByRole('alert')).toHaveTextContent(LENGTH);
       expect(screen.queryByText('3–20 characters. Start with a letter.')).toBeNull();
     });
+  });
+});
+
+describe('Sign in with Apple, as on boards 11B, 12A and 12B', () => {
+  const editing = { status: 'editing' } as const;
+  const forms: [string, AccountView, number][] = [
+    ['Sign in', { kind: 'signIn', email: '', password: '', submit: editing }, AppleAuthenticationButtonType.SIGN_IN],
+    ['Create', { kind: 'create', username: '', email: '', password: '', submit: editing }, AppleAuthenticationButtonType.SIGN_UP]
+  ];
+  const show = (view: AccountView, appleAvailable = true, dispatch = jest.fn()) => {
+    render(<AccountModal visible view={view} dispatch={dispatch} accentColor={accentFor('cajun')} onClose={() => {}} appleAvailable={appleAvailable} />);
+    return dispatch;
+  };
+  const hidden: Identity = { ...learner, email: 'x1@PrivateRelay.appleid.com', username: null, provider: 'apple' };
+
+  it.each(forms)('puts Apple above Google on %s, black and as tall as Google', (_name, view, type) => {
+    const dispatch = show(view);
+    const order = testIdsInOrder(screen.toJSON());
+    expect(order.indexOf('account-apple')).toBeGreaterThan(-1);
+    expect(order.indexOf('account-apple')).toBeLessThan(order.indexOf('account-google'));
+    expect(order.indexOf('account-google')).toBeLessThan(order.indexOf('account-email'));
+    const button = screen.getByTestId('account-apple');
+    expect(button.props).toMatchObject({ buttonType: type, buttonStyle: AppleAuthenticationButtonStyle.BLACK });
+    expect(StyleSheet.flatten(button.props.style).height).toBe(StyleSheet.flatten(screen.getByTestId('account-google').props.style).minHeight);
+    fireEvent(button, 'buttonPress');
+    expect(dispatch).toHaveBeenCalledWith({ type: 'providerChosen', provider: 'apple' });
+  });
+
+  it.each(forms)('has no Apple button on %s where iOS does not offer it, and T-Boy does not name Apple', (_name, view) => {
+    show(view, false);
+    expect(screen.queryByTestId('account-apple')).toBeNull();
+    expect(screen.queryByText(/Apple/)).toBeNull();
+    expect(screen.getByTestId('account-google')).toBeOnTheScreen();
+  });
+
+  it('names Apple in T-Boy’s line on Sign in', () => {
+    show(forms[0][1]);
+    expect(screen.getByText('Sign in with Apple, Google, or your email. I only keep what the app needs.')).toBeOnTheScreen();
+  });
+
+  it('shows a spinner while Apple works, and ignores the button while another way in works', () => {
+    show({ kind: 'signIn', email: '', password: '', submit: { status: 'oauth', provider: 'apple' } });
+    expect(screen.getByTestId('account-apple-spinner')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Signing in with Apple').props.accessibilityState).toEqual({ busy: true, disabled: true });
+    expect(screen.queryByTestId('account-google-spinner')).toBeNull();
+    screen.unmount();
+    const dispatch = show({ kind: 'signIn', email: '', password: '', submit: { status: 'oauth', provider: 'google' } });
+    expect(screen.queryByTestId('account-apple-spinner')).toBeNull();
+    expect(screen.getByTestId('account-google-spinner')).toBeOnTheScreen();
+    expect(screen.getByTestId('account-apple-box', { includeHiddenElements: true }).props.pointerEvents).toBe('none');
+    expect(screen.queryByTestId('account-apple', { includeHiddenElements: false })).toBeNull();
+    screen.getByTestId('account-apple', { includeHiddenElements: true }).props.onButtonPress();
+    expect(dispatch).not.toHaveBeenCalled();
+  });
+
+  it('says that Apple failed, not Google', () => {
+    show({ kind: 'signIn', email: '', password: '', submit: { status: 'failed', failure: 'oauthFailed', provider: 'apple' } });
+    expect(screen.getByRole('alert')).toHaveTextContent('Apple sign-in did not finish. Try again.');
+  });
+
+  it('says Signed in with Apple and never shows the address Apple made', () => {
+    show({ kind: 'signedIn', identity: hidden, signingOut: false });
+    expect(screen.getByText('Signed in with Apple')).toBeOnTheScreen();
+    expect(screen.queryByText(/privaterelay/i)).toBeNull();
+    screen.unmount();
+    show({ kind: 'deleteAccount', identity: hidden, deletion: { phase: 'confirm', typed: '' } });
+    expect(screen.getByText('This permanently deletes your account:')).toBeOnTheScreen();
+    expect(screen.queryByText(/privaterelay/i)).toBeNull();
+    screen.unmount();
+    show({ kind: 'signedIn', identity: { ...hidden, email: 'ada@example.com' }, signingOut: false });
+    expect(screen.getByTestId('account-email')).toHaveTextContent('ada@example.com');
   });
 });
 

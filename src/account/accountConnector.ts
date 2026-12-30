@@ -1,4 +1,8 @@
-import type { AccountEvent, AuthFailure, AuthResult, DeleteResult, Identity, Provider, SubmitFailure } from './accountMachine'
+import {
+  asProvider, type AccountEvent, type AuthFailure, type AuthResult, type DeleteResult, type Identity, type OAuthProvider,
+  type Provider, type SubmitFailure
+} from './accountMachine'
+import type { AppleSignIn } from './appleSignIn'
 import { checkUsername as askUsername, loadProfileRead, setUsername as saveUsername, type SetUsernameResult } from '../identity/username'
 import { parseAuthUrl, type LinkEmail } from './authLink'
 
@@ -45,6 +49,7 @@ export type AccountClient = {
     resend(input: { type: 'signup'; email: string }): Promise<{ error?: AuthError | null }>
     updateUser(input: { password: string }): Promise<AuthCall>
     signInWithOAuth(input: { provider: 'google'; options: { redirectTo: string; skipBrowserRedirect: boolean } }): Promise<AuthCall>
+    signInWithIdToken(input: { provider: 'apple'; token: string; nonce: string }): Promise<AuthCall>
     exchangeCodeForSession(code: string): Promise<AuthCall>
     getSession(): Promise<{
       data?: { session?: { access_token?: string; user?: User | null } | null } | null; error?: AuthError | null
@@ -90,7 +95,7 @@ function hasRpc(client: AccountClient | null | undefined): client is AccountClie
 function fail(error: AuthError | null | undefined): AuthResult {
   return { ok: false, failure: mapAuthFailure(error) }
 }
-function googleFail(error: AuthError | null | undefined): AuthResult {
+function oauthFail(error: AuthError | null | undefined): AuthResult {
   return { ok: false, failure: mapAuthFailure(error) === 'network' ? 'network' : 'oauthFailed' }
 }
 async function setName(client: AccountClient | null, name: string): Promise<SetUsernameResult> {
@@ -100,7 +105,7 @@ async function setName(client: AccountClient | null, name: string): Promise<SetU
 async function signedIn(client: AccountClient, user: User | null | undefined, fallback: Provider, typed: string | null = null): Promise<AuthResult> {
   if (!user?.id) return { ok: false, failure: 'unknown' }
   const known = user.app_metadata?.provider
-  const provider: Provider = known ? (known === 'google' ? 'google' : 'email') : fallback
+  const provider = known ? asProvider(known) : fallback
   const profile = await loadProfileRead(client, user.id)
   const identity = { id: user.id, email: user.email || '', username: profile.username, provider }
   const result = { ok: true as const, profileRead: profile.ok, identity }
@@ -211,6 +216,7 @@ function exchangeFailed(client: AccountClient, kind: 'oauth' | 'recovery' | 'con
 export function createAccountConnector({
   client,
   openBrowser,
+  apple,
   requests,
   stored,
   timeoutMs = 15000,
@@ -219,6 +225,7 @@ export function createAccountConnector({
 }: {
   client: AccountClient | null
   openBrowser?: Browser
+  apple?: AppleSignIn
   requests?: Requests
   stored?: StoredSession
   timeoutMs?: number
@@ -288,6 +295,24 @@ export function createAccountConnector({
     if (mine === succeeded && result.ok && 'identity' in result) onIdentity(result.identity)
     return result
   }
+  async function settleProvider(work: Promise<AuthCall>, mine: number, provider: OAuthProvider, secret: string): Promise<AuthResult> {
+    const opened = await openSession(work, mine, () => requests?.refuse(secret))
+    if (opened === 'timeout') return { ok: false, failure: 'network' }
+    if (client && opened.data?.session?.user) return announce(await signedIn(client, opened.data.session.user, provider), mine)
+    return mine === attempt ? oauthFail(opened.error) : { ok: false, failure: 'oauthCancelled' }
+  }
+  async function signInWithApple(): Promise<AuthResult> {
+    if (!client || !apple) return unavailable
+    const mine = beginOnly()
+    let credential: Awaited<ReturnType<AppleSignIn['signIn']>>
+    try {
+      credential = await apple.signIn()
+    } catch {
+      return { ok: false, failure: 'oauthFailed' }
+    }
+    if (mine !== attempt || !credential) return { ok: false, failure: 'oauthCancelled' }
+    return settleProvider(client.auth.signInWithIdToken({ provider: 'apple', ...credential }), mine, 'apple', credential.token)
+  }
   async function endLocalSession() {
     sessionsEnded += 1
     signedOut = true
@@ -353,6 +378,7 @@ export function createAccountConnector({
       return announce(await signedIn(client, user, 'email'), mine)
     },
     async signInWithProvider(provider: string): Promise<AuthResult> {
+      if (provider === 'apple') return signInWithApple()
       if (provider !== 'google') return { ok: false, failure: 'oauthFailed' }
       if (!client || !openBrowser) return unavailable
       const mine = beginOnly()
@@ -361,23 +387,24 @@ export function createAccountConnector({
         options: { redirectTo, skipBrowserRedirect: true }
       })), timeoutMs)
       if (started === 'timeout') return { ok: false, failure: 'network' }
-      if (started.error || !started.data?.url) return started.error ? googleFail(started.error) : { ok: false, failure: 'oauthFailed' }
+      if (started.error || !started.data?.url) return started.error ? oauthFail(started.error) : { ok: false, failure: 'oauthFailed' }
       let returned: { url: string } | null
       oauthInFlight = true
       try {
         returned = await openBrowser(started.data.url)
       } catch (error) {
-        return isAuthError(error) ? googleFail(error) : { ok: false, failure: 'oauthFailed' }
+        return isAuthError(error) ? oauthFail(error) : { ok: false, failure: 'oauthFailed' }
       } finally {
         oauthInFlight = false
       }
       if (mine !== attempt || !returned?.url) return { ok: false, failure: 'oauthCancelled' }
       const link = parseAuthUrl(returned.url, redirectTo)
       if (!('code' in link)) return { ok: false, failure: 'oauthFailed' }
-      const exchanged = await openSession(client.auth.exchangeCodeForSession(link.code), mine, () => requests?.refuse(link.code))
-      if (exchanged === 'timeout') return { ok: false, failure: 'network' }
-      if (exchanged.data?.session?.user) return announce(await signedIn(client, exchanged.data.session.user, 'google'), mine)
-      return mine === attempt ? googleFail(exchanged.error) : { ok: false, failure: 'oauthCancelled' }
+      return settleProvider(client.auth.exchangeCodeForSession(link.code), mine, 'google', link.code)
+    },
+    // iOS only. Apple's button must not show where its sheet can't open.
+    async appleAvailable(): Promise<boolean> {
+      return !!client && !!apple && await apple.available()
     },
     async signOut() {
       await endLocalSession()
