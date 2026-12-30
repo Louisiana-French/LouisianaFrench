@@ -1,0 +1,33 @@
+Running on test
+ > Flow 2-create
+Run steps/open.yaml...
+  Launch app "com.louisianalanguages.app" with clear state... COMPLETED
+  Assert that id: language-select-scroll is visible... COMPLETED
+  Tap on "${LANGUAGE}"... COMPLETED
+  Assert that id: home-scroll is visible... COMPLETED
+  Tap on id: home-pelican... COMPLETED
+  Tap on id: about-menu-account... COMPLETED
+  Assert that id: account-modal is visible... COMPLETED
+Run steps/open.yaml... COMPLETED
+Tap on id: account-create... COMPLETED
+Take screenshot create-1... COMPLETED
+Tap on id: account-username... COMPLETED
+Input text Newcomer... COMPLETED
+Take screenshot create-2-username-keyboard... COMPLETED
+Tap on id: account-email... COMPLETED
+Input text new@example.com... COMPLETED
+Scrolling DOWN until id: account-password is visible with speed 40, visibility percentage 100%, timeout 8000 ms, with centering disabled... COMPLETED
+Tap on id: account-password... COMPLETED
+Input text password1... COMPLETED
+Take screenshot create-3-password-keyboard... COMPLETED
+Scrolling DOWN until id: account-submit is visible with speed 40, visibility percentage 100%, timeout 8000 ms, with centering disabled... COMPLETED
+Take screenshot create-4-submit-above-keyboard... COMPLETED
+Tap on id: account-submit... COMPLETED
+Assert that ".*new@example.com.*" is visible... COMPLETED
+Take screenshot create-5-inbox... COMPLETED
+Open com.westleysturhan.louisianafrench://auth/callback?code=new@example.com... COMPLETED
+Assert that ".*Newcomer.*" is visible... COMPLETED
+Take screenshot create-6-confirmed... COMPLETED
+Tap on id: account-sign-out... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot create-7-signed-out... COMPLETED

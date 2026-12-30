@@ -1,0 +1,8 @@
+Running on test
+ > Flow 5-week
+Launch app "com.louisianalanguages.app" with clear state... COMPLETED
+Assert that id: language-select-scroll is visible... COMPLETED
+Open com.westleysturhan.louisianafrench://week-proof... COMPLETED
+Assert that id: week-proof is visible... COMPLETED
+Take screenshot week... COMPLETED
+Assert that "(?s).*ALL OK.*" is visible... COMPLETED

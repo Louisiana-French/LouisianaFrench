@@ -1,0 +1,29 @@
+Running on test
+ > Flow 3-forgot
+Run steps/open.yaml...
+  Launch app "com.louisianalanguages.app" with clear state... COMPLETED
+  Assert that id: language-select-scroll is visible... COMPLETED
+  Tap on "${LANGUAGE}"... COMPLETED
+  Assert that id: home-scroll is visible... COMPLETED
+  Tap on id: home-pelican... COMPLETED
+  Tap on id: about-menu-account... COMPLETED
+  Assert that id: account-modal is visible... COMPLETED
+Run steps/open.yaml... COMPLETED
+Tap on id: account-forgot... COMPLETED
+Tap on id: account-email... COMPLETED
+Input text learner@example.com... COMPLETED
+Take screenshot forgot-1-keyboard... COMPLETED
+Tap on id: account-send... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot forgot-2-inbox... COMPLETED
+Open com.westleysturhan.louisianafrench://auth/callback?code=learner@example.com&type=recovery... COMPLETED
+Assert that id: account-new-password is visible... COMPLETED
+Press back... COMPLETED
+Assert that id: account-new-password is visible... COMPLETED
+Tap on id: account-new-password... COMPLETED
+Input text password2... COMPLETED
+Take screenshot forgot-3-new-password-keyboard... COMPLETED
+Scrolling DOWN until id: account-submit is visible with speed 40, visibility percentage 100%, timeout 8000 ms, with centering disabled... COMPLETED
+Tap on id: account-submit... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot forgot-4-saved... COMPLETED

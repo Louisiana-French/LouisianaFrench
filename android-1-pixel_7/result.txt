@@ -1,0 +1,153 @@
+15
+Physical size: 1080x2400
+1-email passed
+2-create passed
+3-forgot passed
+4-google passed
+5-week passed
+WEEK PROOF ALL OK
+android 35, Hermes 26
+3
+8
+99.
+.4
+phone zone Etc/UTC
+ok  2
+27-
+3-
+4T
+7:59:59Z
+      week from 2
+27-
+3-
+8T
+6:
+:
+.
+Z
+ok  2
+27-
+3-
+4T
+8:
+:
+Z
+      week from 2
+27-
+3-
+8T
+6:
+:
+.
+Z
+ok  2
+27-
+3-
+5T
+4:59:59Z
+      week from 2
+27-
+3-
+8T
+6:
+:
+.
+Z
+ok  2
+27-
+3-
+5T
+5:
+:
+Z
+      week from 2
+27-
+3-
+5T
+5:
+:
+.
+Z
+ok  2
+27-
+-
+7T
+6:59:59Z
+      week from 2
+27-
+-
+T
+5:
+:
+.
+Z
+ok  2
+27-
+-
+7T
+7:
+:
+Z
+      week from 2
+27-
+-
+T
+5:
+:
+.
+Z
+ok  2
+27-
+-
+8T
+5:59:59Z
+      week from 2
+27-
+-
+T
+5:
+:
+.
+Z
+ok  2
+27-
+-
+8T
+6:
+:
+Z
+      week from 2
+27-
+-
+8T
+6:
+:
+.
+Z
+ok  2
+26-
+2-28T
+5:59:59Z
+      week from 2
+26-
+2-2
+T
+6:
+:
+.
+Z
+ok  2
+26-
+2-28T
+6:
+:
+Z
+      week from 2
+26-
+2-28T
+6:
+:
+.
+Z
+7544 hours checked in 352
+ ms
