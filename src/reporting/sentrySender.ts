@@ -21,8 +21,13 @@ const SENTRY_OWN = ['sentry.release', 'sentry.environment', 'sentry.sdk.name', '
 const debugImages = (event: unknown): Loose[] => {
   const images = record(record(event).debug_meta).images;
   return (Array.isArray(images) ? images : [])
-    .filter((image) => record(image).type === 'sourcemap')
-    .map((image) => pick(image, ['type', 'debug_id', 'code_file']));
+    .filter((image) => record(image).type === 'sourcemap' && /^[0-9a-f-]{32,36}$/i.test(String(record(image).debug_id)))
+    .map((image) => ({
+      type: 'sourcemap',
+      debug_id: record(image).debug_id,
+      // The bundle's name inside the app, never a path on a device.
+      ...(/^app:\/\/\/[\w.-]+$/.test(String(record(image).code_file)) ? { code_file: record(image).code_file } : {})
+    }));
 };
 
 // An error keeps its type and its positions in the app's code. Its message is dropped: a message
