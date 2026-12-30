@@ -1,0 +1,5 @@
+account-new-password: fields on screen for assistive technology: 0 text, 1 secure, by id true
+account-new-password: keyboard 1, by id once focused true
+account-new-password: ends at 367, keyboard from 583
+account-submit: reachable true after 0 swipes, ends at 456, keyboard from 583
+exit 0

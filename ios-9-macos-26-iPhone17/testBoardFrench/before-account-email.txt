@@ -1,0 +1,153 @@
+Attributes: Application, 0x11701cf00, pid: 85805, label: 'Louisiana Languages'
+Element subtree:
+ →Application, 0x11701cf00, pid: 85805, label: 'Louisiana Languages'
+    Window (Main), 0x11701d040, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x11701d180, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x11701d2c0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x11701d400, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x11701d540, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x11701d680, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x11701d7c0, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x11701d900, {{0.0, 0.0}, {402.0, 100.7}}
+                  Other, 0x11701da40, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x11701db80, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x11701dcc0, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x11701de00, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x11701df40, {{0.0, 0.0}, {402.0, 874.0}}
+                            Other, 0x11701e080, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x11701e1c0, {{0.0, 0.0}, {402.0, 874.0}}
+                                Other, 0x11701ef80, {{0.0, 0.0}, {402.0, 256.7}}
+                                  Other, 0x11701f0c0, {{20.0, 78.0}, {362.0, 55.0}}
+                                    Button, 0x11701f200, {{20.0, 78.0}, {58.3, 55.0}}, identifier: 'leaderboard-home', label: 'Back to Home'
+                                      StaticText, 0x11701f340, {{39.0, 87.0}, {20.3, 20.7}}, label: ''
+                                    Other, 0x11701e300, {{322.0, 86.7}, {60.0, 38.0}}, label: 'Louisiana French flag'
+                                      Image, 0x11701e440, {{323.0, 87.7}, {58.0, 36.0}}, identifier: 'assets/assets/images/cajun_flag.png', label: 'Louisiana French flag'
+                                  Other, 0x11701e580, {{20.0, 147.0}, {362.0, 47.0}}
+                                    StaticText, 0x11701c000, {{20.0, 147.0}, {362.0, 27.3}}, label: 'Weekly Leaderboard'
+                                      StaticText, 0x11701c140, {{20.0, 147.0}, {362.0, 27.3}}, label: 'Weekly Leaderboard'
+                                    StaticText, 0x11701c280, {{20.0, 178.3}, {362.0, 15.7}}, identifier: 'leaderboard-week', label: 'Louisiana French · Dec 28 – Jan 3'
+                                      StaticText, 0x11701c3c0, {{20.0, 178.3}, {362.0, 15.7}}, label: 'Louisiana French · Dec 28 – Jan 3'
+                                  Other, 0x11701c500, {{20.0, 208.0}, {272.7, 28.7}}, identifier: 'leaderboard-reset-pill'
+                                    StaticText, 0x11701c640, {{33.0, 215.0}, {14.3, 14.7}}, label: ''
+                                    StaticText, 0x11701c780, {{53.3, 215.0}, {226.3, 14.3}}, label: 'Resets Mon 12:00 AM CT · 4d 22h left'
+                                      StaticText, 0x11701c8c0, {{53.3, 215.0}, {226.3, 14.3}}, label: 'Resets Mon 12:00 AM CT · 4d 22h left'
+                                Other, 0x11701e6c0, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'leaderboard-screen'
+                                Other, 0x11701e800, {{0.0, 256.7}, {402.0, 617.3}}, identifier: 'leaderboard-scroll'
+                                  ScrollView, 0x11701e940, {{0.0, 256.7}, {402.0, 617.3}}
+                                    Other, 0x11701ea80, {{0.0, 256.7}, {402.0, 1131.3}}
+                                      Other, 0x11701ebc0, {{0.0, 256.7}, {402.0, 1131.3}}
+                                        Other, 0x11701ed00, {{14.0, 270.7}, {374.0, 258.3}}, identifier: 'leaderboard-guest-card'
+                                        Other, 0x11701ee40, {{33.0, 289.7}, {44.0, 44.0}}
+                                        StaticText, 0x11701cc80, {{43.7, 300.3}, {22.3, 22.7}}, label: ''
+                                        StaticText, 0x11701cdc0, {{89.0, 300.7}, {206.0, 21.7}}, label: 'Join this week's board'
+                                          StaticText, 0x11701f480, {{89.0, 300.7}, {206.0, 21.7}}, label: 'Join this week's board'
+                                        StaticText, 0x11701f5c0, {{33.0, 343.7}, {336.0, 54.3}}, label: 'Create a free account to appear on the Louisiana French board. You can still look at the rankings without one.'
+                                          StaticText, 0x11701f700, {{33.0, 343.7}, {336.0, 54.3}}, label: 'Create a free account to appear on the Louisiana French board. You can still look at the rankings without one.'
+                                        Button, 0x11701f840, {{33.0, 408.0}, {336.0, 48.0}}, identifier: 'leaderboard-join', label: 'Create account'
+                                          StaticText, 0x11701f980, {{143.0, 423.0}, {115.7, 18.0}}, identifier: 'leaderboard-join-label', label: 'Create account'
+                                            StaticText, 0x11701fac0, {{143.0, 423.0}, {115.7, 18.0}}, label: 'Create account'
+                                        Link, 0x11701fc00, {{33.0, 466.0}, {336.0, 44.0}}, identifier: 'leaderboard-sign-in', label: 'Already have an account? Sign in'
+                                          StaticText, 0x11701fd40, {{76.7, 479.0}, {248.3, 18.0}}, identifier: 'leaderboard-sign-in-label', label: 'Already have an account? Sign in'
+                                            StaticText, 0x11701fe80, {{76.7, 479.0}, {248.3, 18.0}}, label: 'Already have an account? Sign in'
+                                        Other, 0x106a96e40, {{14.0, 541.0}, {374.0, 579.0}}, identifier: 'leaderboard-board'
+                                          StaticText, 0x106a970c0, {{29.0, 556.0}, {46.7, 14.3}}, label: 'TOP 10'
+                                            StaticText, 0x106a97200, {{29.0, 556.0}, {46.7, 14.3}}, label: 'TOP 10'
+                                          StaticText, 0x106a97340, {{295.3, 556.0}, {77.7, 14.3}}, label: 'XP this week'
+                                            StaticText, 0x106a97480, {{295.3, 556.0}, {77.7, 14.3}}, label: 'XP this week'
+                                          Other, 0x106a975c0, {{15.0, 580.3}, {372.0, 53.0}}, identifier: 'leaderboard-row-1-0', label: '1st, Ti_Jean, 1,240 XP this week, Active week badge'
+                                          Other, 0x106a97700, {{15.0, 633.3}, {372.0, 53.0}}, identifier: 'leaderboard-row-2-1', label: '2nd, bayou_belle, 1,105 XP this week, Active week badge'
+                                          Other, 0x106a97840, {{15.0, 686.3}, {372.0, 57.3}}, identifier: 'leaderboard-row-3-2', label: 'Tied for 3rd, Nonc_Pierre, 980 XP this week, Active week badge'
+                                          Other, 0x106a97980, {{15.0, 743.7}, {372.0, 57.3}}, identifier: 'leaderboard-row-3-3', label: 'Tied for 3rd, cocodrie, 980 XP this week, Active week badge'
+                                          Other, 0x106a97ac0, {{15.0, 801.0}, {372.0, 53.0}}, identifier: 'leaderboard-row-5-4', label: '5th, Marie_Claire, 860 XP this week, Active week badge'
+                                          Other, 0x106a97c00, {{15.0, 854.0}, {372.0, 53.0}}, identifier: 'leaderboard-row-6-5', label: '6th, lagniappe22, 745 XP this week, Active week badge'
+                                          Other, 0x106a97d40, {{15.0, 907.0}, {372.0, 53.0}}, identifier: 'leaderboard-row-7-6', label: '7th, Boudreaux, 690 XP this week, Active week badge'
+                                          Other, 0x106a97e80, {{15.0, 960.0}, {372.0, 53.0}}, identifier: 'leaderboard-row-8-7', label: '8th, Evangeline, 612 XP this week, Active week badge'
+                                          Other, 0x106a96f80, {{15.0, 1013.0}, {372.0, 53.0}}, identifier: 'leaderboard-row-9-8', label: '9th, gator_gumbo, 540 XP this week, Active week badge'
+                                          Other, 0x117238000, {{15.0, 1066.0}, {372.0, 53.0}}, identifier: 'leaderboard-row-10-9', label: '10th, Pistache, 488 XP this week'
+                                        Other, 0x117238140, {{14.0, 1132.0}, {374.0, 101.7}}, identifier: 'leaderboard-legend'
+                                        Other, 0x117238280, {{18.0, 1132.3}, {14.0, 14.0}}
+                                        Other, 0x1172383c0, {{38.0, 1132.3}, {14.0, 14.0}}
+                                        Other, 0x117238500, {{58.0, 1132.3}, {14.0, 14.0}}
+                                        StaticText, 0x117238640, {{78.0, 1132.0}, {160.7, 14.3}}, label: 'Podium badge · places 1–3'
+                                          StaticText, 0x117238780, {{78.0, 1132.0}, {160.7, 14.3}}, label: 'Podium badge · places 1–3'
+                                        Other, 0x1172388c0, {{18.0, 1154.3}, {20.0, 20.0}}
+                                        StaticText, 0x117238a00, {{21.7, 1158.0}, {12.3, 12.3}}, label: ''
+                                        StaticText, 0x117238b40, {{44.0, 1157.0}, {135.3, 14.3}}, label: 'Active week · 500+ XP'
+                                          StaticText, 0x117238c80, {{44.0, 1157.0}, {135.3, 14.3}}, label: 'Active week · 500+ XP'
+                                        StaticText, 0x117238dc0, {{18.0, 1182.3}, {366.0, 51.3}}, label: 'Only XP earned since Monday counts. Learners appear once they earn XP this week. Tied learners share a rank and its badge.'
+                                          StaticText, 0x117238f00, {{18.0, 1182.3}, {366.0, 51.3}}, label: 'Only XP earned since Monday counts. Learners appear once they earn XP this week. Tied learners share a rank and its badge.'
+                                        Other, 0x117239040, {{14.0, 1245.7}, {374.0, 94.3}}, identifier: 'leaderboard-report'
+                                        StaticText, 0x117239180, {{18.0, 1245.7}, {320.7, 18.3}}, label: 'See a username that does not belong here? Tell us.'
+                                          StaticText, 0x1172392c0, {{18.0, 1245.7}, {320.7, 18.3}}, label: 'See a username that does not belong here? Tell us.'
+                                        Button, 0x117239400, {{18.0, 1284.0}, {109.3, 44.0}}, label: 'Report a bug'
+                                    Other, 0x117239540, {{369.0, 284.7}, {30.0, 533.3}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                                      Other, 0x117239680, {{396.0, 287.7}, {3.0, 287.7}}
+                                    Other, 0x1172397c0, {{52.7, 840.7}, {296.7, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                      Other, 0x117239900, {{55.7, 867.7}, {290.7, 3.0}}
+                                    Other, 0x117239a40, {{369.0, 284.7}, {30.0, 533.3}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                                      Other, 0x117239b80, {{396.0, 287.7}, {3.0, 287.7}}
+                                    Other, 0x117239cc0, {{52.7, 840.7}, {296.7, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                      Other, 0x117239e00, {{55.7, 867.7}, {290.7, 3.0}}
+                  Other, 0x117239f40, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x11723a080, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x11723a1c0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x11723a300, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x11723a440, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x11723a580, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'account-backdrop'
+            Other, 0x11723a6c0, {{24.0, 122.7}, {354.0, 656.7}}, identifier: 'account-modal'
+              Other, 0x11723a800, {{40.0, 138.7}, {322.0, 44.0}}, identifier: 'account-header'
+              Button, 0x11723a940, {{318.0, 138.7}, {44.0, 44.0}}, identifier: 'account-close', label: 'Close'
+              StaticText, 0x11723aa80, {{40.0, 148.7}, {66.0, 24.0}}, label: 'Sign in'
+                StaticText, 0x11723abc0, {{40.0, 148.7}, {66.0, 24.0}}, label: 'Sign in'
+              Other, 0x11723ad00, {{40.0, 186.7}, {322.0, 576.7}}, identifier: 'account-scroll'
+                ScrollView, 0x11723ae40, {{40.0, 186.7}, {322.0, 576.7}}
+                  Other, 0x11723af80, {{40.0, 186.7}, {322.0, 576.7}}
+                    Other, 0x11723b0c0, {{40.0, 186.7}, {322.0, 576.7}}
+                      Other, 0x11723b200, {{40.0, 187.0}, {82.0, 96.0}}
+                        Image, 0x11723b340, {{40.0, 187.0}, {82.0, 96.0}}, identifier: 'assets/assets/images/mainscreen.png', label: 'T-Boy'
+                      Other, 0x11723b480, {{132.0, 186.7}, {230.0, 96.3}}, identifier: 'account-bubble'
+                      StaticText, 0x11723b5c0, {{149.0, 201.7}, {196.0, 66.3}}, label: 'Sign in with Apple, Google, or your email. I only keep what the app needs.'
+                        StaticText, 0x11723b700, {{149.0, 201.7}, {196.0, 66.3}}, label: 'Sign in with Apple, Google, or your email. I only keep what the app needs.'
+                      Other, 0x11723b840, {{120.7, 238.7}, {22.6, 22.6}}
+                      Other, 0x11723b980, {{40.0, 295.0}, {322.0, 48.0}}, identifier: 'account-apple-box'
+                      Other, 0x11723bac0, {{40.0, 295.0}, {322.0, 48.0}}, identifier: 'account-apple'
+                        Button, 0x11723bc00, {{40.0, 295.0}, {322.0, 48.0}}, label: 'Sign in with Apple'
+                      Button, 0x11723bd40, {{40.0, 355.0}, {322.0, 48.0}}, identifier: 'account-google', label: 'Continue with Google'
+                      Other, 0x11723be80, {{40.0, 415.0}, {322.0, 15.7}}, identifier: 'account-or'
+                      Other, 0x11723c000, {{40.0, 422.3}, {144.3, 1.0}}
+                      StaticText, 0x11723c140, {{194.3, 415.0}, {13.3, 15.7}}, label: 'or'
+                        StaticText, 0x11723c280, {{194.3, 415.0}, {13.3, 15.7}}, label: 'or'
+                      Other, 0x11723c3c0, {{217.7, 422.3}, {144.3, 1.0}}
+                      StaticText, 0x11723c500, {{40.0, 442.7}, {322.0, 14.3}}, label: 'Email'
+                      Other, 0x11723c640, {{40.0, 463.0}, {322.0, 48.0}}, identifier: 'account-email-field'
+                      Other, 0x11723c780, {{40.0, 463.0}, {322.0, 48.0}}
+                        TextField, 0x11723c8c0, {{41.0, 464.0}, {320.0, 46.0}}, identifier: 'account-email', label: 'Email'
+                      StaticText, 0x11723ca00, {{40.0, 523.0}, {322.0, 14.3}}, label: 'Password'
+                      Other, 0x11723cb40, {{40.0, 543.3}, {322.0, 48.0}}, identifier: 'account-password-field'
+                      Other, 0x11723cc80, {{40.0, 543.3}, {322.0, 48.0}}
+                        SecureTextField, 0x11723cdc0, {{41.0, 544.3}, {320.0, 46.0}}, identifier: 'account-password', label: 'Password'
+                      Button, 0x11723cf00, {{312.3, 543.3}, {34.7, 48.0}}, identifier: 'account-password-toggle', label: 'Show password'
+                      Button, 0x11723d040, {{40.0, 603.3}, {322.0, 48.0}}, identifier: 'account-submit', label: 'Sign in'
+                        StaticText, 0x11723d180, {{175.3, 618.3}, {51.3, 18.0}}, identifier: 'account-submit-label', label: 'Sign in'
+                          StaticText, 0x11723d2c0, {{175.3, 618.3}, {51.3, 18.0}}, label: 'Sign in'
+                      Link, 0x11723d400, {{40.0, 663.3}, {136.0, 44.0}}, identifier: 'account-forgot', label: 'Forgot password?'
+                        StaticText, 0x11723d540, {{40.0, 676.3}, {136.0, 18.0}}, identifier: 'account-forgot-label', label: 'Forgot password?'
+                          StaticText, 0x11723d680, {{40.0, 676.3}, {136.0, 18.0}}, label: 'Forgot password?'
+                      Link, 0x11723d7c0, {{40.0, 719.3}, {137.7, 44.0}}, identifier: 'account-create', label: 'Create an account'
+                        StaticText, 0x11723d900, {{40.0, 732.3}, {137.7, 18.0}}, identifier: 'account-create-label', label: 'Create an account'
+                          StaticText, 0x11723da40, {{40.0, 732.3}, {137.7, 18.0}}, label: 'Create an account'
+                  Other, 0x11723db80, {{329.0, 186.7}, {30.0, 576.7}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x11723dcc0, {{356.0, 189.7}, {3.0, 570.7}}
+                  Other, 0x11723de00, {{40.0, 730.3}, {322.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x11723df40, {{43.0, 757.3}, {316.0, 3.0}}
+                  Other, 0x11723e080, {{329.0, 186.7}, {30.0, 576.7}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x11723e1c0, {{356.0, 189.7}, {3.0, 570.7}}
+                  Other, 0x11723e300, {{40.0, 730.3}, {322.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x11723e440, {{43.0, 757.3}, {316.0, 3.0}}
+Path to element:
+ →Application, 0x11701cf00, pid: 85805, label: 'Louisiana Languages'
+Query chain:
+ →Find: Application 'com.westleysturhan.louisianafrench'
+  Output: {
+    Application, 0x11723e580, pid: 85805, label: 'Louisiana Languages'
+  }

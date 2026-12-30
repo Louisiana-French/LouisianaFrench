@@ -1,0 +1,3 @@
+account-create: reachable true after 3 swipes, ends at 823, keyboard from 874
+account-create-back: reachable true after 4 swipes, ends at 823, keyboard from 874
+exit 0
