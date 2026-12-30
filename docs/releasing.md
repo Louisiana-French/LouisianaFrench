@@ -42,6 +42,7 @@ eas login
 - **Preview** builds use the dev Supabase project and give install links. They are never uploaded to a store. iOS preview builds need the tester's device registered (`eas device:create`).
 - The EAS `production` and `preview` environments must point at the hosts in `scripts/release/config.js`. A swapped or missing value stops the release.
 - Neither the EAS environment nor the `eas.json` build profile may set `EXPO_PUBLIC_E2E`. That flag swaps in the fake account client used for emulator walkthroughs, so the release stops if it is set.
+- From 1.1.1 on, the EAS `production` and `preview` environments must hold `SENTRY_AUTH_TOKEN` (source map upload to Sentry project `louisiana-languages-app`). Without it Sentry's build step fails and stops the build. `EXPO_PUBLIC_SENTRY_DSN` is what turns sending on; a build without it sends nothing. An agent never asks for, reads or prints either value.
 - `--track` (`internal`, `closed`, `open`) only applies to Android production builds. iOS always goes to TestFlight.
 
 ## Before you release
