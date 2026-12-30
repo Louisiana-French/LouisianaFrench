@@ -12,7 +12,7 @@ export type UsernameAvailability =
   | { status: 'error' };
 
 type RpcResult = { data: unknown; error: { message?: string } | null };
-type Rpc = (fn: string, args: Record<string, unknown>) => Promise<RpcResult>;
+export type Rpc = (fn: string, args: Record<string, unknown>) => Promise<RpcResult>;
 type ProfileClient = {
   from?: (table: string) => {
     select: (columns: string) => {
@@ -23,7 +23,7 @@ type ProfileClient = {
   };
 };
 
-function row(value: unknown): Record<string, unknown> | null {
+export function row(value: unknown): Record<string, unknown> | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   return Object.fromEntries(Object.entries(value));
 }
@@ -67,7 +67,7 @@ export function mapCheckUsername(value: unknown): UsernameAvailability {
   return { status: 'error' };
 }
 
-async function invoke(rpc: Rpc, fn: string, args: Record<string, unknown>): Promise<RpcResult> {
+export async function invoke(rpc: Rpc, fn: string, args: Record<string, unknown>): Promise<RpcResult> {
   try {
     return await rpc(fn, args);
   } catch {

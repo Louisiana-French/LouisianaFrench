@@ -3,7 +3,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   getLanguageDailyReviewLog,
   getLastWorkedUnit,
-  getLeaderboard,
   getLessonProgress,
   getPendingMistakes,
   getProfile,
@@ -37,7 +36,6 @@ export const SEEDED_PROGRESS = deepFreeze({
   streak: 1,
   lastStudyDate: STUDIED_AT,
   kreoleXp: 7,
-  leaderboard: [{ name: 'Player', xp: 42 }],
   lastWorkedUnit: UNIT,
   lessonCompleted: true,
   mistakes: [CARD],
@@ -73,7 +71,6 @@ export async function readLearnerProgress() {
     xp: cajun.xp,
     streak: cajun.streak,
     lastStudyDate: cajun.lastStudyDate,
-    leaderboard: await getLeaderboard(),
     lastWorkedUnit: await getLastWorkedUnit('cajun'),
     kreoleXp: (await getProfile('kreole')).xp,
     lessonCompleted: Boolean((await getLessonProgress())[`cajun:${LESSON}`]?.completed),

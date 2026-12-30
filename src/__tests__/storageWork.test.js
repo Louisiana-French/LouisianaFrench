@@ -188,8 +188,8 @@ const ACTIONS = [
   }],
   ['saving XP and the streak', {
     run: () => recordStudyAndXp('cajun', 10),
-    reads: ['lf_default_language', 'lf_leaderboard', 'lf_profile', 'lf_profile_cajun', 'lf_profile_migrated'],
-    writes: ['lf_leaderboard', 'lf_profile_cajun', 'lf_profile_migrated'],
+    reads: ['lf_default_language', 'lf_profile', 'lf_profile_cajun', 'lf_profile_migrated'],
+    writes: ['lf_profile_cajun', 'lf_profile_migrated'],
     thousandChars: [0, 0, 0]
   }],
   ['opening Daily Review', {

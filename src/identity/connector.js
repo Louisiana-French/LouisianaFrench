@@ -6,6 +6,7 @@ import { Linking, Platform } from 'react-native';
 import { createAccountConnector } from '../account/accountConnector';
 import { openAuthBrowser } from '../account/authBrowser';
 import { resolveAuthRedirect } from '../account/authLink';
+import { createLeaderboard } from '../leaderboard/leaderboardRpc';
 import { createAuthRequests } from './authRequests';
 import { createSessionStore } from './sessionStore';
 import { loadProfileUsername } from './username';
@@ -71,7 +72,10 @@ export function createIdentityConnector({ client, openBrowser, requests, stored 
     stop() {
       void client?.auth.stopAutoRefresh?.();
     },
-    account
+    account,
+    leaderboard: createLeaderboard(async (fn, args) => (
+      client?.rpc ? client.rpc(fn, args) : { data: null, error: { message: 'unavailable' } }
+    ))
   };
 }
 
