@@ -171,14 +171,15 @@ describe('XP for the leaderboard', () => {
 describe('the real App', () => {
   beforeEach(() => markLanguageSelected());
 
-  it('answers a launch link once, on Home', async () => {
+  it('answers a launch link once, above whatever screen the app starts on', async () => {
     await askForAnEmail();
     installLinks(`${LINK}?code=good&type=recovery`);
     server.codes.set('good', server.user);
     render(<App />);
     await settle(1000);
-    expect(windows()).toEqual([]);
+    expect(windows()).toEqual([expect.stringContaining('Choose a new password')]);
     await settle(3500);
+    expect(screen.getByTestId('home-stats', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(windows()).toEqual([expect.stringContaining('Choose a new password')]);
     expect(exchanges()).toBe(1);
   });

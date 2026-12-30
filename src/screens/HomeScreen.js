@@ -18,7 +18,6 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AboutTextModal from '../components/AboutTextModal';
-import { AccountModal } from '../components/account/AccountModal';
 import { useAccount } from '../account/AccountProvider';
 import BugReportButton from '../components/BugReportButton';
 import HomeAboutMenu from '../components/HomeAboutMenu';
@@ -836,7 +835,7 @@ export default function HomeScreen() {
         onAccount={() => {
           setAboutMenuVisible(false);
           setAboutExpanded(false);
-          account.open();
+          account.open(language);
         }}
         onToggle={() => setAboutExpanded((expanded) => !expanded)}
         onSelect={selectAbout}
@@ -856,7 +855,6 @@ export default function HomeScreen() {
         />
       ) : null}
 
-      {account ? <AccountModal {...account.window} accentColor={theme.accent} /> : null}
 
       {DebugCatalogModal ? (
         <DebugCatalogModal
