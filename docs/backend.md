@@ -34,6 +34,10 @@ Auth settings live only in the Supabase dashboard. The repository has no `supaba
 
 In the dashboard, sign-in methods are under Authentication → Sign In / Providers. Redirect URLs and the Site URL are under Authentication → URL Configuration.
 
+### Auth audit logs
+
+Supabase can also write each sign-in, sign-up and deletion to a table in the database, `auth.audit_log_entries`. Deleting an account does not clear that table. The [privacy policy](privacy-and-data.md) says that an account is deleted from the database at once, so before accounts open, turn off **Write audit logs to the database** on Dev and Prod, under Authentication → Audit Logs. **Not done yet.** The same entries stay in the project's own logs for a day on the Free plan and 7 days on Pro.
+
 ### Sign-in methods
 
 | Method | Status in the app | Decided in |
