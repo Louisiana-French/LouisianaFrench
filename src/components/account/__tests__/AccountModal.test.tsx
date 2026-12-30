@@ -28,11 +28,9 @@ function connector(signIn: AccountConnector['signIn']): AccountConnector {
     deleteAccount: async () => ({ ok: false, failure: 'unknown' }),
     consumeAuthUrl: async () => null,
     appleAvailable: async () => false,
+    renewed: () => {},
     setUsername: async () => ({ ok: false, reason: 'network' }),
     checkUsername: async () => ({ status: 'error' }),
-    beginAttempt: () => 1,
-    noteSuccess: () => {},
-    orphaned: () => true,
     bind: () => {}
   };
 }

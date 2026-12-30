@@ -212,37 +212,27 @@ describe('account connector', () => {
 
     it('drops a sheet that settles after a newer attempt', async () => {
       let close: (value: typeof credential) => void = () => {};
-      const { connector, sent } = withApple(() => new Promise((resolve) => { close = resolve; }));
+      const { connector, sent } = withApple(() => new Promise((resolve) => { close = resolve; }), { signInWithPassword: () => new Promise(() => {}) });
       const first = connector.signInWithProvider('apple');
-      connector.beginAttempt();
+      void connector.signIn('ada@example.com', 'long-enough-1');
       close(credential);
       expect(await first).toEqual({ ok: false, failure: 'oauthCancelled' });
       expect(sent).toEqual([]);
     });
 
-    it('leaves no session behind when a newer attempt starts while Supabase answers', async () => {
-      let release: (value: unknown) => void = () => {};
-      const signOut = jest.fn(async (_scope: { scope: string }) => ({ error: null }));
-      const { connector, announced } = withApple(async () => credential, {
-        signInWithIdToken: () => new Promise((resolve) => { release = resolve; }),
-        signOut
+    it('is given up by a newer sign-in while Supabase answers', async () => {
+      const refuse = jest.fn();
+      const waits = () => new Promise(() => {});
+      const connector = openConnector({
+        client: client({ signInWithIdToken: waits, signInWithPassword: waits }),
+        apple: { available: async () => true, signIn: async () => credential },
+        requests: { stop: jest.fn(), refuse }
       });
-      const first = connector.signInWithProvider('apple');
+      void connector.signInWithProvider('apple');
       await act(async () => {});
-      connector.beginAttempt();
-      release({ data: { session: { user: APPLE_USER } }, error: null });
-      expect(await first).toEqual({ ok: false, failure: 'oauthCancelled' });
-      await act(async () => {});
-      expect(signOut).toHaveBeenCalledWith({ scope: 'local' });
-      expect(announced).toEqual([null]);
-    });
-
-    it('counts as a success, so an older sign-in that lands late does not end it', async () => {
-      const { connector } = withApple(async () => credential);
-      const older = connector.beginAttempt();
-      expect(connector.orphaned(older)).toBe(true);
-      await connector.signInWithProvider('apple');
-      expect(connector.orphaned(older)).toBe(false);
+      expect(refuse).not.toHaveBeenCalled();
+      void connector.signIn('ada@example.com', 'long-enough-1');
+      expect(refuse.mock.calls).toEqual([['apple-token']]);
     });
 
     it('is available only with a client and where iOS offers it', async () => {
