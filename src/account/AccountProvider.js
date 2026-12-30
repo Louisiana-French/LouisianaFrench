@@ -18,6 +18,7 @@ const AccountContext = createContext(null);
 /**
  * @returns {null | {
  *   identity: import('./accountMachine').Identity | null,
+ *   leaderboard: ReturnType<typeof import('../leaderboard/leaderboardRpc').createLeaderboard>,
  *   open(language: import('../leaderboard/leaderboardRpc').Language): void
  * }}
  */
@@ -101,6 +102,7 @@ function ReleasedAccount({ children }) {
 
   const account = {
     identity,
+    leaderboard: connector.leaderboard,
     open(language) {
       setAccentColor(accentFor(language));
       setVisible(true);

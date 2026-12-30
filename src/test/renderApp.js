@@ -14,6 +14,7 @@ import DailyReviewScreen from '../screens/DailyReviewScreen';
 import DictionaryScreen from '../screens/DictionaryScreen';
 import HomeScreen from '../screens/HomeScreen';
 import LanguageSelectScreen from '../screens/LanguageSelectScreen';
+import LeaderboardScreen from '../screens/LeaderboardScreen';
 import LessonCompleteScreen from '../screens/LessonCompleteScreen';
 import LessonRunner from '../screens/LessonRunner';
 import LoadingScreen from '../screens/LoadingScreen';
@@ -30,7 +31,8 @@ const SCREENS = Object.freeze({
   LessonComplete: LessonCompleteScreen,
   DailyReview: DailyReviewScreen,
   Advanced: AdvancedScreen,
-  Dictionary: DictionaryScreen
+  Dictionary: DictionaryScreen,
+  Leaderboard: LeaderboardScreen
 });
 
 export const REGISTERED_ROUTES = Object.freeze(Object.keys(SCREENS));

@@ -109,9 +109,16 @@ let askedAgain = false;
 let failures = 0;
 let retryAt = 0;
 
-async function send(): Promise<void> {
+// True when all XP that can count is on the server.
+let running: Promise<boolean> = Promise.resolve(false);
+function send(): Promise<boolean> {
   askedAgain = true;
-  if (sending) return;
+  if (!sending) running = sendAll();
+  return running;
+}
+
+async function sendAll(): Promise<boolean> {
+  let allSent = false;
   sending = true;
   while (askedAgain && sender && performance.now() >= retryAt) {
     askedAgain = false;
@@ -122,10 +129,18 @@ async function send(): Promise<void> {
     });
     // A failure of the learner who just left does not hold up the next one.
     if (from !== sender) continue;
+    allSent = done;
     failures = done ? 0 : failures + 1;
     retryAt = done ? 0 : performance.now() + Math.min(FIRST_RETRY_MS * 2 ** (failures - 1), LONGEST_RETRY_MS);
   }
   sending = false;
+  return allSent;
+}
+
+// For a learner who looks at the board: it must not wait for the pause after a failure, as after a time without network.
+export function sendWaitingXp(): Promise<boolean> {
+  retryAt = 0;
+  return send();
 }
 
 // Called at app start and whenever another learner signs in. Returns the way to stop.
@@ -141,8 +156,8 @@ export function startSendingXp(next: XpSender): () => void {
   };
 }
 
-// Nobody waits for this. The XP is already saved, so a failure here costs only its place on the board.
-export async function logXp(language: Language, amount: number, earnedAt: Date): Promise<void> {
+// Nobody has to wait for this. The XP is already saved, so a failure here costs only its place on the board.
+export async function logXp(language: Language, amount: number, earnedAt: Date): Promise<boolean> {
   try {
     const userId = (await sender?.getLearnerId().catch(() => null)) ?? null;
     const event: LoggedXp = {
@@ -151,7 +166,7 @@ export async function logXp(language: Language, amount: number, earnedAt: Date):
     await changeLog((log) => [...log, event]);
   } catch (error) {
     warn('XP could not be logged for the leaderboard')(error);
-    return;
+    return false;
   }
-  await send();
+  return send();
 }
