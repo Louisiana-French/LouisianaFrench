@@ -297,6 +297,7 @@ function port(overrides: Partial<AccountConnector>): AccountConnector {
     setUsername: async () => ({ ok: false, reason: 'network' }),
     checkUsername: async () => ({ status: 'error' }),
     consumeAuthUrl: async () => null,
+    giveUp: () => {},
     ...overrides,
     beginAttempt() {
       attempt += 1;

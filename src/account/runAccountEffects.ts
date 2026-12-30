@@ -47,6 +47,7 @@ export async function runAccountEffect(effect: Effect, connector: AccountConnect
   if (result === 'timeout') {
     dispatch({ type: 'authSettled', result: { ok: false, failure: 'network' } })
     if (mine) {
+      connector.giveUp()
       void work.then((late) => {
         if (late.ok === true && 'identity' in late && connector.orphaned(mine)) {
           void connector.signOut().catch(() => undefined)

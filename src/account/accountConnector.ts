@@ -1,5 +1,6 @@
 import type { AccountEvent, AuthFailure, AuthResult, DeleteResult, Identity, Provider, SubmitFailure } from './accountMachine'
 import { checkUsername as askUsername, loadProfileRead, setUsername as saveUsername, type SetUsernameResult } from '../identity/username'
+import type { AuthRequestKind } from '../identity/authRequests'
 import { parseAuthUrl, type LinkEmail } from './authLink'
 
 const BY_CODE: Record<string, AuthFailure> = {
@@ -27,6 +28,12 @@ type AuthCall = {
   error?: AuthError | null
 }
 type Browser = (url: string) => Promise<{ url: string } | null>
+// Ends requests whose answer must no longer change the session.
+type Requests = { giveUp(...kinds: AuthRequestKind[]): void }
+// The session as this phone keeps it, in seconds like supabase-js.
+type StoredSession = { read(): Promise<{ expires_at?: number } | null>; forget(): Promise<void> }
+// supabase-js renews a session this long before its end.
+const RENEWAL_MARGIN_MS = 90 * 1000
 
 export type AccountClient = {
   auth: {
@@ -200,12 +207,16 @@ function exchangeFailed(client: AccountClient, kind: 'oauth' | 'recovery' | 'con
 export function createAccountConnector({
   client,
   openBrowser,
+  requests,
+  stored,
   timeoutMs = 15000,
   redirectTo,
   onIdentity = () => {}
 }: {
   client: AccountClient | null
   openBrowser?: Browser
+  requests?: Requests
+  stored?: StoredSession
   timeoutMs?: number
   redirectTo: string
   onIdentity?: (next: Identity | null | ((previous: Identity | null) => Identity | null)) => void
@@ -217,7 +228,9 @@ export function createAccountConnector({
   let sessionsEnded = 0
   let oauthInFlight = false
   let onLate: (event: AccountEvent) => void = () => {}
-  function beginAttempt() {
+  // A new way in ends the one before it, and a password save that is still waiting.
+  function beginAttempt(kinds: AuthRequestKind[] = ['signIn', 'saveUser']) {
+    requests?.giveUp(...kinds)
     attempt += 1
     return attempt
   }
@@ -247,7 +260,11 @@ export function createAccountConnector({
   }
   async function endLocalSession() {
     sessionsEnded += 1
-    if (client) {
+    const session = await stored?.read()
+    if (stored && (session?.expires_at ?? 0) * 1000 - Date.now() < RENEWAL_MARGIN_MS) {
+      // supabase-js would renew it first. Without network it then keeps it, and the learner stays signed in here.
+      await stored.forget().catch(() => undefined)
+    } else if (client) {
       try { await client.auth.signOut({ scope: 'local' }) } catch { /* The learner still leaves this device. */ }
     }
     onIdentity(null)
@@ -280,7 +297,7 @@ export function createAccountConnector({
     },
     async updatePassword(password: string): Promise<AuthResult> {
       if (!client) return unavailable
-      const mine = beginAttempt()
+      const mine = beginAttempt(['signIn'])
       const pending = caught(client.auth.updateUser({ password }))
       const updated = await firstOf(pending, timeoutMs)
       if (updated === 'timeout') {
@@ -323,6 +340,7 @@ export function createAccountConnector({
       const pending = caught(client.auth.exchangeCodeForSession(link.code))
       const exchanged = await firstOf(pending, timeoutMs)
       if (exchanged === 'timeout') {
+        requests?.giveUp('signIn')
         settleLate(pending, mine, (result) => !!result.data?.session?.user)
         return { ok: false, failure: 'network' }
       }
@@ -346,7 +364,11 @@ export function createAccountConnector({
     bind(listener: (event: AccountEvent) => void) {
       onLate = listener
     },
-    beginAttempt,
+    beginAttempt: () => beginAttempt(),
+    // For a sign-in that ran out of time: its answer must not come after all.
+    giveUp() {
+      requests?.giveUp('signIn')
+    },
     noteSuccess,
     orphaned,
     async consumeAuthUrl(url: string): Promise<AccountEvent | null> {
@@ -359,6 +381,7 @@ export function createAccountConnector({
       const pending = caught(client.auth.exchangeCodeForSession(link.code))
       const exchanged = await firstOf(pending, timeoutMs)
       if (exchanged === 'timeout') {
+        requests?.giveUp('signIn')
         settleLate(pending, mine, (result) => !!result.data?.session?.user)
         return exchangeFailed(client, link.kind, { message: 'timeout' })
       }
