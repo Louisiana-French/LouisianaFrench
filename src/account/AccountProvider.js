@@ -3,6 +3,7 @@ import { AppState, Linking } from 'react-native';
 
 import { ACCOUNTS_RELEASED } from '../constants/accounts';
 import { createSupabaseIdentityConnector } from '../identity/connector';
+import { startSendingXp } from '../leaderboard/xpQueue';
 import { warn } from '../utils/warn';
 import { asProvider } from './accountMachine';
 import { useAccountMachine } from './useAccountMachine';
@@ -70,6 +71,10 @@ function ReleasedAccount({ children }) {
       connector.stop();
     };
   }, [connector, dispatch]);
+
+  // Starts again for each learner who signs in.
+  const learnerId = identity?.id;
+  useEffect(() => startSendingXp(connector), [connector, learnerId]);
 
   const account = {
     identity,

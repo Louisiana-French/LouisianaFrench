@@ -622,6 +622,47 @@ describe('XP and streak recording', () => {
     expect(updated.streak).toBe(1);
   });
 
+  it('logs each award once for the leaderboard, with the time of the streak, and no award of 0 XP', async () => {
+    jest.setSystemTime(clock.studyDay());
+    await recordStudyAndXp('cajun', 10);
+    await recordStudyAndXp('kreole', 0);
+    await recordStudyAndXp('kreole', 1);
+    await jest.advanceTimersByTimeAsync(0);
+
+    const earnedAt = clock.studyDay().toISOString();
+    expect(JSON.parse(await AsyncStorage.getItem('lf_xp_queue_v1'))).toEqual([
+      expect.objectContaining({ amount: 10, language: 'cajun', earnedAt }),
+      expect.objectContaining({ amount: 1, language: 'kreole', earnedAt })
+    ]);
+  });
+
+  it('logs nothing for an award that could not be saved', async () => {
+    AsyncStorage.setItem.mockImplementationOnce(async () => {}).mockRejectedValueOnce(new Error('full'));
+    await expect(recordStudyAndXp('cajun', 10)).rejects.toThrow('full');
+    await recordStudyAndXp('cajun', 10);
+    await jest.advanceTimersByTimeAsync(0);
+    expect(JSON.parse(await AsyncStorage.getItem('lf_xp_queue_v1'))).toHaveLength(1);
+  });
+
+  it('does not wait for the leaderboard log', async () => {
+    const priorSetItem = AsyncStorage.setItem.getMockImplementation();
+    let finish;
+    AsyncStorage.setItem.mockImplementation(async (key, value) => {
+      if (key === 'lf_xp_queue_v1') await new Promise((resolve) => { finish = resolve; });
+      return priorSetItem(key, value);
+    });
+    try {
+      expect((await recordStudyAndXp('cajun', 10)).xp).toBe(10);
+      expect((await recordStudyAndXp('cajun', 10)).xp).toBe(20);
+    } finally {
+      AsyncStorage.setItem.mockImplementation(priorSetItem);
+      await jest.advanceTimersByTimeAsync(0);
+      finish();
+      await jest.advanceTimersByTimeAsync(0);
+    }
+    expect((await getProfile('cajun')).xp).toBe(20);
+  });
+
   it('leaves the device-only leaderboard of an older version as it was', async () => {
     const old = '[{"name":"Player","xp":372}]';
     await AsyncStorage.setItem('lf_leaderboard', old);

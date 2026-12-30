@@ -3,7 +3,7 @@ import Constants from 'expo-constants';
 import * as WebBrowser from 'expo-web-browser';
 import { Linking, Platform } from 'react-native';
 
-import { createAccountConnector } from '../account/accountConnector';
+import { createAccountConnector, firstOf } from '../account/accountConnector';
 import { asProvider } from '../account/accountMachine';
 import { appleSignIn } from '../account/appleSignIn';
 import { openAuthBrowser } from '../account/authBrowser';
@@ -17,12 +17,16 @@ const AUTH_REDIRECT = resolveAuthRedirect({
   host: Constants.appOwnership === 'expo' ? Constants.expoConfig?.hostUri || null : null
 });
 
+const SESSION_LIMIT_MS = 15000;
+
 // Read from the phone itself. Without network, supabase-js finds no session once the access token has run out.
-async function storedIdentity(client, stored) {
+async function storedUser(client, stored) {
   const session = stored ? await stored.read() : (await client.auth.getSession()).data?.session;
-  const user = session?.user;
-  if (!user?.id) return null;
-  return {
+  return session?.user?.id ? session.user : null;
+}
+
+async function identityOf(client, user) {
+  return user && {
     id: user.id,
     email: user.email || '',
     username: await loadProfileUsername(client, user.id),
@@ -55,16 +59,26 @@ export function createIdentityConnector({ client, openBrowser, apple, requests, 
       });
     }
   });
-  const ready = client
-    ? storedIdentity(client, stored).then((found) => {
-        if (!announced) identity = found;
-      })
-    : Promise.resolve();
+  const found = client ? storedUser(client, stored) : Promise.resolve(null);
+  const ready = found.then((user) => identityOf(client, user)).then((next) => {
+    if (!announced) identity = next;
+  });
 
   return {
     async getIdentity() {
       await ready;
       return identity;
+    },
+    // Who is here, without waiting for the username.
+    async getLearnerId() {
+      const user = await found;
+      return (announced ? identity : user)?.id ?? null;
+    },
+    // Whose token a call carries. At a sign-in it changes before the Identity, which waits for the username.
+    async getSessionUserId() {
+      // Without network, supabase-js can wait for ever for a session that ran out.
+      const answer = client ? await firstOf(client.auth.getSession(), SESSION_LIMIT_MS) : null;
+      return answer === 'timeout' ? null : answer?.data?.session?.user?.id ?? null;
     },
     subscribe(listener) {
       listeners.add(listener);

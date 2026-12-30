@@ -66,11 +66,11 @@ These are known. The Leaderboard has its connector calls. The other two are not 
 
 ### Leaderboard
 
-The connector has the calls, but no screen uses them yet. `connector.leaderboard` sends XP (`recordXp`), joins or leaves the board (`setLeaderboardOptIn`), and reads one week of one Language (`getLeaderboard`). A screen never gets the Supabase client or a token. The connector sends the calls with the token of the learner who is signed in, and it checks the shape of each answer before anyone uses it. What the server answers is in [Backend](backend.md#xp-events).
+The connector has the calls, but no screen shows the board yet. `connector.leaderboard` sends XP (`recordXp`), joins or leaves the board (`setLeaderboardOptIn`), and reads one week of one Language (`getLeaderboard`). A screen never gets the Supabase client or a token. The connector sends the calls with the token of the learner who is signed in, and it checks the shape of each answer before anyone uses it. What the server answers is in [Backend](backend.md#xp-events).
 
 The board shows usernames. It never shows a Display name, an email or an `id`. A Guest can read the board, but nobody is on it before they set a username and join.
 
-XP in Learner Progress stays on the device. Sign-in does not upload it.
+The total XP in Learner Progress stays on the device, and sign-in does not upload it. What goes up is a log of single XP awards, one event for each. `src/account/AccountProvider.js` starts the sending when the app starts and when another learner signs in. The log asks the connector who is signed in (`getIdentity()`) and whose session a call would carry (`getSessionUserId()`), and sends only when both are the learner who earned the XP. The rules are in [Backend](backend.md#the-xp-log-on-the-device).
 
 ### Chat
 
