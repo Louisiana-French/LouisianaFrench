@@ -13,6 +13,8 @@ type Props = {
   accentColor: string;
 };
 
+// The header stays on screen, so at the largest type it would break words and leave no room to scroll.
+const HEADER_SCALE = 1.6;
 // Keeps the label of the field in view.
 const LABEL_ROOM = 32;
 
@@ -49,7 +51,7 @@ export function AccountModal({ visible, view, dispatch, onClose, accentColor }: 
                 {dismiss && view.kind === 'deleteAccount' ? (
                   <DeleteBackLink onPress={() => dispatch({ type: 'deleteCancelled' })} accentColor={accentColor} />
                 ) : null}
-                {heading ? <Text accessibilityRole="header" style={styles[heading.style]}>{heading.text}</Text> : null}
+                {heading ? <Text accessibilityRole="header" maxFontSizeMultiplier={HEADER_SCALE} style={styles[heading.style]}>{heading.text}</Text> : null}
                 {showClose ? (
                   <Pressable
                     accessibilityLabel="Close"
@@ -58,7 +60,7 @@ export function AccountModal({ visible, view, dispatch, onClose, accentColor }: 
                     style={styles.close}
                     testID="account-close"
                   >
-                    <Text style={[styles.closeLabel, { color: accentColor }]}>Close</Text>
+                    <Text maxFontSizeMultiplier={HEADER_SCALE} style={[styles.closeLabel, { color: accentColor }]}>Close</Text>
                   </Pressable>
                 ) : null}
               </View>
