@@ -12,6 +12,7 @@ import BugReportButton from '../components/BugReportButton';
 import { BoardLegend, BoardRows } from '../leaderboard/BoardRows';
 import { resetText, weekDates } from '../leaderboard/boardText';
 import { JoinSheet } from '../leaderboard/JoinSheet';
+import { replaceLastRank } from '../leaderboard/lastRank';
 import type { Language } from '../leaderboard/leaderboardRpc';
 import { useLeaderboard } from '../leaderboard/useLeaderboard';
 import { JoinCard, YourWeek } from '../leaderboard/YourPlace';
@@ -21,7 +22,7 @@ import { getHomeProjection } from '../utils/homeProjection';
 import { warn } from '../utils/warn';
 
 type Props = {
-  route: { params: { language: Language } };
+  route: { params: { language: Language; join?: boolean } };
   navigation: {
     popTo(screen: 'Home', params: { language: Language }): void;
     navigate(screen: 'Lesson', params: { language: Language; lessonId: string }): void;
@@ -89,6 +90,17 @@ function Leaderboard({ route, navigation, account }: Props & { account: Account 
     if (wasOpen.current && !windowOpen) void reload();
     wasOpen.current = windowOpen;
   }, [windowOpen, reload]);
+  // Session Complete tells how far the learner moved since the rank they saw here.
+  useEffect(() => { if (board && learnerId) void replaceLastRank(learnerId, board); }, [board, learnerId]);
+  // Session Complete can send the learner straight to the choice.
+  const wantsToJoin = useRef(Boolean(route.params.join));
+  useEffect(() => {
+    if (!wantsToJoin.current || !me) return;
+    wantsToJoin.current = false;
+    if (me.state === 'no_username') chooseUsername();
+    if (me.state === 'not_joined') setJoiner(learnerId);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [me]);
   function chooseUsername() {
     setJoiner(learnerId);
     account.open(language, 'username');
