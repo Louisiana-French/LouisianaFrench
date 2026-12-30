@@ -10,13 +10,17 @@ permissions:
   contents: read
 
 env:
-  APP_SHA: 60a294e79a4cca46076c81b6ba8f9b5f5783a0c6
+  APP_SHA: 68b5fb4b480c340735f70349b3eae50e82a35271
   TESTS: testAppleFrench testAppleKouriVini
   BUNDLE: com.westleysturhan.louisianafrench
 
 jobs:
   walk:
-    runs-on: macos-26
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15]
     timeout-minutes: 90
     permissions:
       contents: write
@@ -36,7 +40,7 @@ jobs:
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: walk-app.tar.gz
-          key: walk-ios-accounts-${{ env.APP_SHA }}
+          key: walk-ios-accounts-${{ matrix.os }}-${{ env.APP_SHA }}
       - name: Build with accounts on and the fake account server
         if: steps.app.outputs.cache-hit != 'true'
         working-directory: app
@@ -64,7 +68,7 @@ jobs:
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: walk-app.tar.gz
-          key: walk-ios-accounts-${{ env.APP_SHA }}
+          key: walk-ios-accounts-${{ matrix.os }}-${{ env.APP_SHA }}
       - name: Walk
         run: |
           set -o pipefail
@@ -102,7 +106,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           for try in 1 2 3 4 5; do
             if git fetch -q --depth 1 origin claude/walk-1.1.0-evidence; then git checkout -qf -B evidence FETCH_HEAD; else git checkout -qf --orphan evidence && git rm -rfq .; fi
-            d="ios-$GITHUB_RUN_NUMBER"; rm -rf "$d"; mkdir -p "$d"; cp -r "$out/." "$d/"
+            d="ios-$GITHUB_RUN_NUMBER-${{ matrix.os }}"; rm -rf "$d"; mkdir -p "$d"; cp -r "$out/." "$d/"
             git add "$d"; git commit -qm "Evidence: iPhone run $GITHUB_RUN_NUMBER"
             git push -q origin evidence:claude/walk-1.1.0-evidence && exit 0
             sleep $((RANDOM % 10 + 2))
