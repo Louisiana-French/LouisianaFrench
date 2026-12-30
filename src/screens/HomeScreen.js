@@ -559,13 +559,16 @@ export default function HomeScreen() {
               </Text>
               <Text
                 testID="home-stats"
+                accessibilityLabel={loadedProjection && !loadedProjection.firstDay
+                  ? `${loadedProjection.dashboard.xp} XP this week, ${loadedProjection.dashboard.streak} day streak, ${loadedProjection.dashboard.masteryPercent}% mastered`
+                  : undefined}
                 numberOfLines={1}
                 style={[styles.topSubtitle, { color: theme.subtitle }]}
               >
                 {loadedProjection
                   ? loadedProjection.firstDay
                     ? "Welcome! Let's learn new words."
-                    : `⚡ ${loadedProjection.dashboard.xp} · 🔥 ${loadedProjection.dashboard.streak} · ${loadedProjection.dashboard.masteryPercent}% mastered`
+                    : `⚡ ${loadedProjection.dashboard.xp} this week · 🔥 ${loadedProjection.dashboard.streak} · ${loadedProjection.dashboard.masteryPercent}% mastered`
                   : null}
               </Text>
             </View>

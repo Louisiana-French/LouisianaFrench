@@ -102,6 +102,13 @@ async function sendPending(sender: XpSender): Promise<boolean> {
   return true;
 }
 
+// All XP earned on this device since Monday 00:00 Central, sent or not, so it works for Guests and without network.
+export async function weeklyXp(language: Language, now: Date): Promise<number> {
+  const weekStart = centralWeekStart(now).getTime();
+  const thisWeek = (await inTurn(readLog)).filter((event) => event.language === language && Date.parse(event.earnedAt) >= weekStart);
+  return thisWeek.reduce((sum, { amount }) => sum + amount, 0);
+}
+
 // Null while accounts are off. Then XP is only logged.
 let sender: XpSender | null = null;
 let sending = false;
