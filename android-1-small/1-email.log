@@ -1,0 +1,51 @@
+Running on test
+ > Flow 1-email
+Run steps/open.yaml...
+  Launch app "com.louisianalanguages.app" with clear state... COMPLETED
+  Assert that id: language-select-scroll is visible... COMPLETED
+  Tap on "${LANGUAGE}"... COMPLETED
+  Assert that id: home-scroll is visible... COMPLETED
+  Tap on id: home-pelican... COMPLETED
+  Tap on id: about-menu-account... COMPLETED
+  Assert that id: account-modal is visible... COMPLETED
+Run steps/open.yaml... COMPLETED
+Assert that id: account-apple is not visible... COMPLETED
+Take screenshot email-1-sign-in... COMPLETED
+Tap on id: account-submit... COMPLETED
+Take screenshot email-2-empty... COMPLETED
+Tap on id: account-email... COMPLETED
+Input text learner@example.com... COMPLETED
+Take screenshot email-3-email-keyboard... COMPLETED
+Tap on id: account-password... FAILED
+
+Element not found: Id matching regex: account-password
+
+Element with Id matching regex: account-password not found. Check the UI hierarchy in debug artifacts to verify if the element exists.
+
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state.
+- This could be a real regression that needs to be addressed.
+
+==== Debug output (logs & screenshots) ====
+
+/home/runner/work/LouisianaFrench/LouisianaFrench/smoke-evidence/1-email-log/2026-12-30_050038
+Exception in thread "Thread-5" java.io.IOException: Command failed (host:transport:emulator-5554): device offline
+	at dadb.adbserver.AdbServer.send$dadb(AdbServer.kt:103)
+	at dadb.adbserver.AdbServerDadb.open(AdbServer.kt:148)
+	at dadb.Dadb$DefaultImpls.openShell(Dadb.kt:42)
+	at dadb.adbserver.AdbServerDadb.openShell(AdbServer.kt:122)
+	at dadb.Dadb$DefaultImpls.shell(Dadb.kt:35)
+	at dadb.adbserver.AdbServerDadb.shell(AdbServer.kt:122)
+	at maestro.android.AndroidDeviceConnection.shell(AndroidDeviceConnection.kt:153)
+	at maestro.drivers.AndroidDriver.shell(AndroidDriver.kt:1369)
+	at maestro.drivers.AndroidDriver.isPackageInstalled(AndroidDriver.kt:1352)
+	at maestro.drivers.AndroidDriver.bestEffortUninstall(AndroidDriver.kt:1327)
+	at maestro.drivers.AndroidDriver.uninstallMaestroDriverApp$lambda$93(AndroidDriver.kt:1313)
+	at maestro.utils.Metrics.measured(Metrics.kt:48)
+	at maestro.drivers.AndroidDriver.uninstallMaestroDriverApp(AndroidDriver.kt:1312)
+	at maestro.drivers.AndroidDriver.close(AndroidDriver.kt:183)
+	at maestro.Maestro.close(Maestro.kt:606)
+	at maestro.cli.session.MaestroSessionManager$MaestroSession.close(MaestroSessionManager.kt:469)
+	at maestro.cli.session.MaestroSessionManager.newSession$lambda$1(MaestroSessionManager.kt:127)
+	at kotlin.concurrent.ThreadsKt$thread$thread$1.run(Thread.kt:30)

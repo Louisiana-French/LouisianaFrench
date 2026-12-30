@@ -1,0 +1,327 @@
+--------- beginning of system
+12-30 05:02:01.497 D/ActivityManager(  563): freezing 3496 com.google.android.apps.safetyhub
+--------- beginning of main
+12-30 05:02:01.498 D/InetDiagMessage(  563): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-30 05:02:01.498 D/InetDiagMessage(  563): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-30 05:02:01.498 D/InetDiagMessage(  563): Destroyed live tcp sockets for uids={10129} in 1ms
+12-30 05:02:01.516 D/ActivityManager(  563): freezing 3497 com.google.android.marvin.talkback
+12-30 05:02:01.517 D/InetDiagMessage(  563): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-30 05:02:01.517 D/InetDiagMessage(  563): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-30 05:02:01.517 D/InetDiagMessage(  563): Destroyed live tcp sockets for uids={10165} in 1ms
+12-30 05:02:01.626 I/ActivityManager(  563): Force stopping com.louisianalanguages.app appid=10209 user=0: clear data
+12-30 05:02:01.627 D/DisplayManagerService(  563): Drop pending events for gone uid 10209
+12-30 05:02:01.629 I/ActivityManager(  563): Killing 3533:com.louisianalanguages.app/u0a209 (adj 0): stop com.louisianalanguages.app due to clear data
+12-30 05:02:01.630 D/InetDiagMessage(  563): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-30 05:02:01.630 W/ActivityTaskManager(  563): Force removing ActivityRecord{b6fe47f u0 com.louisianalanguages.app/.MainActivity t8 f}}: app died, no saved state
+12-30 05:02:01.631 V/WindowManagerShell(  915): Transition requested (#20): android.os.BinderProxy@8bad4af TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=com.louisianalanguages.app cmp=com.louisianalanguages.app/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.louisianalanguages.app/com.louisianalanguages.app.MainActivity} numActivities=0 lastActiveTime=64233 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@2b410bc} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 20 }
+12-30 05:02:01.632 D/InetDiagMessage(  563): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-30 05:02:01.632 D/InetDiagMessage(  563): Destroyed live tcp sockets for uids={10209} in 4ms
+12-30 05:02:01.633 D/InetDiagMessage(  563): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-30 05:02:01.633 D/InetDiagMessage(  563): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-30 05:02:01.633 D/InetDiagMessage(  563): Destroyed live tcp sockets for uids={20209} in 1ms
+12-30 05:02:01.643 D/WindowManagerShell(  915): onKeepClearAreasChanged: restricted={}, unrestricted={}
+12-30 05:02:01.644 I/AppWidgetServiceImpl(  563): startListening() 0
+12-30 05:02:01.644 D/WindowManagerShell(  915): setLauncherKeepClearAreaHeight: visible=false, height=350
+12-30 05:02:01.646 D/WindowManagerShell(  915): setLauncherKeepClearAreaHeight: visible=true, height=350
+12-30 05:02:01.651 I/netd    (  359): tetherGetStats() -> {[]} <0.95ms>
+12-30 05:02:01.652 I/AiAiEcho( 1413): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-30 05:02:01.652 I/AiAiEcho( 1413): EchoTargets: 
+12-30 05:02:01.652 I/AiAiEcho( 1413): Filtered by AiAi flag check: 
+12-30 05:02:01.652 I/AiAiEcho( 1413): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-30 05:02:01.652 I/AiAiEcho( 1413): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-30 05:02:01.652 I/AiAiEcho( 1413): #remoteViewsTwiddler: feature disabled.
+12-30 05:02:01.654 E/TaskPersister(  563): File error accessing recents directory (directory doesn't exist?).
+12-30 05:02:01.656 I/ActivityManager(  563): Force stopping com.louisianalanguages.app appid=10209 user=-1: clearApplicationUserData
+12-30 05:02:01.656 I/WindowManager(  563):   Force removing ActivityRecord{b6fe47f u0 com.louisianalanguages.app/.MainActivity t8 f} isExiting}
+12-30 05:02:01.656 W/WindowManager(  563): removeAppToken: Attempted to remove non-existing token: Token{af0f9aa ActivityRecord{b6fe47f u0 com.louisianalanguages.app/.MainActivity t8 f} isExiting}}
+12-30 05:02:01.656 I/BpBinder(  429): onLastStrongRef automatically unlinking death recipients: 
+12-30 05:02:01.656 I/AiAiEcho( 1413): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-30 05:02:01.656 W/AppSearchIcing(  563): icing-search-engine.cc:321: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-30 05:02:01.663 D/NexusLauncherModelDelegate( 1173): notifySmartspaceEvent: SmartspaceTargetEvent{mSmartspaceTarget=null, mSmartspaceActionId='null', mEventType=6}
+12-30 05:02:01.674 I/Zygote  (  362): Process 3533 exited due to signal 9 (Killed)
+12-30 05:02:01.677 V/ActivityManager(  563): Got obituary of 3533:com.louisianalanguages.app
+12-30 05:02:01.677 I/ImeTracker(  563): com.louisianalanguages.app:d3ea5e20: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false
+12-30 05:02:01.678 I/GoogleInputMethodService( 1332): GoogleInputMethodService.onFinishInputView():2393 
+12-30 05:02:01.679 I/libprocessgroup(  563): Removed cgroup /sys/fs/cgroup/uid_10209/pid_3533
+12-30 05:02:01.694 W/TooltipLifecycleManager( 1332): TooltipLifecycleManager.dismissTooltips():152 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+12-30 05:02:01.698 W/AS.AudioDeviceBroker(  563): Communication client died
+12-30 05:02:01.698 I/AS.AudioDeviceBroker(  563): setCommunicationRouteForClient for uid: 10209 device: null isPrivileged: false from API: onCommunicationRouteClientDied
+12-30 05:02:01.701 E/IPCThreadState( 1332): Binder transaction failure. id: 399319, BR_*: 29189, error: -22 (Invalid argument)
+12-30 05:02:01.701 W/ActivityManager(  563): pid 1332 com.google.android.inputmethod.latin sent binder code 28 with flags 1 to frozen apps and got error -32
+12-30 05:02:01.701 D/ActivityManager(  563): Too many transaction errors, throttling freezer binder callback.
+--------- beginning of kernel
+12-30 05:02:01.837 I/binder  (    0): 4172:1332 cannot find target node
+12-30 05:02:01.714 I/WindowManager(  563): WIN DEATH: Window{2e1c7fa u0 com.louisianalanguages.app/com.louisianalanguages.app.MainActivity}
+12-30 05:02:01.714 W/InputManager-JNI(  563): Input channel object '2e1c7fa com.louisianalanguages.app/com.louisianalanguages.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-30 05:02:01.743 I/SsCardPagerAdapter( 1173): [rmv] Rendering flag - enabled: false 
+12-30 05:02:01.743 I/SsCardPagerAdapter( 1173): Use UI template for the feature: 1
+12-30 05:02:01.746 I/WindowManager(  563): WIN DEATH: Window{b1ab0fb u0 com.louisianalanguages.app/com.louisianalanguages.app.MainActivity}
+12-30 05:02:01.746 W/InputManager-JNI(  563): Input channel object 'b1ab0fb com.louisianalanguages.app/com.louisianalanguages.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-30 05:02:01.746 D/WindowManagerShell(  915): onKeepClearAreasChanged: restricted={}, unrestricted={Rect(0, 682 - 768, 1280)}
+12-30 05:02:01.749 W/RemoteInputConnection( 1332): requestCursorUpdates() was failed with an exception=android.os.DeadObjectException
+12-30 05:02:01.750 I/ImeTracker(  563): com.louisianalanguages.app:d3ea5e20: onFailed at PHASE_SERVER_APPLY_IME_VISIBILITY
+12-30 05:02:01.755 I/InputBundle( 1332): InputBundle.consumeEvent():884 Skip consuming an event as keyboard status is 0
+12-30 05:02:01.755 I/VoiceInputManagerWrapper( 1332): VoiceInputManagerWrapper.shutdown():124 shutdown()
+12-30 05:02:01.757 I/AndroidIME( 1332): AbstractIme.onDeactivate():202 LatinIme.onDeactivate()
+12-30 05:02:01.758 W/ActivityTaskManager(  563): Unable to send transaction to client proc com.louisianalanguages.app: no app thread
+12-30 05:02:01.761 E/IPCThreadState( 1332): Binder transaction failure. id: 399439, BR_*: 29189, error: -22 (Invalid argument)
+12-30 05:02:01.764 I/keystore2(  170): system/security/keystore2/src/maintenance.rs:341 - clearNamespace(r#APP, nspace=10209)
+12-30 05:02:01.767 D/OneSearchSuggestProvider( 1173): AppSearch 0-state cache not available, fallback to AGA
+12-30 05:02:01.767 D/OneSearchSuggestProvider( 1173): java.util.concurrent.CompletionException: java.util.NoSuchElementException: No value present
+12-30 05:02:01.767 D/OneSearchSuggestProvider( 1173): 	at java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:308)
+12-30 05:02:01.767 D/OneSearchSuggestProvider( 1173): 	at java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:323)
+12-30 05:02:01.767 D/OneSearchSuggestProvider( 1173): 	at java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:684)
+12-30 05:02:01.767 D/OneSearchSuggestProvider( 1173): 	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:486)
+12-30 05:02:01.767 D/OneSearchSuggestProvider( 1173): 	at java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2138)
+12-30 05:02:01.767 D/OneSearchSuggestProvider( 1173): 	at com.google.android.apps.nexuslauncher.allapps.E0.onResult(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:67)
+12-30 05:02:01.767 D/OneSearchSuggestProvider( 1173): 	at android.app.appsearch.SearchSessionUtil$1.lambda$onResult$0(go/retraceme 64eee9e9f568ff45978879ad2ff83146f2618ee8a88278736fbdf5fae931976e:144)
+12-30 05:02:01.767 D/OneSearchSuggestProvider( 1173): 	at android.app.appsearch.SearchSessionUtil$1.$r8$lambda$CEk3q8sDAQVhU3rQwVueB8FAj_M(go/retraceme 64eee9e9f568ff45978879ad2ff83146f2618ee8a88278736fbdf5fae931976e:1)
+12-30 05:02:01.767 D/OneSearchSuggestProvider( 1173): 	at android.app.appsearch.SearchSessionUtil$1$$ExternalSyntheticLambda0.run(go/retraceme 64eee9e9f568ff45978879ad2ff83146f2618ee8a88278736fbdf5fae931976e:22)
+12-30 05:02:01.767 D/OneSearchSuggestProvider( 1173): 	at android.os.Handler.handleCallback(Handler.java:959)
+12-30 05:02:01.767 D/OneSearchSuggestProvider( 1173): 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-30 05:02:01.767 D/OneSearchSuggestProvider( 1173): 	at android.os.Looper.loopOnce(Looper.java:232)
+12-30 05:02:01.767 D/OneSearchSuggestProvider( 1173): 	at android.os.Looper.loop(Looper.java:317)
+12-30 05:02:01.767 D/OneSearchSuggestProvider( 1173): 	at android.os.HandlerThread.run(HandlerThread.java:85)
+12-30 05:02:01.767 D/OneSearchSuggestProvider( 1173): Caused by: java.util.NoSuchElementException: No value present
+12-30 05:02:01.767 D/OneSearchSuggestProvider( 1173): 	at java.util.Optional.get(Optional.java:143)
+12-30 05:02:01.767 D/OneSearchSuggestProvider( 1173): 	at com.google.android.apps.nexuslauncher.allapps.E0.onResult(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:28)
+12-30 05:02:01.767 D/OneSearchSuggestProvider( 1173): 	... 8 more
+12-30 05:02:01.768 D/OneSearchSuggestProvider( 1173): Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=i1{delegate=f{logId=5, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=l2.Z@b135b93
+12-30 05:02:01.771 I/AppsFilter(  563): interaction: PackageSetting{95f0f93 com.android.microdroid.empty_payload/10196} -> PackageSetting{77a445d com.louisianalanguages.app/10209} BLOCKED
+12-30 05:02:01.772 W/ModuleManager( 1332): ModuleManager.loadModule():473 Module mgc is not available
+12-30 05:02:01.791 D/ActivityThread( 1332): Too many transaction errors, throttling freezer binder callback.
+12-30 05:02:01.796 I/AppsFilter(  563): interaction: PackageSetting{95f0f93 com.android.microdroid.empty_payload/10196} -> PackageSetting{77a445d com.louisianalanguages.app/10209} BLOCKED
+12-30 05:02:01.806 E/BpTransactionCompletedListener(  429): Failed to transact (-32)
+12-30 05:02:01.806 D/WindowManagerShell(  915): onKeepClearAreasChanged: restricted={}, unrestricted={}
+12-30 05:02:01.807 D/SsBaseTemplateCard( 1173): No text view can be set up
+12-30 05:02:01.807 D/SsBaseTemplateCard( 1173): Passed-in item info is null
+12-30 05:02:01.807 D/SsBaseTemplateCard( 1173): Passed-in item info is null
+12-30 05:02:01.807 D/SsBaseTemplateCard( 1173): Passed-in item info is null
+12-30 05:02:01.807 I/SsBaseTemplateCard( 1173): Secondary card pane is null
+12-30 05:02:01.813 I/KeyboardHeightUtil( 1332): KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 194 height for app when ime window height:1136, header height:88 and isFullscreenMode:false, so the max keyboard body height is:854
+12-30 05:02:01.836 W/ActivityManager(  563): setHasOverlayUi called on unknown pid: 3533
+12-30 05:02:01.836 I/WindowMetricsNotification( 1332): WindowMetricsNotification.notifyWithWindow():113 
+12-30 05:02:01.836 I/WindowMetricsNotification( 1332): WindowMetricsNotification.notify():106 WindowMetricsNotification{bounds=Rect(0, 48 - 768, 1280), insets=Rect(0, 0 - 0, 96), densityDpi=320, smallestScreenWidthDp=384, displayWidth=768, displayHeight=1280, xdpi=320.0, ydpi=320.0}; DisplayMetrics{density=2.0, width=768, height=1280, scaledDensity=2.0, xdpi=320.0, ydpi=320.0}
+12-30 05:02:01.871 D/BaseDepthController( 1173): setSurface:
+12-30 05:02:01.871 D/BaseDepthController( 1173): 	mWaitingOnSurfaceValidity: false
+12-30 05:02:01.871 D/BaseDepthController( 1173): 	mSurface: Surface(name=com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity)/@0x53c3189
+12-30 05:02:01.874 I/A       ( 1560): (REDACTED) Created gRPC endpoint for service %s
+12-30 05:02:01.879 D/BoundBrokerSvc( 1585): onUnbind: Intent { act=com.google.android.gms.ocr.service.internal.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsInternalApiService }
+12-30 05:02:01.880 I/AppWidgetServiceImpl(  563): Received broadcast: android.intent.action.PACKAGE_DATA_CLEARED on user 0
+12-30 05:02:01.881 D/ShortcutService(  563): received package broadcast intent: Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package: flg=0x5000010 (has extras) }
+12-30 05:02:01.881 D/ShortcutService(  563): clearing data for package: com.louisianalanguages.app userId0
+12-30 05:02:01.881 D/ShortcutService(  563): handlePackageDataCleared: com.louisianalanguages.app user=0
+12-30 05:02:01.897 I/AppWidgetServiceImpl(  563): Received broadcast: android.intent.action.PACKAGE_RESTARTED on user 0
+12-30 05:02:01.897 I/AppWidgetServiceImpl(  563): Updating package stopped masked state for uid 10209 package com.louisianalanguages.app isStopped false
+12-30 05:02:01.889 D/EGL_emulation( 1332): app_time_stats: avg=11866.84ms min=50.26ms max=35363.87ms count=3
+12-30 05:02:01.898 D/CarrierSvcBindHelper( 1088): onHandleForceStop: [com.louisianalanguages.app]
+12-30 05:02:01.902 D/CarrierSvcBindHelper( 1088): No carrier app for: 0
+12-30 05:02:01.903 W/JobInfo (  563): Job 'com.google.android.providers.media.module/com.android.providers.media.MediaService#-300' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-30 05:02:01.913 D/ShortcutService(  563): rescanPackageIfNeeded 0@com.louisianalanguages.app, forceRescan=true , isNewApp=true
+12-30 05:02:01.914 D/ShortcutService(  563): Package com.louisianalanguages.app has 0 manifest shortcut(s), and 0 share target(s)
+12-30 05:02:01.945 I/TopTaskTracker( 1173): onTaskMovedToFront: (moved taskInfo to front) taskId=7, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity }
+12-30 05:02:01.946 I/resolv  (  359):  SSL_connect returned -1 with mark 0xf0064
+12-30 05:02:01.949 D/SsBaseTemplateCard( 1173): No text view can be set up
+12-30 05:02:01.949 D/SsBaseTemplateCard( 1173): Passed-in item info is null
+12-30 05:02:01.949 D/SsBaseTemplateCard( 1173): Passed-in item info is null
+12-30 05:02:01.949 D/SsBaseTemplateCard( 1173): Passed-in item info is null
+12-30 05:02:01.949 I/SsBaseTemplateCard( 1173): Secondary card pane is null
+12-30 05:02:01.949 W/resolv  (  359): SSL_connect ssl error =5, mark 0xf0064: Connection refused
+12-30 05:02:01.952 V/WindowManagerShell(  915): onTransitionReady(transaction=2418066588402)
+12-30 05:02:02.005 W/resolv  (  359): TLS Handshake failed
+12-30 05:02:02.014 W/resolv  (  359): query failed
+12-30 05:02:02.015 D/ShortcutService(  563): Saving package item com.google.android.as to /data/system_ce/0/shortcut_service/launchers/com.google.android.as0.xml
+12-30 05:02:02.018 V/WindowManager(  563): Sent Transition (#20) createdAt=12-30 05:02:01.630 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=com.louisianalanguages.app cmp=com.louisianalanguages.app/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.louisianalanguages.app/com.louisianalanguages.app.MainActivity} numActivities=0 lastActiveTime=64233 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{67de9a4 Task{a933495 #8 type=standard A=10209:com.louisianalanguages.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 20 }
+12-30 05:02:02.019 V/WindowManager(  563):     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-30 05:02:02.019 V/WindowManager(  563):     info={id=20 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[
+12-30 05:02:02.019 V/WindowManager(  563):         {WCT{RemoteToken{dd592c2 Task{e60f1cc #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0xbab6239 sb=Rect(0, 0 - 768, 1280) eb=Rect(0, 0 - 768, 1280) d=0 taskParent=-1},
+12-30 05:02:02.019 V/WindowManager(  563):         {WCT{RemoteToken{67de9a4 Task{a933495 #8 type=standard A=10209:com.louisianalanguages.app}}} m=CLOSE f=NONE leash=Surface(name=Task=8)/@0x6ec65f8 sb=Rect(0, 0 - 768, 1280) eb=Rect(0, 0 - 768, 1280) d=0 taskParent=-1},
+12-30 05:02:02.019 V/WindowManager(  563):         {null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{f3030a4 token=android.os.Binder@5a56337})/@0xa49800 sb=Rect(0, 0 - 768, 1280) eb=Rect(0, 0 - 768, 1280) d=0}
+12-30 05:02:02.019 V/WindowManager(  563):     ]}
+12-30 05:02:02.022 D/SafetySourceDataValidat(  563): No cert check requested for package com.google.android.permissioncontroller
+12-30 05:02:02.032 D/EGL_emulation( 1173): app_time_stats: avg=18239.64ms min=0.95ms max=54708.08ms count=3
+12-30 05:02:02.033 D/StatsLog( 1173): LAUNCHER_ALLAPPS_COUNT
+12-30 05:02:02.035 D/ShortcutService(  563): Saving package item com.google.android.apps.nexuslauncher to /data/system_ce/0/shortcut_service/launchers/com.google.android.apps.nexuslauncher0.xml
+12-30 05:02:02.048 W/resolv  (  359): validateDnsTlsServer returned 0 for {10.0.2.3/}
+12-30 05:02:02.049 W/resolv  (  359): Validation failed
+12-30 05:02:02.057 I/Icing   ( 1585): doRemovePackageData com.louisianalanguages.app
+12-30 05:02:02.061 I/MediaProvider( 1420): Begin Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package: flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-30 05:02:02.061 D/MediaProvider( 1420): Deleted 0 Android/media items belonging to com.louisianalanguages.app on /data/user/0/com.google.android.providers.media.module/databases/external.db
+12-30 05:02:02.062 D/MediaGrants( 1420): Removed 0 media_grants for 0 user for [com.louisianalanguages.app, com.louisianalanguages.app]. Reason: Package orphaned
+12-30 05:02:02.062 D/ShortcutService(  563): Saving package item com.android.systemui to /data/system_ce/0/shortcut_service/launchers/com.android.systemui0.xml
+12-30 05:02:02.086 V/WindowManagerShell(  915): onTransitionReady (#20) android.os.BinderProxy@8bad4af: {id=20 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@18373c1} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0x12c9845 sb=Rect(0, 0 - 768, 1280) eb=Rect(0, 0 - 768, 1280) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@a834766} m=CLOSE f=NONE leash=Surface(name=Task=8)/@0xc00b9a sb=Rect(0, 0 - 768, 1280) eb=Rect(0, 0 - 768, 1280) d=0 taskParent=-1},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{f3030a4 token=android.os.Binder@5a56337})/@0x86a0ccb sb=Rect(0, 0 - 768, 1280) eb=Rect(0, 0 - 768, 1280) d=0}]}
+12-30 05:02:02.088 V/WindowManagerShell(  915): Playing animation for (#20) android.os.BinderProxy@8bad4af@0
+12-30 05:02:02.089 V/WindowManagerShell(  915):  try handler com.android.wm.shell.transition.DefaultMixedHandler@c748129
+12-30 05:02:02.105 I/adbd    (  438): host-18: connection terminated: write failed
+12-30 05:02:02.105 I/adbd    (  438): host-18: offline
+12-30 05:02:02.105 I/adbd    (  438): destroying transport host-18
+12-30 05:02:02.105 I/adbd    (  438): BlockingConnectionAdapter(host-18): stopping
+12-30 05:02:02.105 I/adbd    (  438): host-18: read failed: Success
+12-30 05:02:02.105 I/adbd    (  438): BlockingConnectionAdapter(host-18): stopped
+12-30 05:02:02.105 I/adbd    (  438): BlockingConnectionAdapter(host-18): destructing
+12-30 05:02:02.105 I/adbd    (  438): BlockingConnectionAdapter(host-18): already stopped
+12-30 05:02:02.116 V/WindowManagerShell(  915):  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@babacae
+12-30 05:02:02.116 V/WindowManagerShell(  915):  try handler com.android.wm.shell.pip.PipTransition@349ba4f
+12-30 05:02:02.116 V/WindowManagerShell(  915):  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@54295dc
+12-30 05:02:02.116 V/WindowManagerShell(  915):  try handler com.android.wm.shell.recents.RecentsTransitionHandler@b2b06e5
+12-30 05:02:02.116 V/ShellRecents(  915): RecentsTransitionHandler.startAnimation: no controller found
+12-30 05:02:02.116 V/WindowManagerShell(  915):  try handler com.android.wm.shell.splitscreen.StageCoordinator@789e5ba
+12-30 05:02:02.116 V/WindowManagerShell(  915):  try handler com.android.wm.shell.transition.RemoteTransitionHandler@191ac6b
+12-30 05:02:02.116 V/WindowManagerShell(  915): Transition doesn't have explicit remote, search filters for match for {id=20 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@18373c1} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0x12c9845 sb=Rect(0, 0 - 768, 1280) eb=Rect(0, 0 - 768, 1280) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@a834766} m=CLOSE f=NONE leash=Surface(name=Task=8)/@0xc00b9a sb=Rect(0, 0 - 768, 1280) eb=Rect(0, 0 - 768, 1280) d=0 taskParent=-1},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{f3030a4 token=android.os.Binder@5a56337})/@0x86a0ccb sb=Rect(0, 0 - 768, 1280) eb=Rect(0, 0 - 768, 1280) d=0}]}
+12-30 05:02:02.116 V/WindowManagerShell(  915):  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=undefined independent=true modes=[OPEN,TO_FRONT] flags=IN_TASK_WITH_EMBEDDED_ACTIVITY mustBeTask=false order=ANY topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookie=null},{atype=undefined independent=true modes=[CLOSE,TO_BACK] flags=IN_TASK_WITH_EMBEDDED_ACTIVITY mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@88aaaa7, appThread = android.app.IApplicationThread$Stub$Proxy@733bb54, debugName = OverlaySwipeBack }}
+12-30 05:02:02.117 V/WindowManagerShell(  915):  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@b128afd, appThread = android.app.IApplicationThread$Stub$Proxy@9ec73f2, debugName = LauncherToDream }}
+12-30 05:02:02.117 V/WindowManagerShell(  915):  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookie=null},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@42d4a43, appThread = android.app.IApplicationThread$Stub$Proxy@6bb38c0, debugName = QuickstepLaunchHome }}
+12-30 05:02:02.117 D/RemoteTransitionHandler(  915): Found filterPair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookie=null},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@42d4a43, appThread = android.app.IApplicationThread$Stub$Proxy@6bb38c0, debugName = QuickstepLaunchHome }}
+12-30 05:02:02.117 V/WindowManagerShell(  915):  Delegate animation for (#20) to RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@42d4a43, appThread = android.app.IApplicationThread$Stub$Proxy@6bb38c0, debugName = QuickstepLaunchHome }
+12-30 05:02:02.125 W/UserManagerService(  563): Requested status bar icon for non-badged user 0
+12-30 05:02:02.156 V/WindowManagerShell(  915):  animated by com.android.wm.shell.transition.RemoteTransitionHandler@191ac6b
+12-30 05:02:02.156 D/PersistedStoragePackageUninstalledReceiver(  928): Received android.intent.action.PACKAGE_DATA_CLEARED for com.louisianalanguages.app for u0
+12-30 05:02:02.157 W/Looper  (  915): Slow dispatch took 203ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda0@cd0479f m=0
+12-30 05:02:02.157 W/Looper  (  915): Slow delivery took 150ms wmshell.main h=android.os.Handler c=com.android.wm.shell.pip.phone.PipController$$ExternalSyntheticLambda4@e7b20ec m=0
+12-30 05:02:02.159 I/MediaProvider( 1420): End Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package: flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-30 05:02:02.185 D/ActivityManager(  563): freezing 2104 com.google.android.partnersetup
+12-30 05:02:02.196 D/StateManager( 1173): createAtomicAnimation - fromState: Background, toState: Normal, partial trace:
+12-30 05:02:02.196 D/StateManager( 1173): 	at com.android.quickstep.util.WorkspaceRevealAnim.prepareToAnimate(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:22)
+12-30 05:02:02.196 D/StateManager( 1173): 	at com.android.quickstep.util.WorkspaceRevealAnim.<init>(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:11)
+12-30 05:02:02.196 D/StateManager( 1173): 	at com.android.launcher3.QuickstepTransitionManager.createWallpaperOpenAnimations(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:735)
+12-30 05:02:02.200 I/Fitness ( 1195): FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_DATA_CLEARED [CONTEXT service_id=17 ]
+12-30 05:02:02.217 D/InetDiagMessage(  563): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-30 05:02:02.218 D/InetDiagMessage(  563): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-30 05:02:02.218 D/InetDiagMessage(  563): Destroyed live tcp sockets for uids={10133} in 12ms
+12-30 05:02:02.238 I/ndroid.systemui(  915): Background concurrent mark compact GC freed 14MB AllocSpace bytes, 13(452KB) LOS objects, 50% free, 22MB/45MB, paused 596us,5.343ms total 419.182ms
+12-30 05:02:02.278 W/IPCThreadState(  563): Sending oneway calls to frozen process.
+12-30 05:02:02.590 I/resolv  (  359): GetAddrInfoHandler::run: {100 262244 100 983140 10144 0}
+12-30 05:02:02.593 I/resolv  (  359): res_nmkquery: (QUERY, IN, AAAA)
+12-30 05:02:02.593 I/resolv  (  359): resolv_cache_lookup: FOUND IN CACHE entry=0x75f2394a79d0
+12-30 05:02:02.593 I/resolv  (  359): doQuery: rcode=0, ancount=8, return value=256
+12-30 05:02:02.594 I/resolv  (  359): res_nmkquery: (QUERY, IN, A)
+12-30 05:02:02.594 I/resolv  (  359): resolv_cache_lookup: FOUND IN CACHE entry=0x75f0994a9eb0
+12-30 05:02:02.597 I/resolv  (  359): doQuery: rcode=0, ancount=8, return value=160
+12-30 05:02:02.753 W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-30 05:02:02.629 I/ImeTracker(  563): com.google.android.apps.nexuslauncher:696fedd: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-30 05:02:02.629 I/ImeTracker(  563): com.google.android.apps.nexuslauncher:696fedd: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-30 05:02:02.634 I/GoogleInputMethodService( 1332): GoogleInputMethodService.onFinishInput():3157 
+12-30 05:02:02.635 I/GoogleInputMethodService( 1332): GoogleInputMethodService.updateDeviceLockedStatus():2248 repeatCheckTimes = 0, locked = false
+12-30 05:02:02.635 I/GoogleInputMethodService( 1332): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.google.android.apps.nexuslauncher, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-30 05:02:02.638 I/GoogleInputMethodService( 1332): GoogleInputMethodService.updateDeviceLockedStatus():2248 repeatCheckTimes = 1, locked = false
+12-30 05:02:02.639 I/GoogleInputMethodService( 1332): GoogleInputMethodService.onStartInputInternal():2077 Reset input view per cached request.
+12-30 05:02:02.639 I/GoogleInputMethodService( 1332): GoogleInputMethodService.clearInputMethodServiceData():1613 clearInputMethodServiceData for resetInputView
+12-30 05:02:02.644 V/WindowManagerShell(  915): Transition animation finished (aborted=false), notifying core (#20) android.os.BinderProxy@8bad4af@0
+12-30 05:02:02.645 V/WindowManager(  563): Finish Transition (#20): created at 12-30 05:02:01.630 collect-started=0.026ms request-sent=0.073ms started=12.043ms ready=119.869ms sent=320.689ms finished=1013.813ms
+12-30 05:02:02.651 I/GoogleInputMethodService( 1332): GoogleInputMethodService.discardAllKeyboardViewAndInputView():1818 discardAllKeyboardViewAndInputView()
+12-30 05:02:02.695 I/AbstractOpenableExtension( 1332): AbstractOpenableExtension.maybeDestroyExistingKeyboardGroupManager():538 Destroy existing keyboard group manager in fvq
+12-30 05:02:02.695 I/AbstractOpenableExtension( 1332): AbstractOpenableExtension.createKeyboardGroupManagerListenableFuture():120 Create keyboard group manager listenable future in fvq
+12-30 05:02:02.695 I/AbstractOpenableExtension( 1332): AbstractOpenableExtension.maybeDestroyExistingKeyboardGroupManager():538 Destroy existing keyboard group manager in fxu
+12-30 05:02:02.695 I/AbstractOpenableExtension( 1332): AbstractOpenableExtension.createKeyboardGroupManagerListenableFuture():120 Create keyboard group manager listenable future in fxu
+12-30 05:02:02.695 I/AbstractOpenableExtension( 1332): AbstractOpenableExtension.maybeDestroyExistingKeyboardGroupManager():538 Destroy existing keyboard group manager in eid
+12-30 05:02:02.695 I/AbstractOpenableExtension( 1332): AbstractOpenableExtension.createKeyboardGroupManagerListenableFuture():120 Create keyboard group manager listenable future in eid
+12-30 05:02:02.696 I/KeyboardModeManager( 1332): KeyboardModeManager.setInputViewKeyboardViewHolderProvider():625 setInputView() : supportsOneHandedMode=true supportsSplitMode=true
+12-30 05:02:02.704 E/IPCThreadState(  563): Binder transaction failure. id: 400402, BR_*: 29189, error: -22 (Invalid argument)
+12-30 05:02:02.704 W/ActivityManager(  563): pid 563 system sent binder code 7 with flags 1 to frozen apps and got error -32
+12-30 05:02:02.704 D/ActivityManager(  563): Too many transaction errors, throttling freezer binder callback.
+12-30 05:02:02.717 I/KeyboardGroupDefParser( 1332): KeyboardGroupDefParser.parseKeyboardGroupDef():83 parseKeyboardGroupDef() 2132214040 -> 0_resource_name_obfuscated : WaitTime = 21 ms : RunTime = 1 ms
+12-30 05:02:02.717 I/KeyboardGroupDefParser( 1332): KeyboardGroupDefParser.parseKeyboardGroupDef():83 parseKeyboardGroupDef() 2132214033 -> 0_resource_name_obfuscated : WaitTime = 22 ms : RunTime = 0 ms
+12-30 05:02:02.718 I/KeyboardGroupDefParser( 1332): KeyboardGroupDefParser.parseKeyboardGroupDef():83 parseKeyboardGroupDef() 2132214039 -> 0_resource_name_obfuscated : WaitTime = 22 ms : RunTime = 0 ms
+12-30 05:02:02.718 I/NormalModeController( 1332): NormalModeController.getKeyboardBodyViewHolderPaddingBottom():104 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-30 05:02:02.718 I/KeyboardModeManager( 1332): KeyboardModeManager.setInputViewKeyboardViewHolderProvider():613 setInputView() : supportsOneHandedMode=true, supportSplitMode=true
+12-30 05:02:02.718 I/GoogleInputMethodService( 1332): GoogleInputMethodService.initializeInputMethodServiceData():1382 initializeInputMethodServiceData for kct{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_cache_additional_ime_defs_for_condition_change=false_cache_ime_defs_for_condition_change=false_device=phone_device_size=default_enable_flick_symbols=false_enable_more_candidates_view_for_multilingual=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_digits=true_enable_secondary_symbols=false_enable_show_foldable_layout_on_small_tablet=true_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=portrait_physical_keyboard=qwerty_rtl_layout=false_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-30 05:02:02.719 I/StyledKeyboardThemeBuilder( 1332): StyledKeyboardThemeBuilder.build():132 Pref: [], themeName: [silk:], darkMode: [false], cacheKey: [overlay_builtin_dynamic_color_light_base.binarypb:dynamic-gm3-light-fffefbff-ff475d92-21eef06c8465a51eb0abebf952ba428b]
+12-30 05:02:02.720 I/KeyboardThemeProvider( 1332): KeyboardThemeProvider.applyKeyboardTheme():27 Apply keyboard theme: theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_hover_light_phone_navredesign_350_overlay_builtin_dynamic_color_light_base.binarypb:dynamic-gm3-light-fffefbff-ff475d92-21eef06c8465a51eb0abebf952ba428b_port
+12-30 05:02:02.724 W/WindowManager(  563): Exception thrown during dispatchAppVisibility Window{b1ab0fb u0 com.louisianalanguages.app/com.louisianalanguages.app.MainActivity EXITING}
+12-30 05:02:02.724 W/WindowManager(  563): android.os.DeadObjectException
+12-30 05:02:02.724 W/WindowManager(  563): 	at android.os.BinderProxy.transactNative(Native Method)
+12-30 05:02:02.724 W/WindowManager(  563): 	at android.os.BinderProxy.transact(BinderProxy.java:586)
+12-30 05:02:02.724 W/WindowManager(  563): 	at android.view.IWindow$Stub$Proxy.dispatchAppVisibility(IWindow.java:553)
+12-30 05:02:02.724 W/WindowManager(  563): 	at com.android.server.wm.WindowState.sendAppVisibilityToClients(WindowState.java:3253)
+12-30 05:02:02.724 W/WindowManager(  563): 	at com.android.server.wm.WindowContainer.sendAppVisibilityToClients(WindowContainer.java:1289)
+12-30 05:02:02.724 W/WindowManager(  563): 	at com.android.server.wm.WindowToken.setClientVisible(WindowToken.java:403)
+12-30 05:02:02.724 W/WindowManager(  563): 	at com.android.server.wm.ActivityRecord.setClientVisible(ActivityRecord.java:7166)
+12-30 05:02:02.724 W/WindowManager(  563): 	at com.android.server.wm.ActivityRecord.postApplyAnimation(ActivityRecord.java:5881)
+12-30 05:02:02.724 W/WindowManager(  563): 	at com.android.server.wm.ActivityRecord.commitVisibility(ActivityRecord.java:5823)
+12-30 05:02:02.724 W/WindowManager(  563): 	at com.android.server.wm.Transition.finishTransition(Transition.java:1286)
+12-30 05:02:02.724 W/WindowManager(  563): 	at com.android.server.wm.TransitionController.finishTransition(TransitionController.java:937)
+12-30 05:02:02.724 W/WindowManager(  563): 	at com.android.server.wm.WindowOrganizerController.finishTransition(WindowOrganizerController.java:494)
+12-30 05:02:02.724 W/WindowManager(  563): 	at android.window.IWindowOrganizerController$Stub.onTransact(IWindowOrganizerController.java:289)
+12-30 05:02:02.724 W/WindowManager(  563): 	at com.android.server.wm.WindowOrganizerController.onTransact(WindowOrganizerController.java:204)
+12-30 05:02:02.724 W/WindowManager(  563): 	at android.os.Binder.execTransactInternal(Binder.java:1505)
+12-30 05:02:02.724 W/WindowManager(  563): 	at android.os.Binder.execTransact(Binder.java:1444)
+12-30 05:02:02.724 W/Process (  563): Unable to open /proc/3533/status
+12-30 05:02:02.743 I/AndroidIME( 1332): InputBundleManager.loadActiveInputBundleId():450 loadActiveInputBundleId: en-US, ime_english_united_states
+12-30 05:02:02.743 I/GoogleInputMethodService( 1332): GoogleInputMethodService.onCreateInputView():1884 onCreateInputView()
+12-30 05:02:02.751 V/WindowManagerShell(  915): Track 0 became idle
+12-30 05:02:02.751 V/WindowManagerShell(  915): All active transition animations finished
+12-30 05:02:02.751 W/Looper  (  915): Drained
+12-30 05:02:02.751 W/Looper  (  915): Slow dispatch took 108ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.RemoteTransitionHandler$1$$ExternalSyntheticLambda0@fd1cb5 m=0
+12-30 05:02:02.772 I/adbd    (  438): host-17: read thread spawning
+12-30 05:02:02.772 I/adbd    (  438): host-17: already offline
+12-30 05:02:02.772 I/adbd    (  438): authentication not required
+12-30 05:02:02.782 I/KeyboardModeManager( 1332): KeyboardModeManager.setInputViewKeyboardViewHolderProvider():625 setInputView() : supportsOneHandedMode=true supportsSplitMode=true
+12-30 05:02:02.783 I/AndroidIME( 1332): KeyboardViewManager.updateKeyboardBackgroundFrameVisibility():314 Set background frame visibility. old:8, new:8
+12-30 05:02:02.783 I/NormalModeController( 1332): NormalModeController.getKeyboardBodyViewHolderPaddingBottom():104 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-30 05:02:02.783 I/KeyboardHeightUtil( 1332): KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 194 height for app when ime window height:1136, header height:88 and isFullscreenMode:false, so the max keyboard body height is:854
+12-30 05:02:02.783 I/KeyboardHeightUtil( 1332): KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 194 height for app when ime window height:1136, header height:88 and isFullscreenMode:false, so the max keyboard body height is:854
+12-30 05:02:02.783 I/KeyboardHeightUtil( 1332): KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 194 height for app when ime window height:1136, header height:88 and isFullscreenMode:false, so the max keyboard body height is:854
+12-30 05:02:02.783 I/KeyboardHeightUtil( 1332): KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 194 height for app when ime window height:1136, header height:88 and isFullscreenMode:false, so the max keyboard body height is:854
+12-30 05:02:02.783 I/NormalModeController( 1332): NormalModeController.getKeyboardBodyViewHolderPaddingBottom():104 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-30 05:02:02.783 I/KeyboardHeightUtil( 1332): KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 194 height for app when ime window height:1136, header height:88 and isFullscreenMode:false, so the max keyboard body height is:854
+12-30 05:02:02.783 I/KeyboardHeightUtil( 1332): KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 194 height for app when ime window height:1136, header height:88 and isFullscreenMode:false, so the max keyboard body height is:854
+12-30 05:02:02.783 I/KeyboardModeManager( 1332): KeyboardModeManager.setInputViewKeyboardViewHolderProvider():613 setInputView() : supportsOneHandedMode=true, supportSplitMode=true
+12-30 05:02:02.783 I/KeyboardModeManager( 1332): KeyboardModeManager.setInputViewKeyboardViewHolderProvider():625 setInputView() : supportsOneHandedMode=true supportsSplitMode=true
+12-30 05:02:02.783 I/NormalModeController( 1332): NormalModeController.getKeyboardBodyViewHolderPaddingBottom():104 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-30 05:02:02.783 I/KeyboardHeightUtil( 1332): KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 194 height for app when ime window height:1136, header height:88 and isFullscreenMode:false, so the max keyboard body height is:854
+12-30 05:02:02.784 I/KeyboardHeightUtil( 1332): KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 194 height for app when ime window height:1136, header height:88 and isFullscreenMode:false, so the max keyboard body height is:854
+12-30 05:02:02.784 I/KeyboardHeightUtil( 1332): KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 194 height for app when ime window height:1136, header height:88 and isFullscreenMode:false, so the max keyboard body height is:854
+12-30 05:02:02.784 I/KeyboardHeightUtil( 1332): KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 194 height for app when ime window height:1136, header height:88 and isFullscreenMode:false, so the max keyboard body height is:854
+12-30 05:02:02.784 I/NormalModeController( 1332): NormalModeController.getKeyboardBodyViewHolderPaddingBottom():104 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-30 05:02:02.784 I/KeyboardHeightUtil( 1332): KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 194 height for app when ime window height:1136, header height:88 and isFullscreenMode:false, so the max keyboard body height is:854
+12-30 05:02:02.784 I/KeyboardHeightUtil( 1332): KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 194 height for app when ime window height:1136, header height:88 and isFullscreenMode:false, so the max keyboard body height is:854
+12-30 05:02:02.784 I/KeyboardModeManager( 1332): KeyboardModeManager.setInputViewKeyboardViewHolderProvider():613 setInputView() : supportsOneHandedMode=true, supportSplitMode=true
+12-30 05:02:02.784 I/AndroidIME( 1332): InputBundleManager.loadActiveInputBundleId():450 loadActiveInputBundleId: und-Latn-x-password, password
+12-30 05:02:02.792 W/IPCThreadState(  563): Sending oneway calls to frozen process.
+12-30 05:02:02.792 W/IPCThreadState(  563): Sending oneway calls to frozen process.
+12-30 05:02:02.792 W/IPCThreadState(  563): Sending oneway calls to frozen process.
+12-30 05:02:02.795 I/adbd    (  438): host-17: write thread spawning
+12-30 05:02:02.797 W/PackageConfigPersister(  563): App-specific configuration not found for packageName: com.google.android.apps.nexuslauncher and userId: 0
+12-30 05:02:02.804 W/UserManagerService(  563): Requested status bar icon for non-badged user 0
+12-30 05:02:02.808 E/BpTransactionCompletedListener(  429): Failed to transact (-32)
+12-30 05:02:02.823 I/TopTaskTracker( 1173): onTaskRemoved: taskId=8
+12-30 05:02:02.823 I/TopTaskTracker( 1173): onTaskRemoved: taskId=8
+12-30 05:02:02.842 I/KeyboardHeightUtil( 1332): KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 194 height for app when ime window height:1136, header height:88 and isFullscreenMode:false, so the max keyboard body height is:854
+12-30 05:02:02.843 I/AbstractOpenableExtension( 1332): AbstractOpenableExtension$3.onSuccess():552 KeyboardGroupManager destroyed in fvq.
+12-30 05:02:02.843 I/AbstractOpenableExtension( 1332): AbstractOpenableExtension$3.onSuccess():552 KeyboardGroupManager destroyed in fxu.
+12-30 05:02:02.843 I/AbstractOpenableExtension( 1332): AbstractOpenableExtension$3.onSuccess():552 KeyboardGroupManager destroyed in eid.
+12-30 05:02:02.848 W/UserManagerService(  563): Requested status bar icon for non-badged user 0
+12-30 05:02:03.052 D/EGL_emulation( 1173): app_time_stats: avg=68.50ms min=7.80ms max=444.20ms count=15
+12-30 05:02:03.104 I/EGL_emulation(  563): Opening libGLESv1_CM_emulation.so
+12-30 05:02:03.105 I/EGL_emulation(  563): Opening libGLESv2_emulation.so
+12-30 05:02:03.134 W/HWUI    (  563): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-30 05:02:03.185 D/ActivityManager(  563): freezing 2865 com.google.android.rkpdapp
+12-30 05:02:03.193 D/InetDiagMessage(  563): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-30 05:02:03.193 D/InetDiagMessage(  563): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-30 05:02:03.193 D/InetDiagMessage(  563): Destroyed live tcp sockets for uids={10187} in 1ms
+12-30 05:02:03.194 D/SearchTargetUtil( 1173): query= size=15
+12-30 05:02:03.194 D/SearchTargetUtil( 1173): layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=ray dalio artificial intelligence warning,input_query=android.app.search.Query@6fafedc,group_id=web129245,response_id=ba8d5152-e652-464d-869a-59f8f5fb5275,support_query_builder=false,} searchAction=ray dalio artificial intelligence warning searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: d1c44b9a-3e3f-4f1b-9035-642d04cab097
+12-30 05:02:03.194 D/SearchTargetUtil( 1173): layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=cuban donald trump,input_query=android.app.search.Query@6fafedc,group_id=web129245,response_id=ba8d5152-e652-464d-869a-59f8f5fb5275,support_query_builder=false,} searchAction=cuban donald trump searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: 98e26dc6-47de-41c1-9d9b-092e83e203af
+12-30 05:02:03.194 D/SearchTargetUtil( 1173): layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=ohio state buckeyes football,input_query=android.app.search.Query@6fafedc,group_id=web129245,response_id=ba8d5152-e652-464d-869a-59f8f5fb5275,support_query_builder=false,} searchAction=ohio state buckeyes football searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: 9be9cdf5-303c-458f-bccf-3d481f5a38df
+12-30 05:02:03.194 D/SearchTargetUtil( 1173): layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=harry potter hbo series,input_query=android.app.search.Query@6fafedc,group_id=web129245,response_id=ba8d5152-e652-464d-869a-59f8f5fb5275,support_query_builder=false,} searchAction=harry potter hbo series searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: 0903a1f1-89ef-48c4-ac3d-c4eb3009f902
+12-30 05:02:03.194 D/SearchTargetUtil( 1173): layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=cheesecake factory peabody roof storm,input_query=android.app.search.Query@6fafedc,group_id=web129245,response_id=ba8d5152-e652-464d-869a-59f8f5fb5275,support_query_builder=false,} searchAction=cheesecake factory peabody roof storm searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: 60e9ace4-a75e-4eb9-9e03-71ebe49defdd
+12-30 05:02:03.194 D/SearchTargetUtil( 1173): layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=final fantasy tactics ivalice chronicles,input_query=android.app.search.Query@6fafedc,group_id=web129245,response_id=ba8d5152-e652-464d-869a-59f8f5fb5275,support_query_builder=false,} searchAction=final fantasy tactics ivalice chronicles searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: 23e38c8f-6a09-4df7-afdb-919e15e45735
+12-30 05:02:03.194 D/SearchTargetUtil( 1173): layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=eddie van halen wagon sale,input_query=android.app.search.Query@6fafedc,group_id=web129245,response_id=ba8d5152-e652-464d-869a-59f8f5fb5275,support_query_builder=false,} searchAction=eddie van halen wagon sale searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: df009ee1-815e-4ae5-acdf-c6901e1377f7
+12-30 05:02:03.194 D/SearchTargetUtil( 1173): layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=israeli prime minister residence,input_query=android.app.search.Query@6fafedc,group_id=web129245,response_id=ba8d5152-e652-464d-869a-59f8f5fb5275,support_query_builder=false,} searchAction=israeli prime minister residence searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: d2b01b8e-6574-471a-824a-87dd1aad77f9
+12-30 05:02:03.194 D/SearchTargetUtil( 1173): layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=my dad married a billionaire,input_query=android.app.search.Query@6fafedc,group_id=web129245,response_id=ba8d5152-e652-464d-869a-59f8f5fb5275,support_query_builder=false,} searchAction=my dad married a billionaire searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: de59fd53-73aa-43f6-b5f1-0b624df2a972
+12-30 05:02:03.194 D/SearchTargetUtil( 1173): layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=brad keselowski,input_query=android.app.search.Query@6fafedc,group_id=web129245,response_id=ba8d5152-e652-464d-869a-59f8f5fb5275,support_query_builder=false,} searchAction=brad keselowski searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: f9c28e78-1c98-413f-9fbd-95c085eb1f13
+12-30 05:02:03.195 D/SearchTargetUtil( 1173): layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=houseboat boston logan airport,input_query=android.app.search.Query@6fafedc,group_id=web129245,response_id=ba8d5152-e652-464d-869a-59f8f5fb5275,support_query_builder=false,} searchAction=houseboat boston logan airport searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: 277ac2e9-e53b-4d12-8c71-7c0c1b7d4faa
+12-30 05:02:03.195 D/SearchTargetUtil( 1173): layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=2027 lexus gx 550 review,input_query=android.app.search.Query@6fafedc,group_id=web129245,response_id=ba8d5152-e652-464d-869a-59f8f5fb5275,support_query_builder=false,} searchAction=2027 lexus gx 550 review searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: ca32ff1f-3ae1-4080-bc92-0a7b49ab730c
+12-30 05:02:03.195 D/SearchTargetUtil( 1173): layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=california sikh temple shooting,input_query=android.app.search.Query@6fafedc,group_id=web129245,response_id=ba8d5152-e652-464d-869a-59f8f5fb5275,support_query_builder=false,} searchAction=california sikh temple shooting searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: 6ed9a1df-0d49-4af8-bb53-28038ea2405e
+12-30 05:02:03.195 D/SearchTargetUtil( 1173): layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=extravagant celebrations crossword clue,input_query=android.app.search.Query@6fafedc,group_id=web129245,response_id=ba8d5152-e652-464d-869a-59f8f5fb5275,support_query_builder=false,} searchAction=extravagant celebrations crossword clue searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: 41954a02-fe19-4cf2-bc14-3ef45b9cd775
+12-30 05:02:03.195 D/SearchTargetUtil( 1173): layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=jack nicklaus christmas surprise,input_query=android.app.search.Query@6fafedc,group_id=web129245,response_id=ba8d5152-e652-464d-869a-59f8f5fb5275,support_query_builder=false,} searchAction=jack nicklaus christmas surprise searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: 8c4fce99-247e-4fab-947f-5dd0fa05d3f9
+12-30 05:02:03.575 I/servicemanager(    0): Notifying android.system.virtualizationmaintenance they don't (previously: do) have clients when we now have no record of a client
+12-30 05:02:03.437 I/AidlLazyServiceRegistrar( 4552): Process has 0 (of 2 available) client(s) in use after notification android.system.virtualizationmaintenance has clients: 0
+12-30 05:02:03.437 I/AidlLazyServiceRegistrar( 4552): Trying to shut down the service. No clients in use for any service in process.
+12-30 05:02:03.580 I/servicemanager(    0): Caller(pid=4552,uid=1000,sid=u:r:virtualizationservice:s0) Unregistering android.system.virtualizationmaintenance
+12-30 05:02:03.586 I/logd    (    0): logdr: UID=2000 GID=2000 PID=4680 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-30 05:02:03.597 I/BpBinder(    0): onLastStrongRef automatically unlinking death recipients:
+12-30 05:02:03.608 I/servicemanager(    0): Caller(pid=4552,uid=1000,sid=u:r:virtualizationservice:s0) Unregistering android.system.virtualizationservice
+12-30 05:02:03.622 I/BpBinder(    0): onLastStrongRef automatically unlinking death recipients:
+12-30 05:02:03.483 I/AidlLazyServiceRegistrar( 4552): Unregistered all clients and exiting
+12-30 05:02:03.627 I/init    (    0): Service 'virtualizationservice' (pid 4552) exited with status 0 oneshot service took 4.506000 seconds in background
