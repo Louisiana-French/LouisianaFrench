@@ -5,7 +5,9 @@ import { Platform } from 'react-native';
 import { appleSignIn } from '../appleSignIn';
 
 jest.mock('expo-apple-authentication', () => ({
-  AppleAuthenticationScope: { FULL_NAME: 0, EMAIL: 1 }, isAvailableAsync: jest.fn(), signInAsync: jest.fn()
+  AppleAuthenticationScope: { FULL_NAME: 0, EMAIL: 1 }, isAvailableAsync: jest.fn(), signInAsync: jest.fn(),
+  AppleAuthenticationCredentialState: { REVOKED: 0, AUTHORIZED: 1, NOT_FOUND: 2, TRANSFERRED: 3 },
+  getCredentialStateAsync: jest.fn(), addRevokeListener: jest.fn()
 }));
 jest.mock('expo-crypto', () => {
   const node = jest.requireActual('node:crypto');
@@ -58,6 +60,26 @@ describe('appleSignIn', () => {
     expect(await appleSignIn.authorize()).toBeNull();
     signInAsync.mockResolvedValue({ identityToken: 'apple-token', authorizationCode: null });
     await expect(appleSignIn.authorize()).rejects.toThrow('no authorization code');
+  });
+
+  it('names the states of the link', async () => {
+    for (const [state, name] of [[0, 'revoked'], [1, 'kept'], [2, 'missing'], [3, 'kept']]) {
+      Apple.getCredentialStateAsync.mockResolvedValue(state);
+      expect(await appleSignIn.linkState('apple-sub')).toBe(name);
+    }
+    expect(Apple.getCredentialStateAsync).toHaveBeenLastCalledWith('apple-sub');
+  });
+
+  it('listens for a stop in iOS Settings, on iOS alone', () => {
+    const remove = jest.fn();
+    Apple.addRevokeListener.mockReturnValue({ remove });
+    const listener = () => {};
+    appleSignIn.onRevoked(listener)();
+    expect(Apple.addRevokeListener).toHaveBeenCalledWith(listener);
+    expect(remove).toHaveBeenCalledTimes(1);
+    Platform.OS = 'android';
+    appleSignIn.onRevoked(listener)();
+    expect(Apple.addRevokeListener).toHaveBeenCalledTimes(1);
   });
 
   it('returns null when the learner closes the sheet, and throws for anything else', async () => {

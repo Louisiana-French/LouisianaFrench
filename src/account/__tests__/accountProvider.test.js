@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as Apple from 'expo-apple-authentication';
 import * as WebBrowser from 'expo-web-browser';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import App from '../../../App';
 import { createSupabaseIdentityConnector } from '../../identity/connector';
@@ -18,7 +18,8 @@ jest.mock('../../constants/accounts', () => ({
 }));
 jest.mock('expo-secure-store', () => require('../../test/fakeSupabaseServer').mockSecureStore());
 jest.mock('expo-apple-authentication', () => ({
-  ...jest.requireActual('expo-apple-authentication'), isAvailableAsync: jest.fn(async () => false), signInAsync: jest.fn()
+  ...jest.requireActual('expo-apple-authentication'), isAvailableAsync: jest.fn(async () => false), signInAsync: jest.fn(),
+  getCredentialStateAsync: jest.fn(async () => 1), addRevokeListener: jest.fn(() => ({ remove() {} }))
 }));
 jest.mock('expo-web-browser', () => ({ openAuthSessionAsync: jest.fn(), dismissBrowser: jest.fn() }));
 jest.mock('@supabase/supabase-js', () => {
@@ -156,6 +157,47 @@ describe('Apple', () => {
     await openSignIn();
     expect(windows()).toEqual([expect.stringContaining('Ada')]);
     expect(screen.getByText('Signed in with Apple')).toBeOnTheScreen();
+  });
+
+  describe('stopped in iOS Settings', () => {
+    const REVOKED = 0;
+    async function openWithApple() {
+      server.user = { ...server.user, app_metadata: { provider: 'apple' }, identities: [{ id: 'apple-sub', provider: 'apple' }] };
+      Apple.isAvailableAsync.mockResolvedValue(true);
+      Apple.getCredentialStateAsync.mockReset().mockResolvedValue(1);
+      const earlier = createSupabaseIdentityConnector();
+      await earlier.account.signIn('ada@example.com', 'long-enough-1');
+      earlier.stop();
+      const appState = jest.spyOn(AppState, 'addEventListener').mockReturnValue({ remove() {} });
+      await openSignIn();
+      expect(windows()).toEqual([expect.stringContaining('Ada')]);
+      fireEvent.press(screen.getByTestId('account-close'));
+      const change = (state) => act(async () => { for (const [, listener] of appState.mock.calls) listener(state); });
+      return { change, reopen: async () => {
+        await settle();
+        fireEvent.press(screen.getByTestId('home-pelican'));
+        fireEvent.press(screen.getByTestId('about-menu-account'));
+        await settle();
+        return windows();
+      } };
+    }
+    const guest = [expect.stringContaining('Create an account')];
+
+    it('the learner is a guest when the app comes back to the front', async () => {
+      const { change, reopen } = await openWithApple();
+      Apple.getCredentialStateAsync.mockResolvedValue(REVOKED);
+      await change('background');
+      expect(Apple.getCredentialStateAsync).toHaveBeenCalledTimes(1);
+      await change('active');
+      expect(await reopen()).toEqual(guest);
+    });
+
+    it('the learner is a guest as soon as iOS tells the app', async () => {
+      const { reopen } = await openWithApple();
+      Apple.getCredentialStateAsync.mockResolvedValue(REVOKED);
+      await act(async () => Apple.addRevokeListener.mock.lastCall[0]());
+      expect(await reopen()).toEqual(guest);
+    });
   });
 
   it('shows no button on Android', async () => {

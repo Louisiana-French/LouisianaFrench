@@ -340,6 +340,8 @@ function port(overrides: Partial<AccountConnector>): AccountConnector {
     consumeAuthUrl: async () => null,
     appleAvailable: async () => false,
     appleProof: async () => null,
+    checkAppleLink: async () => {},
+    onAppleRevoked: () => () => {},
     ...overrides,
     beginAttempt() {
       attempt += 1;

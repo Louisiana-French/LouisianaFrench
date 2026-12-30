@@ -19,7 +19,7 @@ const LINK_ENDED = new Set([
 
 type User = {
   id?: string; email?: string; app_metadata?: { provider?: string }; user_metadata?: { requested_username?: unknown }
-  identities?: { provider?: string }[]
+  identities?: { id?: string; provider?: string }[]
 }
 type AuthError = { code?: string; message?: string }
 type InvokeError = AuthError & {
@@ -406,6 +406,20 @@ export function createAccountConnector({
       }
       const result = announce(await signedIn(client, exchanged.data.session.user, link.kind === 'oauth' ? 'google' : 'email'))
       return openedBy(result) ?? { type: 'linkFailed', failure: 'unknown' }
+    },
+    // Signs out on this phone when the learner stopped the app from using their Apple account.
+    async checkAppleLink(): Promise<void> {
+      if (!client || !apple) return
+      const identities = (await client.auth.getSession())?.data?.session?.user?.identities ?? []
+      const link = identities.find(({ provider }) => provider === 'apple')
+      if (!link?.id || !(await apple.available())) return
+      // The simulator, and a phone that can't reach Apple, throw. The learner stays signed in.
+      const state = await apple.linkState(link.id).catch(() => 'kept')
+      // Someone with another way in may be on a phone that never saw their Apple account.
+      if (state === 'revoked' || (state === 'missing' && identities.length === 1)) await endLocalSession()
+    },
+    onAppleRevoked(listener: () => void): () => void {
+      return client && apple ? apple.onRevoked(listener) : () => {}
     },
     // Asks a learner with Apple to confirm on Apple's sheet. `required` asks even if this phone knows of no link.
     async appleProof(required = false): Promise<AppleProof | 'cancelled'> {
