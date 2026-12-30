@@ -32,7 +32,7 @@ export async function runAccountEffect(effect: Effect, connector: AccountConnect
   }
   if (effect.run === 'deleteAccount') {
     const settle = (result: DeleteResult) => dispatch({ type: 'deleteSettled', result })
-    settle(await deleteAccount(connector, timeoutMs, settle).catch(() => unknownDelete))
+    settle(await deleteAccount(connector, effect.id, timeoutMs, settle).catch(() => unknownDelete))
     return
   }
   const mine = ++authRun
@@ -46,19 +46,21 @@ export async function runAccountEffect(effect: Effect, connector: AccountConnect
 }
 
 // The time limit is for the server alone: the learner may take a while on Apple's sheet.
-async function deleteAccount(connector: AccountConnector, timeoutMs: number, onLate: (result: DeleteResult) => void): Promise<DeleteResult> {
+async function deleteAccount(connector: AccountConnector, id: string, timeoutMs: number, onLate: (result: DeleteResult) => void): Promise<DeleteResult> {
   let proof = await connector.appleProof()
-  for (let asked = 1; ; asked += 1) {
+  for (;;) {
     if (proof === 'cancelled') return { ok: false, failure: 'cancelled' }
     if (proof === 'offline') return { ok: false, failure: 'network' }
-    const work = connector.deleteAccount(proof).catch(() => unknownDelete)
+    const work = connector.deleteAccount(id, proof).catch(() => unknownDelete)
     const result = await firstOf(work, timeoutMs)
     if (result === 'timeout') {
       void work.then((late) => { if (late.ok) onLate(late) })
       return { ok: false, failure: 'network' }
     }
-    if (result.ok || result.failure !== 'appleReauthRequired' || asked === 2) return result
-    proof = await connector.appleProof(true)
+    if (result.ok || result.failure !== 'appleReauthRequired' || proof === 'unavailable') return result
+    // The sheet confirms the Apple Account of this phone. When the learner's is another one, no sheet can
+    // confirm it, and the account goes without: the app then shows how to finish with Apple by hand.
+    proof = proof ? 'unavailable' : await connector.appleProof(true)
   }
 }
 
