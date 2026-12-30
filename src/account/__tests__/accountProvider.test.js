@@ -17,10 +17,6 @@ jest.mock('../../constants/accounts', () => ({
   get ACCOUNTS_RELEASED() { return mockReleased; }
 }));
 jest.mock('expo-secure-store', () => require('../../test/fakeSupabaseServer').mockSecureStore());
-jest.mock('expo-apple-authentication', () => ({
-  ...jest.requireActual('expo-apple-authentication'), isAvailableAsync: jest.fn(async () => false), signInAsync: jest.fn(),
-  getCredentialStateAsync: jest.fn(async () => 1), addRevokeListener: jest.fn(() => ({ remove() {} }))
-}));
 jest.mock('expo-web-browser', () => ({ openAuthSessionAsync: jest.fn(), dismissBrowser: jest.fn() }));
 jest.mock('@supabase/supabase-js', () => {
   const actual = jest.requireActual('@supabase/supabase-js');

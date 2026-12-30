@@ -8,9 +8,6 @@ import { setupAppTests } from '../../test/setupAppTest';
 import { createSupabaseIdentityConnector } from '../connector';
 
 jest.mock('../../constants/accounts', () => ({ ACCOUNTS_RELEASED: true }));
-jest.mock('expo-apple-authentication', () => ({
-  ...jest.requireActual('expo-apple-authentication'), isAvailableAsync: async () => false, addRevokeListener: () => ({ remove() {} })
-}));
 jest.mock('expo-secure-store', () => require('../../test/fakeSupabaseServer').mockSecureStore());
 setupAppTests();
 
