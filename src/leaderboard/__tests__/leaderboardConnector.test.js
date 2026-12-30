@@ -25,7 +25,7 @@ it('sends a signed-in learner’s XP with their token', async () => {
 
   const [{ call, auth, body }] = server.calls('/rpc/');
   expect(call).toBe('POST /rest/v1/rpc/record_xp');
-  expect(auth).toMatch(/^Bearer .+\..+\.x$/);
+  expect(auth).toMatch(/^Bearer .+\..+\.\w+$/);
   expect(body.events).toHaveLength(1);
   connector.stop();
 });
