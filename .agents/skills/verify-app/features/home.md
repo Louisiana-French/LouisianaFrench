@@ -1,12 +1,13 @@
 # Home and Today's plan
 
-Home shows the chosen Language, Today's plan (a stepper and a main button), the current Unit card, the Unit list, and controls for Review, Dictionary, Hub, and Mistakes. Day 1 status reads `Day 1`. After a Lesson was completed on an earlier day, the status reads `N of M done`.
+Home shows the chosen Language, Today's plan (a stepper and a main button), the current Unit card, the Unit list, and controls for Review, Dictionary, Hub, and Mistakes. With accounts on there is a fifth control, Ranks. Day 1 status reads `Day 1`. After a Lesson was completed on an earlier day, the status reads `N of M done`.
 
 ## Sub-features
 
 - `home-plan` shows the stepper (`home-plan-step-<id>`), the status, the helper line, and the plan button.
 - `home-current-unit` shows the current Unit progress and its Start/Continue button.
-- `home-controls` covers the Review, Dictionary, Hub, and Mistakes controls.
+- `home-controls` covers the Review, Dictionary, Hub, and Mistakes controls, and Ranks (`home-leaderboard-control`, `desc:Ranks, weekly leaderboard`) when accounts are on.
+- `home-stats` shows, from day 2 on, the XP of this week (Monday 00:00 Central), the streak and the share of mastered Words.
 - `home-units` covers the Unit list toggles (`unit-toggle-u01`, …) and starting a Lesson from a row.
 - `home-plan-later` covers the day-2 plan: Review due, Mistakes, Practice Speech, and all done.
 

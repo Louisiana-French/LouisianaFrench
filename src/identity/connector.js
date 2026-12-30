@@ -3,9 +3,13 @@ import Constants from 'expo-constants';
 import * as WebBrowser from 'expo-web-browser';
 import { Linking, Platform } from 'react-native';
 
-import { createAccountConnector } from '../account/accountConnector';
+import { createAccountConnector, firstOf } from '../account/accountConnector';
+import { asProvider } from '../account/accountMachine';
+import { appleSignIn } from '../account/appleSignIn';
 import { openAuthBrowser } from '../account/authBrowser';
 import { resolveAuthRedirect } from '../account/authLink';
+import { createLeaderboard } from '../leaderboard/leaderboardRpc';
+import { createAuthRequests } from './authRequests';
 import { createSessionStore } from './sessionStore';
 import { loadProfileUsername } from './username';
 
@@ -13,19 +17,24 @@ const AUTH_REDIRECT = resolveAuthRedirect({
   host: Constants.appOwnership === 'expo' ? Constants.expoConfig?.hostUri || null : null
 });
 
-async function storedIdentity(client) {
-  const { data } = await client.auth.getSession();
-  const user = data?.session?.user;
-  if (!user?.id) return null;
-  return {
+const SESSION_LIMIT_MS = 15000;
+
+// Read from the phone itself. Without network, supabase-js finds no session once the access token has run out.
+async function storedUser(client, stored) {
+  const session = stored ? await stored.read() : (await client.auth.getSession()).data?.session;
+  return session?.user?.id ? session.user : null;
+}
+
+async function identityOf(client, user) {
+  return user && {
     id: user.id,
     email: user.email || '',
     username: await loadProfileUsername(client, user.id),
-    provider: user.app_metadata?.provider === 'google' ? 'google' : 'email'
+    provider: asProvider(user.app_metadata?.provider)
   };
 }
 
-export function createIdentityConnector({ client, openBrowser } = {}) {
+export function createIdentityConnector({ client, openBrowser, apple, requests, stored } = {}) {
   const listeners = new Set();
   let identity = null;
   let announced = false;
@@ -37,22 +46,43 @@ export function createIdentityConnector({ client, openBrowser } = {}) {
     if (identity === null && previous === null) return;
     for (const listener of listeners) listener(identity);
   }
-  const account = createAccountConnector({ client, openBrowser, redirectTo: AUTH_REDIRECT, onIdentity: announce });
+  const account = createAccountConnector({ client, openBrowser, apple, requests, stored, redirectTo: AUTH_REDIRECT, onIdentity: announce });
   // supabase-js ends the session itself when the server refuses to renew it. It keeps it without network.
   client?.auth.onAuthStateChange?.((event) => {
     if (event === 'SIGNED_OUT') announce(null);
+    account.sessionChanged(event);
+    if (event === 'TOKEN_REFRESHED') void readUsernameAgain();
   });
-  const ready = client
-    ? storedIdentity(client).then((stored) => {
-        if (!announced) identity = stored;
-      })
-    : Promise.resolve();
+  // An app that started without network could not read the username.
+  async function readUsernameAgain() {
+    if (!identity || identity.username !== null) return Boolean(identity);
+    const { id } = identity;
+    const username = await loadProfileUsername(client, id);
+    if (username && identity?.id === id && identity.username === null) announce({ ...identity, username });
+    return Boolean(username) && identity?.id === id;
+  }
+  const found = client ? storedUser(client, stored) : Promise.resolve(null);
+  const ready = found.then((user) => identityOf(client, user)).then((next) => {
+    if (!announced) identity = next;
+  });
 
   return {
     async getIdentity() {
       await ready;
       return identity;
     },
+    // Who is here, without waiting for the username.
+    async getLearnerId() {
+      const user = await found;
+      return (announced ? identity : user)?.id ?? null;
+    },
+    // Whose token a call carries. At a sign-in it changes before the Identity, which waits for the username.
+    async getSessionUserId() {
+      // Without network, supabase-js can wait for ever for a session that ran out.
+      const answer = client ? await firstOf(client.auth.getSession(), SESSION_LIMIT_MS) : null;
+      return answer === 'timeout' ? null : answer?.data?.session?.user?.id ?? null;
+    },
+    readUsernameAgain,
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
@@ -61,20 +91,24 @@ export function createIdentityConnector({ client, openBrowser } = {}) {
     stop() {
       void client?.auth.stopAutoRefresh?.();
     },
-    account
+    account,
+    leaderboard: createLeaderboard(async (fn, args) => (
+      client?.rpc ? client.rpc(fn, args) : { data: null, error: { message: 'unavailable' } }
+    ))
   };
 }
 
-// supabase-js keeps the session until the sign-out request ends, and React Native sets no time limit on it.
-const SIGN_OUT_LIMIT_MS = 10000;
-function fetchWithSignOutLimit(input, init) {
-  const request = fetch(input, init);
-  if (!String(input?.url ?? input).includes('/auth/v1/logout')) return request;
-  let timer;
-  const limit = new Promise((_resolve, reject) => {
-    timer = setTimeout(() => reject(new TypeError('Network request failed')), SIGN_OUT_LIMIT_MS);
-  });
-  return Promise.race([request, limit]).finally(() => clearTimeout(timer));
+function storedSession(storage, key) {
+  return {
+    async read() {
+      try {
+        return JSON.parse(await storage.getItem(key));
+      } catch {
+        return null;
+      }
+    },
+    forget: () => storage.removeItem(key)
+  };
 }
 
 export function createSupabaseIdentityConnector(env = {
@@ -91,10 +125,15 @@ export function createSupabaseIdentityConnector(env = {
     return createIdentityConnector({ client: null });
   }
 
+  const requests = createAuthRequests();
+  const storage = createSessionStore();
+  // The name supabase-js gives it by default.
+  const storageKey = `sb-${new URL(url).hostname.split('.')[0]}-auth-token`;
   const client = createClient(url, key, {
-    global: { fetch: fetchWithSignOutLimit },
+    global: { fetch: requests.fetch },
     auth: {
-      storage: createSessionStore(),
+      storage,
+      storageKey,
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,
@@ -104,6 +143,9 @@ export function createSupabaseIdentityConnector(env = {
 
   return createIdentityConnector({
     client,
+    apple: appleSignIn,
+    requests,
+    stored: storedSession(storage, storageKey),
     openBrowser: (url) => openAuthBrowser(url, AUTH_REDIRECT, {
       platform: Platform.OS,
       browser: WebBrowser,

@@ -4,6 +4,8 @@ import { Buffer } from 'node:buffer';
 import { webcrypto } from 'node:crypto';
 import { Linking } from 'react-native';
 
+import { getNow } from '../utils/clock';
+import { fakeBoard } from './fakeBoard';
 import { settle as advance } from './playApp';
 
 // Web Crypto answers on real time, so fake timers alone do not wait for it.
@@ -30,13 +32,13 @@ export function installSupabase({ accountsOn = true } = {}) {
     Object.defineProperty(globalThis, 'crypto', { value: webcrypto, configurable: true });
   }
   const server = {
-    requests: [], codes: new Map(), usernames: { u1: 'Ada' }, refreshes: 0, override: null, expiresIn: 3600,
+    requests: [], codes: new Map(), usernames: { u1: 'Ada' }, onBoard: new Set(), xp: {}, refreshes: 0, override: null, expiresIn: 3600, began: 'password',
     user: { id: 'u1', aud: 'authenticated', email: 'ada@example.com', app_metadata: { provider: 'email' }, user_metadata: {} }
   };
   const session = () => {
     const exp = Math.floor(Date.now() / 1000) + server.expiresIn;
     return {
-      access_token: `${part({ alg: 'none' })}.${part({ sub: server.user.id, exp, session_id: 's1' })}.x`,
+      access_token: `${part({ alg: 'none' })}.${part({ sub: server.user.id, exp, session_id: 's1', amr: [{ method: server.began, timestamp: 1 }] })}.sign`,
       token_type: 'bearer', expires_in: server.expiresIn, expires_at: exp,
       refresh_token: `refresh-${server.refreshes += 1}`, user: server.user
     };
@@ -47,7 +49,10 @@ export function installSupabase({ accountsOn = true } = {}) {
     const url = new URL(input?.url ?? input);
     const call = `${init.method ?? 'GET'} ${url.pathname}${url.searchParams.get('grant_type') ? `?${url.searchParams.get('grant_type')}` : ''}`;
     const body = init.body ? JSON.parse(init.body) : null;
-    server.requests.push({ call, body, auth: new Headers(init.headers).get('authorization') });
+    const auth = new Headers(init.headers).get('authorization');
+    // The public key alone is a Guest.
+    const me = auth?.split('.').length === 3 ? JSON.parse(Buffer.from(auth.split('.')[1], 'base64url')).sub : null;
+    server.requests.push({ call, body, auth });
     const forced = await server.override?.(call, body);
     if (forced) return forced;
     switch (call) {
@@ -57,6 +62,7 @@ export function installSupabase({ accountsOn = true } = {}) {
         if (!user) return failure(404, 'flow_state_not_found', 'invalid flow state, no valid flow state found');
         return reply(200, session());
       }
+      case 'POST /auth/v1/token?id_token':
       case 'POST /auth/v1/token?password':
       case 'POST /auth/v1/token?refresh_token': return reply(200, session());
       case 'POST /auth/v1/signup': return reply(200, { ...server.user, email: body.email, confirmation_sent_at: 'now' });
@@ -64,6 +70,15 @@ export function installSupabase({ accountsOn = true } = {}) {
       case 'PUT /auth/v1/user': return reply(200, server.user);
       case 'POST /auth/v1/logout': return reply(204, null);
       case 'GET /rest/v1/profiles': return reply(200, [{ username: server.usernames[server.user.id] ?? null }]);
+      case 'POST /rest/v1/rpc/leaderboard': return reply(200, fakeBoard(server, me, body.language, getNow()));
+      case 'POST /rest/v1/rpc/set_leaderboard_opt_in':
+        if (!server.usernames[me]) return reply(200, { ok: false, reason: 'no_username' });
+        server.onBoard[body.join ? 'add' : 'delete'](me);
+        return reply(200, { ok: true, optedIn: body.join });
+      case 'POST /rest/v1/rpc/check_username': return reply(200, { status: 'available' });
+      case 'POST /rest/v1/rpc/set_username':
+        server.usernames[me] = body.proposed;
+        return reply(200, { ok: true, username: body.proposed });
       default: return failure(500, 'unexpected', call);
     }
   };

@@ -1,6 +1,6 @@
 # Backend
 
-The app's backend is Supabase. It holds Identity (Supabase Auth), a `profiles` table for usernames, the `xp_events` and `leaderboard_members` tables for the weekly leaderboard, and one Edge Function, `delete-account`. Lessons, the Catalog and Learner Progress do not use it. They stay on the device. The app does not send XP to `xp_events` yet.
+The app's backend is Supabase. It holds Identity (Supabase Auth), a `profiles` table for usernames, the `xp_events` and `leaderboard_members` tables for the weekly leaderboard, and one Edge Function, `delete-account`. Lessons, the Catalog and Learner Progress do not use it. They stay on the device. Once accounts are released, the app also sends a copy of each XP award to `xp_events` for the leaderboard.
 
 This page answers two questions without opening the dashboard. Which Supabase project does this build talk to? How do I change its auth settings? Words such as Identity, Guest and Learner Progress are defined in [CONTEXT.md](../CONTEXT.md). How the app talks to Supabase is in [Identity connector](identity-connector.md). The decision to use Supabase Auth is [ADR 0005](adr/0005-supabase-auth-for-identity.md).
 
@@ -44,7 +44,7 @@ Supabase can also write each sign-in, sign-up and deletion to a table in the dat
 | --- | --- | --- |
 | Email and password | Built | BIO-61 |
 | Google | Built (Supabase OAuth with PKCE) | BIO-61 |
-| Apple | iOS only. The delete part is built (BIO-72); the button is not | BIO-61, BIO-71, BIO-72, BIO-73 |
+| Apple | Built, iOS only. It works once the Apple provider is on in Supabase | BIO-61, BIO-71, BIO-72, BIO-73 |
 | Facebook | Removed | BIO-61 |
 
 Account is still switched off (`ACCOUNTS_RELEASED = false` in `src/constants/accounts.js`): the Home menu has no Account row, and account links do nothing. Turning it on is BIO-75, the release decision for Identity.
@@ -101,8 +101,11 @@ All calls go through `src/account/accountConnector.ts`. Only the public key is i
 - New confirmation email, offered after an old confirm link: `resend` with type `signup`.
 - Forgot password: `resetPasswordForEmail` with the recovery redirect. Set new password: `updateUser`.
 - Google: `signInWithOAuth`, then `exchangeCodeForSession`.
+- Apple: Apple's own sheet on the phone (`expo-apple-authentication`), then `signInWithIdToken` with the raw nonce. The app asks for the email and never for the name.
 - Sign out: `signOut({ scope: 'local' })`. It ends the session on this device only.
-- Delete account: `functions.invoke('delete-account')`, then a local sign-out.
+- Delete account: `functions.invoke('delete-account')`, then a local sign-out. A learner with Apple confirms on Apple's sheet first, and the code from it goes with the call. If the server asks for a code and the app sent none, the app opens the sheet. If the server refuses the code, this phone has another Apple Account than the learner's. The app then says that it cannot confirm, as below. Where the phone cannot show the sheet, the app says so in the call and then tells the learner how to end the link with Apple by hand.
+
+The leaderboard calls go through `src/leaderboard/leaderboardRpc.ts`, which the Identity connector gives out as `leaderboard`: `recordXp`, `setLeaderboardOptIn` and `getLeaderboard`. That file is the one place that reads their answers. The XP log calls `recordXp`. The leaderboard screen, the Account window and Session Complete use the other two.
 
 ## The `supabase/` folder
 
@@ -153,6 +156,22 @@ Which migrations are applied on Dev and on Prod today: run `node scripts/db/migr
 - A refused call stores nothing and answers `{ "error": "invalid_batch" }` (not an array, or more than 100 events) or `{ "error": "not_signed_in" }` (no user, or the account was deleted).
 
 The caps are 250 XP per event, and 10,000 XP and 2,000 events per learner, Language and Central day. The reasons for these numbers are next to them in `xp_caps`. A Lesson that can give more than 250 XP needs a higher cap first. The caps are the only protection against cheating: a changed app can still send up to the daily cap every day.
+
+In the app, `recordXp(events)` returns the same three lists with `ok: true`. A reason that this version of the app does not know becomes `other`. When the call fails, takes more than 15 seconds, or brings back something unreadable, it returns `{ ok: false, reason: 'network' }`, and the same events can be sent again. A refused call returns its error as `reason`. The other two leaderboard calls fail in the same way.
+
+#### The XP log on the device
+
+Every award passes through `recordStudyAndXp` in `src/utils/storage.js`. After it saves the XP, it adds one event to a log on the device (`lf_xp_queue_v1`), in `src/leaderboard/xpQueue.ts`. The Lesson does not wait for the log. If the log cannot be read or stored, the app writes a warning and the XP and streak stay as they are.
+
+- An event holds its id, amount, Language, time, the learner's user id (`null` for a Guest) and a status: `pending`, `sent` or `rejected`. Settled events stay in the log, so the device can count the week.
+- The log drops events older than 14 days, and the oldest ones above 2,000.
+- The app sends pending events at app start, at sign-in and after each award, at most 100 in one call and one call at a time. It sends only events of the learner who is signed in, and checks before each call that the session belongs to the same learner.
+- After a failure the events stay pending. The next triggers are skipped for 30 seconds, then twice as long after each new failure, up to 5 minutes. A sign-in or an app start does not wait.
+- The first sign-in on a device takes the Guest XP of this Central week and sends it with that account. `lf_guest_xp_claimed` records that this happened. Guest XP from earlier weeks, and from after that sign-in, is never sent.
+
+The week comes from `centralWeekStart` in `src/leaderboard/centralWeek.ts`. It gives the same Mondays as `leaderboard_week_start` on the server.
+
+While accounts are switched off (`ACCOUNTS_RELEASED`), the log is written but nothing is sent, and no Supabase client starts.
 
 ### Joining the leaderboard
 

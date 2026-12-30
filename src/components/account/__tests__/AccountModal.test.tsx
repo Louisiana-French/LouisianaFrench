@@ -2,11 +2,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, useState } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
+import { AppleAuthenticationButtonStyle, AppleAuthenticationButtonType } from 'expo-apple-authentication';
 import { Modal, StyleSheet } from 'react-native';
 import { readLearnerProgress, SEEDED_PROGRESS, resetDeviceAndSeedLearnerProgress } from '../../../test/fixtures/learnerProgress/learnerProgressOnDevice';
 
 import type { AccountConnector } from '../../../account/accountConnector';
-import type { AccountEvent, AccountView, AuthResult, Identity } from '../../../account/accountMachine';
+import { reduce, type AccountEvent, type AccountView, type AuthResult, type Identity } from '../../../account/accountMachine';
 import { useAccountMachine } from '../../../account/useAccountMachine';
 import { accentFor } from '../../../theme/languageAccent';
 import { AccountModal } from '../AccountModal';
@@ -26,11 +27,13 @@ function connector(signIn: AccountConnector['signIn']): AccountConnector {
     signOut: async () => {},
     deleteAccount: async () => ({ ok: false, failure: 'unknown' }),
     consumeAuthUrl: async () => null,
+    appleAvailable: async () => false,
+    appleProof: async () => null,
+    checkAppleLink: async () => false,
+    onAppleRevoked: () => () => {},
+    sessionChanged: () => {},
     setUsername: async () => ({ ok: false, reason: 'network' }),
     checkUsername: async () => ({ status: 'error' }),
-    beginAttempt: () => 1,
-    noteSuccess: () => {},
-    orphaned: () => true,
     bind: () => {}
   };
 }
@@ -790,7 +793,7 @@ describe('delete account', () => {
     expect(callout.backgroundColor).toBe(fill);
   });
 
-  it.each([['delete', true], ['DELETE ', true], ['DELETE', false]])('arms Delete for %j only when exact (disabled=%s)', (typed, disabled) => {
+  it.each([['delete', true], ['DELETE ', true], ['DELETE', false]])('arms Delete for %j only when exact (disabled=%s)', async (typed, disabled) => {
     const invoke = jest.fn(async () => ({ ok: true as const }));
     render(<Deleting account={withDelete(invoke)} />);
     openConfirm();
@@ -798,6 +801,7 @@ describe('delete account', () => {
     const button = screen.getByTestId('account-delete-confirm');
     expect(Boolean(button.props.accessibilityState.disabled)).toBe(disabled);
     fireEvent.press(button);
+    await act(async () => {});
     expect(invoke).toHaveBeenCalledTimes(disabled ? 0 : 1);
   });
 
@@ -809,6 +813,7 @@ describe('delete account', () => {
     fireEvent.changeText(screen.getByTestId('account-delete-input'), 'DELETE');
     fireEvent.press(screen.getByTestId('account-delete-confirm'));
     fireEvent.press(screen.getByTestId('account-delete-confirm'));
+    await act(async () => {});
     expect(invoke).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Deleting account…')).toBeOnTheScreen();
     expect(screen.getByTestId('account-delete-confirm').props.accessibilityState).toEqual({ disabled: true, busy: true });
@@ -864,6 +869,42 @@ describe('delete account', () => {
     fireEvent.changeText(screen.getByTestId('account-delete-input'), 'DELETE');
     fireEvent.press(screen.getByTestId('account-delete-confirm'));
     expect(await screen.findByText('Could not delete the account. Try again.')).toBeOnTheScreen();
+  });
+});
+
+describe('delete account with Apple', () => {
+  const appleLearner: Identity = { ...learner, provider: 'apple' };
+  const settle = (result: Parameters<typeof reduce>[1]) => reduce({ kind: 'deleteAccount', identity: appleLearner, deletion: { phase: 'deleting' } }, result);
+
+  it('goes back to Confirm without an error when Apple’s sheet is closed', () => {
+    sheet(settle({ type: 'deleteSettled', result: { ok: false, failure: 'cancelled' } }));
+    expect(screen.getByTestId('account-delete-keep')).toBeOnTheScreen();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByTestId('account-delete-input').props.value).toBe('');
+  });
+
+  it('says which Apple Account to use when Apple did not confirm it', () => {
+    sheet(settle({ type: 'deleteSettled', result: { ok: false, failure: 'appleReauthRequired' } }));
+    expect(screen.getByText('Apple did not confirm this account. Use the Apple Account you signed in with here.')).toBeOnTheScreen();
+  });
+
+  it('shows Account deleted when the server answers after the time limit', () => {
+    const waiting = settle({ type: 'deleteSettled', result: { ok: false, failure: 'network' } });
+    expect(waiting).toMatchObject({ kind: 'deleteAccount', deletion: { phase: 'confirm', failure: 'network' } });
+    expect(reduce(waiting, { type: 'deleteSettled', result: { ok: true, appleRevoked: false } })).toEqual({ kind: 'accountDeleted', appleStaysLinked: true });
+    expect(reduce(waiting, { type: 'deleteSettled', result: { ok: false, failure: 'unknown' } })).toBe(waiting);
+  });
+
+  it('says how to finish by hand only when the server could not end the link with Apple', () => {
+    const FINISH = /To finish, open Settings/;
+    sheet(settle({ type: 'deleteSettled', result: { ok: true, appleRevoked: false } }));
+    expect(screen.getByText(FINISH)).toBeOnTheScreen();
+    for (const result of [{ ok: true, appleRevoked: true }, { ok: true }] as const) {
+      screen.unmount();
+      sheet(settle({ type: 'deleteSettled', result }));
+      expect(screen.getByText('Account deleted')).toBeOnTheScreen();
+      expect(screen.queryByText(FINISH)).toBeNull();
+    }
   });
 });
 
@@ -1025,6 +1066,77 @@ describe('Sign in and Create, as on boards 1A, 3A, 3C and 20A', () => {
   });
 });
 
+describe('Sign in with Apple, as on boards 11B, 12A and 12B', () => {
+  const editing = { status: 'editing' } as const;
+  const forms: [string, AccountView, number][] = [
+    ['Sign in', { kind: 'signIn', email: '', password: '', submit: editing }, AppleAuthenticationButtonType.SIGN_IN],
+    ['Create', { kind: 'create', username: '', email: '', password: '', submit: editing }, AppleAuthenticationButtonType.SIGN_UP]
+  ];
+  const show = (view: AccountView, appleAvailable = true, dispatch = jest.fn()) => {
+    render(<AccountModal visible view={view} dispatch={dispatch} accentColor={accentFor('cajun')} onClose={() => {}} appleAvailable={appleAvailable} />);
+    return dispatch;
+  };
+  const hidden: Identity = { ...learner, email: 'x1@PrivateRelay.appleid.com', username: null, provider: 'apple' };
+
+  it.each(forms)('puts Apple above Google on %s, black and as tall as Google', (_name, view, type) => {
+    const dispatch = show(view);
+    const order = testIdsInOrder(screen.toJSON());
+    expect(order.indexOf('account-apple')).toBeGreaterThan(-1);
+    expect(order.indexOf('account-apple')).toBeLessThan(order.indexOf('account-google'));
+    expect(order.indexOf('account-google')).toBeLessThan(order.indexOf('account-email'));
+    const button = screen.getByTestId('account-apple');
+    expect(button.props).toMatchObject({ buttonType: type, buttonStyle: AppleAuthenticationButtonStyle.BLACK });
+    expect(StyleSheet.flatten(button.props.style).height).toBe(StyleSheet.flatten(screen.getByTestId('account-google').props.style).minHeight);
+    fireEvent(button, 'buttonPress');
+    expect(dispatch).toHaveBeenCalledWith({ type: 'providerChosen', provider: 'apple' });
+  });
+
+  it.each(forms)('has no Apple button on %s where iOS does not offer it, and T-Boy does not name Apple', (_name, view) => {
+    show(view, false);
+    expect(screen.queryByTestId('account-apple')).toBeNull();
+    expect(screen.queryByText(/Apple/)).toBeNull();
+    expect(screen.getByTestId('account-google')).toBeOnTheScreen();
+  });
+
+  it('names Apple in T-Boy’s line on Sign in', () => {
+    show(forms[0][1]);
+    expect(screen.getByText('Sign in with Apple, Google, or your email. I only keep what the app needs.')).toBeOnTheScreen();
+  });
+
+  it('shows a spinner while Apple works, and ignores the button while another way in works', () => {
+    show({ kind: 'signIn', email: '', password: '', submit: { status: 'oauth', provider: 'apple' } });
+    expect(screen.getByTestId('account-apple-spinner')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Signing in with Apple').props.accessibilityState).toEqual({ busy: true, disabled: true });
+    expect(screen.queryByTestId('account-google-spinner')).toBeNull();
+    screen.unmount();
+    const dispatch = show({ kind: 'signIn', email: '', password: '', submit: { status: 'oauth', provider: 'google' } });
+    expect(screen.queryByTestId('account-apple-spinner')).toBeNull();
+    expect(screen.getByTestId('account-google-spinner')).toBeOnTheScreen();
+    expect(screen.getByTestId('account-apple-box', { includeHiddenElements: true }).props.pointerEvents).toBe('none');
+    expect(screen.queryByTestId('account-apple', { includeHiddenElements: false })).toBeNull();
+    screen.getByTestId('account-apple', { includeHiddenElements: true }).props.onButtonPress();
+    expect(dispatch).not.toHaveBeenCalled();
+  });
+
+  it('says that Apple failed, not Google', () => {
+    show({ kind: 'signIn', email: '', password: '', submit: { status: 'failed', failure: 'oauthFailed', provider: 'apple' } });
+    expect(screen.getByRole('alert')).toHaveTextContent('Apple sign-in did not finish. Try again.');
+  });
+
+  it('says Signed in with Apple and never shows the address Apple made', () => {
+    show({ kind: 'signedIn', identity: hidden, signingOut: false });
+    expect(screen.getByText('Signed in with Apple')).toBeOnTheScreen();
+    expect(screen.queryByText(/privaterelay/i)).toBeNull();
+    screen.unmount();
+    show({ kind: 'deleteAccount', identity: hidden, deletion: { phase: 'confirm', typed: '' } });
+    expect(screen.getByText('This permanently deletes your account:')).toBeOnTheScreen();
+    expect(screen.queryByText(/privaterelay/i)).toBeNull();
+    screen.unmount();
+    show({ kind: 'signedIn', identity: { ...hidden, email: 'ada@example.com' }, signingOut: false });
+    expect(screen.getByTestId('account-email')).toHaveTextContent('ada@example.com');
+  });
+});
+
 describe('Check your inbox, Confirm your email and Password saved, as on boards 4B, 10A, 10B and 5B', () => {
   // 12% of the accent over white.
   const CIRCLE = { cajun: '#E5EEF9', kreole: '#E1F0EA' };
@@ -1067,7 +1179,7 @@ describe('Signed in, as on boards 6A, 16A, 16C, 18B and 18C', () => {
   const named: Identity = { ...learner, username: 'Élise', provider: 'google' };
   const unnamed: Identity = { ...learner, username: null, provider: 'google' };
   const signedIn = (identity: Identity): AccountView => ({ kind: 'signedIn', identity, signingOut: false });
-  const NOTE = 'Lessons, XP, and streaks stay on this device.';
+  const NOTE = 'Lessons and streaks stay on this device. Your XP goes to your account for the weekly leaderboard.';
   const PROMPT = 'Choose a username so people know you on the board.';
   const CIRCLE = { cajun: '#E5EEF9', kreole: '#E1F0EA' };
 
@@ -1218,7 +1330,7 @@ describe('Username saved (17D)', () => {
       await saveAs('ELISE');
       expect(await screen.findByText('Username saved')).toBeOnTheScreen();
       expect(screen.getByTestId('account-icon')).toHaveProp('color', accent);
-      expect(screen.getByTestId('account-bubble')).toHaveTextContent("You're on the board as ELISE.");
+      expect(screen.getByTestId('account-bubble')).toHaveTextContent("Other learners will see you as ELISE.");
       expect(screen.queryByTestId('account-close')).toBeNull();
       expect(StyleSheet.flatten(screen.getByTestId('account-continue').props.style).backgroundColor).toBe(accent);
     });

@@ -9,6 +9,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.westleysturhan.louisianafrench",
+      "usesAppleSignIn": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "UISupportedInterfaceOrientations": [
@@ -58,6 +59,7 @@
         }
       ],
       "expo-status-bar",
+      "expo-apple-authentication",
       "expo-asset",
       "expo-font",
       [

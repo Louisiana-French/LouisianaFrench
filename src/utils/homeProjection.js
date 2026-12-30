@@ -1,4 +1,5 @@
 import { getAllWords, getUnits } from '../data/lessonLoader';
+import { weeklyXp } from '../leaderboard/xpQueue';
 import { getNow } from './clock';
 import { getDailyReviewQueue } from './reviewQueue';
 import {
@@ -11,6 +12,7 @@ import {
   getWordProgress
 } from './storage';
 import { shownStreak } from './streak';
+import { warn } from './warn';
 function unitLabel(unitCode) {
   const match = String(unitCode || '').match(/u(\d+)/i);
   return match ? `Unit ${Number(match[1])}` : 'Unit';
@@ -153,7 +155,7 @@ function firstDayActionFor(step, language, reviewMinutes, nextLesson, completedT
 
 export async function getHomeProjection(language) {
   const [catalogUnits, catalogWords, profile, lessonProgress, wordProgress, reviewLog,
-    reviewQueue, pendingMistakes, todayPractice, today] = await Promise.all([
+    reviewQueue, pendingMistakes, todayPractice, today, xp] = await Promise.all([
     getUnits(language),
     getAllWords(language),
     getProfile(language),
@@ -163,7 +165,9 @@ export async function getHomeProjection(language) {
     getDailyReviewQueue(language),
     getPendingMistakes(language),
     getTodayPractice(language),
-    getTodayKey()
+    getTodayKey(),
+    // Home opens even when the week cannot be told.
+    weeklyXp(language, getNow()).catch((error) => { warn('This week\'s XP could not be counted')(error); return 0; })
   ]);
 
   const uniqueWords = new Map();
@@ -238,7 +242,7 @@ export async function getHomeProjection(language) {
   return {
     language,
     dashboard: {
-      xp: profile.xp || 0,
+      xp,
       streak: shownStreak(profile, getNow()),
       masteredWords,
       totalWords: uniqueWords.size,

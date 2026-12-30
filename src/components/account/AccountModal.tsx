@@ -1,9 +1,10 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Keyboard, KeyboardAvoidingView, Modal, PixelRatio, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance, type ViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { canDismiss, type AccountEvent, type AccountView } from '../../account/accountMachine';
 import { accountHeading, AccountDeletedView, CreateView, DeleteAccountView, DeleteBackLink, ForgotView, InboxView, PasswordSavedView, SetNewPasswordView, SignedInView, SignInView, UsernameSavedView, UsernameView } from './accountViews';
+import type { LeaderboardChoice } from './LeaderboardRow';
 
 type Props = {
   visible: boolean;
@@ -11,6 +12,8 @@ type Props = {
   dispatch: (event: AccountEvent) => void;
   onClose: () => void;
   accentColor: string;
+  appleAvailable?: boolean;
+  leaderboard?: LeaderboardChoice;
 };
 
 // The header stays on screen, so at the largest type it would break words and leave no room to scroll.
@@ -18,12 +21,14 @@ const HEADER_SCALE = 1.6;
 // Keeps the label of the field in view.
 const labelRoom = () => 8 + 24 * PixelRatio.getFontScale();
 
-export function AccountModal({ visible, view, dispatch, onClose, accentColor }: Props) {
+export function AccountModal({ visible, view, dispatch, onClose, accentColor, appleAvailable = false, leaderboard }: Props) {
   const insets = useSafeAreaInsets();
   const scroll = useRef<ScrollViewInstance>(null);
   const content = useRef<ViewInstance>(null);
   useFieldAboveKeyboard(scroll, content);
-  const dismiss = canDismiss(view);
+  // While a learner leaves the board, the window waits to say how it went.
+  const [leavingBoard, setLeavingBoard] = useState(false);
+  const dismiss = canDismiss(view) && !leavingBoard;
   const heading = accountHeading(view);
   const showClose = dismiss && view.kind !== 'usernameSaved';
   function close() {
@@ -75,10 +80,10 @@ export function AccountModal({ visible, view, dispatch, onClose, accentColor }: 
             >
               <View ref={content}>
                 {view.kind === 'signIn' ? (
-                  <SignInView view={view} dispatch={dispatch} accentColor={accentColor} />
+                  <SignInView view={view} dispatch={dispatch} accentColor={accentColor} appleAvailable={appleAvailable} />
                 ) : null}
                 {view.kind === 'create' ? (
-                  <CreateView view={view} dispatch={dispatch} accentColor={accentColor} />
+                  <CreateView view={view} dispatch={dispatch} accentColor={accentColor} appleAvailable={appleAvailable} />
                 ) : null}
                 {view.kind === 'forgot' ? (
                   <ForgotView view={view} dispatch={dispatch} accentColor={accentColor} />
@@ -108,12 +113,13 @@ export function AccountModal({ visible, view, dispatch, onClose, accentColor }: 
                 {view.kind === 'usernameSaved' ? (
                   <UsernameSavedView view={view} accentColor={accentColor} onContinue={(identity) => dispatch({ type: 'opened', identity })} />
                 ) : null}
-                {view.kind === 'signedIn' ? <SignedInView view={view} dispatch={dispatch} accentColor={accentColor} /> : null}
+                {view.kind === 'signedIn' ? <SignedInView view={view} dispatch={dispatch} accentColor={accentColor} leaderboard={leaderboard} onLeavingBoard={setLeavingBoard} /> : null}
                 {view.kind === 'deleteAccount' ? (
                   <DeleteAccountView view={view} dispatch={dispatch} accentColor={accentColor} />
                 ) : null}
                 {view.kind === 'accountDeleted' ? (
                   <AccountDeletedView
+                    view={view}
                     accentColor={accentColor}
                     onBack={() => {
                       dispatch({ type: 'opened', identity: null });

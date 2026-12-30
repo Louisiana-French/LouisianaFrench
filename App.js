@@ -8,11 +8,13 @@ import {
 } from 'react-native-safe-area-context';
 
 import { AccountProvider } from './src/account/AccountProvider';
+import { ACCOUNTS_RELEASED } from './src/constants/accounts';
 import AdvancedScreen from './src/screens/AdvancedScreen';
 import DailyReviewScreen from './src/screens/DailyReviewScreen';
 import DictionaryScreen from './src/screens/DictionaryScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import LanguageSelectScreen from './src/screens/LanguageSelectScreen';
+import LeaderboardScreen from './src/screens/LeaderboardScreen';
 import LessonCompleteScreen from './src/screens/LessonCompleteScreen';
 import LessonRunner from './src/screens/LessonRunner';
 import LoadingScreen from './src/screens/LoadingScreen';
@@ -56,6 +58,7 @@ export default function App() {
             <Stack.Screen name="DailyReview" component={DailyReviewScreen} />
             <Stack.Screen name="Advanced" component={AdvancedScreen} />
             <Stack.Screen name="Dictionary" component={DictionaryScreen} />
+            {ACCOUNTS_RELEASED ? <Stack.Screen name="Leaderboard" component={LeaderboardScreen} /> : null}
           </Stack.Navigator>
         </NavigationContainer>
       </AccountProvider>

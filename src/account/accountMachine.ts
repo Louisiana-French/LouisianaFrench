@@ -2,7 +2,8 @@ import type { SetUsernameResult } from '../identity/username';
 import type { LinkEmail } from './authLink';
 import { isValidUsernameFormat } from './usernameFormat';
 
-export type Provider = 'email' | 'google';
+export type OAuthProvider = 'google' | 'apple';
+export type Provider = 'email' | OAuthProvider;
 export type Identity = { id: string; email: string; username: string | null; provider: Provider };
 export type FieldName = 'username' | 'email' | 'password';
 export type AuthFailure =
@@ -13,10 +14,10 @@ export type SubmitFailure = Exclude<AuthFailure, 'oauthCancelled'>
 export type Submit =
   | { status: 'editing' }
   | { status: 'submitting' }
-  | { status: 'oauth'; provider: 'google' }
-  | { status: 'failed'; failure: SubmitFailure };
+  | { status: 'oauth'; provider: OAuthProvider }
+  | { status: 'failed'; failure: SubmitFailure; provider?: OAuthProvider };
 export type Deletion =
-  | { phase: 'confirm'; typed: string; failure?: 'network' | 'unknown' }
+  | { phase: 'confirm'; typed: string; failure?: 'network' | 'unknown' | 'appleReauthRequired' }
   | { phase: 'deleting' };
 export type UsernameReply = 'available' | 'current' | 'taken' | 'invalid' | 'reserved' | 'error';
 export type UsernameAvailability =
@@ -39,14 +40,18 @@ export type AccountView =
   | { kind: 'usernameSaved'; identity: Identity & { username: string } }
   | { kind: 'signedIn'; identity: Identity; signingOut: boolean }
   | { kind: 'deleteAccount'; identity: Identity; deletion: Deletion }
-  | { kind: 'accountDeleted' };
+  | { kind: 'accountDeleted'; appleStaysLinked?: true };
 // The name typed at Create account that could not be saved, and why.
 type UnsavedUsername = { usernameFailed?: Extract<SetUsernameResult, { ok: false }>; requestedUsername?: string };
 export type AuthResult =
   | ({ ok: true; identity: Identity; profileRead?: boolean } & UnsavedUsername)
   | { ok: true; pending: 'confirmSignUp' | 'passwordReset' }
   | { ok: false; failure: AuthFailure };
-export type DeleteResult = { ok: true } | { ok: false; failure: 'network' | 'notSignedIn' | 'unknown' };
+export type DeleteResult =
+  | { ok: true; appleRevoked?: boolean }
+  | { ok: false; failure: 'network' | 'notSignedIn' | 'unknown' | 'appleReauthRequired' | 'cancelled'; identity?: never }
+  // Another learner signed in meanwhile. Nothing of theirs was deleted.
+  | { ok: false; failure: 'replaced'; identity: Identity | null };
 export type AccountEvent =
   | ({ type: 'opened'; identity: Identity | null; profileRead?: boolean; passwordSaved?: never } & UnsavedUsername)
   | { type: 'opened'; identity: null; profileRead?: never; passwordSaved: true }
@@ -55,7 +60,7 @@ export type AccountEvent =
   | { type: 'navigated'; to: 'signIn' | 'create' | 'forgot' }
   | { type: 'edited'; field: FieldName | 'typed'; value: string }
   | { type: 'submitted' }
-  | { type: 'providerChosen'; provider: 'google' }
+  | { type: 'providerChosen'; provider: OAuthProvider }
   | { type: 'authSettled'; result: AuthResult }
   | { type: 'usernameEdited'; value: string }
   | { type: 'usernameChecked'; value: string; result: { status: UsernameReply } }
@@ -70,12 +75,12 @@ export type AccountEvent =
 export type Effect =
   | { run: 'signIn'; email: string; password: string }
   | { run: 'signUp'; email: string; password: string; username: string | null }
-  | { run: 'signInWithProvider'; provider: 'google' }
+  | { run: 'signInWithProvider'; provider: OAuthProvider }
   | { run: 'sendReset'; email: string }
   | { run: 'sendConfirm'; email: string }
   | { run: 'updatePassword'; password: string }
   | { run: 'signOut' }
-  | { run: 'deleteAccount' }
+  | { run: 'deleteAccount'; id: string }
   | { run: 'checkUsername'; value: string }
   | { run: 'setUsername'; name: string };
 
@@ -86,6 +91,11 @@ type FormView = Extract<AccountView, { kind: 'signIn' | 'create' | 'forgot' | 's
 type SignedInView = Extract<AccountView, { kind: 'signedIn' }>;
 type DeleteView = Extract<AccountView, { kind: 'deleteAccount' }>;
 type UsernameView = Extract<AccountView, { kind: 'username' }>;
+
+// The first sign-in method of an account, as Supabase names it.
+export function asProvider(value: unknown): Provider {
+  return value === 'google' || value === 'apple' ? value : 'email';
+}
 
 export function initialView(identity: Identity | null): AccountView {
   if (identity) return { kind: 'signedIn', identity, signingOut: false };
@@ -124,7 +134,9 @@ export function canLeaveNewPassword(view: AccountView): boolean {
 }
 
 export function reduce(view: AccountView, event: AccountEvent): AccountView {
-  if (sessionLocked(view) && (event.type === 'opened' || event.type === 'recoveryLinkOpened' || event.type === 'linkFailed')) {
+  // A link can sign in someone else while a delete waits. The window never shows one learner over the session of another.
+  const nextLearner = view.kind === 'deleteAccount' && event.type === 'opened' && event.identity && event.identity.id !== view.identity.id;
+  if (sessionLocked(view) && !nextLearner && (event.type === 'opened' || event.type === 'recoveryLinkOpened' || event.type === 'linkFailed')) {
     return view;
   }
   if (event.type === 'opened') {
@@ -142,6 +154,8 @@ export function reduce(view: AccountView, event: AccountEvent): AccountView {
   }
   if (event.type === 'recoveryLinkOpened') return { kind: 'setNewPassword', password: '', submit: EDITING };
   if (event.type === 'linkFailed') return applyLinkFailure(view, event.failure, event.resend);
+  const deleted = 'identity' in view ? afterDelete(view.identity, event) : null;
+  if (deleted) return deleted;
   switch (view.kind) {
     case 'signIn':
     case 'create':
@@ -172,14 +186,14 @@ export function effectFor(prev: AccountView, next: AccountView): Effect | null {
     if (next.kind === 'forgot') return { run: next.confirm ? 'sendConfirm' : 'sendReset', email: next.email };
     if (next.kind === 'setNewPassword') return { run: 'updatePassword', password: next.password };
   }
-  if (entered(prev, next, 'oauth') && (next.kind === 'signIn' || next.kind === 'create')) {
-    return { run: 'signInWithProvider', provider: 'google' };
+  if (entered(prev, next, 'oauth') && (next.kind === 'signIn' || next.kind === 'create') && next.submit.status === 'oauth') {
+    return { run: 'signInWithProvider', provider: next.submit.provider };
   }
   if (signingOut(next) && !signingOut(prev)) {
     return { run: 'signOut' };
   }
   if (next.kind === 'deleteAccount' && next.deletion.phase === 'deleting' && !(prev.kind === 'deleteAccount' && prev.deletion.phase === 'deleting')) {
-    return { run: 'deleteAccount' };
+    return { run: 'deleteAccount', id: next.identity.id };
   }
   const check = checking(next);
   if (check && check !== checking(prev)) return { run: 'checkUsername', value: check };
@@ -199,11 +213,21 @@ function reduceForm(view: FormView, event: AccountEvent): AccountView {
   if (event.type === 'providerChosen') {
     if (view.kind !== 'signIn' && view.kind !== 'create') return view;
     if (formBusy(view.submit)) return view;
-    return { ...view, submit: { status: 'oauth', provider: 'google' } };
+    return { ...view, submit: { status: 'oauth', provider: event.provider } };
   }
   if (event.type === 'authSettled') return applyAuth(view, event.result);
   if (event.type === 'navigated') return formBusy(view.submit) ? view : navigate(view, event.to);
   return view;
+}
+
+// Also after a time limit: the account can be gone while the window still shows it.
+function afterDelete(shown: Identity, event: AccountEvent): AccountView | null {
+  if (event.type !== 'deleteSettled') return null;
+  if (!event.result.ok) {
+    if (event.result.failure !== 'replaced' || event.result.identity?.id === shown.id) return null;
+    return initialView(event.result.identity);
+  }
+  return event.result.appleRevoked === false ? { kind: 'accountDeleted', appleStaysLinked: true } : { kind: 'accountDeleted' };
 }
 
 function reduceSignedIn(view: SignedInView, event: AccountEvent): AccountView {
@@ -223,9 +247,10 @@ function reduceSignedIn(view: SignedInView, event: AccountEvent): AccountView {
 
 function reduceDelete(view: DeleteView, event: AccountEvent): AccountView {
   if (view.deletion.phase === 'deleting') {
-    if (event.type !== 'deleteSettled') return view;
-    if (event.result.ok) return { kind: 'accountDeleted' };
+    // `replaced` with the learner on screen is the answer to a delete by the one before.
+    if (event.type !== 'deleteSettled' || event.result.ok || event.result.failure === 'replaced') return view;
     if (event.result.failure === 'notSignedIn') return initialView(null);
+    if (event.result.failure === 'cancelled') return { ...view, deletion: { phase: 'confirm', typed: '' } };
     return {
       kind: 'deleteAccount', identity: view.identity,
       deletion: { phase: 'confirm', typed: '', failure: event.result.failure }
@@ -297,7 +322,10 @@ function applyAuth(view: FormView, result: AuthResult): AccountView {
     if (result.failure === 'wrongCredentials' && view.kind === 'signIn') {
       return { ...view, password: '', submit: { status: 'failed', failure: 'wrongCredentials' } };
     }
-    const failed: Submit = { status: 'failed', failure: result.failure };
+    const failed: Submit = {
+      status: 'failed', failure: result.failure,
+      ...(view.submit.status === 'oauth' ? { provider: view.submit.provider } : {})
+    };
     return view.kind === 'setNewPassword' ? { ...view, submit: failed, exit: 'offered' } : { ...view, submit: failed };
   }
   if ('identity' in result) {

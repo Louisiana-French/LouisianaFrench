@@ -73,6 +73,12 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 );
 
+// The mock that jest-expo gives has no real ids.
+jest.mock('expo-crypto', () => ({
+  ...jest.requireActual('expo-crypto'),
+  randomUUID: () => require('node:crypto').randomUUID()
+}));
+
 jest.mock('react-native-safe-area-context', () =>
   require('react-native-safe-area-context/jest/mock').default
 );
@@ -116,6 +122,15 @@ jest.mock('expo-audio', () => ({
     isRecording: false,
     durationMillis: 0
   }))
+}));
+
+// Without a stand-in, jest-expo's own one gives a listener that cannot be removed.
+jest.mock('expo-apple-authentication', () => ({
+  ...jest.requireActual('expo-apple-authentication'),
+  isAvailableAsync: jest.fn(async () => false),
+  signInAsync: jest.fn(),
+  getCredentialStateAsync: jest.fn(async () => 1),
+  addRevokeListener: jest.fn(() => ({ remove() {} }))
 }));
 
 jest.mock('react-native-gesture-handler', () => {

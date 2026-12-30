@@ -16,8 +16,9 @@ function client(auth: Record<string, unknown>, rpc?: AccountClient['rpc']): Acco
       async resend() { return { error: null }; },
       async updateUser() { return { data: { user: USER }, error: null }; },
       async signInWithOAuth() { return { data: { url: 'https://accounts.example/google' }, error: null }; },
+      async signInWithIdToken() { return { data: { session: null }, error: null }; },
       async exchangeCodeForSession() { return { data: { session: { user: USER } }, error: null }; },
-      async getSession() { return { data: { session: { access_token: 'access-token' } } }; },
+      async getSession() { return { data: { session: { access_token: 'access-token', user: USER } } }; },
       async signOut() { return { error: null }; },
       ...auth
     },
@@ -97,7 +98,7 @@ describe('account connector identity notifications', () => {
     expect(out.onIdentity).toHaveBeenCalledWith(null);
 
     const gone = watched();
-    expect(await gone.connector.deleteAccount()).toEqual({ ok: true });
+    expect(await gone.connector.deleteAccount(ADA.id)).toEqual({ ok: true });
     expect(gone.onIdentity).toHaveBeenCalledWith(null);
   });
 

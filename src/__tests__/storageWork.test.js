@@ -120,6 +120,12 @@ const answer = (sessionKind, wasCorrect) => () =>
     isLastActivity: false
   });
 
+// A Lesson does not wait for the XP log, so the count does.
+async function saveXp() {
+  await recordStudyAndXp('cajun', 10);
+  await jest.advanceTimersByTimeAsync(0);
+}
+
 const progress = ['lf_review_state', 'lf_word_progress'];
 const progressAndMistakes = ['lf_pending_mistakes', ...progress];
 const homeReads = [
@@ -132,7 +138,8 @@ const homeReads = [
   'lf_profile_cajun',
   'lf_profile_migrated',
   'lf_review_state x3',
-  'lf_word_progress x2'
+  'lf_word_progress x2',
+  'lf_xp_queue_v1'
 ];
 
 // thousandChars: thousands of characters read and written, for each entry of SAVED_CARDS.
@@ -187,10 +194,22 @@ const ACTIONS = [
     thousandChars: [1, 201, 402]
   }],
   ['saving XP and the streak', {
-    run: () => recordStudyAndXp('cajun', 10),
-    reads: ['lf_default_language', 'lf_leaderboard', 'lf_profile', 'lf_profile_cajun', 'lf_profile_migrated'],
-    writes: ['lf_leaderboard', 'lf_profile_cajun', 'lf_profile_migrated'],
+    run: saveXp,
+    reads: ['lf_default_language', 'lf_profile', 'lf_profile_cajun', 'lf_profile_migrated', 'lf_xp_queue_v1'],
+    writes: ['lf_profile_cajun', 'lf_profile_migrated', 'lf_xp_queue_v1'],
     thousandChars: [0, 0, 0]
+  }],
+  // The XP log keeps 14 days, so it is this long only after 140 awards a day.
+  ['saving XP with the longest XP log', {
+    before: async () => {
+      await saveXp();
+      const [event] = JSON.parse(await AsyncStorage.getItem('lf_xp_queue_v1'));
+      await AsyncStorage.setItem('lf_xp_queue_v1', JSON.stringify(Array(1999).fill(event)));
+    },
+    run: saveXp,
+    reads: ['lf_profile_cajun', 'lf_profile_migrated', 'lf_xp_queue_v1'],
+    writes: ['lf_profile_cajun', 'lf_xp_queue_v1'],
+    thousandChars: [636, 636, 636]
   }],
   ['opening Daily Review', {
     run: open('DailyReview', 'daily-review-empty'),

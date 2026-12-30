@@ -33,12 +33,6 @@ export const profiles = frozen({
   // Home tests run at clock.dueNow(); these last studied the evening before, so the streak is alive.
   establishedStudiedYesterday: frozen({ ...established, ...studiedYesterday }),
   kouriViniStudiedYesterday: frozen({ ...kouriVini, ...studiedYesterday }),
-  beau: frozen({
-    username: 'Beau',
-    xp: 0,
-    streak: 0,
-    lastStudyDate: null
-  }),
   legacyPartial: frozen({ username: 'Marie' })
 });
 
@@ -276,14 +270,4 @@ export const dailyPlanHistory = frozen({
       })
     })
   })
-});
-
-export const leaderboardEntries = frozen({
-  marie: frozen({ name: 'Marie', xp: 40 }),
-  beau: frozen({ name: 'Beau', xp: 90 })
-});
-
-export const leaderboards = frozen({
-  empty: frozen([]),
-  sorted: frozen([leaderboardEntries.beau, leaderboardEntries.marie])
 });

@@ -5,6 +5,8 @@ jest.mock('@supabase/supabase-js', () => ({
 }));
 
 // eslint-disable-next-line import/first -- jest.mock must run before these imports
+import { Platform } from 'react-native';
+// eslint-disable-next-line import/first -- jest.mock must run before these imports
 import { createClient } from '@supabase/supabase-js';
 // eslint-disable-next-line import/first -- jest.mock must run before these imports
 import { createSupabaseIdentityConnector } from '../connector';
@@ -46,6 +48,21 @@ describe('E2E flag', () => {
 });
 
 describe('fake account client', () => {
+  it('answers for Apple’s sheet on iOS, and offers no Apple on Android', async () => {
+    const apple = account();
+    expect(await apple.appleAvailable()).toBe(true);
+    expect(await apple.signInWithProvider('apple')).toMatchObject({
+      ok: true, profileRead: true, identity: { provider: 'apple', username: null, email: 'e2e-learner@privaterelay.appleid.com' }
+    });
+    const os = Platform.OS;
+    Platform.OS = 'android';
+    try {
+      expect(await account().appleAvailable()).toBe(false);
+    } finally {
+      Platform.OS = os;
+    }
+  });
+
   it('signs in the seeded learner with their profile username', async () => {
     expect(await account().signIn('learner@example.com', 'password1')).toEqual({
       ok: true,
@@ -97,14 +114,22 @@ describe('fake account client', () => {
   it('signs out, and deletes the signed-in account for good', async () => {
     const connector = fake();
     const a = connector.account;
-    await a.signIn('learner@example.com', 'password1');
+    const { identity: { id } } = await a.signIn('learner@example.com', 'password1');
     await a.signOut();
     expect(await connector.getIdentity()).toBeNull();
-    expect(await a.deleteAccount()).toEqual({ ok: false, failure: 'notSignedIn' });
+    expect(await a.deleteAccount(id)).toEqual({ ok: false, failure: 'notSignedIn' });
     await a.signIn('learner@example.com', 'password1');
-    expect(await a.deleteAccount()).toEqual({ ok: true });
+    expect(await a.deleteAccount(id)).toEqual({ ok: true });
     expect(await connector.getIdentity()).toBeNull();
     expect(await a.signIn('learner@example.com', 'password1')).toEqual({ ok: false, failure: 'wrongCredentials' });
+  });
+
+  it('accepts XP, and leaves the username alone', async () => {
+    const connector = fake();
+    await connector.account.signIn('learner@example.com', 'password1');
+    const event = { clientEventId: 'e1', amount: 10, language: 'cajun', earnedAt: '2026-12-30T18:00:00.000Z' };
+    expect(await connector.leaderboard.recordXp([event])).toEqual({ ok: true, accepted: ['e1'], duplicate: [], rejected: [] });
+    expect(await connector.account.signIn('learner@example.com', 'password1')).toMatchObject({ identity: { username: 'Ada_E2E' } });
   });
 
   it('fails with a network error for an offline@ email', async () => {

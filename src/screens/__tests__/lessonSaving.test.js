@@ -158,11 +158,12 @@ describe('a retry after a failed save', () => {
     expect(await saved('cajun', ID)).toMatchObject({ xp: 140, lessonDone: true });
   });
 
-  it('is not needed when only the leaderboard fails', async () => {
+  it('is not needed when only the leaderboard log fails', async () => {
     const { navigationRef, lesson } = await start();
     await play(lesson, { stopBefore: 1 });
-    writes = failWrites('lf_leaderboard');
+    writes = failWrites('lf_xp_queue_v1');
     await answer(lesson.activities.at(-1));
+    expect(writes.failed()).toBe(1);
     expect(routeNames(navigationRef)).toEqual(['Home', 'LessonComplete']);
     expect(await saved('cajun', ID)).toMatchObject({ xp: 150, lessonDone: true });
   });

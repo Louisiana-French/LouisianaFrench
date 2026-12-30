@@ -78,7 +78,8 @@ describe('the app when storage fails', () => {
     });
     breakStorage('multiSet');
     await launch();
-    expect(screen.getByTestId('home-stats')).toHaveTextContent(/372/);
+    expect(screen.getByTestId('home-stats')).toHaveTextContent(/⚡ 0 this week/);
+    expect(await storage.getProfile('cajun')).toMatchObject({ xp: 372 });
   });
 
   it('lets a new learner past the Language choice when nothing can be written', async () => {
