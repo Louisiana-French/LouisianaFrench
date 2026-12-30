@@ -37,27 +37,11 @@ export async function runAccountEffect(effect: Effect, connector: AccountConnect
     })
     return
   }
-  if (effect.run === 'signInWithProvider') {
-    dispatch({ type: 'authSettled', result: await callAuth(effect, connector).catch(() => unknownAuth) })
-    return
-  }
-  const mine = effect.run === 'signIn' || effect.run === 'signUp' ? connector.beginAttempt() : 0
   const work = callAuth(effect, connector).catch(() => unknownAuth)
-  const result = await firstOf(work, timeoutMs)
-  if (result === 'timeout') {
-    dispatch({ type: 'authSettled', result: { ok: false, failure: 'network' } })
-    if (mine) {
-      connector.giveUp()
-      void work.then((late) => {
-        if (late.ok === true && 'identity' in late && connector.orphaned(mine)) {
-          void connector.signOut().catch(() => undefined)
-        }
-      })
-    }
-    return
-  }
-  if (mine && result.ok === true && 'identity' in result) connector.noteSuccess(mine)
-  dispatch({ type: 'authSettled', result })
+  // Everything that opens or changes a session has its own time limit, in the connector.
+  const sendsEmail = effect.run === 'sendReset' || effect.run === 'sendConfirm'
+  const result = sendsEmail ? await firstOf(work, timeoutMs) : await work
+  dispatch({ type: 'authSettled', result: result === 'timeout' ? { ok: false, failure: 'network' } : result })
 }
 
 export function openAccount(identity: Identity | null, dispatch: Dispatch) {

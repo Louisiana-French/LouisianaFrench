@@ -53,9 +53,6 @@ jest.mock('../../identity/connector', () => ({
       consumeAuthUrl: (url) => mockConsumeAuthUrl(url),
       setUsername: async () => ({ ok: false, reason: 'network' }),
       checkUsername: async () => ({ status: 'error' }),
-      beginAttempt: () => 1,
-      noteSuccess: () => {},
-      orphaned: () => false,
       bind: () => {}
     }
   })
