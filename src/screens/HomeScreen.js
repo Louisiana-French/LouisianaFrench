@@ -18,11 +18,11 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AboutTextModal from '../components/AboutTextModal';
-import { AccountModal } from '../components/account/AccountModal';
 import { useAccount } from '../account/AccountProvider';
 import BugReportButton from '../components/BugReportButton';
 import HomeAboutMenu from '../components/HomeAboutMenu';
 import { ABOUT_TEXT } from '../data/aboutContent';
+import { nextCentralWeekStart } from '../leaderboard/centralWeek';
 import { registerTBoyTap } from '../utils/debugCatalogUnlock';
 import { getHomeProjection } from '../utils/homeProjection';
 import { onSavedLate } from '../utils/lateSave';
@@ -266,6 +266,16 @@ function CurrentUnit({ currentUnit, catalogComplete, hasLessons, firstDay, first
 
 
 
+// The XP on Home is this week's, and the week ends in Central Time wherever the phone is.
+function weekEnd(now) {
+  try {
+    return nextCentralWeekStart(now).getTime();
+  } catch {
+    return Infinity;
+  }
+}
+const dayAndWeek = () => `${getTodayKey()} ${weekEnd(getNow())}`;
+
 function DashboardControl({
   controlId,
   iconId,
@@ -361,7 +371,7 @@ export default function HomeScreen() {
     let midnightTimer;
     async function loadHome() {
       const load = ++latestLoad;
-      const day = getTodayKey();
+      const day = dayAndWeek();
       const needsInitialExpansion = initialExpansionLanguage.current !== language;
       try {
         const [loadedProjection, lastWorkedUnit] = await Promise.all([
@@ -386,12 +396,12 @@ export default function HomeScreen() {
       }
     }
     function loadIfNewDay() {
-      if (getTodayKey() !== shownDay) void loadHome();
+      if (dayAndWeek() !== shownDay) void loadHome();
     }
     function reloadAtMidnight() {
       const now = getNow();
-      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-      // One second past midnight, so the day key has already changed when the timer fires.
+      const midnight = Math.min(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1), weekEnd(now));
+      // One second past midnight, so the day or the week has already changed when the timer fires.
       midnightTimer = setTimeout(() => {
         loadIfNewDay();
         reloadAtMidnight();
@@ -560,13 +570,16 @@ export default function HomeScreen() {
               </Text>
               <Text
                 testID="home-stats"
-                numberOfLines={1}
+                accessibilityLabel={loadedProjection && !loadedProjection.firstDay
+                  ? `${loadedProjection.dashboard.xp} XP this week, ${loadedProjection.dashboard.streak} day streak, ${loadedProjection.dashboard.masteryPercent}% mastered`
+                  : undefined}
+                numberOfLines={2}
                 style={[styles.topSubtitle, { color: theme.subtitle }]}
               >
                 {loadedProjection
                   ? loadedProjection.firstDay
                     ? "Welcome! Let's learn new words."
-                    : `⚡ ${loadedProjection.dashboard.xp} · 🔥 ${loadedProjection.dashboard.streak} · ${loadedProjection.dashboard.masteryPercent}% mastered`
+                    : `⚡ ${loadedProjection.dashboard.xp} this week · 🔥 ${loadedProjection.dashboard.streak} · ${loadedProjection.dashboard.masteryPercent}% mastered`
                   : null}
               </Text>
             </View>
@@ -643,6 +656,17 @@ export default function HomeScreen() {
               navigation.navigate('MistakeReview', { language, source: 'home' })
             }
           />
+          {account ? (
+            <DashboardControl
+              controlId="home-leaderboard-control"
+              iconId="home-leaderboard-icon"
+              icon="award"
+              label="Ranks"
+              accessibilityLabel="Leaderboard"
+              reduceMotion={reduceMotion}
+              onPress={() => navigation.navigate('Leaderboard', { language })}
+            />
+          ) : null}
         </View>
       </LinearGradient>
 
@@ -836,7 +860,7 @@ export default function HomeScreen() {
         onAccount={() => {
           setAboutMenuVisible(false);
           setAboutExpanded(false);
-          account.open();
+          account.open(language);
         }}
         onToggle={() => setAboutExpanded((expanded) => !expanded)}
         onSelect={selectAbout}
@@ -856,7 +880,6 @@ export default function HomeScreen() {
         />
       ) : null}
 
-      {account ? <AccountModal {...account.window} accentColor={theme.accent} /> : null}
 
       {DebugCatalogModal ? (
         <DebugCatalogModal
@@ -973,7 +996,10 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 11,
     fontWeight: '700',
-    marginTop: 6
+    // With five controls, "Dictionary" is wider than its own column on a 320-wide screen.
+    marginHorizontal: -6,
+    marginTop: 6,
+    textAlign: 'center'
   },
 
   controlDisabled: {

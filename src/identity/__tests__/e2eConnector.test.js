@@ -124,6 +124,14 @@ describe('fake account client', () => {
     expect(await a.signIn('learner@example.com', 'password1')).toEqual({ ok: false, failure: 'wrongCredentials' });
   });
 
+  it('accepts XP, and leaves the username alone', async () => {
+    const connector = fake();
+    await connector.account.signIn('learner@example.com', 'password1');
+    const event = { clientEventId: 'e1', amount: 10, language: 'cajun', earnedAt: '2026-12-30T18:00:00.000Z' };
+    expect(await connector.leaderboard.recordXp([event])).toEqual({ ok: true, accepted: ['e1'], duplicate: [], rejected: [] });
+    expect(await connector.account.signIn('learner@example.com', 'password1')).toMatchObject({ identity: { username: 'Ada_E2E' } });
+  });
+
   it('fails with a network error for an offline@ email', async () => {
     const a = account();
     expect(await a.signIn('offline@example.com', 'password1')).toEqual({ ok: false, failure: 'network' });

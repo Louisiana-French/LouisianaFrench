@@ -8,7 +8,7 @@
 import { transformSync } from '@babel/core';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import Module, { createRequire } from 'node:module';
+import Module, { createRequire, stripTypeScriptTypes } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,7 +29,7 @@ const releaseDir = mkdtempSync(join(tmpdir(), 'saved-progress-'));
 process.on('exit', () => rmSync(releaseDir, { recursive: true, force: true }));
 
 function loadRelease() {
-  const archive = execFileSync('git', ['archive', sha, 'src/utils', 'src/data', 'src/constants'], {
+  const archive = execFileSync('git', ['archive', sha, 'src'], {
     cwd: root,
     maxBuffer: 1 << 28
   });
@@ -39,22 +39,29 @@ function loadRelease() {
   const shimDir = join(releaseDir, 'node_modules/@react-native-async-storage/async-storage');
   mkdirSync(shimDir, { recursive: true });
   writeFileSync(join(shimDir, 'index.js'), 'module.exports = globalThis.__releaseAsyncStorage;\n');
+  // Counted ids, so that the same commit gives the same snapshot.
+  const cryptoDir = join(releaseDir, 'node_modules/expo-crypto');
+  mkdirSync(cryptoDir, { recursive: true });
+  writeFileSync(join(cryptoDir, 'index.js'), `let made = 0;
+exports.randomUUID = () => '00000000-0000-4000-8000-' + String(made += 1).padStart(12, '0');
+`);
   globalThis.__releaseAsyncStorage = {
     getItem: async (key) => (store.has(key) ? store.get(key) : null),
     setItem: async (key, value) => { store.set(key, String(value)); },
     removeItem: async (key) => { store.delete(key); }
   };
 
-  const loadJs = Module._extensions['.js'];
+  const { '.js': loadJs, '.ts': loadTs } = Module._extensions;
   const releaseSrc = join(releaseDir, 'src') + sep;
   const currentSrc = join(root, 'src') + sep;
-  Module._extensions['.js'] = (module, filename) => {
+  Module._extensions['.js'] = Module._extensions['.ts'] = (module, filename) => {
     if (filename.startsWith(currentSrc)) {
       throw new Error(`Release module resolved to the current checkout: ${filename}`);
     }
     if (!filename.startsWith(releaseSrc)) return loadJs(module, filename);
+    const source = readFileSync(filename, 'utf8');
     const { code } = transformSync(
-      readFileSync(filename, 'utf8'),
+      filename.endsWith('.ts') ? stripTypeScriptTypes(source) : source,
       { filename, cwd: root, babelrc: false, configFile: false, plugins: ['@babel/plugin-transform-modules-commonjs'] }
     );
     module._compile(code, filename);
@@ -74,6 +81,8 @@ function loadRelease() {
     };
   } finally {
     Module._extensions['.js'] = loadJs;
+    if (loadTs) Module._extensions['.ts'] = loadTs;
+    else delete Module._extensions['.ts'];
   }
 }
 
