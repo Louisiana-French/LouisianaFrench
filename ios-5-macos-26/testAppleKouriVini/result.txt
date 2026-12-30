@@ -1,0 +1,7 @@
+Apple's button: label "", height 48.0; Google's height 48.0
+Apple sign-in opened the username step
+account-username: fields on screen for assistive technology: 0 text, 0 secure, by id false
+account-username: keyboard 1, by id once focused false
+the hidden address shows: false
+exit 65
+/Users/runner/work/LouisianaFrench/LouisianaFrench/proj/Walk.swift:20: error: -[Walk.Walk testAppleKouriVini] : XCTAssertTrue failed - not on screen: account-delete
