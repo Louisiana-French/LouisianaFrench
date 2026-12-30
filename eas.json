@@ -9,9 +9,15 @@
       "distribution": "internal"
     },
     "preview": {
+      "env": {
+        "SENTRY_DISABLE_XCODE_DEBUG_UPLOAD": "true"
+      },
       "distribution": "internal"
     },
     "production": {
+      "env": {
+        "SENTRY_DISABLE_XCODE_DEBUG_UPLOAD": "true"
+      },
       "autoIncrement": true,
       "android": {
         "image": "auto"

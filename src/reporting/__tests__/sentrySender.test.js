@@ -178,6 +178,14 @@ describe('the filters, on their own', () => {
     expect(allowedLog({ level: 'warn', message: 'card_ids_not_moved', attributes: { 'user.id': 'x', 'sentry.release': 'app@1' } }))
       .toEqual({ level: 'warn', message: 'card_ids_not_moved', attributes: { 'sentry.release': 'app@1' } });
     expect(allowedLog({ level: 'warn', message: 'free text' })).toBeNull();
+    const withMeta = allowedError({
+      exception: { values: [{ type: 'TypeError', value: 'Marie' }] },
+      debug_meta: { images: [{ type: 'sourcemap', debug_id: '0a1b2c3d-0a1b-4c3d-8e9f-0a1b2c3d4e5f', code_file: 'app:///main.jsbundle', extra: 'x' }, { type: 'macho', image_addr: '0x1' }, { type: 'sourcemap', debug_id: 'Marie' }, { type: 'sourcemap', debug_id: '0a1b2c3d-0a1b-4c3d-8e9f-0a1b2c3d4e5f', code_file: '/Users/marie/app.js' }] }
+    });
+    expect(withMeta.debug_meta).toEqual({ images: [
+      { type: 'sourcemap', debug_id: '0a1b2c3d-0a1b-4c3d-8e9f-0a1b2c3d4e5f', code_file: 'app:///main.jsbundle' },
+      { type: 'sourcemap', debug_id: '0a1b2c3d-0a1b-4c3d-8e9f-0a1b2c3d4e5f' }
+    ] });
     expect(allowedError({ message: 'x' })).toBeNull();
     expect(allowedError(null)).toBeNull();
   });

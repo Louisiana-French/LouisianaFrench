@@ -16,6 +16,20 @@ const SENTRY_OWN = ['sentry.release', 'sentry.environment', 'sentry.sdk.name', '
 // Sentry adds in a later version is not sent until someone lists it here and in
 // docs/privacy-and-data.md.
 
+// Of an error's debug details, only source map entries stay, and of each only its id and the
+// bundle's name.
+const debugImages = (event: unknown): Loose[] => {
+  const images = record(record(event).debug_meta).images;
+  return (Array.isArray(images) ? images : [])
+    .filter((image) => record(image).type === 'sourcemap' && /^[0-9a-f-]{32,36}$/i.test(String(record(image).debug_id)))
+    .map((image) => ({
+      type: 'sourcemap',
+      debug_id: record(image).debug_id,
+      // The bundle's name inside the app, never a path on a device.
+      ...(/^app:\/\/\/[\w.-]+$/.test(String(record(image).code_file)) ? { code_file: record(image).code_file } : {})
+    }));
+};
+
 // An error keeps its type and its positions in the app's code. Its message is dropped: a message
 // can quote what the learner typed.
 export function allowedError(event: unknown): Loose | null {
@@ -41,6 +55,8 @@ export function allowedError(event: unknown): Loose | null {
         }
       }))
     },
+    // The bundle's Debug ID, which Sentry needs to turn code positions back into source lines.
+    ...(debugImages(event).length ? { debug_meta: { images: debugImages(event) } } : {}),
     contexts: {
       os: pick(record(record(event).contexts).os, ['name', 'version']),
       device: pick(record(record(event).contexts).device, ['model']),
@@ -74,7 +90,7 @@ export function allowedLog(log: unknown): Loose | null {
 // The only parts of Sentry that start. Everything else Sentry would start by default stays out:
 // breadcrumbs (which wrap console, fetch and XHR), tracing (which adds Sentry headers to the app's
 // own requests), device and Expo context, sessions.
-export const SENTRY_PARTS = ['ReactNativeErrorHandlers', 'GlobalHandlers', 'InboundFilters', 'FunctionToString', 'Dedupe', 'RewriteFrames'];
+export const SENTRY_PARTS = ['ReactNativeErrorHandlers', 'GlobalHandlers', 'InboundFilters', 'FunctionToString', 'Dedupe', 'RewriteFrames', 'DebugMeta'];
 
 // Sentry stamps a trace id on every count and log line after the filters ran. Left alone it is
 // the same for a whole launch and would tie one launch's reports together like a session. A new

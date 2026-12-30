@@ -434,7 +434,9 @@ async function recStop() {
 // by default). x86_64 only: it runs on the emulator and builds in a fraction of the four-ABI time.
 function build() {
   const mode = accountMode();
-  const env = { ...process.env, ...appEnv() };
+  // A test build never uploads to Sentry: with no token Sentry's Gradle step fails the build, and
+  // with one it would send a test bundle to the real project. Store builds on EAS do upload.
+  const env = { ...process.env, ...appEnv(), SENTRY_DISABLE_AUTO_UPLOAD: 'true' };
   const pkgPath = join(ROOT, 'package.json');
   const pkg = readFileSync(pkgPath, 'utf8');
   // Child output goes to stderr so stdout carries only the APK path.
