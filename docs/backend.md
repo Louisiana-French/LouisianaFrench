@@ -142,6 +142,8 @@ Apple asks apps to revoke access when an account is deleted. For a learner with 
 | The same, but Apple does not answer or refuses, or a secret is missing | The account is deleted and the answer adds `appleRevoked: false`. The app then shows how to remove the access by hand |
 | `{ "appleReauth": "unavailable" }`, from a phone that cannot show Apple sign-in | The same as the line above, without a call to Apple |
 
+An Apple code works once, so every try needs a new Apple sign-in. Both calls to Apple together get 8 seconds.
+
 When a step at Apple fails, the function logs one reason and nothing about the learner: `apple_config_missing`, `apple_exchange_failed` or `apple_revoke_failed`.
 
 The function reads `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Supabase injects both into every Edge Function, so you do not set them. The four `APPLE_*` secrets are read only when a learner with Apple deletes their account ([Where secrets live](#where-secrets-live)). Everyone else can delete without them.

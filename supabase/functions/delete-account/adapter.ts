@@ -1,20 +1,23 @@
-import { revokeApple } from './apple.ts'
+import { type Env, revokeApple } from './apple.ts'
 import { type DeleteAccountDeps, type GetUserResult } from './handler.ts'
 
-export function accountDeps(): DeleteAccountDeps {
-  const url = required('SUPABASE_URL')
-  const serviceRoleKey = required('SUPABASE_SERVICE_ROLE_KEY')
+export function accountDeps(
+  env: Env = (name) => Deno.env.get(name),
+  send: typeof fetch = fetch
+): DeleteAccountDeps {
+  const url = required(env, 'SUPABASE_URL')
+  const serviceRoleKey = required(env, 'SUPABASE_SERVICE_ROLE_KEY')
   return {
     authAdmin: {
-      getUser: (token) => loadUser(url, serviceRoleKey, token),
-      deleteUser: (id) => removeUser(url, serviceRoleKey, id)
+      getUser: (token) => loadUser(url, serviceRoleKey, token, send),
+      deleteUser: (id) => removeUser(url, serviceRoleKey, id, send)
     },
     db: {
       async deleteCallerRows() {
         // public.profiles and auth.identities cascade from auth.users.
       }
     },
-    revokeApple,
+    revokeApple: (code, appleSub) => revokeApple(code, appleSub, { env, fetch: send }),
     log: (reason) => console.error(reason)
   }
 }
@@ -55,8 +58,8 @@ function appleSubOf(identities: unknown): string | null {
   return typeof apple?.id === 'string' && apple.id ? apple.id : null
 }
 
-async function removeUser(url: string, serviceRoleKey: string, id: string) {
-  const response = await fetch(`${url}/auth/v1/admin/users/${encodeURIComponent(id)}`, {
+async function removeUser(url: string, serviceRoleKey: string, id: string, send: typeof fetch) {
+  const response = await send(`${url}/auth/v1/admin/users/${encodeURIComponent(id)}`, {
     method: 'DELETE',
     headers: { Authorization: `Bearer ${serviceRoleKey}`, apikey: serviceRoleKey }
   })
@@ -66,8 +69,8 @@ async function removeUser(url: string, serviceRoleKey: string, id: string) {
   return { ok: true as const }
 }
 
-function required(name: string): string {
-  const value = Deno.env.get(name)
+function required(env: Env, name: string): string {
+  const value = env(name)
   if (!value) throw new Error(`Missing ${name}`)
   return value
 }

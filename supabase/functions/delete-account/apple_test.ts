@@ -93,6 +93,20 @@ Deno.test('a private key saved on one line with \\n still works', async () => {
   assert.deepEqual(result, { kind: 'revoked' })
 })
 
+Deno.test('both calls to Apple share one time limit', async () => {
+  const signals: (AbortSignal | null | undefined)[] = []
+  const values = await config()
+  const send = ((_url: string, init: RequestInit) => {
+    signals.push(init.signal)
+    if (signals.length === 1) return Promise.resolve(tokens())
+    return new Promise((_, reject) => init.signal?.addEventListener('abort', () => reject(init.signal?.reason)))
+  }) as unknown as typeof fetch
+  const result = await revokeApple('code', SUB, { fetch: send, env: (name) => values[name], waitMs: 20 })
+  assert.deepEqual(result, { kind: 'failed', reason: 'apple_revoke_failed' })
+  assert.equal(signals.length, 2)
+  assert.equal(signals[0], signals[1])
+})
+
 async function run(answers: (Response | Error)[], env?: Record<string, string | undefined>) {
   const values = env ?? await config()
   const calls: Call[] = []

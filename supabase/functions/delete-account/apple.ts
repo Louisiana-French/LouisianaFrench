@@ -5,22 +5,25 @@ export type AppleOutcome =
   | { kind: 'failed'; reason: AppleReason }
 
 type AppleConfig = { teamId: string; keyId: string; clientId: string; privateKey: string }
-type AppleTools = { fetch: typeof fetch; env: (name: string) => string | undefined; now: () => number }
+export type Env = (name: string) => string | undefined
+type AppleTools = { fetch: typeof fetch; env: Env; now: () => number; waitMs: number }
 
 const AUDIENCE = 'https://appleid.apple.com'
 const SECRET_SECONDS = 300
+// For both calls together. The app stops waiting for a delete after 15 seconds.
 const APPLE_WAIT_MS = 8000
 
 // Revokes this app's access to the learner's Apple account. The code comes from a sign-in the learner
 // just made on the phone and works once. Nothing about it is stored.
 export async function revokeApple(code: string, appleSub: string, tools: Partial<AppleTools> = {}): Promise<AppleOutcome> {
-  const { fetch: send = fetch, env = (name) => Deno.env.get(name), now = Date.now } = tools
+  const { fetch: send = fetch, env = (name) => Deno.env.get(name), now = Date.now, waitMs = APPLE_WAIT_MS } = tools
   const config = readConfig(env)
   const secret = config && await clientSecret(config, now()).catch(() => null)
   if (!config || !secret) return { kind: 'failed', reason: 'apple_config_missing' }
   const credentials = { client_id: config.clientId, client_secret: secret }
+  const signal = AbortSignal.timeout(waitMs)
 
-  const tokens = await post(send, '/auth/token', { ...credentials, grant_type: 'authorization_code', code })
+  const tokens = await post(send, signal, '/auth/token', { ...credentials, grant_type: 'authorization_code', code })
     .then(async (response) => response.ok ? await response.json() as { id_token?: unknown; refresh_token?: unknown } : null)
     .catch(() => null)
   if (typeof tokens?.id_token !== 'string' || typeof tokens.refresh_token !== 'string') {
@@ -32,7 +35,7 @@ export async function revokeApple(code: string, appleSub: string, tools: Partial
   if (!claims) return { kind: 'failed', reason: 'apple_exchange_failed' }
   if (claims.sub !== appleSub || claims.aud !== config.clientId) return { kind: 'mismatch' }
 
-  const revoked = await post(send, '/auth/revoke', {
+  const revoked = await post(send, signal, '/auth/revoke', {
     ...credentials, token: tokens.refresh_token, token_type_hint: 'refresh_token'
   }).then(async (response) => {
     await response.body?.cancel()
@@ -41,7 +44,7 @@ export async function revokeApple(code: string, appleSub: string, tools: Partial
   return revoked ? { kind: 'revoked' } : { kind: 'failed', reason: 'apple_revoke_failed' }
 }
 
-function readConfig(env: AppleTools['env']): AppleConfig | null {
+function readConfig(env: Env): AppleConfig | null {
   const teamId = env('APPLE_TEAM_ID')
   const keyId = env('APPLE_KEY_ID')
   const clientId = env('APPLE_CLIENT_ID')
@@ -68,12 +71,12 @@ function pemBytes(pem: string): Uint8Array<ArrayBuffer> {
   return Uint8Array.from(atob(base64), (char) => char.charCodeAt(0))
 }
 
-function post(send: typeof fetch, path: string, form: Record<string, string>): Promise<Response> {
+function post(send: typeof fetch, signal: AbortSignal, path: string, form: Record<string, string>): Promise<Response> {
   return send(`${AUDIENCE}${path}`, {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams(form).toString(),
-    signal: AbortSignal.timeout(APPLE_WAIT_MS)
+    signal
   })
 }
 

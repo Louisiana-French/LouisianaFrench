@@ -143,6 +143,10 @@ Deno.test('with an Apple code the access is revoked, then the account is deleted
   assert.deepEqual(harnessed.calls.revoked, [['code', 'apple-sub']])
   assert.deepEqual(harnessed.calls.order, ['getUser', 'revoke', 'rows', 'delete'])
   assert.deepEqual(harnessed.calls.logged, [])
+
+  const gone = harness({ kind: 'user', user: appleUser }, { apple: { kind: 'revoked' }, deleteAbsent: true })
+  const answer = await handleDeleteAccount(post('good-token', { appleAuthorizationCode: 'code' }), gone.deps)
+  assert.deepEqual(await answer.json(), { ok: true, appleRevoked: true })
 })
 
 Deno.test('a code from another Apple account deletes nothing', async () => {
@@ -151,6 +155,7 @@ Deno.test('a code from another Apple account deletes nothing', async () => {
   assert.equal(response.status, 403)
   assert.deepEqual(await response.json(), { ok: false, failure: 'appleReauthRequired' })
   assert.deepEqual(harnessed.calls.order, ['getUser', 'revoke'])
+  assert.deepEqual(harnessed.calls.logged, [])
 })
 
 Deno.test('a failure at Apple still deletes the account, says so and logs only the reason', async () => {

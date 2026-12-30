@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { loadUser } from './adapter.ts'
+import { accountDeps, loadUser } from './adapter.ts'
 import { handleDeleteAccount, type DeleteAccountDeps } from './handler.ts'
 
 const URL = 'https://example.test'
@@ -70,6 +70,34 @@ Deno.test('the Apple account comes from the identity Supabase Auth returns', asy
   }
 })
 
+Deno.test('without the Apple secrets, everyone can still delete, and the log holds one reason', async () => {
+  const supabase: Record<string, string> = { SUPABASE_URL: URL, SUPABASE_SERVICE_ROLE_KEY: KEY }
+  const apple = { id: 'apple-sub', provider: 'apple' }
+  for (const [identities, answer, logged] of [
+    [[], { ok: true }, []],
+    [[apple], { ok: true, appleRevoked: false }, [['apple_config_missing']]]
+  ] as const) {
+    const urls: string[] = []
+    const send = (async (url: string) => {
+      urls.push(url)
+      return Response.json({ id: 'user-1', identities })
+    }) as unknown as typeof fetch
+    const lines: unknown[][] = []
+    const original = console.error
+    console.error = (...line) => { lines.push(line) }
+    try {
+      const response = await handleDeleteAccount(
+        post('jwt', { appleAuthorizationCode: 'code' }), accountDeps((name) => supabase[name], send)
+      )
+      assert.deepEqual(await response.json(), answer)
+    } finally {
+      console.error = original
+    }
+    assert.deepEqual(lines, logged)
+    assert.deepEqual(urls, [`${URL}/auth/v1/user`, `${URL}/auth/v1/admin/users/user-1`])
+  }
+})
+
 async function assertUnknown(fetchImpl: typeof fetch) {
   let response: Response
   try {
@@ -81,10 +109,11 @@ async function assertUnknown(fetchImpl: typeof fetch) {
   assert.deepEqual(await response.json(), { ok: false, failure: 'unknown' })
 }
 
-function post(token: string): Request {
+function post(token: string, body?: unknown): Request {
   return new Request('http://local/delete-account', {
     method: 'POST',
-    headers: { Authorization: `Bearer ${token}` }
+    headers: { Authorization: `Bearer ${token}` },
+    body: body === undefined ? undefined : JSON.stringify(body)
   })
 }
 
