@@ -1,0 +1,8 @@
+reset pill: true, first row: 1st, Ti_Jean, 1,240 XP this week, Active week badge
+account-email: fields on screen for assistive technology: 1 text, 1 secure, by id true
+account-email: keyboard 1, by id once focused true
+account-password: fields on screen for assistive technology: 1 text, 1 secure, by id true
+account-password: keyboard 1, by id once focused true
+account-submit: reachable true after 0 swipes, ends at 410, keyboard from 583
+exit 65
+/Users/runner/work/LouisianaFrench/LouisianaFrench/proj/Walk.swift:21: error: -[Walk.Walk testBoardKouriVini] : Failed to not hittable: Button, {{33.0, 390.0}, {336.0, 48.0}}, identifier: 'leaderboard-join', label: 'Join the leaderboard'

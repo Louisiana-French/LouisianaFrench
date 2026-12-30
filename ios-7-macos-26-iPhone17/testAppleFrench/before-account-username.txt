@@ -1,0 +1,189 @@
+Attributes: Application, 0x113404140, pid: 26706, label: 'Louisiana Languages'
+Element subtree:
+ →Application, 0x113404140, pid: 26706, label: 'Louisiana Languages'
+    Window (Main), 0x113404280, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1134043c0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x113406a80, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x113406bc0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x113406d00, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x113406e40, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x113404b40, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x113404c80, {{0.0, 0.0}, {402.0, 100.7}}
+                  Other, 0x113404dc0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x113404f00, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x113404500, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x113404640, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x113404780, {{0.0, 0.0}, {402.0, 874.0}}
+                            Other, 0x113406580, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x1134066c0, {{0.0, 0.0}, {402.0, 874.0}}
+                                Other, 0x113406800, {{0.0, 0.0}, {402.0, 227.3}}, identifier: 'home-top-bar'
+                                  Other, 0x113406940, {{20.0, 78.0}, {362.0, 48.0}}
+                                    Button, 0x1134061c0, {{20.0, 81.3}, {42.0, 42.0}}, identifier: 'home-pelican', label: 'About menu'
+                                    StaticText, 0x113406300, {{72.0, 80.0}, {242.0, 26.3}}, label: 'Louisiana French'
+                                      StaticText, 0x113406440, {{72.0, 80.0}, {242.0, 26.3}}, label: 'Louisiana French'
+                                    Button, 0x113404000, {{322.0, 78.0}, {60.0, 48.0}}, identifier: 'home-language-flag', label: 'Louisiana French flag'
+                                    StaticText, 0x113405040, {{72.0, 109.3}, {242.0, 15.0}}, identifier: 'home-stats', label: 'Welcome! Let's learn new words.'
+                                      StaticText, 0x113405180, {{72.0, 109.3}, {242.0, 15.0}}, label: 'Welcome! Let's learn new words.'
+                                  Other, 0x1134052c0, {{20.0, 142.0}, {362.0, 65.3}}
+                                    Button, 0x113405400, {{20.0, 142.0}, {66.0, 65.3}}, identifier: 'home-review-control', label: 'Review', Disabled
+                                      Other, 0x113405540, {{30.0, 142.0}, {46.0, 46.0}}, identifier: 'home-review-circle'
+                                      StaticText, 0x113405680, {{42.3, 154.0}, {21.3, 21.7}}, identifier: 'home-review-icon', label: ''
+                                        StaticText, 0x1134057c0, {{42.3, 154.0}, {21.3, 21.7}}, label: ''
+                                    Button, 0x113405900, {{94.0, 142.0}, {66.0, 65.3}}, identifier: 'home-dictionary-control', label: 'Dictionary'
+                                      Other, 0x113405a40, {{104.0, 142.0}, {46.0, 46.0}}, identifier: 'home-dictionary-circle'
+                                      StaticText, 0x113405b80, {{116.3, 154.0}, {21.3, 21.7}}, identifier: 'home-dictionary-icon', label: ''
+                                        StaticText, 0x113405cc0, {{116.3, 154.0}, {21.3, 21.7}}, label: ''
+                                    Button, 0x113405e00, {{168.0, 142.0}, {66.0, 65.3}}, identifier: 'home-hub-control', label: 'Hub'
+                                      Other, 0x113405f40, {{178.0, 142.0}, {46.0, 46.0}}, identifier: 'home-hub-circle'
+                                      StaticText, 0x113406080, {{190.3, 154.0}, {21.3, 21.7}}, identifier: 'home-hub-icon', label: ''
+                                        StaticText, 0x113406f80, {{190.3, 154.0}, {21.3, 21.7}}, label: ''
+                                    Button, 0x1134070c0, {{242.0, 142.0}, {66.0, 65.3}}, identifier: 'home-mistakes-control', label: 'Mistakes, none pending', Disabled
+                                      Other, 0x113407200, {{252.0, 142.0}, {46.0, 46.0}}, identifier: 'home-mistakes-circle'
+                                      StaticText, 0x113407340, {{264.3, 154.0}, {21.3, 21.7}}, identifier: 'home-mistakes-icon', label: ''
+                                        StaticText, 0x113407480, {{264.3, 154.0}, {21.3, 21.7}}, label: ''
+                                    Button, 0x1134075c0, {{316.0, 142.0}, {66.0, 65.3}}, identifier: 'home-leaderboard-control', label: 'Leaderboard'
+                                      Other, 0x113407700, {{326.0, 142.0}, {46.0, 46.0}}, identifier: 'home-leaderboard-circle'
+                                      StaticText, 0x113407840, {{338.3, 154.0}, {21.3, 21.7}}, identifier: 'home-leaderboard-icon', label: ''
+                                        StaticText, 0x113407980, {{338.3, 154.0}, {21.3, 21.7}}, label: ''
+                                Other, 0x113407ac0, {{0.0, 0.0}, {402.0, 874.0}}
+                                Other, 0x113407c00, {{0.0, 227.3}, {402.0, 646.7}}, identifier: 'home-scroll'
+                                  ScrollView, 0x113407d40, {{0.0, 227.3}, {402.0, 646.7}}
+                                    Other, 0x113407e80, {{0.0, 227.3}, {402.0, 1687.0}}
+                                      Other, 0x1031eee40, {{0.0, 227.3}, {402.0, 1687.0}}
+                                        Other, 0x1031eef80, {{14.0, 241.3}, {374.0, 206.0}}, identifier: 'home-plan'
+                                        StaticText, 0x1031ef0c0, {{32.0, 259.3}, {116.3, 21.7}}, identifier: 'home-plan-title', label: 'Today's plan'
+                                          StaticText, 0x1031ef200, {{32.0, 259.3}, {116.3, 21.7}}, label: 'Today's plan'
+                                        StaticText, 0x1031ef340, {{337.7, 265.0}, {32.3, 14.3}}, identifier: 'home-plan-status', label: 'Day 1'
+                                          StaticText, 0x1031ef480, {{337.7, 265.0}, {32.3, 14.3}}, label: 'Day 1'
+                                        Other, 0x1031ef5c0, {{32.0, 297.0}, {338.0, 50.0}}, identifier: 'home-plan-stepper', label: 'Day 1'
+                                        Other, 0x1031ef700, {{32.0, 297.0}, {62.7, 50.0}}, identifier: 'home-plan-step-lesson-1'
+                                        Other, 0x1031ef840, {{48.3, 297.0}, {30.0, 30.0}}, identifier: 'home-plan-circle-lesson-1'
+                                        StaticText, 0x1031ef980, {{59.3, 303.3}, {8.0, 17.0}}, label: '1'
+                                          StaticText, 0x1031efac0, {{59.3, 303.3}, {8.0, 17.0}}, label: '1'
+                                        Other, 0x1031efc00, {{169.7, 297.0}, {62.7, 50.0}}, identifier: 'home-plan-step-lesson-2'
+                                        Other, 0x1031efd40, {{186.0, 297.0}, {30.0, 30.0}}, identifier: 'home-plan-circle-lesson-2'
+                                        Other, 0x1031efe80, {{307.3, 297.0}, {62.7, 50.0}}, identifier: 'home-plan-step-review', Disabled
+                                        Other, 0x1135b8000, {{323.7, 297.0}, {30.0, 30.0}}, identifier: 'home-plan-circle-review'
+                                        Other, 0x1135b8140, {{100.7, 310.7}, {63.0, 3.0}}, identifier: 'home-plan-connector-0'
+                                        StaticText, 0x1135b8280, {{196.0, 303.3}, {9.7, 17.0}}, label: '2'
+                                          StaticText, 0x1135b83c0, {{196.0, 303.3}, {9.7, 17.0}}, label: '2'
+                                        Other, 0x1135b8500, {{238.3, 310.7}, {63.0, 3.0}}, identifier: 'home-plan-connector-1'
+                                        StaticText, 0x1135b8640, {{334.0, 303.3}, {9.3, 17.0}}, label: '–'
+                                          StaticText, 0x1135b8780, {{334.0, 303.3}, {9.3, 17.0}}, label: '–'
+                                        StaticText, 0x1135b88c0, {{42.0, 333.0}, {42.3, 14.0}}, label: 'Lesson'
+                                          StaticText, 0x1135b8a00, {{42.0, 333.0}, {42.3, 14.0}}, label: 'Lesson'
+                                        StaticText, 0x1135b8b40, {{180.3, 333.0}, {41.0, 14.0}}, label: 'Lesson'
+                                          StaticText, 0x1135b8c80, {{180.3, 333.0}, {41.0, 14.0}}, label: 'Lesson'
+                                        StaticText, 0x1135b8dc0, {{309.7, 333.0}, {57.7, 14.0}}, label: 'No review'
+                                          StaticText, 0x1135b8f00, {{309.7, 333.0}, {57.7, 14.0}}, label: 'No review'
+                                        StaticText, 0x1135b9040, {{32.0, 359.0}, {338.0, 14.3}}, identifier: 'home-plan-helper', label: 'Reviews unlock once you've learned new words.'
+                                          StaticText, 0x1135b9180, {{32.0, 359.0}, {338.0, 14.3}}, label: 'Reviews unlock once you've learned new words.'
+                                        Button, 0x1135b92c0, {{32.0, 385.3}, {338.0, 44.0}}, identifier: 'home-plan-cta', label: 'Start your new lesson'
+                                        StaticText, 0x1135b9400, {{16.0, 461.3}, {14.3, 14.7}}, identifier: 'home-current-unit-arrow', label: ''
+                                          StaticText, 0x1135b9540, {{16.0, 461.3}, {14.3, 14.7}}, label: ''
+                                        StaticText, 0x1135b9680, {{36.3, 461.3}, {83.0, 14.3}}, label: 'START HERE'
+                                          StaticText, 0x1135b97c0, {{36.3, 461.3}, {83.0, 14.3}}, label: 'START HERE'
+                                        Other, 0x1135b9900, {{14.0, 484.0}, {374.0, 169.0}}, identifier: 'home-current-unit'
+                                          Other, 0x1135b9a40, {{15.0, 485.0}, {372.0, 72.3}}, identifier: 'home-current-unit-header'
+                                            Other, 0x1135b9b80, {{31.0, 508.0}, {56.7, 26.3}}
+                                              StaticText, 0x1135b9cc0, {{41.0, 514.0}, {36.7, 14.3}}, label: 'Unit 1'
+                                                StaticText, 0x1135b9e00, {{41.0, 514.0}, {36.7, 14.3}}, label: 'Unit 1'
+                                            Other, 0x1135b9f40, {{97.7, 501.0}, {273.3, 40.3}}
+                                              StaticText, 0x1135ba080, {{97.7, 501.0}, {273.3, 20.3}}, label: 'Greetings & Politeness'
+                                                StaticText, 0x1135ba1c0, {{97.7, 501.0}, {273.3, 20.3}}, label: 'Greetings & Politeness'
+                                              StaticText, 0x1135ba300, {{97.7, 526.3}, {273.3, 15.0}}, label: '0 / 28 words · 0 / 7 lessons'
+                                                StaticText, 0x1135ba440, {{97.7, 526.3}, {273.3, 15.0}}, label: '0 / 28 words · 0 / 7 lessons'
+                                          Other, 0x1135ba580, {{15.0, 557.3}, {372.0, 10.0}}
+                                          Other, 0x1135ba6c0, {{15.0, 567.3}, {372.0, 84.7}}
+                                          StaticText, 0x1135ba800, {{29.0, 582.3}, {281.7, 36.0}}, label: 'Part 1 — Hello!, How’s it going?, Is it going okay?'
+                                            StaticText, 0x1135ba940, {{29.0, 582.3}, {281.7, 36.0}}, label: 'Part 1 — Hello!, How’s it going?, Is it going okay?'
+                                          Button, 0x1135baa80, {{310.7, 594.3}, {62.3, 31.7}}, identifier: 'home-current-unit-continue', label: 'Start Part 1 — Hello!, How’s it going?, Is it going okay?'
+                                          StaticText, 0x1135babc0, {{29.0, 622.3}, {281.7, 15.7}}, label: 'New lesson · 5 words'
+                                            StaticText, 0x1135bad00, {{29.0, 622.3}, {281.7, 15.7}}, label: 'New lesson · 5 words'
+                                        Button, 0x1135bae40, {{14.0, 667.0}, {374.0, 134.0}}, identifier: 'home-tboy', label: 'T-Boy'
+                                        Other, 0x1135baf80, {{14.0, 801.0}, {374.0, 102.0}}
+                                          Button, 0x1135bb0c0, {{15.0, 802.0}, {372.0, 90.0}}, identifier: 'unit-toggle-u01', label: 'Toggle Greetings & Politeness'
+                                          Other, 0x1135bb200, {{15.0, 892.0}, {372.0, 10.0}}
+                                        Other, 0x1135bb340, {{14.0, 917.0}, {374.0, 102.0}}
+                                          Button, 0x1135bb480, {{15.0, 918.0}, {372.0, 90.0}}, identifier: 'unit-toggle-u02', label: 'Toggle Names & Introductions'
+                                          Other, 0x1135bb5c0, {{15.0, 1008.0}, {372.0, 10.0}}
+                                        Other, 0x1135bb700, {{14.0, 1033.0}, {374.0, 102.0}}
+                                          Button, 0x1135bb840, {{15.0, 1034.0}, {372.0, 90.0}}, identifier: 'unit-toggle-u03', label: 'Toggle To Be & Adjectives'
+                                          Other, 0x1135bb980, {{15.0, 1124.0}, {372.0, 10.0}}
+                                        Other, 0x1135bbac0, {{14.0, 1149.0}, {374.0, 102.0}}
+                                          Button, 0x1135bbc00, {{15.0, 1150.0}, {372.0, 90.0}}, identifier: 'unit-toggle-u04', label: 'Toggle To Have & Expressions'
+                                          Other, 0x1135bbd40, {{15.0, 1240.0}, {372.0, 10.0}}
+                                        Other, 0x1135bbe80, {{14.0, 1265.0}, {374.0, 102.0}}
+                                          Button, 0x1135cc000, {{15.0, 1266.0}, {372.0, 90.0}}, identifier: 'unit-toggle-u05', label: 'Toggle ER verbs & Preferences'
+                                          Other, 0x1135cc140, {{15.0, 1356.0}, {372.0, 10.0}}
+                                        Other, 0x1135cc280, {{14.0, 1381.0}, {374.0, 123.3}}
+                                          Button, 0x1135cc3c0, {{15.0, 1382.0}, {372.0, 111.3}}, identifier: 'unit-toggle-u06', label: 'Toggle Pronoun “They” & To Be Able To'
+                                          Other, 0x1135cc500, {{15.0, 1493.3}, {372.0, 10.0}}
+                                        Other, 0x1135cc640, {{14.0, 1518.3}, {374.0, 102.0}}
+                                          Button, 0x1135cc780, {{15.0, 1519.3}, {372.0, 90.0}}, identifier: 'unit-toggle-u07', label: 'Toggle To Do/Make & Expressions'
+                                          Other, 0x1135cc8c0, {{15.0, 1609.3}, {372.0, 10.0}}
+                                        Other, 0x1135cca00, {{14.0, 1642.3}, {374.0, 120.0}}
+                                          Image, 0x1135ccb40, {{14.0, 1642.3}, {374.0, 120.0}}, identifier: 'assets/assets/images/secondline2.png'
+                                        Button, 0x1135ccc80, {{146.3, 1780.3}, {109.3, 44.0}}, label: 'Report a bug'
+                                    Other, 0x1135ccdc0, {{369.0, 227.3}, {30.0, 612.7}}, label: 'Vertical scroll bar, 3 pages', value: 0%
+                                      Other, 0x1135ccf00, {{396.0, 449.0}, {3.0, 388.0}}
+                                    Other, 0x1135cd040, {{0.0, 807.0}, {402.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                      Other, 0x1135cd180, {{3.0, 834.0}, {396.0, 3.0}}
+                                    Other, 0x1135cd2c0, {{369.0, 227.3}, {30.0, 612.7}}, label: 'Vertical scroll bar, 3 pages', value: 0%
+                                      Other, 0x1135cd400, {{396.0, 449.0}, {3.0, 388.0}}
+                                    Other, 0x1135cd540, {{0.0, 807.0}, {402.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                      Other, 0x1135cd680, {{3.0, 834.0}, {396.0, 3.0}}
+                  Other, 0x1135cd7c0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1135cd900, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x1135cda40, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x1135cdb80, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x1135cdcc0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x1135cde00, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'account-backdrop'
+            Other, 0x1135cdf40, {{24.0, 217.0}, {354.0, 468.3}}, identifier: 'account-modal'
+              Other, 0x1135ce080, {{40.0, 233.0}, {322.0, 44.0}}, identifier: 'account-header'
+              Button, 0x1135ce1c0, {{318.0, 233.0}, {44.0, 44.0}}, identifier: 'account-close', label: 'Close'
+                StaticText, 0x1135ce300, {{318.0, 246.0}, {44.0, 18.0}}, label: 'Close'
+                  StaticText, 0x1135ce440, {{318.0, 246.0}, {44.0, 18.0}}, label: 'Close'
+              StaticText, 0x1135ce580, {{40.0, 243.0}, {191.7, 24.0}}, label: 'Choose a username'
+                StaticText, 0x1135ce6c0, {{40.0, 243.0}, {191.7, 24.0}}, label: 'Choose a username'
+              Other, 0x1135ce800, {{40.0, 281.0}, {322.0, 388.3}}, identifier: 'account-scroll'
+                ScrollView, 0x1135ce940, {{40.0, 281.0}, {322.0, 388.3}}
+                  Other, 0x1135cea80, {{40.0, 281.0}, {322.0, 388.3}}
+                    Other, 0x1135cebc0, {{40.0, 281.0}, {322.0, 388.3}}
+                      Other, 0x1135ced00, {{132.0, 281.0}, {230.0, 118.3}}, identifier: 'account-bubble'
+                      Other, 0x1135cee40, {{40.0, 292.3}, {82.0, 96.0}}
+                        Image, 0x1135cef80, {{40.0, 292.3}, {82.0, 96.0}}, identifier: 'assets/assets/images/mainscreen.png', label: 'T-Boy'
+                      StaticText, 0x1135cf0c0, {{149.0, 296.0}, {196.0, 88.3}}, label: 'Pick a username so people know you on the board. You can skip and set it later.'
+                        StaticText, 0x1135cf200, {{149.0, 296.0}, {196.0, 88.3}}, label: 'Pick a username so people know you on the board. You can skip and set it later.'
+                      Other, 0x1135cf340, {{120.7, 355.0}, {22.6, 22.6}}
+                      Other, 0x1135cf480, {{120.0, 411.3}, {162.0, 18.3}}, identifier: 'account-provider-line'
+                      StaticText, 0x1135cf5c0, {{120.0, 411.3}, {18.3, 18.3}}, identifier: 'account-provider-icon', label: '󰀵'
+                      StaticText, 0x1135cf700, {{144.3, 412.0}, {137.7, 17.0}}, label: 'Signed in with Apple'
+                        StaticText, 0x1135cf840, {{144.3, 412.0}, {137.7, 17.0}}, label: 'Signed in with Apple'
+                      StaticText, 0x1135cf980, {{40.0, 441.7}, {322.0, 14.3}}, label: 'Username'
+                      Other, 0x1135cfac0, {{40.0, 462.0}, {322.0, 48.0}}, identifier: 'account-username-field'
+                      Other, 0x1135cfc00, {{40.0, 462.0}, {322.0, 48.0}}
+                        TextField, 0x1135cfd40, {{41.0, 463.0}, {320.0, 46.0}}, identifier: 'account-username', label: 'Username', placeholderValue: 'your_username'
+                      StaticText, 0x1135cfe80, {{40.0, 522.0}, {322.0, 31.3}}, label: '3–20 characters. Start with a letter. Letters, numbers, and underscores.'
+                        StaticText, 0x1135d4000, {{40.0, 522.0}, {322.0, 31.3}}, label: '3–20 characters. Start with a letter. Letters, numbers, and underscores.'
+                      Button, 0x1135d4140, {{40.0, 565.3}, {322.0, 48.0}}, identifier: 'account-username-save', label: 'Save username', Disabled
+                        StaticText, 0x1135d4280, {{143.3, 580.3}, {115.3, 18.0}}, identifier: 'account-username-save-label', label: 'Save username'
+                          StaticText, 0x1135d43c0, {{143.3, 580.3}, {115.3, 18.0}}, label: 'Save username'
+                      Link, 0x1135d4500, {{40.0, 625.3}, {322.0, 44.0}}, identifier: 'account-username-skip', label: 'Skip for now'
+                        StaticText, 0x1135d4640, {{153.7, 638.3}, {94.3, 18.0}}, identifier: 'account-username-skip-label', label: 'Skip for now'
+                          StaticText, 0x1135d4780, {{153.7, 638.3}, {94.3, 18.0}}, label: 'Skip for now'
+                  Other, 0x1135d48c0, {{329.0, 281.0}, {30.0, 388.3}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x1135d4a00, {{356.0, 284.0}, {3.0, 808.0}}
+                  Other, 0x1135d4b40, {{40.0, 636.3}, {322.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x1135d4c80, {{43.0, 663.3}, {348.0, 3.0}}
+                  Other, 0x1135d4dc0, {{329.0, 281.0}, {30.0, 388.3}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x1135d4f00, {{356.0, 284.0}, {3.0, 808.0}}
+                  Other, 0x1135d5040, {{40.0, 636.3}, {322.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x1135d5180, {{43.0, 663.3}, {348.0, 3.0}}
+Path to element:
+ →Application, 0x113404140, pid: 26706, label: 'Louisiana Languages'
+Query chain:
+ →Find: Application 'com.westleysturhan.louisianafrench'
+  Output: {
+    Application, 0x1135d52c0, pid: 26706, label: 'Louisiana Languages'
+  }
