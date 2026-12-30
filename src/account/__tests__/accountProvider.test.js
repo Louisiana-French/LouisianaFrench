@@ -148,6 +148,16 @@ describe('Apple', () => {
     expect(screen.queryByText(/privaterelay/)).toBeNull();
   });
 
+  it('still says Signed in with Apple after the app starts again', async () => {
+    server.user = { ...server.user, app_metadata: { provider: 'apple' } };
+    const earlier = createSupabaseIdentityConnector();
+    await earlier.account.signIn('ada@example.com', 'long-enough-1');
+    earlier.stop();
+    await openSignIn();
+    expect(windows()).toEqual([expect.stringContaining('Ada')]);
+    expect(screen.getByText('Signed in with Apple')).toBeOnTheScreen();
+  });
+
   it('shows no button on Android', async () => {
     const os = Platform.OS;
     Platform.OS = 'android';

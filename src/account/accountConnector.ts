@@ -254,11 +254,10 @@ export function createAccountConnector({
   }
   async function settleProvider(pending: Promise<AuthCall>, mine: number, provider: OAuthProvider): Promise<AuthResult> {
     const exchanged = await firstOf(pending, timeoutMs)
-    if (exchanged === 'timeout') {
+    if (exchanged === 'timeout' || mine !== attempt) {
       settleLate(pending, mine, (result) => !!result.data?.session?.user)
-      return { ok: false, failure: 'network' }
+      return { ok: false, failure: exchanged === 'timeout' ? 'network' : 'oauthCancelled' }
     }
-    if (mine !== attempt) return { ok: false, failure: 'oauthCancelled' }
     if (!client || exchanged.error || !exchanged.data?.session?.user) return oauthFail(exchanged.error)
     noteSuccess(mine)
     return announce(await signedIn(client, exchanged.data.session.user, provider))

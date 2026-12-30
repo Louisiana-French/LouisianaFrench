@@ -220,6 +220,31 @@ describe('account connector', () => {
       expect(sent).toEqual([]);
     });
 
+    it('leaves no session behind when a newer attempt starts while Supabase answers', async () => {
+      let release: (value: unknown) => void = () => {};
+      const signOut = jest.fn(async (_scope: { scope: string }) => ({ error: null }));
+      const { connector, announced } = withApple(async () => credential, {
+        signInWithIdToken: () => new Promise((resolve) => { release = resolve; }),
+        signOut
+      });
+      const first = connector.signInWithProvider('apple');
+      await act(async () => {});
+      connector.beginAttempt();
+      release({ data: { session: { user: APPLE_USER } }, error: null });
+      expect(await first).toEqual({ ok: false, failure: 'oauthCancelled' });
+      await act(async () => {});
+      expect(signOut).toHaveBeenCalledWith({ scope: 'local' });
+      expect(announced).toEqual([null]);
+    });
+
+    it('counts as a success, so an older sign-in that lands late does not end it', async () => {
+      const { connector } = withApple(async () => credential);
+      const older = connector.beginAttempt();
+      expect(connector.orphaned(older)).toBe(true);
+      await connector.signInWithProvider('apple');
+      expect(connector.orphaned(older)).toBe(false);
+    });
+
     it('is available only with a client and where iOS offers it', async () => {
       const at = (available: boolean) => openConnector({ client: client({}), apple: { available: async () => available, signIn: async () => null } });
       expect(await at(true).appleAvailable()).toBe(true);

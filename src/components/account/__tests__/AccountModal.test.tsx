@@ -1037,7 +1037,7 @@ describe('Sign in with Apple, as on boards 11B, 12A and 12B', () => {
     render(<AccountModal visible view={view} dispatch={dispatch} accentColor={accentFor('cajun')} onClose={() => {}} appleAvailable={appleAvailable} />);
     return dispatch;
   };
-  const hidden: Identity = { ...learner, email: 'x1@privaterelay.appleid.com', username: null, provider: 'apple' };
+  const hidden: Identity = { ...learner, email: 'x1@PrivateRelay.appleid.com', username: null, provider: 'apple' };
 
   it.each(forms)('puts Apple above Google on %s, black and as tall as Google', (_name, view, type) => {
     const dispatch = show(view);
@@ -1067,12 +1067,14 @@ describe('Sign in with Apple, as on boards 11B, 12A and 12B', () => {
   it('shows a spinner while Apple works, and ignores the button while another way in works', () => {
     show({ kind: 'signIn', email: '', password: '', submit: { status: 'oauth', provider: 'apple' } });
     expect(screen.getByTestId('account-apple-spinner')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Signing in with Apple').props.accessibilityState).toEqual({ busy: true, disabled: true });
     expect(screen.queryByTestId('account-google-spinner')).toBeNull();
     screen.unmount();
     const dispatch = show({ kind: 'signIn', email: '', password: '', submit: { status: 'oauth', provider: 'google' } });
     expect(screen.queryByTestId('account-apple-spinner')).toBeNull();
     expect(screen.getByTestId('account-google-spinner')).toBeOnTheScreen();
     expect(screen.getByTestId('account-apple-box', { includeHiddenElements: true }).props.pointerEvents).toBe('none');
+    expect(screen.queryByTestId('account-apple', { includeHiddenElements: false })).toBeNull();
     screen.getByTestId('account-apple', { includeHiddenElements: true }).props.onButtonPress();
     expect(dispatch).not.toHaveBeenCalled();
   });
@@ -1085,11 +1087,11 @@ describe('Sign in with Apple, as on boards 11B, 12A and 12B', () => {
   it('says Signed in with Apple and never shows the address Apple made', () => {
     show({ kind: 'signedIn', identity: hidden, signingOut: false });
     expect(screen.getByText('Signed in with Apple')).toBeOnTheScreen();
-    expect(screen.queryByText(/privaterelay/)).toBeNull();
+    expect(screen.queryByText(/privaterelay/i)).toBeNull();
     screen.unmount();
     show({ kind: 'deleteAccount', identity: hidden, deletion: { phase: 'confirm', typed: '' } });
     expect(screen.getByText('This permanently deletes your account:')).toBeOnTheScreen();
-    expect(screen.queryByText(/privaterelay/)).toBeNull();
+    expect(screen.queryByText(/privaterelay/i)).toBeNull();
     screen.unmount();
     show({ kind: 'signedIn', identity: { ...hidden, email: 'ada@example.com' }, signingOut: false });
     expect(screen.getByTestId('account-email')).toHaveTextContent('ada@example.com');

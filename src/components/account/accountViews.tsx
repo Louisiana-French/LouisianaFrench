@@ -13,6 +13,8 @@ const GOOGLE = { // TBD-copy
   or: 'or'
 };
 
+const APPLE_WAITING = 'Signing in with Apple'; // TBD-copy
+
 const OAUTH_FAILED = { // TBD-copy
   apple: 'Apple sign-in did not finish. Try again.',
   google: 'Google sign-in did not finish. Try again.'
@@ -475,7 +477,11 @@ function AppleButton({ type, locked, waiting, dispatch }: {
   type: AppleAuthenticationButtonType; locked: boolean; waiting: boolean; dispatch: Dispatch;
 }) {
   if (waiting) {
-    return <View style={[styles.apple, styles.appleWaiting]}><ActivityIndicator color="#FFFFFF" testID="account-apple-spinner" /></View>;
+    return (
+      <View accessible accessibilityLabel={APPLE_WAITING} accessibilityState={{ busy: true, disabled: true }} style={[styles.apple, styles.appleWaiting]}>
+        <ActivityIndicator color="#FFFFFF" testID="account-apple-spinner" />
+      </View>
+    );
   }
   return (
     <View accessibilityElementsHidden={locked} pointerEvents={locked ? 'none' : 'auto'} style={locked ? styles.locked : null} testID="account-apple-box">
