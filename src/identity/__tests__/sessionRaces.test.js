@@ -146,6 +146,27 @@ describe('an answer that comes late', () => {
     expect(await afterRestart(connector)).toBe(BOB.id);
   });
 
+  it('a link that waits for supabase-js to start does not replace a sign-in that began after it', async () => {
+    const first = await start();
+    await act(() => signIn(first));
+    await askForReset(first);
+    first.stop();
+    jest.setSystemTime(Date.now() + 2 * HOUR);
+    const letGo = hold('token?refresh_token', ADA);
+    const connector = await start();
+    server.codes.set('waits', ADA);
+    void openLink(connector, 'waits');
+    await settle(2000);
+    server.user = BOB;
+    void signIn(connector);
+    await settle(6000);
+    await letGo();
+    await settle(6000);
+    expect(server.calls('token?pkce')).toEqual([]);
+    expect((await connector.getIdentity()).id).toBe(BOB.id);
+    expect(await afterRestart(connector)).toBe(BOB.id);
+  });
+
   it('a slow profile does not make a sign-in late, or stop a link opened meanwhile', async () => {
     const connector = await start();
     await askForReset(connector);
@@ -215,6 +236,21 @@ describe('an answer that comes late', () => {
     await letFirstGo();
     await letSecondGo();
     await letLogoutGo();
+    expect(await opened).toEqual({ type: 'recoveryLinkOpened' });
+    expect(await afterRestart(connector)).toBe(ADA.id);
+  });
+
+  it('a sign-in that lands while a newer link is on its way leaves that link alone', async () => {
+    const connector = await start();
+    await askForReset(connector);
+    const letSignInGo = hold('token?password', BOB);
+    void signIn(connector);
+    await settle(1000);
+    const letLinkGo = hold('token?pkce', ADA);
+    const opened = openLink(connector, 'good');
+    await settle(1000);
+    await letSignInGo();
+    await letLinkGo();
     expect(await opened).toEqual({ type: 'recoveryLinkOpened' });
     expect(await afterRestart(connector)).toBe(ADA.id);
   });
@@ -382,6 +418,20 @@ describe('without network', () => {
     save();
     await settle(1000);
     expect(await stored()).toBe(false);
+  });
+
+  it('signing in again after Sign out keeps the session when the clock of the phone is an hour ahead', async () => {
+    const connector = await start();
+    await act(() => signIn(connector));
+    await connector.account.signOut();
+    server.expiresIn = -600;
+    void signIn(connector);
+    await settle(1000);
+    expect(server.calls('token?refresh_token')).not.toEqual([]);
+    await settle(6000);
+    expect((await connector.getIdentity()).id).toBe(ADA.id);
+    expect(await stored()).toBe(true);
+    connector.stop();
   });
 
   it('Sign out does not wait for ever on a network that never answers', async () => {

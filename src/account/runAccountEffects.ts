@@ -7,6 +7,7 @@ const unknownDelete: DeleteResult = { ok: false, failure: 'unknown' }
 type AuthEffect = Exclude<Effect, { run: 'signOut' } | { run: 'deleteAccount' } | { run: 'checkUsername' } | { run: 'setUsername' }>
 const CHECK_WAIT_MS = 400
 let usernameCheck = 0
+let authRun = 0
 
 export async function runAccountEffect(effect: Effect, connector: AccountConnector, dispatch: Dispatch, timeoutMs = 15000) {
   if (effect.run === 'checkUsername') {
@@ -19,8 +20,9 @@ export async function runAccountEffect(effect: Effect, connector: AccountConnect
     return
   }
   if (effect.run === 'setUsername') {
-    const result = await connector.setUsername(effect.name).catch(() => ({ ok: false as const, reason: 'network' as const }))
-    dispatch({ type: 'usernameSettled', result })
+    const offline = { ok: false as const, reason: 'network' as const }
+    const result = await firstOf(connector.setUsername(effect.name).catch(() => offline), timeoutMs)
+    dispatch({ type: 'usernameSettled', result: result === 'timeout' ? offline : result })
     return
   }
   if (effect.run === 'signOut') {
@@ -37,10 +39,13 @@ export async function runAccountEffect(effect: Effect, connector: AccountConnect
     })
     return
   }
+  const mine = ++authRun
   const work = callAuth(effect, connector).catch(() => unknownAuth)
   // Everything that opens or changes a session has its own time limit, in the connector.
   const sendsEmail = effect.run === 'sendReset' || effect.run === 'sendConfirm'
   const result = sendsEmail ? await firstOf(work, timeoutMs) : await work
+  // The answer to an older form must not settle the one that waits now.
+  if (mine !== authRun) return
   dispatch({ type: 'authSettled', result: result === 'timeout' ? { ok: false, failure: 'network' } : result })
 }
 

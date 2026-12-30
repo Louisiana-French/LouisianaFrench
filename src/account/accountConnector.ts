@@ -1,6 +1,5 @@
 import type { AccountEvent, AuthFailure, AuthResult, DeleteResult, Identity, Provider, SubmitFailure } from './accountMachine'
 import { checkUsername as askUsername, loadProfileRead, setUsername as saveUsername, type SetUsernameResult } from '../identity/username'
-import type { AuthRequestKind } from '../identity/authRequests'
 import { parseAuthUrl, type LinkEmail } from './authLink'
 
 const BY_CODE: Record<string, AuthFailure> = {
@@ -29,7 +28,7 @@ type AuthCall = {
 }
 type Browser = (url: string) => Promise<{ url: string } | null>
 // Ends requests whose answer must no longer change the session.
-type Requests = { giveUp(...kinds: AuthRequestKind[]): void; stop(secret: string): void; refuse(secret: string): void }
+type Requests = { stop(secret: string): void; refuse(secret: string): void }
 // The session as this phone keeps it, in seconds like supabase-js.
 type StoredSession = { read(): Promise<{ expires_at?: number } | null>; forget(): Promise<void> }
 // supabase-js renews a session this long before its end.
@@ -233,11 +232,21 @@ export function createAccountConnector({
   let sessionsEnded = 0
   let oauthInFlight = false
   let onLate: (event: AccountEvent) => void = () => {}
-  // A new way in gives up the ones before it. A link gives them up later: it may not work.
-  function beginAttempt(...older: AuthRequestKind[]) {
-    requests?.giveUp(...older)
+  // How to give up each request that can still change the session, by attempt.
+  const waiting = new Map<number, () => void>()
+  let signedOut = false
+  function giveUpBefore(id: number) {
+    for (const [older, giveUp] of [...waiting]) if (older < id) giveUp()
+  }
+  function beginAttempt() {
     attempt += 1
     return attempt
+  }
+  // A new way in gives up the ones before it. A link does so only once it works.
+  function beginOnly() {
+    const mine = beginAttempt()
+    giveUpBefore(mine)
+    return mine
   }
   function noteSuccess(id: number) {
     if (id > succeeded) succeeded = id
@@ -261,13 +270,16 @@ export function createAccountConnector({
   }
   // The time limit is for this request alone, so a slow profile can't make a sign-in late.
   async function openSession(work: Promise<AuthCall>, mine: number, giveUp: () => void): Promise<AuthCall | 'timeout'> {
+    waiting.set(mine, giveUp)
     const pending = caught(work)
+    void pending.then(() => waiting.delete(mine))
     const answer = await firstOf(pending, timeoutMs)
     if (answer === 'timeout') {
       giveUp()
       settleLate(pending, mine, (result) => !!result.data?.session?.user)
     } else if (answer.data?.session?.user) {
-      if (mine === attempt) requests?.giveUp('signIn', 'saveUser')
+      giveUpBefore(mine)
+      signedOut = false
       noteSuccess(mine)
     }
     return answer
@@ -279,6 +291,7 @@ export function createAccountConnector({
   }
   async function endLocalSession() {
     sessionsEnded += 1
+    signedOut = true
     const session = await stored?.read()
     if (stored && (session?.expires_at ?? 0) * 1000 - Date.now() < RENEWAL_MARGIN_MS) {
       // supabase-js would renew it first. Without network it then keeps it, and the learner stays signed in here.
@@ -291,18 +304,18 @@ export function createAccountConnector({
   return {
     async signIn(email: string, password: string): Promise<AuthResult> {
       if (!client) return unavailable
-      const mine = beginAttempt('signIn', 'saveUser')
-      const opened = await openSession(client.auth.signInWithPassword({ email, password }), mine, () => requests?.stop(JSON.stringify(password)))
+      const mine = beginOnly()
+      const opened = await openSession(client.auth.signInWithPassword({ email, password }), mine, () => requests?.stop(password))
       if (opened === 'timeout') return { ok: false, failure: 'network' }
       if (opened.error || !opened.data?.session?.user) return fail(opened.error)
       return announce(await signedIn(client, opened.data.session.user, 'email'), mine)
     },
     async signUp(email: string, password: string, username: string | null): Promise<AuthResult> {
       if (!client) return unavailable
-      const mine = beginAttempt('signIn', 'saveUser')
+      const mine = beginOnly()
       const opened = await openSession(client.auth.signUp({
         email, password, ...(username ? { options: { data: { requested_username: username } } } : {})
-      }), mine, () => requests?.stop(JSON.stringify(password)))
+      }), mine, () => requests?.stop(password))
       if (opened === 'timeout') return { ok: false, failure: 'network' }
       if (opened.error) return fail(opened.error)
       if (!opened.data?.session?.user) return { ok: true, pending: 'confirmSignUp' }
@@ -320,8 +333,10 @@ export function createAccountConnector({
     },
     async updatePassword(password: string): Promise<AuthResult> {
       if (!client) return unavailable
-      const mine = beginAttempt('signIn')
+      const mine = beginOnly()
+      waiting.set(mine, () => requests?.stop(password))
       const pending = caught(client.auth.updateUser({ password }))
+      void pending.then(() => waiting.delete(mine))
       const updated = await firstOf(pending, timeoutMs)
       if (updated === 'timeout') {
         // The late save signs the recovery session out. Sign in can be dismissed.
@@ -341,7 +356,7 @@ export function createAccountConnector({
     async signInWithProvider(provider: string): Promise<AuthResult> {
       if (provider !== 'google') return { ok: false, failure: 'oauthFailed' }
       if (!client || !openBrowser) return unavailable
-      const mine = beginAttempt('signIn', 'saveUser')
+      const mine = beginOnly()
       const started = await firstOf(caught(client.auth.signInWithOAuth({
         provider: 'google',
         options: { redirectTo, skipBrowserRedirect: true }
@@ -362,12 +377,15 @@ export function createAccountConnector({
       if (!('code' in link)) return { ok: false, failure: 'oauthFailed' }
       const exchanged = await openSession(client.auth.exchangeCodeForSession(link.code), mine, () => requests?.refuse(link.code))
       if (exchanged === 'timeout') return { ok: false, failure: 'network' }
-      if (mine !== attempt) return { ok: false, failure: 'oauthCancelled' }
-      if (exchanged.error || !exchanged.data?.session?.user) return googleFail(exchanged.error)
-      return announce(await signedIn(client, exchanged.data.session.user, 'google'), mine)
+      if (exchanged.data?.session?.user) return announce(await signedIn(client, exchanged.data.session.user, 'google'), mine)
+      return mine === attempt ? googleFail(exchanged.error) : { ok: false, failure: 'oauthCancelled' }
     },
     async signOut() {
       await endLocalSession()
+    },
+    // A renewal that was being saved during Sign out brings the session back.
+    renewed() {
+      if (signedOut) void stored?.forget().catch(() => undefined)
     },
     async setUsername(name: string): Promise<SetUsernameResult> {
       const saved = await setName(client, name)

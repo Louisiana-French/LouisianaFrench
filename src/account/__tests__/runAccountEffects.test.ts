@@ -56,6 +56,26 @@ describe('runAccountEffect', () => {
     expect(thrown).toEqual([{ type: 'authSettled', result: { ok: false, failure: 'unknown' } }]);
   });
 
+  it('drops the answer to an older form', async () => {
+    let answer: (value: AuthResult) => void = () => {};
+    const events: unknown[] = [];
+    const connector = port({
+      signIn: () => new Promise((resolve) => { answer = resolve; }),
+      updatePassword: () => Promise.resolve({ ok: false, failure: 'weakPassword' })
+    });
+    const older = runAccountEffect({ run: 'signIn', email: 'ada@example.com', password: 'secret' }, connector, (event) => events.push(event));
+    const newer = runAccountEffect({ run: 'updatePassword', password: 'secret' }, connector, (event) => events.push(event));
+    answer({ ok: true, identity: ada });
+    await Promise.all([older, newer]);
+    expect(events).toEqual([{ type: 'authSettled', result: { ok: false, failure: 'weakPassword' } }]);
+  });
+
+  it('gives up saving a username that hangs', async () => {
+    const events: unknown[] = [];
+    await runAccountEffect({ run: 'setUsername', name: 'Ada' }, port({ setUsername: () => hang() }), (event) => events.push(event), 20);
+    expect(events).toEqual([{ type: 'usernameSettled', result: { ok: false, reason: 'network' } }]);
+  });
+
   it('dispatches signedOut after a sign-out request even when sign-out throws', async () => {
     const events: unknown[] = [];
     await runAccountEffect(
@@ -180,6 +200,7 @@ function port(overrides: Partial<AccountConnector>): AccountConnector {
     setUsername: async () => ({ ok: false, reason: 'network' }),
     checkUsername: async () => ({ status: 'error' }),
     consumeAuthUrl: async () => null,
+    renewed: () => {},
     bind() {},
     ...overrides
   };
