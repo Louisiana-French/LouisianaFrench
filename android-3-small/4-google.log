@@ -1,0 +1,20 @@
+Running on test
+ > Flow 4-google
+Run steps/open.yaml...
+  Launch app "com.louisianalanguages.app" with clear state... COMPLETED
+  Assert that id: language-select-scroll is visible... COMPLETED
+  Tap on "${LANGUAGE}"... COMPLETED
+  Assert that id: home-scroll is visible... COMPLETED
+  Tap on id: home-pelican... COMPLETED
+  Tap on id: about-menu-account... COMPLETED
+  Assert that id: account-modal is visible... COMPLETED
+Run steps/open.yaml... COMPLETED
+Tap on id: account-google... COMPLETED
+Assert that "Choose a username" is visible... COMPLETED
+Take screenshot google-1-username... COMPLETED
+Tap on id: account-username-skip... COMPLETED
+Assert that ".*Google.*" is visible... COMPLETED
+Take screenshot google-2-signed-in... COMPLETED
+Press back... COMPLETED
+Assert that id: home-scroll is visible... COMPLETED
+Assert that id: account-modal is not visible... COMPLETED
