@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { accountDeps, loadUser } from './adapter.ts'
+import { idToken, throwawayKey } from './appleTestTools.ts'
 import { handleDeleteAccount, type DeleteAccountDeps } from './handler.ts'
 
 const URL = 'https://example.test'
@@ -96,6 +97,28 @@ Deno.test('without the Apple secrets, everyone can still delete, and the log hol
     assert.deepEqual(lines, logged)
     assert.deepEqual(urls, [`${URL}/auth/v1/user`, `${URL}/auth/v1/admin/users/user-1`])
   }
+})
+
+Deno.test('with the Apple secrets, the phone\'s code reaches Apple and is checked against the linked account', async () => {
+  const env: Record<string, string> = {
+    SUPABASE_URL: URL, SUPABASE_SERVICE_ROLE_KEY: KEY, APPLE_TEAM_ID: 'TEAM123456', APPLE_KEY_ID: 'KEY1234567',
+    APPLE_CLIENT_ID: 'com.example.app', APPLE_PRIVATE_KEY: (await throwawayKey()).pem
+  }
+  const calls: { url: string; body: string }[] = []
+  const send = (async (url: string, init: RequestInit) => {
+    calls.push({ url, body: String(init.body) })
+    return Response.json({
+      id: 'user-1', identities: [{ id: 'apple-sub', provider: 'apple' }],
+      id_token: idToken({ sub: 'apple-sub', aud: 'com.example.app' }), refresh_token: 'refresh'
+    })
+  }) as unknown as typeof fetch
+  const response = await handleDeleteAccount(post('jwt', { appleAuthorizationCode: 'the-code' }), accountDeps((name) => env[name], send))
+  assert.deepEqual(await response.json(), { ok: true, appleRevoked: true })
+  assert.deepEqual(calls.map((call) => call.url), [
+    `${URL}/auth/v1/user`, 'https://appleid.apple.com/auth/token', 'https://appleid.apple.com/auth/revoke',
+    `${URL}/auth/v1/admin/users/user-1`
+  ])
+  assert.equal(new URLSearchParams(calls[1].body).get('code'), 'the-code')
 })
 
 async function assertUnknown(fetchImpl: typeof fetch) {

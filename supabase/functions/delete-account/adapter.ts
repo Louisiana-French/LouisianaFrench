@@ -14,7 +14,7 @@ export function accountDeps(
     },
     db: {
       async deleteCallerRows() {
-        // public.profiles, public.xp_events and auth.identities cascade from auth.users.
+        // The app's tables in public and auth.identities cascade from auth.users.
       }
     },
     revokeApple: (code, appleSub) => revokeApple(code, appleSub, { env, fetch: send }),

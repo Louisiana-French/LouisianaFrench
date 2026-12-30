@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { clientSecret, revokeApple } from './apple.ts'
+import { idToken, throwawayKey } from './appleTestTools.ts'
 
 const SUB = '001234.abcdef.0001'
 const CLIENT_ID = 'com.example.app'
@@ -130,21 +131,8 @@ async function config(): Promise<Record<string, string | undefined>> {
   }
 }
 
-// Made for each test and never saved.
-async function throwawayKey() {
-  const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify'])
-  const der = new Uint8Array(await crypto.subtle.exportKey('pkcs8', pair.privateKey))
-  const lines = btoa(String.fromCharCode(...der)).match(/.{1,64}/g) ?? []
-  const label = 'PRIVATE KEY'
-  return { pem: [`-----BEGIN ${label}-----`, ...lines, `-----END ${label}-----`, ''].join('\n'), publicKey: pair.publicKey }
-}
-
 function tokens(claims: Record<string, string> = { sub: SUB, aud: CLIENT_ID }): Response {
   return Response.json({ id_token: idToken(claims), refresh_token: 'refresh+/=' })
-}
-
-function idToken(claims: Record<string, string>): string {
-  return `e30.${btoa(JSON.stringify(claims)).replace(/=+$/, '')}.sig`
 }
 
 function bytes(base64url: string): Uint8Array<ArrayBuffer> {
