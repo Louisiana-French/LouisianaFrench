@@ -10,8 +10,9 @@ permissions:
   contents: read
 
 env:
-  APP_SHA: b968bb3473a615d73992dd3a6014378835e806a6
-  TESTS: testAppleFrench testAppleKouriVini
+  APP_SHA: 8e1f76bbf0dac41ab15fe2f13ccc278329a98b5e
+  TESTS: testWeek testAppleFrench testAppleKouriVini testEmail testCreate testRecovery testLargeText
+  SMALL_TESTS: testEmail testCreate testRecovery
   BUNDLE: com.westleysturhan.louisianafrench
 
 jobs:
@@ -21,6 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [macos-26, macos-15]
+        phone: ['iPhone 17', 'iPhone SE (3rd generation)']
     timeout-minutes: 90
     permissions:
       contents: write
@@ -79,7 +81,9 @@ jobs:
           cp walker/walk/ios/Walk.swift proj/
           ruby walker/walk/ios/project.rb "$root/proj"
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
-          udid=$(xcrun simctl create walk 'iPhone 17' || xcrun simctl create walk 'iPhone 16')
+          xcrun simctl list devicetypes | grep -i 'iphone' | tail -12
+          udid=$(xcrun simctl create walk '${{ matrix.phone }}' || xcrun simctl create walk 'iPhone 16')
+          case '${{ matrix.phone }}' in *SE*) TESTS=$SMALL_TESTS;; esac
           xcrun simctl boot "$udid" && xcrun simctl bootstatus "$udid" -b > /dev/null
           xcrun simctl spawn "$udid" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
           xcodebuild build-for-testing -project proj/Walk.xcodeproj -scheme Walk -destination "id=$udid" -derivedDataPath tdd > build.log 2>&1 \
@@ -108,7 +112,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           for try in 1 2 3 4 5; do
             if git fetch -q --depth 1 origin claude/walk-1.1.0-evidence; then git checkout -qf -B evidence FETCH_HEAD; else git checkout -qf --orphan evidence && git rm -rfq .; fi
-            d="ios-$GITHUB_RUN_NUMBER-${{ matrix.os }}"; rm -rf "$d"; mkdir -p "$d"; cp -r "$out/." "$d/"
+            d="ios-$GITHUB_RUN_NUMBER-${{ matrix.os }}-$(echo '${{ matrix.phone }}' | tr -cd 'A-Za-z0-9')"; rm -rf "$d"; mkdir -p "$d"; cp -r "$out/." "$d/"
             git add "$d"; git commit -qm "Evidence: iPhone run $GITHUB_RUN_NUMBER"
             git push -q origin evidence:claude/walk-1.1.0-evidence && exit 0
             sleep $((RANDOM % 10 + 2))

@@ -78,4 +78,78 @@ final class Walk: XCTestCase {
   }
   func testAppleFrench() { apple("Louisiana French") }
   func testAppleKouriVini() { apple("Kouri-Vini") }
+
+  // What stands between the learner and a control: the keyboard, or the end of the part that scrolls.
+  func reach(_ i: String) {
+    let e = id(i); need(e, i)
+    var swipes = 0
+    while !e.isHittable && swipes < 4 { id("account-scroll").swipeUp(velocity: .slow); swipes += 1 }
+    let keyboard = app.keyboards.firstMatch
+    let top = keyboard.exists ? keyboard.frame.minY : app.frame.maxY
+    note("\(i): reachable \(e.isHittable) after \(swipes) swipes, ends at \(Int(e.frame.maxY)), keyboard from \(Int(top))")
+    XCTAssertTrue(e.isHittable, "\(i) can be pressed"); XCTAssertLessThanOrEqual(e.frame.maxY, top + 1)
+  }
+  func visible(_ i: String) {
+    let e = id(i); let keyboard = app.keyboards.firstMatch
+    note("\(i): ends at \(Int(e.frame.maxY)), keyboard from \(keyboard.exists ? Int(keyboard.frame.minY) : -1)")
+    if keyboard.exists { XCTAssertLessThanOrEqual(e.frame.maxY, keyboard.frame.minY + 1, "\(i) is under the keyboard") }
+  }
+
+  func testEmail() {
+    start("Louisiana French"); openAccount()
+    note("fields assistive technology finds on Sign in: \(app.textFields.count) text, \(app.secureTextFields.count) secure")
+    XCTAssertEqual(app.textFields.count, 1); XCTAssertEqual(app.secureTextFields.count, 1)
+    tap("account-submit"); shot("1-sign-in-empty")
+    type("account-email", "learner@example.com"); visible("account-email"); shot("2-email-keyboard")
+    type("account-password", "wrong-one"); visible("account-password"); shot("3-password-keyboard")
+    reach("account-submit"); shot("4-submit-above-keyboard"); id("account-submit").tap(); sleep(2)
+    XCTAssertTrue(text("That email or password is not right").exists); shot("5-wrong-password")
+    // A tap beside the window puts the keyboard away and keeps what was typed.
+    if app.keyboards.count > 0 { app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.08)).tap(); sleep(1) }
+    note("after a tap beside the window: keyboard \(app.keyboards.count), window \(id("account-modal").exists), email kept \(String(describing: id("account-email").value))")
+    XCTAssertEqual(app.keyboards.count, 0); XCTAssertTrue(id("account-modal").exists)
+    let p = id("account-password"); p.tap(); p.press(forDuration: 1.2)
+    if app.menuItems["Select All"].waitForExistence(timeout: 2) { app.menuItems["Select All"].tap() }
+    p.typeText("password1"); reach("account-submit"); id("account-submit").tap()
+    need(text("Ada_E2E"), "Signed in as Ada_E2E"); sleep(1); shot("6-signed-in")
+    tap("account-username-entry"); shot("7-change-username")
+    tap("account-username-skip"); sleep(1)
+    reach("account-sign-out"); id("account-sign-out").tap(); sleep(1)
+    if !id("account-email").exists { openAccount() }
+    need(id("account-email"), "Sign in again"); shot("8-signed-out")
+    tap("account-forgot"); type("account-email", "learner@example.com"); visible("account-email"); shot("9-forgot")
+    reach("account-send"); id("account-send").tap(); sleep(2); shot("10-inbox")
+  }
+
+  func testCreate() {
+    start("Kouri-Vini"); openAccount(); tap("account-create")
+    type("account-username", "Newcomer"); visible("account-username"); sleep(1); shot("1-username-keyboard")
+    type("account-email", "new@example.com"); visible("account-email"); shot("2-email-keyboard")
+    type("account-password", "password1"); visible("account-password"); shot("3-password-keyboard")
+    reach("account-submit"); shot("4-submit-above-keyboard"); id("account-submit").tap(); sleep(2); shot("5-inbox")
+    need(text("new@example.com"), "the address in the inbox screen")
+  }
+
+  func testRecovery() {
+    start("Louisiana French")
+    app.open(URL(string: "com.westleysturhan.louisianafrench://auth/callback?code=learner@example.com&type=recovery")!)
+    need(id("account-new-password"), "Set new password", 60); shot("1-new-password")
+    type("account-new-password", "password2"); visible("account-new-password"); shot("2-new-password-keyboard")
+    reach("account-submit"); id("account-submit").tap(); sleep(2); shot("3-password-saved")
+  }
+
+  // Dynamic Type at its largest: the window must still scroll to its last button.
+  func testLargeText() {
+    app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+    start("Louisiana French"); openAccount(); shot("1-sign-in-large")
+    reach("account-create"); shot("2-last-button-large"); id("account-create").tap(); sleep(1)
+    reach("account-create-back"); shot("3-create-large")
+  }
+
+  func testWeek() {
+    start("Louisiana French")
+    app.open(URL(string: "com.westleysturhan.louisianafrench://week-proof")!)
+    need(id("week-proof"), "the week proof", 60); sleep(1); shot("week"); note(id("week-proof").label)
+    XCTAssertTrue(id("week-proof").label.contains("ALL OK"))
+  }
 }
