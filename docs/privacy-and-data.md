@@ -9,8 +9,8 @@ Louisiana Languages teaches Louisiana French and Kouri-Vini. This page says what
 You can use every Lesson without an account. Your lessons, Word mastery, reviews, XP, streak and chosen Language stay on your phone or tablet. We cannot see them. Uninstalling the app removes them.
 
 - **Voice practice.** The microphone is only for optional speech practice. Recordings stay on the device and are not sent to us.
-- **Age group.** When the app starts, it may ask the App Store or Google Play for your age group (under 13, 13 to 17, or 18 and over). The app keeps only that group, on the device, and sends it to nobody.
-- **The leaderboard.** When you open it, the app asks our server for the board. No name or number of yours goes with that request.
+- **Age group.** When the app starts, it may ask the App Store or Google Play for your age group (under 13, 13 to 17, or 18 and over). The app does not store the answer and sends it to nobody.
+- **The leaderboard.** When you open it, the app asks our server for the board. No name or account goes with that request. As with any website, our server sees the internet address it came from.
 
 ## With an account
 
@@ -21,6 +21,7 @@ An account is optional. We keep this on our server:
 | Email address | To sign you in, confirm the address and send a link when you forget the password |
 | Password, in a scrambled (hashed) form | To sign you in. Nobody can read it |
 | How you sign in (email, Google or Apple) and the account number that Google or Apple gives us | To know that it is you. With Apple you can hide your email address |
+| With Google: the name and the picture address of your Google account | Google sends them with the sign-in. The app does not use or show them |
 | Username, and when you chose or changed it | To show on the leaderboard if you join |
 | The XP you earn: amount, Language and time | To count your week for the leaderboard. The first sign-in on a device also adds the XP you earned there that week without an account |
 | Whether you joined the leaderboard, and since when | To show you there, or not |
@@ -41,11 +42,11 @@ We show no ads, use no analytics and sell nothing.
 
 ## Bug reports
 
-"Report a bug" is optional. It opens a message in your own mail app with the name and email address you typed, what went wrong, and your app version and type of phone. It reaches us only if you send it. We use it only to answer you and fix the problem. A parent or teacher should send reports for a child.
+"Report a bug" is optional. It opens a message in your own mail app with the name and email address you typed, what went wrong, and technical details: app version, phone, system version, chosen Language, screen and time. It reaches us only if you send it. We use it only to answer you and fix the problem. A parent or teacher should send reports for a child.
 
 ## Children
 
-Children can use the app without an account. We ask nothing about them then. A parent or teacher who creates an account for a child should use their own email address, and a username that is not the child's name. If a child created an account and you want it deleted, write to us.
+Children can use the app without an account. We then keep nothing about them on our server. A parent or teacher who creates an account for a child should use their own email address, and a username that is not the child's name. If a child created an account and you want it deleted, write to us.
 
 ## How long we keep it, and how to delete it
 

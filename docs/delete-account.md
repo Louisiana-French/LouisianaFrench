@@ -2,7 +2,7 @@
 
 ## In the app
 
-1. Tap the pelican on Home, then **Account**.
+1. Tap the pelican on Home, then the first row of the menu. It shows your username.
 2. Tap **Delete account**.
 3. Type DELETE and tap **Delete account**.
 
@@ -20,7 +20,7 @@ Write to louisianafrenchsupport@gmail.com from the email address of the account,
 
 ## What stays
 
-- Lessons, reviews and your streak, because they are only on your phone or tablet. Uninstall the app to remove them.
+- Lessons, reviews, XP and your streak on your phone or tablet. Uninstall the app to remove them.
 - Technical records, such as internet addresses, for at most 7 days.
 
 See also the [privacy policy](privacy-and-data.md).

@@ -9,6 +9,7 @@ Data collected: **Yes**. Used for tracking: **No**, for every type.
 | Apple's type | What it is here | Purpose | Linked to the person |
 | --- | --- | --- | --- |
 | Contact Info → Email Address | Account email | App Functionality | Yes |
+| Contact Info → Name | With Google sign-in, the name of the Google account. The app does not use it | App Functionality | Yes |
 | Identifiers → User ID | Username, and the account's own number | App Functionality | Yes |
 | Usage Data → Product Interaction | XP with Language and time | App Functionality | Yes |
 
@@ -16,13 +17,14 @@ Not declared:
 
 - Audio: recordings stay on the device.
 - Bug reports: they meet all four points of Apple's "optional disclosure". They are rare, optional, not used for ads or tracking, and the learner types their name and sends each one.
-- Age group: read on the device and not sent.
+- Age group: asked on the device, not stored and not sent.
+- Internet address and type of device: in Supabase's technical records for at most 7 days, to keep accounts safe. Apple lets you leave out an address that is not retained. These are, for some days, so **check this point with the legal advice (BIO-225)**: the matching type would be Diagnostics → Other Diagnostic Data.
 
 Other fields: Privacy Policy URL (required), and User Privacy Choices URL → the account deletion page (optional).
 
 ## App Store: review
 
-- Account deletion is in the app: pelican → Account → Delete account.
+- Account deletion is in the app: pelican → first row of the menu → Delete account.
 - Sign in with Apple is offered beside Google.
 - Give Apple a test account with an email and a password. Make it on Prod just before submitting.
 - The leaderboard shows usernames that learners choose, which Apple treats as user-generated content (guideline 1.2). The server refuses reserved and offensive ones, and a learner can report one with Report a bug on the board.
@@ -36,6 +38,7 @@ Other fields: Privacy Policy URL (required), and User Privacy Choices URL → th
 | Google's type | What it is here | Required or optional | Purpose |
 | --- | --- | --- | --- |
 | Personal info → Email address | Account email | Optional | Account management |
+| Personal info → Name | With Google sign-in, the name of the Google account | Optional | Account management |
 | Personal info → User IDs | Username, and the account's own number | Optional | App functionality, Account management |
 | App activity → Other actions | XP with Language and time. Google's own example for this type is gameplay | Optional | App functionality |
 

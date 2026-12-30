@@ -58,7 +58,7 @@ export const ABOUT_TEXT = {
       {
         heading: 'If you create an account',
         paragraphs: [
-          'We keep your email address, your username, and how you sign in: email, Google or Apple. A password is stored in a scrambled form that nobody can read. Google or Apple tells us who you are, and never your password.',
+          'We keep your email address, your username, and how you sign in: email, Google or Apple. A password is stored in a scrambled form that nobody can read. Google or Apple tells us who you are, and never your password. With Google, that includes the name and picture of your Google account, which the app does not use or show.',
           'We also keep the XP you earn, with its Language and time. It counts for the weekly leaderboard. The first time you sign in on this device, the XP you earned this week as a guest is added.',
           'Our server is run by Supabase. It also sees technical details, such as your internet address, to keep accounts safe.'
         ]
@@ -67,20 +67,20 @@ export const ABOUT_TEXT = {
         heading: 'Weekly leaderboard',
         paragraphs: [
           'You are on the board only if you join. Everyone who uses the app, also without an account, can then see your username, your XP this week and your badges. Your email is never shown. So do not use your real name as a username, above all for a child.',
-          'Leave the board at any time: open Account, then Weekly leaderboard.'
+          'Leave the board at any time: tap the pelican on Home, then the first row of the menu, then Leave.'
         ]
       },
       {
         heading: 'Delete your account',
         paragraphs: [
-          'Open Account, then Delete account. Your sign-in, username and XP on our server are deleted at once. Lessons on this device stay.',
+          'Tap the pelican on Home, then the first row of the menu, then Delete account. Your sign-in, username and XP on our server are deleted at once. Lessons on this device stay.',
           'No longer have the app? Write to us from the email address of the account.'
         ]
       },
       {
         heading: 'Your age group',
         paragraphs: [
-          'When the app starts, it may ask the App Store or Google Play for your age group. We keep only that group, on this device, and send it to nobody.'
+          'When the app starts, it may ask the App Store or Google Play for your age group. We do not store the answer and send it to nobody.'
         ]
       },
       {
