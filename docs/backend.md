@@ -1,6 +1,6 @@
 # Backend
 
-The app's backend is Supabase. It holds Identity (Supabase Auth), a `profiles` table for usernames, an `xp_events` table for the weekly leaderboard, and one Edge Function, `delete-account`. Lessons, the Catalog and Learner Progress do not use it. They stay on the device. The app does not send XP to `xp_events` yet.
+The app's backend is Supabase. It holds Identity (Supabase Auth), a `profiles` table for usernames, the `xp_events` and `leaderboard_members` tables for the weekly leaderboard, and one Edge Function, `delete-account`. Lessons, the Catalog and Learner Progress do not use it. They stay on the device. The app does not send XP to `xp_events` yet.
 
 This page answers two questions without opening the dashboard. Which Supabase project does this build talk to? How do I change its auth settings? Words such as Identity, Guest and Learner Progress are defined in [CONTEXT.md](../CONTEXT.md). How the app talks to Supabase is in [Identity connector](identity-connector.md). The decision to use Supabase Auth is [ADR 0005](adr/0005-supabase-auth-for-identity.md).
 
@@ -117,6 +117,8 @@ supabase/
 | `20261124120000_username_rpcs.sql` | `check_username` and `set_username`, the only write path for a username |
 | `20261226150000_reserved_usernames.sql` | A wider rule for reserved and rude words (`admin_1`, `Support_Team`), and no right for the app's roles to run the three helper functions. Usernames saved before it stay |
 | `20261230100000_xp_events.sql` | `public.xp_events` (one row per XP award, never changed after it is stored), its indexes and row level security, `record_xp`, the caps in `xp_caps`, and the board's time zone in `leaderboard_zone` |
+| `20261230110000_leaderboard_opt_in.sql` | `public.leaderboard_members` (who joined the public board, and when they first did) and `set_leaderboard_opt_in`, the only write path for it |
+| `20261230120000_leaderboard_read.sql` | The week functions (`leaderboard_week_start`, `leaderboard_week_bounds`) and `leaderboard`, the one read of the weekly board |
 
 What the app's roles may do with it. `anon` is a Guest, `authenticated` is a signed-in learner. Everything not listed is refused.
 
@@ -124,10 +126,12 @@ What the app's roles may do with it. `anon` is a Guest, `authenticated` is a sig
 | --- | --- | --- |
 | `profiles` | nothing | read `id` and `username` of their own row |
 | `xp_events` | nothing | read their own rows |
+| `leaderboard_members` | nothing | nothing |
 | `check_username`, `set_username` | nothing | call |
-| `record_xp` | nothing | call |
+| `record_xp`, `set_leaderboard_opt_in` | nothing | call |
+| `leaderboard` | call | call |
 
-`service_role` can read and write `profiles`. It has no right on `xp_events` and cannot call the functions above. The other functions are helpers for these ones and for the tables' checks.
+`service_role` can read and write `profiles`. It has no right on `xp_events` or `leaderboard_members`, and cannot call the functions above. The other functions are helpers for these ones and for the tables' checks.
 
 Apply migrations with `scripts/db/migrate.mjs`. Its [README](../scripts/db/README.md) covers setup, the `status`, `plan`, `apply` and `verify` commands, and the extra confirmation Prod needs. Run the migration tests against a local Postgres container with `npm run db:test`. Never run them against a hosted project.
 
@@ -147,18 +151,58 @@ Which migrations are applied on Dev and on Prod today: run `node scripts/db/migr
 
 The caps are 250 XP per event, and 10,000 XP and 2,000 events per learner, Language and Central day. The reasons for these numbers are next to them in `xp_caps`. A Lesson that can give more than 250 XP needs a higher cap first. The caps are the only protection against cheating: a changed app can still send up to the daily cap every day.
 
+### Joining the leaderboard
+
+Nobody is on the public board until they join. One choice covers both Languages. `set_leaderboard_opt_in(join)` answers `{ "ok": true, "optedIn": true }` or `{ "ok": true, "optedIn": false }`. It answers `{ "ok": false, "reason": ... }` and writes nothing when the learner has no username (`no_username`), `join` is null (`invalid`), or there is no user (`not_signed_in`). Leaving keeps the username, the XP and the first join date.
+
+### Reading the leaderboard
+
+`leaderboard(language, week_start)` returns one Language's board for one week. `week_start` is a Monday, or null for this week. A week runs from Monday 00:00 to the next Monday 00:00 in Central Time.
+
+```json
+{
+  "weekStart": "2026-12-28", "startsAt": "2026-12-28T06:00:00+00:00", "endsAt": "2027-01-04T06:00:00+00:00",
+  "language": "cajun", "rankedCount": 12,
+  "top": [{ "rank": 1, "username": "Ada_1", "xp": 900, "tied": false, "podium": 1, "activeWeek": true, "isMe": false }],
+  "around": [],
+  "me": { "state": "ranked", "rank": 11, "xp": 150, "tied": false, "gapToNext": 11, "nextRank": 10 }
+}
+```
+
+- Listed learners joined, have a username, and have XP that week. A Guest's answer says nothing about anyone else, and a signed-in learner's `me` is only about them.
+- `top` holds ranks 1 to 10, with every learner tied at 10th, up to 50 rows. `around` holds the two rows above and below a caller who is below `top`, without repeating a row of `top`. For a caller in `top` it is empty.
+- A learner is on the boards of the week they joined and later ones, never on a week that ended before they first joined. For such a week `me.state` is `not_joined`.
+- `podium` is 1, 2, 3 or null. `activeWeek` means 500 XP or more.
+- `me.state` is `guest`, `no_username` or `not_joined` (both with `xp`), `no_xp`, or `ranked`. `gapToNext` is the XP needed to pass the learner at `nextRank`, so one more than the difference. Both are null for the first.
+- A bad request answers `{ "error": "invalid_language" }`, or `{ "error": "invalid_week" }` when the date is not a Monday or is after this week.
+
 ### The `delete-account` function
 
-A signed-in learner calls it to delete their own account. It works the same for every sign-in method.
+A signed-in learner calls it to delete their own account.
 
 1. It accepts `POST` only, with `Authorization: Bearer <access token>`.
-2. It checks the token with Supabase Auth. The user id comes only from that check.
-3. It deletes the user with the Auth admin API. The `profiles` row, the `xp_events` rows and the identities go with it by cascade.
-4. A second call for a user who is already gone returns `{ ok: true }`.
+2. It checks the token with Supabase Auth. The user id, and the Apple account if one is linked, come only from that check.
+3. For a learner with Apple, it first revokes the app's access to their Apple account (see below).
+4. It deletes the user with the Auth admin API. The `profiles` row, the `xp_events` rows, the `leaderboard_members` row and the identities go with it by cascade.
+5. A second call for a user who is already gone returns `{ ok: true }`.
 
-It returns `{ ok: true }` or `{ ok: false, failure: 'notSignedIn' | 'unknown' }`. The app keeps local lessons and Learner Progress, and the learner becomes a Guest. Revoking Apple tokens on delete is BIO-72 and is not built yet.
+It returns `{ ok: true }` or `{ ok: false, failure: 'notSignedIn' | 'appleReauthRequired' | 'unknown' }`. The app keeps local lessons and Learner Progress, and the learner becomes a Guest.
 
-The function reads `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Supabase injects both into every Edge Function, so you do not set them.
+Apple asks apps to revoke access when an account is deleted. For a learner with Apple, the body and the answer are:
+
+| Body | Result |
+| --- | --- |
+| Neither field below | 400 `appleReauthRequired`. Nothing is deleted |
+| `{ "appleAuthorizationCode": "<code>" }`, from a new Apple sign-in on the phone | Access is revoked, the account is deleted, and the answer adds `appleRevoked: true` |
+| The same, but the code belongs to another Apple account | 403 `appleReauthRequired`. Nothing is deleted |
+| The same, but Apple does not answer or refuses, or a secret is missing | The account is deleted and the answer adds `appleRevoked: false`. The app then shows how to remove the access by hand |
+| `{ "appleReauth": "unavailable" }`, from a phone that cannot show Apple sign-in | The same as the line above, without a call to Apple |
+
+An Apple code works once, so every try needs a new Apple sign-in. Both calls to Apple together get 8 seconds.
+
+When a step at Apple fails, the function logs one reason and nothing about the learner: `apple_config_missing`, `apple_exchange_failed` or `apple_revoke_failed`.
+
+The function reads `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Supabase injects both into every Edge Function, so you do not set them. The four `APPLE_*` secrets are read only when a learner with Apple deletes their account ([Where secrets live](#where-secrets-live)). Everyone else can delete without them.
 
 CI runs `deno check` and `deno test` on every pull request (`.github/workflows/deno.yml`). To run them locally:
 
