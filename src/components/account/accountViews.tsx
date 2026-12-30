@@ -6,6 +6,7 @@ import { canLeaveNewPassword, DELETE_WORD, isDeleteArmed, usernameSaveBlocked, t
 import { usernameFormatIssue } from '../../account/usernameFormat';
 import TBoySpeechBubble from '../TBoySpeechBubble';
 import { DestructiveButton, Field, LinkButton, PrimaryButton, SecondaryButton } from './formControls';
+import { LeaderboardRow, type LeaderboardChoice } from './LeaderboardRow';
 // English placeholders. Louisiana French and Kouri-Vini are TBD-copy.
 const GOOGLE = { // TBD-copy
   label: 'Continue with Google',
@@ -630,7 +631,7 @@ export function UsernameSavedView({ view, onContinue, accentColor }: { view: Nam
   );
 }
 
-export function SignedInView({ view, dispatch, accentColor }: { view: SignedIn; dispatch: Dispatch; accentColor: string }) {
+export function SignedInView({ view, dispatch, accentColor, leaderboard }: { view: SignedIn; dispatch: Dispatch; accentColor: string; leaderboard?: LeaderboardChoice }) {
   const { identity, signingOut } = view;
   const name = identity.username ?? SIGNED_IN.guest;
   const chooseUsername = () => dispatch({ type: 'usernameEntryChosen' });
@@ -656,6 +657,7 @@ export function SignedInView({ view, dispatch, accentColor }: { view: SignedIn; 
           <PrimaryButton label={SIGNED_IN.setUsername} onPress={chooseUsername} accentColor={accentColor} disabled={signingOut} testID="account-username-entry" />
         </View>
       ) : null}
+      {leaderboard ? <LeaderboardRow accentColor={accentColor} disabled={signingOut} leaderboard={leaderboard} /> : null}
       <SecondaryButton
         label={SIGNED_IN.signOut}
         onPress={() => dispatch({ type: 'signOutRequested' })}

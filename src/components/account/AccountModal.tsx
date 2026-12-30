@@ -2,6 +2,7 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { canDismiss, type AccountEvent, type AccountView } from '../../account/accountMachine';
 import { accountHeading, AccountDeletedView, CreateView, DeleteAccountView, DeleteBackLink, ForgotView, InboxView, PasswordSavedView, SetNewPasswordView, SignedInView, SignInView, UsernameSavedView, UsernameView } from './accountViews';
+import type { LeaderboardChoice } from './LeaderboardRow';
 
 type Props = {
   visible: boolean;
@@ -9,9 +10,10 @@ type Props = {
   dispatch: (event: AccountEvent) => void;
   onClose: () => void;
   accentColor: string;
+  leaderboard?: LeaderboardChoice;
 };
 
-export function AccountModal({ visible, view, dispatch, onClose, accentColor }: Props) {
+export function AccountModal({ visible, view, dispatch, onClose, accentColor, leaderboard }: Props) {
   const dismiss = canDismiss(view);
   const heading = accountHeading(view);
   const showClose = dismiss && view.kind !== 'usernameSaved';
@@ -79,7 +81,7 @@ export function AccountModal({ visible, view, dispatch, onClose, accentColor }: 
           {view.kind === 'usernameSaved' ? (
             <UsernameSavedView view={view} accentColor={accentColor} onContinue={(identity) => dispatch({ type: 'opened', identity })} />
           ) : null}
-          {view.kind === 'signedIn' ? <SignedInView view={view} dispatch={dispatch} accentColor={accentColor} /> : null}
+          {view.kind === 'signedIn' ? <SignedInView leaderboard={leaderboard} view={view} dispatch={dispatch} accentColor={accentColor} /> : null}
           {view.kind === 'deleteAccount' ? (
             <DeleteAccountView view={view} dispatch={dispatch} accentColor={accentColor} />
           ) : null}

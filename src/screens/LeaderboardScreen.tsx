@@ -2,7 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { useIsFocused } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -77,6 +77,12 @@ function Leaderboard({ route, navigation, account }: Props & { account: Account 
   // The sheet waits under the Account window. A learner who comes back without a username sees the card.
   const { windowOpen } = account;
   useEffect(() => { if (!windowOpen && !username) setJoiner(null); }, [windowOpen, username]);
+  // The learner can leave the board in the Account window.
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !windowOpen) void reload();
+    wasOpen.current = windowOpen;
+  }, [windowOpen, reload]);
   function chooseUsername() {
     setJoiner(learnerId);
     account.open(language, 'username');
