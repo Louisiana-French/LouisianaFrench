@@ -19,7 +19,9 @@ const AccountContext = createContext(null);
  * @returns {null | {
  *   identity: import('./accountMachine').Identity | null,
  *   leaderboard: ReturnType<typeof import('../leaderboard/leaderboardRpc').createLeaderboard>,
- *   open(language: import('../leaderboard/leaderboardRpc').Language): void
+ *   windowOpen: boolean,
+ *   readUsernameAgain(): Promise<boolean>,
+ *   open(language: import('../leaderboard/leaderboardRpc').Language, at?: 'create' | 'username'): void
  * }}
  */
 export const useAccount = () => useContext(AccountContext);
@@ -42,6 +44,8 @@ function ReleasedAccount({ children }) {
   const [appleAvailable, setAppleAvailable] = useState(false);
   const { view, dispatch } = useAccountMachine(connector.account, null);
   const recovering = useRef(false);
+  // A screen sent the learner to the username only. The window closes after it, saved or not.
+  const usernameOnly = useRef(false);
 
   useEffect(() => {
     let live = true;
@@ -63,6 +67,7 @@ function ReleasedAccount({ children }) {
       const event = await connector.account.consumeAuthUrl(url);
       if (!live || !event) return;
       if (event.type === 'recoveryLinkOpened') recovering.current = true;
+      usernameOnly.current = false;
       dispatch(event);
       // The learner can be on any screen, so the window takes the color of the Language they use.
       const language = await getDefaultLanguage().catch(() => null);
@@ -91,7 +96,14 @@ function ReleasedAccount({ children }) {
   const learnerId = identity?.id;
   useEffect(() => startSendingXp(connector), [connector, learnerId]);
 
+  useEffect(() => {
+    if (!usernameOnly.current || (view.kind !== 'signedIn' && view.kind !== 'usernameSaved')) return;
+    usernameOnly.current = false;
+    setVisible(false);
+  }, [view.kind]);
+
   function close() {
+    usernameOnly.current = false;
     setVisible(false);
     if (recovering.current) {
       recovering.current = false;
@@ -103,12 +115,18 @@ function ReleasedAccount({ children }) {
   const account = {
     identity,
     leaderboard: connector.leaderboard,
-    open(language) {
+    windowOpen: visible,
+    readUsernameAgain: connector.readUsernameAgain,
+    // `at` goes past the first screen: to Create an account for a Guest, or to the username.
+    open(language, at) {
       setAccentColor(accentFor(language));
       setVisible(true);
       // An account can be deleted after the window closed. The learner still has to see it.
       if (view.kind === 'accountDeleted') return;
       dispatch({ type: 'opened', identity: asAccountIdentity(identity) });
+      if (at === 'create') dispatch({ type: 'navigated', to: 'create' });
+      if (at === 'username') dispatch({ type: 'usernameEntryChosen' });
+      usernameOnly.current = at === 'username';
     }
   };
   // The window sits above every screen, so a link or a screen can open it from anywhere.
