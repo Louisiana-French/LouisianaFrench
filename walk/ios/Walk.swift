@@ -49,12 +49,12 @@ final class Walk: XCTestCase {
   }
   // iOS offers to save the password over the app. A tap on the app then only closes the offer.
   func noSaving() {
-    for owner in [app, XCUIApplication(bundleIdentifier: "com.apple.springboard")] {
+    for _ in 0..<4 { for owner in [app, XCUIApplication(bundleIdentifier: "com.apple.springboard")] {
       let no = owner.buttons["Not Now"].firstMatch
-      if no.waitForExistence(timeout: 2) { note("iOS offered to save the password"); no.tap(); sleep(1); return }
-    }
+      if no.waitForExistence(timeout: 1) { note("iOS offered to save the password"); no.tap(); sleep(2); return }
+    } }
   }
-  func openAccount() { tap("home-pelican"); tap("about-menu-account"); need(id("account-modal"), "the Account window"); sleep(1) }
+  func openAccount() { tap("home-pelican"); if !id("about-menu-account").waitForExistence(timeout: 5) { note("the menu needed a second tap"); shot("menu-second-tap"); tap("home-pelican") }; tap("about-menu-account"); need(id("account-modal"), "the Account window"); sleep(1) }
 
   // Apple: the real button, with the test build's answer in place of Apple's sheet.
   func apple(_ language: String) {

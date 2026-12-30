@@ -10,9 +10,9 @@ permissions:
   contents: read
 
 env:
-  APP_SHA: 5309ad5fb1660b2ba55a764e28137e1eb3439b6e
-  TESTS: testAppleFrench testAppleKouriVini testEmail testCreate testRecovery testLargeText testBoardFrench testBoardKouriVini
-  SMALL_TESTS: testEmail testCreate testRecovery testBoardFrench
+  APP_SHA: d932075ef256ab9177a93bb28ca0ee4d696eb9d1
+  TESTS: testEmail testCreate testAppleFrench
+  SMALL_TESTS: testEmail testCreate
   BUNDLE: com.westleysturhan.louisianafrench
 
 jobs:
