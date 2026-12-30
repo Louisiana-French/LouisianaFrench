@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { Keyboard, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance, type ViewInstance } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Modal, PixelRatio, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance, type ViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { canDismiss, type AccountEvent, type AccountView } from '../../account/accountMachine';
@@ -18,7 +18,7 @@ type Props = {
 // The header stays on screen, so at the largest type it would break words and leave no room to scroll.
 const HEADER_SCALE = 1.6;
 // Keeps the label of the field in view.
-const LABEL_ROOM = 32;
+const labelRoom = () => 8 + 24 * PixelRatio.getFontScale();
 
 export function AccountModal({ visible, view, dispatch, onClose, accentColor, leaderboard }: Props) {
   const insets = useSafeAreaInsets();
@@ -47,7 +47,7 @@ export function AccountModal({ visible, view, dispatch, onClose, accentColor, le
     <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
       <View style={[styles.scrim, { paddingTop: Math.max(24, insets.top), paddingBottom: Math.max(24, insets.bottom) }]}>
         {/* A Pressable is one element for VoiceOver, which then can't reach what is inside it. So this one holds nothing. */}
-        <Pressable accessible={false} onPress={leave} style={StyleSheet.absoluteFill} testID="account-backdrop" />
+        <Pressable accessible={false} focusable={false} importantForAccessibility="no" onPress={leave} style={StyleSheet.absoluteFill} testID="account-backdrop" />
         <KeyboardAvoidingView behavior="padding" pointerEvents="box-none" style={styles.room}>
           <View accessibilityViewIsModal style={styles.card} testID="account-modal">
             {showClose || heading ? (
@@ -70,6 +70,7 @@ export function AccountModal({ visible, view, dispatch, onClose, accentColor, le
               </View>
             ) : null}
             <ScrollView
+              key={view.kind}
               ref={scroll}
               alwaysBounceVertical={false}
               keyboardShouldPersistTaps="handled"
@@ -141,7 +142,7 @@ function useFieldAboveKeyboard(scroll: RefObject<ScrollViewInstance | null>, con
   useEffect(() => {
     const shown = Keyboard.addListener('keyboardDidShow', () => {
       if (!content.current) return;
-      TextInput.State.currentlyFocusedInput()?.measureLayout(content.current, (_x, y) => scroll.current?.scrollTo({ y: Math.max(0, y - LABEL_ROOM), animated: true }));
+      TextInput.State.currentlyFocusedInput()?.measureLayout(content.current, (_x, y) => scroll.current?.scrollTo({ y: Math.max(0, y - labelRoom()), animated: true }));
     });
     return () => shown.remove();
   }, [scroll, content]);
