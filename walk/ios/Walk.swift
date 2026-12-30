@@ -20,7 +20,24 @@ final class Walk: XCTestCase {
   func need(_ e: XCUIElement, _ what: String, _ t: TimeInterval = 20) { XCTAssertTrue(e.waitForExistence(timeout: t), "not on screen: \(what)") }
   func tap(_ i: String) { let e = id(i); need(e, i); e.tap(); usleep(700_000) }
   func type(_ i: String, _ s: String) {
-    let e = id(i); need(e, i); e.tap(); sleep(1); e.typeText(s); usleep(500_000)
+    dump("before-\(i)")
+    note("\(i): fields on screen for assistive technology: \(app.textFields.count) text, \(app.secureTextFields.count) secure, by id \(id(i).exists)")
+    let e = id(i).exists ? id(i) : id("\(i)-field")
+    need(e, i); e.tap(); sleep(2)
+    dump("focused-\(i)"); shot("focused-\(i)")
+    note("\(i): keyboard \(app.keyboards.count), by id once focused \(id(i).exists)")
+    if id(i).exists { id(i).typeText(s) } else { keys(s) }
+    usleep(500_000)
+  }
+
+  func dump(_ name: String) { try? app.debugDescription.write(to: out.appendingPathComponent("\(name).txt"), atomically: true, encoding: .utf8) }
+  // One key at a time on the screen's own keyboard.
+  func keys(_ s: String) {
+    for c in s {
+      let k = String(c)
+      if !app.keys[k].exists { app.buttons["shift"].firstMatch.tap() }
+      need(app.keys[k], "key \(k)", 3); app.keys[k].tap()
+    }
   }
 
   func start(_ language: String) {
@@ -44,7 +61,7 @@ final class Walk: XCTestCase {
     tap("account-apple")
     need(text("Choose a username"), "the username step")
     shot("3-username-step"); note("Apple sign-in opened the username step")
-    type("account-username", "Ada_Apple"); sleep(1)
+    type("account-username", "AdaApple"); sleep(1)
     tap("account-username-save")
     need(text("Signed in with Apple"), "Signed in with Apple")
     shot("4-signed-in"); note("the hidden address shows: \(text("privaterelay").exists)")
