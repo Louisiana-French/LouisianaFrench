@@ -1,0 +1,47 @@
+appId: com.louisianalanguages.app
+---
+- runFlow: { file: steps/open.yaml, env: { LANGUAGE: 'French, Louisiana French' } }
+- tapOn: { id: account-close }
+- waitForAnimationToEnd
+- takeScreenshot: board-1-home
+- tapOn: { id: home-leaderboard-control }
+- extendedWaitUntil: { visible: { id: leaderboard-guest-card }, timeout: 15000 }
+- takeScreenshot: board-2-guest
+- tapOn: { id: leaderboard-sign-in }
+- tapOn: { id: account-email }
+- inputText: 'learner@example.com'
+- scrollUntilVisible: { element: { id: account-password }, direction: DOWN, timeout: 8000 }
+- tapOn: { id: account-password }
+- inputText: 'password1'
+- scrollUntilVisible: { element: { id: account-submit }, direction: DOWN, timeout: 8000 }
+- tapOn: { id: account-submit }
+- extendedWaitUntil: { visible: 'Ada_E2E', timeout: 8000 }
+- waitForAnimationToEnd
+- takeScreenshot: board-3-account-row
+- tapOn: { id: account-close }
+- extendedWaitUntil: { visible: { id: leaderboard-not-joined }, timeout: 8000 }
+- tapOn: { id: leaderboard-join }
+- extendedWaitUntil: { visible: { id: leaderboard-join-confirm }, timeout: 8000 }
+- takeScreenshot: board-4-join-sheet
+# Android's Back closes the sheet, not the screen.
+- back
+- assertVisible: { id: leaderboard-not-joined }
+- tapOn: { id: leaderboard-join }
+- scrollUntilVisible: { element: { id: leaderboard-join-confirm }, direction: DOWN, timeout: 8000 }
+- tapOn: { id: leaderboard-join-confirm }
+- extendedWaitUntil: { visible: { id: leaderboard-your-week }, timeout: 8000 }
+- waitForAnimationToEnd
+- takeScreenshot: board-5-your-week
+- scrollUntilVisible: { element: { id: leaderboard-you-row }, direction: DOWN, timeout: 15000 }
+- takeScreenshot: board-6-around-you
+- tapOn: { id: leaderboard-home }
+- tapOn: { id: home-pelican }
+- tapOn: { id: about-menu-account }
+- extendedWaitUntil: { visible: { id: account-leaderboard-leave }, timeout: 8000 }
+- tapOn: { id: account-leaderboard-leave }
+- waitForAnimationToEnd
+- takeScreenshot: board-7-leave
+- scrollUntilVisible: { element: { id: leaderboard-leave-confirm }, direction: DOWN, timeout: 8000 }
+- tapOn: { id: leaderboard-leave-confirm }
+- extendedWaitUntil: { visible: 'Not on the board', timeout: 8000 }
+- takeScreenshot: board-8-left

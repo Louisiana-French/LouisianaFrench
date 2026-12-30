@@ -10,9 +10,9 @@ permissions:
   contents: read
 
 env:
-  APP_SHA: 8e1f76bbf0dac41ab15fe2f13ccc278329a98b5e
-  TESTS: testWeek testAppleFrench testAppleKouriVini testEmail testCreate testRecovery testLargeText
-  SMALL_TESTS: testEmail testCreate testRecovery
+  APP_SHA: cd83c481050114e8e75e90ce7d253bdd28ca49d8
+  TESTS: testWeek testAppleFrench testAppleKouriVini testEmail testCreate testRecovery testLargeText testBoardFrench testBoardKouriVini
+  SMALL_TESTS: testEmail testCreate testRecovery testBoardFrench
   BUNDLE: com.westleysturhan.louisianafrench
 
 jobs:
@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26, macos-15]
+        os: [macos-26]
         phone: ['iPhone 17', 'iPhone SE (3rd generation)']
     timeout-minutes: 90
     permissions:

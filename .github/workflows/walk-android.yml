@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  APP_SHA: 8e1f76bbf0dac41ab15fe2f13ccc278329a98b5e
+  APP_SHA: cd83c481050114e8e75e90ce7d253bdd28ca49d8
 
 jobs:
   walk:

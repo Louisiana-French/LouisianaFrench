@@ -6,6 +6,7 @@ appId: com.louisianalanguages.app
 - tapOn: { id: account-username }
 - inputText: 'Newcomer'
 - takeScreenshot: create-2-username-keyboard
+- scrollUntilVisible: { element: { id: account-email }, direction: DOWN, timeout: 8000 }
 - tapOn: { id: account-email }
 - inputText: 'new@example.com'
 - scrollUntilVisible: { element: { id: account-password }, direction: DOWN, timeout: 8000 }

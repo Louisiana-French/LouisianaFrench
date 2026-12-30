@@ -8,6 +8,7 @@ appId: com.louisianalanguages.app
 - tapOn: { id: account-email }
 - inputText: 'learner@example.com'
 - takeScreenshot: email-3-email-keyboard
+- scrollUntilVisible: { element: { id: account-password }, direction: DOWN, timeout: 8000 }
 - tapOn: { id: account-password }
 - inputText: 'wrong-one'
 - takeScreenshot: email-4-password-keyboard
@@ -17,6 +18,7 @@ appId: com.louisianalanguages.app
 - tapOn: { id: account-submit }
 - assertVisible: 'That email or password is not right.'
 - takeScreenshot: email-6-wrong
+- scrollUntilVisible: { element: { id: account-password }, direction: UP, timeout: 8000 }
 - tapOn: { id: account-password }
 - eraseText: 20
 - inputText: 'password1'

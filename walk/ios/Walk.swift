@@ -26,11 +26,13 @@ final class Walk: XCTestCase {
     need(e, i); e.tap(); sleep(2)
     dump("focused-\(i)"); shot("focused-\(i)")
     note("\(i): keyboard \(app.keyboards.count), by id once focused \(id(i).exists)")
-    if id(i).exists { id(i).typeText(s) } else { keys(s) }
+    if id(i).exists { slowly(id(i), s) } else { keys(s) }
     usleep(500_000)
   }
 
   func dump(_ name: String) { try? app.debugDescription.write(to: out.appendingPathComponent("\(name).txt"), atomically: true, encoding: .utf8) }
+  // XCUITest types a word in one screen refresh. React Native then drops letters, which no finger can cause.
+  func slowly(_ e: XCUIElement, _ s: String) { for c in s { e.typeText(String(c)); usleep(60_000) } }
   // One key at a time on the screen's own keyboard.
   func keys(_ s: String) {
     for c in s {
@@ -82,10 +84,10 @@ final class Walk: XCTestCase {
   // What stands between the learner and a control: the keyboard, or the end of the part that scrolls.
   func reach(_ i: String) {
     let e = id(i); need(e, i)
-    var swipes = 0
-    while !e.isHittable && swipes < 4 { id("account-scroll").swipeUp(velocity: .slow); swipes += 1 }
     let keyboard = app.keyboards.firstMatch
     let top = keyboard.exists ? keyboard.frame.minY : app.frame.maxY
+    var swipes = 0
+    while (!e.isHittable || e.frame.maxY > top + 1) && swipes < 6 { id("account-scroll").swipeUp(velocity: .slow); swipes += 1 }
     note("\(i): reachable \(e.isHittable) after \(swipes) swipes, ends at \(Int(e.frame.maxY)), keyboard from \(Int(top))")
     XCTAssertTrue(e.isHittable, "\(i) can be pressed"); XCTAssertLessThanOrEqual(e.frame.maxY, top + 1)
   }
@@ -110,7 +112,7 @@ final class Walk: XCTestCase {
     XCTAssertEqual(app.keyboards.count, 0); XCTAssertTrue(id("account-modal").exists)
     let p = id("account-password"); p.tap(); p.press(forDuration: 1.2)
     if app.menuItems["Select All"].waitForExistence(timeout: 2) { app.menuItems["Select All"].tap() }
-    p.typeText("password1"); reach("account-submit"); id("account-submit").tap()
+    slowly(p, "password1"); reach("account-submit"); id("account-submit").tap()
     need(text("Ada_E2E"), "Signed in as Ada_E2E"); sleep(1); shot("6-signed-in")
     tap("account-username-entry"); shot("7-change-username")
     tap("account-username-skip"); sleep(1)
@@ -145,6 +147,26 @@ final class Walk: XCTestCase {
     reach("account-create"); shot("2-last-button-large"); id("account-create").tap(); sleep(1)
     reach("account-create-back"); shot("3-create-large")
   }
+
+  func board(_ language: String) {
+    start(language); sleep(2); shot("1-home")
+    tap("home-leaderboard-control"); need(id("leaderboard-guest-card"), "the Guest card"); shot("2-guest")
+    note("reset pill: \(id("leaderboard-reset-pill").exists), first row: \(id("leaderboard-row-1-0").label)")
+    id("leaderboard-scroll").swipeUp(); sleep(1); shot("3-guest-end"); id("leaderboard-scroll").swipeDown(); sleep(1)
+    tap("leaderboard-sign-in"); type("account-email", "learner@example.com"); type("account-password", "password1")
+    reach("account-submit"); id("account-submit").tap(); need(text("Ada_E2E"), "Signed in as Ada_E2E"); sleep(1); shot("4-account-row")
+    tap("account-close"); need(id("leaderboard-not-joined"), "the card for a learner who has not joined"); shot("5-not-joined")
+    tap("leaderboard-join"); need(id("leaderboard-join-confirm"), "the Join sheet"); shot("6-join-sheet")
+    note("behind the sheet, assistive technology finds the first row: \(id("leaderboard-row-1-0").exists)")
+    tap("leaderboard-join-change-username"); need(id("account-username"), "the username above the sheet"); shot("7-change-above-sheet")
+    tap("account-close"); need(id("leaderboard-join-confirm"), "the sheet again"); tap("leaderboard-join-confirm")
+    need(id("leaderboard-your-week"), "Your week"); sleep(1); shot("8-your-week")
+    id("leaderboard-scroll").swipeUp(); sleep(1); shot("9-around-you"); note("your row: \(id("leaderboard-you-row").label)")
+    tap("leaderboard-home"); openAccount(); need(id("account-leaderboard-leave"), "Leave"); tap("account-leaderboard-leave"); sleep(1); shot("10-leave")
+    reach("leaderboard-leave-confirm"); id("leaderboard-leave-confirm").tap(); need(text("Not on the board"), "Not on the board"); shot("11-left")
+  }
+  func testBoardFrench() { board("Louisiana French") }
+  func testBoardKouriVini() { board("Kouri-Vini") }
 
   func testWeek() {
     start("Louisiana French")
