@@ -18,7 +18,6 @@ const KEYS = {
   DAILY_REVIEW_LOG_V2_CAJUN: 'lf_daily_review_log_v2_cajun',
   DAILY_REVIEW_LOG_V2_KREOLE: 'lf_daily_review_log_v2_kreole',
   DAILY_REVIEW_MIGRATED: 'lf_daily_review_migrated',
-  LEADERBOARD: 'lf_leaderboard',
   DEFAULT_LANGUAGE: 'lf_default_language',
   HAS_SELECTED_LANGUAGE: 'lf_has_selected_language',
   PREFACE_READ: 'lf_preface_read',
@@ -592,37 +591,6 @@ export async function getTodayPractice(language) {
   return data[language]?.[getTodayKey()] || null;
 }
 
-export async function getLeaderboard() {
-  const raw = await AsyncStorage.getItem(KEYS.LEADERBOARD);
-  return readStoredJson(raw, []);
-}
-
-export async function upsertLeaderboard(name, xp) {
-  const board = await getLeaderboard();
-
-  const idx = board.findIndex(
-    (r) => r.name === name
-  );
-
-  if (idx >= 0) {
-    board[idx].xp = xp;
-  } else {
-    board.push({
-      name,
-      xp
-    });
-  }
-
-  board.sort(
-    (a, b) => b.xp - a.xp
-  );
-
-  await AsyncStorage.setItem(
-    KEYS.LEADERBOARD,
-    JSON.stringify(board)
-  );
-}
-
 // One Language's Profile at a time: overlapping recordStudyAndXp calls
 // used to read the same XP and overwrite each other (#249).
 const recordStudyAndXpByLanguage = new Map();
@@ -655,9 +623,6 @@ export function recordStudyAndXp(language, xpEarned) {
     };
 
     await saveProfile(language, updated);
-
-    // No screen shows the board, and the XP is already stored, so its failure changes nothing.
-    await upsertLeaderboard(updated.username || 'Player', updated.xp).catch(warn('Leaderboard could not be saved'));
 
     return updated;
   });

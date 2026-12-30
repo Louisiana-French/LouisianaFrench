@@ -158,15 +158,6 @@ describe('a retry after a failed save', () => {
     expect(await saved('cajun', ID)).toMatchObject({ xp: 140, lessonDone: true });
   });
 
-  it('is not needed when only the leaderboard fails', async () => {
-    const { navigationRef, lesson } = await start();
-    await play(lesson, { stopBefore: 1 });
-    writes = failWrites('lf_leaderboard');
-    await answer(lesson.activities.at(-1));
-    expect(routeNames(navigationRef)).toEqual(['Home', 'LessonComplete']);
-    expect(await saved('cajun', ID)).toMatchObject({ xp: 150, lessonDone: true });
-  });
-
   it('counts a wrong answer in a Lesson once', async () => {
     const { lesson } = await start();
     await answer(lesson.activities[0]);

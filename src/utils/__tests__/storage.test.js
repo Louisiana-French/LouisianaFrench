@@ -4,8 +4,6 @@ import {
   completedLessons,
   dailyReviewLogs,
   dailyReviewMigration,
-  leaderboardEntries,
-  leaderboards,
   lastWorkedUnits,
   pendingMistakes,
   practiceLogs,
@@ -40,8 +38,6 @@ import {
   removePendingMistake,
   recordPracticeCompletion,
   getTodayPractice,
-  getLeaderboard,
-  upsertLeaderboard,
   recordStudyAndXp,
   isPrefaceRead,
   markPrefaceRead
@@ -529,27 +525,6 @@ describe('Pending Mistake Review and Practice persistence', () => {
   });
 });
 
-describe('Leaderboard', () => {
-  it('defaults to an empty Leaderboard', async () => {
-    expect(await getLeaderboard()).toEqual([]);
-  });
-
-  it('inserts a new entry and keeps the Leaderboard sorted descending by xp', async () => {
-    await upsertLeaderboard(leaderboardEntries.marie.name, leaderboardEntries.marie.xp);
-    await upsertLeaderboard(leaderboardEntries.beau.name, leaderboardEntries.beau.xp);
-
-    expect(await getLeaderboard()).toEqual(leaderboards.sorted);
-  });
-
-  it('updates an existing entry\'s xp in place rather than duplicating it', async () => {
-    await upsertLeaderboard(leaderboardEntries.marie.name, leaderboardEntries.marie.xp);
-    await upsertLeaderboard(leaderboardEntries.marie.name, 100);
-
-    const board = await getLeaderboard();
-    expect(board).toEqual([{ name: 'Marie', xp: 100 }]);
-  });
-});
-
 describe('XP and streak recording', () => {
   it('starts a streak at 1 on the first recorded study session', async () => {
     jest.setSystemTime(clock.studyDay());
@@ -647,11 +622,14 @@ describe('XP and streak recording', () => {
     expect(updated.streak).toBe(1);
   });
 
-  it('also records the updated xp on the Leaderboard for the Profile username', async () => {
-    await saveProfile('cajun', profiles.beau);
+  it('leaves the device-only leaderboard of an older version as it was', async () => {
+    const old = '[{"name":"Player","xp":372}]';
+    await AsyncStorage.setItem('lf_leaderboard', old);
+
     await recordStudyAndXp('cajun', 25);
 
-    expect(await getLeaderboard()).toEqual([{ name: 'Beau', xp: 25 }]);
+    expect(await AsyncStorage.getItem('lf_leaderboard')).toBe(old);
+    expect((await getProfile('cajun')).xp).toBe(25);
   });
 
   it('adds both XP amounts when two recordStudyAndXp calls overlap', async () => {
@@ -691,7 +669,6 @@ describe('XP and streak recording', () => {
       expect((await getProfile('cajun')).lastStudyDate).toBe(
         clock.studyDay().toISOString()
       );
-      expect(await getLeaderboard()).toEqual([{ name: 'Player', xp: 80 }]);
     } finally {
       AsyncStorage.getItem.mockImplementation(priorGetItem);
     }

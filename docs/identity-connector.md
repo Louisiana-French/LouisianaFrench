@@ -62,15 +62,15 @@ A release build carries the public project URL and publishable key for its EAS p
 
 ## Later callers
 
-These are known and not built. None of them is specified beyond the connector calls below.
+These are known. The Leaderboard has its connector calls. The other two are not built, and are not specified beyond the connector calls below.
 
 ### Leaderboard
 
-The board does not learn Supabase, and it does not key rows by Display name. Display names can repeat. The row key is `id`.
+The connector has the calls, but no screen uses them yet. `connector.leaderboard` sends XP (`recordXp`), joins or leaves the board (`setLeaderboardOptIn`), and reads one week of one Language (`getLeaderboard`). A screen never gets the Supabase client or a token. The connector sends the calls with the token of the learner who is signed in, and it checks the shape of each answer before anyone uses it. What the server answers is in [Backend](backend.md#xp-events).
 
-When the leaderboard is built, it asks `getIdentity()`. A Guest sees the local board, as today. An Identity sends `id`, the Display name, and `getAccessToken()` to the leaderboard’s own service. That service checks the token. The connector has already refreshed it. The board never sees the refresh token, the password, or the keystore.
+The board shows usernames. It never shows a Display name, an email or an `id`. A Guest can read the board, but nobody is on it before they set a username and join.
 
-XP in Learner Progress can stay on the device until that service exists. Sign-in does not upload it.
+XP in Learner Progress stays on the device. Sign-in does not upload it.
 
 ### Chat
 
@@ -82,4 +82,4 @@ A later backup will save Learner Progress for an Identity and bring that progres
 
 ## What this work does not build
 
-The connector does not upload Learner Progress, replace the local leaderboard, open a chat, or back up progress. Those stay future callers. Because they are limited to the id, the Display name, the access token, and the subscription, adding them does not mean opening Supabase, the keystore, or the password path again.
+The connector does not upload Learner Progress, open a chat, or back up progress. Those stay future callers. Because they are limited to the id, the Display name, the access token, and the subscription, adding them does not mean opening Supabase, the keystore, or the password path again.

@@ -4,7 +4,6 @@ import { profiles } from '../../test/fixtures/learnerProgress/learnerProgressFix
 import { getHomeProjection } from '../homeProjection';
 import {
   getLastWorkedUnit,
-  getLeaderboard,
   getLessonProgress,
   getPendingMistakes,
   getProfile,
@@ -48,8 +47,7 @@ describe('Home projection with unreadable saved progress', () => {
       reviewState: '{',
       dailyReviewLogV2Cajun: 'not-json',
       dailyReviewMigrated: 'true',
-      lastWorkedUnit: '{',
-      leaderboard: 'not-json'
+      lastWorkedUnit: '{'
     });
     await AsyncStorage.setItem('lf_preface_read', '{');
 
@@ -63,7 +61,6 @@ describe('Home projection with unreadable saved progress', () => {
     expect(await getWordProgress()).toEqual({});
     expect(await getReviewState()).toEqual({});
     expect(await getLastWorkedUnit('cajun')).toBeNull();
-    expect(await getLeaderboard()).toEqual([]);
     expect(await isPrefaceRead('welcome')).toBe(false);
     expect(await AsyncStorage.getItem('lf_pending_mistakes')).toBe('{');
     expect(await AsyncStorage.getItem('lf_profile_cajun')).toBe('not-json');
