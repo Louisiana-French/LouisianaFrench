@@ -70,6 +70,15 @@
         }
       ],
       [
+        "@sentry/react-native/expo",
+        {
+          "url": "https://sentry.io/",
+          "note": "Use SENTRY_AUTH_TOKEN env to authenticate with Sentry.",
+          "project": "louisiana-languages-app",
+          "organization": "louisiana-languages"
+        }
+      ],
+      [
         "expo-secure-store",
         {
           "configureAndroidBackup": true

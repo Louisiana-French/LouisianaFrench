@@ -178,6 +178,11 @@ describe('the filters, on their own', () => {
     expect(allowedLog({ level: 'warn', message: 'card_ids_not_moved', attributes: { 'user.id': 'x', 'sentry.release': 'app@1' } }))
       .toEqual({ level: 'warn', message: 'card_ids_not_moved', attributes: { 'sentry.release': 'app@1' } });
     expect(allowedLog({ level: 'warn', message: 'free text' })).toBeNull();
+    const withMeta = allowedError({
+      exception: { values: [{ type: 'TypeError', value: 'Marie' }] },
+      debug_meta: { images: [{ type: 'sourcemap', debug_id: 'abc', code_file: 'app:///main.jsbundle', extra: 'x' }, { type: 'macho', image_addr: '0x1' }] }
+    });
+    expect(withMeta.debug_meta).toEqual({ images: [{ type: 'sourcemap', debug_id: 'abc', code_file: 'app:///main.jsbundle' }] });
     expect(allowedError({ message: 'x' })).toBeNull();
     expect(allowedError(null)).toBeNull();
   });
