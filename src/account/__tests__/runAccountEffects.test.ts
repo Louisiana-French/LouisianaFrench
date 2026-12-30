@@ -244,6 +244,18 @@ describe('delete with Apple', () => {
     expect(events[1]).toEqual({ type: 'deleteSettled', result: { ok: true, appleRevoked: false } });
   });
 
+  it('tells the window when someone else signed in before a delete that ran out of time ended', async () => {
+    const replaced: DeleteResult = { ok: false, failure: 'replaced', identity: null };
+    let finish: (result: DeleteResult) => void = () => {};
+    const events: unknown[] = [];
+    await runAccountEffect({ run: 'deleteAccount', id: 'learner-1' }, port({
+      deleteAccount: () => new Promise((resolve) => { finish = resolve; })
+    }), (event) => events.push(event), 10);
+    finish(replaced);
+    await waitFor(() => events.length === 2);
+    expect(events[1]).toEqual({ type: 'deleteSettled', result: replaced });
+  });
+
   it('keeps quiet about a delete that ran out of time and then failed', async () => {
     let finish: (result: DeleteResult) => void = () => {};
     const events: unknown[] = [];

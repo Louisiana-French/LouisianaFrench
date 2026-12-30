@@ -624,7 +624,12 @@ describe('signed in, sign out, and delete', () => {
 
   it('shows the learner who signed in while another account was being deleted', () => {
     const bob = { ...ada, id: 'bob', email: 'bob@example.com' };
-    expect(reduce(deleting(), { type: 'deleteSettled', result: { ok: false, failure: 'replaced', identity: bob } })).toEqual(initialView(bob));
+    const replaced: AccountEvent = { type: 'deleteSettled', result: { ok: false, failure: 'replaced', identity: bob } };
+    for (const view of [deleting(), confirmDelete('', 'network'), signedIn()]) expect(reduce(view, replaced)).toEqual(initialView(bob));
+    expect(reduce(deleting(), { type: 'opened', identity: bob })).toEqual(initialView(bob));
+    // The answer to the first learner's delete must not end the wait for the delete of the next.
+    const next: AccountView = { kind: 'deleteAccount', identity: bob, deletion: { phase: 'deleting' } };
+    expect(reduce(next, replaced)).toBe(next);
   });
 
   it('goes back to the empty question when the learner closes Apple’s sheet', () => {

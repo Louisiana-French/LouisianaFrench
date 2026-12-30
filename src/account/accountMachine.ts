@@ -134,7 +134,9 @@ export function canLeaveNewPassword(view: AccountView): boolean {
 }
 
 export function reduce(view: AccountView, event: AccountEvent): AccountView {
-  if (sessionLocked(view) && (event.type === 'opened' || event.type === 'recoveryLinkOpened' || event.type === 'linkFailed')) {
+  // A link can sign in someone else while a delete waits. The window never shows one learner over the session of another.
+  const nextLearner = view.kind === 'deleteAccount' && event.type === 'opened' && event.identity && event.identity.id !== view.identity.id;
+  if (sessionLocked(view) && !nextLearner && (event.type === 'opened' || event.type === 'recoveryLinkOpened' || event.type === 'linkFailed')) {
     return view;
   }
   if (event.type === 'opened') {
@@ -152,7 +154,7 @@ export function reduce(view: AccountView, event: AccountEvent): AccountView {
   }
   if (event.type === 'recoveryLinkOpened') return { kind: 'setNewPassword', password: '', submit: EDITING };
   if (event.type === 'linkFailed') return applyLinkFailure(view, event.failure, event.resend);
-  const deleted = SHOWS_LEARNER.has(view.kind) ? afterDelete(event) : null;
+  const deleted = 'identity' in view ? afterDelete(view.identity, event) : null;
   if (deleted) return deleted;
   switch (view.kind) {
     case 'signIn':
@@ -218,10 +220,13 @@ function reduceForm(view: FormView, event: AccountEvent): AccountView {
   return view;
 }
 
-const SHOWS_LEARNER = new Set<AccountView['kind']>(['signedIn', 'deleteAccount', 'username', 'usernameSaved']);
 // Also after a time limit: the account can be gone while the window still shows it.
-function afterDelete(event: AccountEvent): AccountView | null {
-  if (event.type !== 'deleteSettled' || !event.result.ok) return null;
+function afterDelete(shown: Identity, event: AccountEvent): AccountView | null {
+  if (event.type !== 'deleteSettled') return null;
+  if (!event.result.ok) {
+    if (event.result.failure !== 'replaced' || event.result.identity?.id === shown.id) return null;
+    return initialView(event.result.identity);
+  }
   return event.result.appleRevoked === false ? { kind: 'accountDeleted', appleStaysLinked: true } : { kind: 'accountDeleted' };
 }
 
@@ -242,9 +247,9 @@ function reduceSignedIn(view: SignedInView, event: AccountEvent): AccountView {
 
 function reduceDelete(view: DeleteView, event: AccountEvent): AccountView {
   if (view.deletion.phase === 'deleting') {
-    if (event.type !== 'deleteSettled' || event.result.ok) return view;
+    // `replaced` with the learner on screen is the answer to a delete by the one before.
+    if (event.type !== 'deleteSettled' || event.result.ok || event.result.failure === 'replaced') return view;
     if (event.result.failure === 'notSignedIn') return initialView(null);
-    if (event.result.failure === 'replaced') return initialView(event.result.identity);
     if (event.result.failure === 'cancelled') return { ...view, deletion: { phase: 'confirm', typed: '' } };
     return {
       kind: 'deleteAccount', identity: view.identity,

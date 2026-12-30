@@ -329,17 +329,29 @@ export function createAccountConnector({
     const session = client ? await firstOf(client.auth.getSession().catch(() => null), timeoutMs) : null
     return session === 'timeout' ? null : session?.data?.session?.user ?? null
   }
-  async function endLocalSession() {
+  // `gone`: the server has nothing left to sign out, and someone else can sign in while it answers.
+  async function endLocalSession(gone = false) {
     sessionsEnded += 1
     signedOut = true
     const session = await stored?.read()
-    if (stored && (session?.expires_at ?? 0) * 1000 - Date.now() < RENEWAL_MARGIN_MS) {
+    if (stored && (gone || (session?.expires_at ?? 0) * 1000 - Date.now() < RENEWAL_MARGIN_MS)) {
       // supabase-js would renew it first. Without network it then keeps it, and the learner stays signed in here.
       await stored.forget().catch(() => undefined)
     } else if (client) {
       try { await client.auth.signOut({ scope: 'local' }) } catch { /* The learner still leaves this device. */ }
     }
     onIdentity(null)
+  }
+  async function settleDelete(result: DeleteResult, id: string, proof: AppleProof): Promise<DeleteResult> {
+    // Someone else can have signed in before a late answer. Their session stays, and the window shows them.
+    const next = await sessionUser()
+    if (client && next && next.id !== id) {
+      const opened = await signedIn(client, next, 'email')
+      return { ok: false, failure: 'replaced', identity: opened.ok && 'identity' in opened ? opened.identity : null }
+    }
+    if (result.ok || result.failure === 'notSignedIn') await endLocalSession(true)
+    // The account was gone already, so nobody told Apple to forget the sign-in that this confirmation renewed.
+    return result.ok && proof && result.appleRevoked === undefined ? { ok: true, appleRevoked: false } : result
   }
   return {
     async signIn(email: string, password: string): Promise<AuthResult> {
@@ -486,17 +498,7 @@ export function createAccountConnector({
       }
     },
     async deleteAccount(id: string, proof: AppleProof = null): Promise<DeleteResult> {
-      const result = await invokeDelete(client, id, proof)
-      if (!result.ok && result.failure !== 'notSignedIn' && result.failure !== 'replaced') return result
-      // Someone else can have signed in before a late answer. Their session stays, and the window shows them.
-      const next = await sessionUser()
-      if (client && next && next.id !== id) {
-        const opened = await signedIn(client, next, 'email')
-        return { ok: false, failure: 'replaced', identity: opened.ok && 'identity' in opened ? opened.identity : null }
-      }
-      if (result.ok || result.failure === 'notSignedIn') await endLocalSession()
-      // The account was gone already, so nobody told Apple to forget the sign-in that this confirmation renewed.
-      return result.ok && proof && result.appleRevoked === undefined ? { ok: true, appleRevoked: false } : result
+      return settleDelete(await invokeDelete(client, id, proof), id, proof)
     }
   }
 }
