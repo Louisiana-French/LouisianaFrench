@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { loadUser } from './adapter.ts'
+import { accountDeps, loadUser } from './adapter.ts'
+import { idToken, throwawayKey } from './appleTestTools.ts'
 import { handleDeleteAccount, type DeleteAccountDeps } from './handler.ts'
 
 const URL = 'https://example.test'
@@ -60,6 +61,66 @@ Deno.test('a thrown getUser is an unknown JSON response', async () => {
   await assertUnknown(async () => new Response('{', { status: 200 }))
 })
 
+Deno.test('the Apple account comes from the identity Supabase Auth returns', async () => {
+  const user = (identities: unknown) => loadUser(URL, KEY, 'jwt', jsonFetch(200, { id: 'user-1', identities }))
+  const google = { identity_id: 'uuid-1', id: 'google-sub', provider: 'google' }
+  const apple = { identity_id: 'uuid-2', id: 'apple-sub', provider: 'apple', identity_data: { sub: 'not-this' } }
+  assert.deepEqual(await user([google, apple]), { kind: 'user', user: { id: 'user-1', appleSub: 'apple-sub' } })
+  for (const identities of [[google], [], undefined, null, [null]]) {
+    assert.deepEqual(await user(identities), { kind: 'user', user: { id: 'user-1' } })
+  }
+})
+
+Deno.test('without the Apple secrets, everyone can still delete, and the log holds one reason', async () => {
+  const supabase: Record<string, string> = { SUPABASE_URL: URL, SUPABASE_SERVICE_ROLE_KEY: KEY }
+  const apple = { id: 'apple-sub', provider: 'apple' }
+  for (const [identities, answer, logged] of [
+    [[], { ok: true }, []],
+    [[apple], { ok: true, appleRevoked: false }, [['apple_config_missing']]]
+  ] as const) {
+    const urls: string[] = []
+    const send = (async (url: string) => {
+      urls.push(url)
+      return Response.json({ id: 'user-1', identities })
+    }) as unknown as typeof fetch
+    const lines: unknown[][] = []
+    const original = console.error
+    console.error = (...line) => { lines.push(line) }
+    try {
+      const response = await handleDeleteAccount(
+        post('jwt', { appleAuthorizationCode: 'code' }), accountDeps((name) => supabase[name], send)
+      )
+      assert.deepEqual(await response.json(), answer)
+    } finally {
+      console.error = original
+    }
+    assert.deepEqual(lines, logged)
+    assert.deepEqual(urls, [`${URL}/auth/v1/user`, `${URL}/auth/v1/admin/users/user-1`])
+  }
+})
+
+Deno.test('with the Apple secrets, the phone\'s code reaches Apple and is checked against the linked account', async () => {
+  const env: Record<string, string> = {
+    SUPABASE_URL: URL, SUPABASE_SERVICE_ROLE_KEY: KEY, APPLE_TEAM_ID: 'TEAM123456', APPLE_KEY_ID: 'KEY1234567',
+    APPLE_CLIENT_ID: 'com.example.app', APPLE_PRIVATE_KEY: (await throwawayKey()).pem
+  }
+  const calls: { url: string; body: string }[] = []
+  const send = (async (url: string, init: RequestInit) => {
+    calls.push({ url, body: String(init.body) })
+    return Response.json({
+      id: 'user-1', identities: [{ id: 'apple-sub', provider: 'apple' }],
+      id_token: idToken({ sub: 'apple-sub', aud: 'com.example.app' }), refresh_token: 'refresh'
+    })
+  }) as unknown as typeof fetch
+  const response = await handleDeleteAccount(post('jwt', { appleAuthorizationCode: 'the-code' }), accountDeps((name) => env[name], send))
+  assert.deepEqual(await response.json(), { ok: true, appleRevoked: true })
+  assert.deepEqual(calls.map((call) => call.url), [
+    `${URL}/auth/v1/user`, 'https://appleid.apple.com/auth/token', 'https://appleid.apple.com/auth/revoke',
+    `${URL}/auth/v1/admin/users/user-1`
+  ])
+  assert.equal(new URLSearchParams(calls[1].body).get('code'), 'the-code')
+})
+
 async function assertUnknown(fetchImpl: typeof fetch) {
   let response: Response
   try {
@@ -71,10 +132,11 @@ async function assertUnknown(fetchImpl: typeof fetch) {
   assert.deepEqual(await response.json(), { ok: false, failure: 'unknown' })
 }
 
-function post(token: string): Request {
+function post(token: string, body?: unknown): Request {
   return new Request('http://local/delete-account', {
     method: 'POST',
-    headers: { Authorization: `Bearer ${token}` }
+    headers: { Authorization: `Bearer ${token}` },
+    body: body === undefined ? undefined : JSON.stringify(body)
   })
 }
 
@@ -101,6 +163,10 @@ function depsWith(fetchImpl: typeof fetch): DeleteAccountDeps {
         return { ok: true }
       }
     },
-    db: { async deleteCallerRows() {} }
+    db: { async deleteCallerRows() {} },
+    async revokeApple() {
+      throw new Error('Apple must not be called')
+    },
+    log() {}
   }
 }

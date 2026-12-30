@@ -1,8 +1,12 @@
-export type DeleteFailure = 'notSignedIn' | 'unknown'
-export type DeleteAccountResult = { ok: true } | { ok: false; failure: DeleteFailure }
+import type { AppleOutcome, AppleReason } from './apple.ts'
+
+export type DeleteFailure = 'notSignedIn' | 'appleReauthRequired' | 'unknown'
+export type DeleteAccountResult = { ok: true; appleRevoked?: boolean } | { ok: false; failure: DeleteFailure }
 
 export type VerifiedUser = {
   id: string
+  // The Apple account linked to this learner, if any.
+  appleSub?: string
 }
 
 export type GetUserResult =
@@ -21,6 +25,8 @@ export type DeleteAccountDeps = {
   db: {
     deleteCallerRows(userId: string): Promise<void>
   }
+  revokeApple(code: string, appleSub: string): Promise<AppleOutcome>
+  log(reason: AppleReason): void
 }
 
 export async function handleDeleteAccount(request: Request, deps: DeleteAccountDeps): Promise<Response> {
@@ -38,6 +44,22 @@ export async function handleDeleteAccount(request: Request, deps: DeleteAccountD
   if (verified.kind === 'unavailable') return respond(500, { ok: false, failure: 'unknown' })
   if (verified.kind === 'absent') return respond(200, { ok: true })
 
+  const { appleSub } = verified.user
+  let appleRevoked: boolean | undefined
+  if (appleSub) {
+    const proof = await appleProof(request)
+    if (!proof) return respond(400, { ok: false, failure: 'appleReauthRequired' })
+    appleRevoked = false
+    if (proof !== 'unavailable') {
+      const outcome = await revokeSafely(deps, proof.code, appleSub)
+      if (outcome.kind === 'mismatch') return respond(403, { ok: false, failure: 'appleReauthRequired' })
+      // Apple being down must never keep an account alive. The app then shows how to finish by hand.
+      if (outcome.kind === 'failed') deps.log(outcome.reason)
+      appleRevoked = outcome.kind === 'revoked'
+    }
+  }
+  const done: DeleteAccountResult = appleRevoked === undefined ? { ok: true } : { ok: true, appleRevoked }
+
   try {
     await deps.db.deleteCallerRows(verified.user.id)
   } catch {
@@ -51,10 +73,21 @@ export async function handleDeleteAccount(request: Request, deps: DeleteAccountD
     return respond(500, { ok: false, failure: 'unknown' })
   }
   if (!removed.ok) {
-    if (removed.absent) return respond(200, { ok: true })
+    if (removed.absent) return respond(200, done)
     return respond(500, { ok: false, failure: 'unknown' })
   }
-  return respond(200, { ok: true })
+  return respond(200, done)
+}
+
+// The code only lets the function revoke. Who is deleted comes from the access token alone.
+async function appleProof(request: Request): Promise<{ code: string } | 'unavailable' | null> {
+  const body = await request.json().catch(() => null) as { appleAuthorizationCode?: unknown; appleReauth?: unknown } | null
+  if (typeof body?.appleAuthorizationCode === 'string' && body.appleAuthorizationCode) return { code: body.appleAuthorizationCode }
+  return body?.appleReauth === 'unavailable' ? 'unavailable' : null
+}
+
+function revokeSafely(deps: DeleteAccountDeps, code: string, appleSub: string): Promise<AppleOutcome> {
+  return deps.revokeApple(code, appleSub).catch(() => ({ kind: 'failed', reason: 'apple_revoke_failed' }))
 }
 
 function respond(status: number, body: DeleteAccountResult): Response {
