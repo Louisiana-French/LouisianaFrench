@@ -126,7 +126,7 @@ const SAVED = { // TBD-copy
 
 const USERNAME_SAVED = { // TBD-copy
   title: 'Username saved',
-  says: (name: string) => `You're on the board as ${name}.`,
+  says: (name: string) => `Other learners will see you as ${name}.`,
   next: 'Continue'
 };
 
@@ -135,7 +135,7 @@ const SIGNED_IN = { // TBD-copy
   guest: 'Learner',
   email: 'Signed in with Email',
   google: 'Signed in with Google',
-  note: 'Lessons, XP, and streaks stay on this device.',
+  note: 'Lessons and streaks stay on this device. Your XP goes to your account for the weekly leaderboard.',
   signOut: 'Sign out',
   prompt: 'Choose a username so people know you on the board.',
   setUsername: 'Set a username',

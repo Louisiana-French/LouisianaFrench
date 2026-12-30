@@ -4,6 +4,8 @@ import { Buffer } from 'node:buffer';
 import { webcrypto } from 'node:crypto';
 import { Linking } from 'react-native';
 
+import { getNow } from '../utils/clock';
+import { fakeBoard } from './fakeBoard';
 import { settle as advance } from './playApp';
 
 // Web Crypto answers on real time, so fake timers alone do not wait for it.
@@ -42,23 +44,6 @@ export function installSupabase({ accountsOn = true } = {}) {
     };
   };
   Object.assign(server, { reply, session });
-  // One board for both Languages, always in the week of Dec 28, 2026.
-  function board(me, language) {
-    const names = { ...server.usernames };
-    const ids = [...server.onBoard].filter((id) => names[id] && server.xp[id]).sort((a, b) => server.xp[b] - server.xp[a]);
-    const top = ids.map((id, at) => ({
-      rank: at + 1, username: names[id], xp: server.xp[id], tied: false, podium: at < 3 ? at + 1 : null, activeWeek: server.xp[id] >= 500, isMe: id === me
-    }));
-    const mine = top.find(({ isMe }) => isMe);
-    const above = mine && top[mine.rank - 2];
-    const state = [[!me, 'guest'], [!names[me], 'no_username'], [!server.onBoard.has(me), 'not_joined'], [!mine, 'no_xp']].find(([is]) => is)?.[1] ?? 'ranked';
-    return {
-      weekStart: '2026-12-28', startsAt: '2026-12-28T06:00:00Z', endsAt: '2027-01-04T06:00:00Z', language, rankedCount: top.length, top, around: [],
-      me: mine
-        ? { state, rank: mine.rank, xp: mine.xp, tied: false, gapToNext: above ? above.xp - mine.xp : null, nextRank: above ? above.rank : null }
-        : { state, ...(state === 'no_username' || state === 'not_joined' ? { xp: server.xp[me] ?? 0 } : null) }
-    };
-  }
   const realFetch = global.fetch;
   global.fetch = async (input, init = {}) => {
     const url = new URL(input?.url ?? input);
@@ -84,7 +69,7 @@ export function installSupabase({ accountsOn = true } = {}) {
       case 'PUT /auth/v1/user': return reply(200, server.user);
       case 'POST /auth/v1/logout': return reply(204, null);
       case 'GET /rest/v1/profiles': return reply(200, [{ username: server.usernames[server.user.id] ?? null }]);
-      case 'POST /rest/v1/rpc/leaderboard': return reply(200, board(me, body.language));
+      case 'POST /rest/v1/rpc/leaderboard': return reply(200, fakeBoard(server, me, body.language, getNow()));
       case 'POST /rest/v1/rpc/set_leaderboard_opt_in':
         if (!server.usernames[me]) return reply(200, { ok: false, reason: 'no_username' });
         server.onBoard[body.join ? 'add' : 'delete'](me);

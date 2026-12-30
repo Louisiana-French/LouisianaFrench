@@ -1,4 +1,6 @@
 import type { AccountClient } from '../account/accountConnector';
+import { getNow } from '../utils/clock';
+import { fakeBoard, type FakeBoard } from './fakeBoard';
 
 // Only builds made with EXPO_PUBLIC_E2E=1 bundle this module. `npm run check:no-e2e-fake`
 // fails when this marker shows up in the production export.
@@ -11,6 +13,14 @@ const GOOGLE_EMAIL = 'google.learner@example.com';
 const OFFLINE = { name: 'AuthRetryableFetchError', message: 'Network request failed' };
 const SLOW_SAVE_MS = 20000;
 const outcome = (email: string) => email.split('@')[0];
+
+// 24 learners, so that a learner with little XP is far below the top ten.
+const NEIGHBOURS = [
+  ['Ti_Jean', 1240], ['bayou_belle', 1105], ['Nonc_Pierre', 980], ['cocodrie', 980], ['Marie_Claire', 860], ['lagniappe22', 745],
+  ['Boudreaux', 690], ['Evangeline', 612], ['gator_gumbo', 540], ['Pistache', 488], ['Theophile', 460], ['fais_dodo', 431],
+  ['Clotile', 402], ['Alcide', 377], ['Zydeco_Zoe', 350], ['Mamou_Max', 331], ['Celestine', 318], ['Remy', 301], ['Mamere_Lou', 280],
+  ['crawfish_kid', 262], ['Acadie', 241], ['Octave', 200], ['Bernadette', 95], ['Justin_W', 12]
+] as const;
 
 export function createFakeAccount() {
   let nextId = 1;
@@ -27,7 +37,12 @@ export function createFakeAccount() {
   };
   const current = () => [...accounts.values()].find((found) => found.id === session?.user.id);
   const failed = (error: { code?: string; message?: string }) => ({ data: { session: null }, error });
-  add('learner@example.com', { password: 'password1', username: 'Ada_E2E' });
+  const board: FakeBoard = {
+    usernames: Object.fromEntries(NEIGHBOURS.map(([name]) => [name, name])), onBoard: new Set(NEIGHBOURS.map(([name]) => name)),
+    xp: Object.fromEntries(NEIGHBOURS)
+  };
+  const learner = add('learner@example.com', { password: 'password1', username: 'Ada_E2E' });
+  board.xp[learner.id] = 287;
 
   const client: AccountClient = {
     auth: {
@@ -85,8 +100,21 @@ export function createFakeAccount() {
     },
     async rpc(fn, args) {
       if (fn === 'record_xp') {
-        const events = args.events as { client_event_id: string }[];
+        const events = args.events as { client_event_id: string; amount: number }[];
+        const me = current();
+        if (me) board.xp[me.id] = events.reduce((sum, { amount }) => sum + amount, board.xp[me.id] ?? 0);
         return { data: { accepted: events.map((event) => event.client_event_id), duplicate: [], rejected: [] }, error: null };
+      }
+      if (fn === 'leaderboard') {
+        for (const { id, username } of accounts.values()) board.usernames[id] = username;
+        return { data: fakeBoard(board, current()?.id ?? null, args.language, getNow()), error: null };
+      }
+      if (fn === 'set_leaderboard_opt_in') {
+        const me = current();
+        if (!me?.username) return { data: { ok: false, reason: me ? 'no_username' : 'not_signed_in' }, error: null };
+        if (args.join) board.onBoard.add(me.id);
+        else board.onBoard.delete(me.id);
+        return { data: { ok: true, optedIn: args.join }, error: null };
       }
       if (fn !== 'check_username' && fn !== 'set_username') return { data: null, error: { message: `no fake for ${fn}` } };
       const name = String(args.proposed ?? args.candidate);

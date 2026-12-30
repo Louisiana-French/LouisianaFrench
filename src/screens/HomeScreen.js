@@ -645,6 +645,17 @@ export default function HomeScreen() {
               navigation.navigate('MistakeReview', { language, source: 'home' })
             }
           />
+          {account ? (
+            <DashboardControl
+              controlId="home-leaderboard-control"
+              iconId="home-leaderboard-icon"
+              icon="award"
+              label="Ranks"
+              accessibilityLabel="Leaderboard"
+              reduceMotion={reduceMotion}
+              onPress={() => navigation.navigate('Leaderboard', { language })}
+            />
+          ) : null}
         </View>
       </LinearGradient>
 
@@ -974,7 +985,10 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 11,
     fontWeight: '700',
-    marginTop: 6
+    // With five controls, "Dictionary" is wider than its own column on a 320-wide screen.
+    marginHorizontal: -6,
+    marginTop: 6,
+    textAlign: 'center'
   },
 
   controlDisabled: {

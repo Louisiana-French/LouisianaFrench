@@ -1065,7 +1065,7 @@ describe('Signed in, as on boards 6A, 16A, 16C, 18B and 18C', () => {
   const named: Identity = { ...learner, username: 'Élise', provider: 'google' };
   const unnamed: Identity = { ...learner, username: null, provider: 'google' };
   const signedIn = (identity: Identity): AccountView => ({ kind: 'signedIn', identity, signingOut: false });
-  const NOTE = 'Lessons, XP, and streaks stay on this device.';
+  const NOTE = 'Lessons and streaks stay on this device. Your XP goes to your account for the weekly leaderboard.';
   const PROMPT = 'Choose a username so people know you on the board.';
   const CIRCLE = { cajun: '#E5EEF9', kreole: '#E1F0EA' };
 
@@ -1216,7 +1216,7 @@ describe('Username saved (17D)', () => {
       await saveAs('ELISE');
       expect(await screen.findByText('Username saved')).toBeOnTheScreen();
       expect(screen.getByTestId('account-icon')).toHaveProp('color', accent);
-      expect(screen.getByTestId('account-bubble')).toHaveTextContent("You're on the board as ELISE.");
+      expect(screen.getByTestId('account-bubble')).toHaveTextContent("Other learners will see you as ELISE.");
       expect(screen.queryByTestId('account-close')).toBeNull();
       expect(StyleSheet.flatten(screen.getByTestId('account-continue').props.style).backgroundColor).toBe(accent);
     });

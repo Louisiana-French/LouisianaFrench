@@ -44,7 +44,8 @@ export function JoinSheet({ username, theme, join, onJoined, onClose, onChangeUs
   useEffect(() => { latestClose.current = close; });
   const title = useRef<ComponentRef<typeof Text>>(null);
   useEffect(() => {
-    if (title.current) AccessibilityInfo.sendAccessibilityEvent(title.current, 'focus');
+    // react-native-web has no such event.
+    if (title.current) AccessibilityInfo.sendAccessibilityEvent?.(title.current, 'focus');
     const back = BackHandler.addEventListener('hardwareBackPress', () => { latestClose.current(); return true; });
     return () => back.remove();
   }, []);

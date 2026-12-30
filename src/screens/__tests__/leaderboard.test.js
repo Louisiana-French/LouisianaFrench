@@ -172,3 +172,15 @@ it('goes back to Home in the same Language', async () => {
   expect(screen.getByText('Kouri-Vini')).toBeOnTheScreen();
   expect(screen.getByTestId('home-stats')).toBeOnTheScreen();
 });
+
+it.each(['cajun', 'kreole'])('Ranks on the %s Home opens the board of that Language, and has no badge', async (language) => {
+  mockGetLeaderboard.mockResolvedValue(board());
+  renderApp({ initialRouteName: 'Home', initialParams: { language } });
+  await settle();
+  const ranks = screen.getByRole('button', { name: 'Leaderboard' });
+  expect(ranks).toHaveTextContent(/^award\s*Ranks$/);
+  fireEvent.press(ranks);
+  await settle();
+  expect(mockGetLeaderboard).toHaveBeenCalledWith({ language });
+  expect(screen.getByTestId('leaderboard-screen')).toBeOnTheScreen();
+});

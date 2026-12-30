@@ -67,7 +67,7 @@ export function LeaderboardRow({ leaderboard, accentColor, disabled }: Props) {
           {leaving === 'failed' ? <Text accessibilityLiveRegion="assertive" accessibilityRole="alert" style={styles.error} testID="leaderboard-leave-error">{"That didn't go through, so you're still on the board. Try again."}</Text> : null}
           <SecondaryButton accentColor={accentColor} disabled={leaving === 'waiting'} label="Stay on the board" onPress={() => setLeaving('no')} testID="leaderboard-leave-cancel" />
           <View style={styles.outline}>
-            <DestructiveButton accentColor={accentColor} disabled={disabled} icon="log-out" label="Leave the leaderboard" loading={leaving === 'waiting'} onPress={() => void leave()} testID="leaderboard-leave-confirm" />
+            <DestructiveButton accentColor={accentColor} disabled={disabled} icon="log-out" label="Leave the board" loading={leaving === 'waiting'} onPress={() => void leave()} testID="leaderboard-leave-confirm" />
           </View>
         </View>
       )}
