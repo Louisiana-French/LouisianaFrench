@@ -1195,6 +1195,7 @@ describe('HomeScreen', () => {
 
   function returnToForeground() {
     const listeners = AppState.addEventListener.mock.calls.filter(([type]) => type === 'change');
+    expect(listeners).not.toHaveLength(0);
     act(() => { for (const [, listener] of listeners) listener('active'); });
   }
 

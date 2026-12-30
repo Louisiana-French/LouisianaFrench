@@ -1,6 +1,6 @@
 What's new in 1.1.0
 • Accounts: sign in with Apple (on iPhone), Google or your email, and choose a username. You never need one to learn.
 • Weekly leaderboard: join it to see how your XP compares. It starts again every Monday. Leave at any time.
-• Home shows the XP you earned this week.
+• Home now shows your XP for the week, not for all time. It starts at 0 with this update.
 • Lessons and streaks stay on your phone, as before.
 • You can delete your account in the app.

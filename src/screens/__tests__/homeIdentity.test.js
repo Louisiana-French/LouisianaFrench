@@ -93,7 +93,7 @@ async function openAccount(user) {
   await user.press(screen.getByLabelText(/^Account/));
 }
 
-// Account menu entry is hidden until Identity ships (ACCOUNTS_RELEASED).
+// Written for the first sign-in window. The Account window has its own tests (homeAccountMachine, accountProvider).
 describe.skip('Home email sign-in', () => {
   beforeEach(async () => {
     mockConnector.identity = null;
