@@ -37,7 +37,9 @@ function report() {
 function Walk() {
   const [week, setWeek] = useState(null);
   useEffect(() => {
-    const open = Linking.addEventListener('url', ({ url }) => { if (url.includes('week-proof')) setWeek(report()); });
+    const show = (url) => { if (url?.includes('week-proof')) setWeek(report()); };
+    void Linking.getInitialURL().then(show);
+    const open = Linking.addEventListener('url', ({ url }) => show(url));
     return () => open.remove();
   }, []);
   if (week) return <ScrollView style={{ flex: 1, backgroundColor: '#fff', paddingTop: 70, paddingHorizontal: 12 }}><Text testID="week-proof" style={{ fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 12, color: '#102A43' }}>{week}</Text></ScrollView>;
