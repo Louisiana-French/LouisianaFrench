@@ -3,6 +3,12 @@ import { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import BugReportFlow from './BugReportFlow';
 
+/**
+ * @param {{
+ *   screenName: string, language?: string, accentColor?: string, appearance?: 'icon' | 'text',
+ *   flowVisible?: boolean, onFlowOpen?: () => void, onFlowClose?: () => void
+ * }} props
+ */
 export default function BugReportButton({
   screenName,
   language,
