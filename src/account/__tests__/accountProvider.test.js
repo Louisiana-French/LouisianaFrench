@@ -300,25 +300,56 @@ describe('deleting an account', () => {
     fireEvent.changeText(screen.getByTestId('account-email'), 'ada@example.com');
     fireEvent.changeText(screen.getByTestId('account-password'), 'long-enough-1');
     await press('account-submit');
-    server.override = (call) => (call.includes('delete-account') ? new Promise((resolve) => { answer = (body) => resolve(server.reply(200, body)); }) : null);
+    server.override = (call) => (call.includes('delete-account') ? new Promise((resolve) => { answer = async (body, status = 200) => { await act(async () => resolve(server.reply(status, body))); await settle(); }; }) : null);
     await press('account-delete');
     fireEvent.changeText(screen.getByTestId('account-delete-input'), 'DELETE');
     await press('account-delete-confirm');
   }
   const press = async (testID) => { fireEvent.press(screen.getByTestId(testID)); await settle(); };
-  const deletes = () => server.calls('delete-account').map(({ auth }) => JSON.parse(Buffer.from(auth.split('.')[1], 'base64url')).sub);
+  const learnerIn = (auth) => JSON.parse(Buffer.from(auth.split('.')[1], 'base64url')).sub;
+  const deletes = () => server.calls('delete-account').map(({ auth }) => learnerIn(auth));
+  const BOB = expect.stringMatching(/Bob.*bob@example.com/);
 
-  it('never offers the next learner’s account, when they sign in with a link meanwhile', async () => {
+  it.each(['in time', 'late', 'failed'])('shows and keeps the next learner, who signs in with a link meanwhile (answer: %s)', async (answers) => {
     await confirmDelete();
     server.user = { ...server.user, id: 'u2', email: 'bob@example.com' };
     server.usernames.u2 = 'Bob';
     server.codes.set('bob', server.user);
     await links.open(`${LINK}?code=bob&type=signup`);
-    expect(windows()).toEqual([expect.stringContaining('Delete your account?')]);
-    await act(async () => answer({ ok: true }));
-    await settle();
-    expect(windows()).toEqual([expect.stringMatching(/Bob.*bob@example.com/)]);
+    expect(windows()).toEqual([BOB]);
+    if (answers === 'late') await settle(16000);
+    await answer(...(answers === 'failed' ? [{ ok: false, failure: 'unknown' }, 500] : [{ ok: true, appleRevoked: true }]));
+    expect(windows()).toEqual([BOB]);
     expect(deletes()).toEqual(['u1']);
+    expect(server.calls('logout')).toEqual([]);
+    await press('account-sign-out');
+    expect(server.calls('logout').map(({ auth }) => learnerIn(auth))).toEqual(['u2']);
+  });
+
+  it('leaves a learner who signs in with a new-password link while the delete fails', async () => {
+    await confirmDelete();
+    server.user = { ...server.user, id: 'u2', email: 'bob@example.com' };
+    server.codes.set('bob', server.user);
+    await links.open(`${LINK}?code=bob&type=recovery`);
+    await answer({ ok: false, failure: 'unknown' }, 500);
+    expect(windows()).toEqual([expect.stringContaining('bob@example.com')]);
+  });
+
+  it('says so, and keeps saying so, when Apple reports the end of the link before the answer', async () => {
+    server.user = { ...server.user, app_metadata: { provider: 'apple' }, identities: [{ id: 'apple-sub', provider: 'apple' }] };
+    server.began = 'oauth';
+    Apple.isAvailableAsync.mockResolvedValue(true);
+    Apple.signInAsync.mockResolvedValue({ authorizationCode: 'code' });
+    Apple.getCredentialStateAsync.mockReset().mockResolvedValue(1);
+    Apple.addRevokeListener.mockReturnValue({ remove() {} });
+    await confirmDelete();
+    Apple.getCredentialStateAsync.mockResolvedValue(0);
+    const tell = async () => { await act(async () => Apple.addRevokeListener.mock.lastCall[0]()); await settle(); };
+    await tell();
+    expect(windows()).toEqual([expect.stringContaining('Delete your account?')]);
+    await answer({ ok: true, appleRevoked: true });
+    await tell();
+    expect(windows()).toEqual([expect.stringContaining('Account deleted')]);
   });
 
   it('is told at the next look, when it worked after the window closed', async () => {
@@ -326,8 +357,7 @@ describe('deleting an account', () => {
     await settle(16000);
     expect(windows()).toEqual([expect.stringContaining('Delete your account?')]);
     await press('account-close');
-    await act(async () => answer({ ok: true }));
-    await settle();
+    await answer({ ok: true });
     expect(windows()).toEqual([]);
     await press('home-pelican');
     await press('about-menu-account');

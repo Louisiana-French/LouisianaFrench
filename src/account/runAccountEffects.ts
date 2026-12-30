@@ -54,7 +54,7 @@ async function deleteAccount(connector: AccountConnector, id: string, timeoutMs:
     const work = connector.deleteAccount(id, proof).catch(() => unknownDelete)
     const result = await firstOf(work, timeoutMs)
     if (result === 'timeout') {
-      void work.then((late) => { if (late.ok) onLate(late) })
+      void work.then((late) => { if (late.ok || late.failure === 'replaced') onLate(late) })
       return { ok: false, failure: 'network' }
     }
     if (result.ok || result.failure !== 'appleReauthRequired' || proof === 'unavailable') return result
