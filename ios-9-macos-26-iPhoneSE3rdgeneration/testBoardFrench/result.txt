@@ -1,0 +1,11 @@
+reset pill: true, first row: 1st, Ti_Jean, 1,240 XP this week, Active week badge
+account-email: fields on screen for assistive technology: 1 text, 1 secure, by id true
+account-email: keyboard 1, by id once focused true
+account-password: fields on screen for assistive technology: 1 text, 1 secure, by id true
+account-password: keyboard 1, by id once focused true
+account-submit: reachable true after 0 swipes, ends at 279, keyboard from 451
+iOS offered to save the password
+behind the sheet, assistive technology finds the first row: false
+your row: 19th, Ada_E2E, you, 287 XP this week
+leaderboard-leave-confirm: reachable true after 0 swipes, ends at 643, keyboard from 667
+exit 0
