@@ -279,7 +279,6 @@ export function createAccountConnector({
       settleLate(pending, mine, (result) => !!result.data?.session?.user)
     } else if (answer.data?.session?.user) {
       giveUpBefore(mine)
-      signedOut = false
       noteSuccess(mine)
     }
     return answer
@@ -383,13 +382,17 @@ export function createAccountConnector({
     async signOut() {
       await endLocalSession()
     },
-    // A renewal that was being saved during Sign out brings the session back.
-    renewed() {
-      if (signedOut) void stored?.forget().catch(() => undefined)
+    // supabase-js tells every open tab of the web app about these.
+    sessionChanged(event: string) {
+      if (event === 'SIGNED_IN') signedOut = false
+      // A renewal that was being saved during Sign out brings the session back.
+      if (event === 'TOKEN_REFRESHED' && signedOut) void stored?.forget().catch(() => undefined)
     },
     async setUsername(name: string): Promise<SetUsernameResult> {
+      const ended = sessionsEnded
       const saved = await setName(client, name)
-      if (saved.ok) onIdentity((previous) => previous && { ...previous, username: saved.username })
+      // Someone else can have signed in before a slow answer.
+      if (saved.ok && ended === sessionsEnded) onIdentity((previous) => previous && { ...previous, username: saved.username })
       return saved
     },
     async checkUsername(candidate: string) {
@@ -407,6 +410,8 @@ export function createAccountConnector({
       if (link.kind === 'failed') return linkFailed(client, 'unknown')
       const mine = beginAttempt()
       const exchanged = await openSession(client.auth.exchangeCodeForSession(link.code), mine, () => requests?.refuse(link.code))
+      // The learner has signed in another way since: this link has nothing left to say.
+      if (succeeded > mine) return null
       if (exchanged === 'timeout') return exchangeFailed(client, link.kind, { message: 'timeout' })
       if (exchanged.error || !exchanged.data?.session?.user) return exchangeFailed(client, link.kind, exchanged.error)
       if (link.kind === 'recovery') {

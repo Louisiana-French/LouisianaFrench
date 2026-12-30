@@ -43,7 +43,7 @@ export function createIdentityConnector({ client, openBrowser, requests, stored 
   // supabase-js ends the session itself when the server refuses to renew it. It keeps it without network.
   client?.auth.onAuthStateChange?.((event) => {
     if (event === 'SIGNED_OUT') announce(null);
-    if (event === 'TOKEN_REFRESHED') account.renewed();
+    account.sessionChanged(event);
     // An app that started without network could not read the username.
     if (event === 'TOKEN_REFRESHED' && identity?.username === null) {
       const { id } = identity;

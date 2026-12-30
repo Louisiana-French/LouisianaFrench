@@ -54,7 +54,8 @@ function hold(match, user, part = 'all') {
   server.override = async (call, sent) => {
     if (held || !call.includes(match)) return before?.(call, sent);
     held = true;
-    const answer = match === 'profiles' ? server.reply(200, [{ username: 'Ada' }]) : server.reply(200, match.includes('PUT') ? user : { ...server.session(), user });
+    const answer = match === 'profiles' ? server.reply(200, [{ username: 'Ada' }])
+      : match === 'set_username' ? server.reply(200, { ok: true, username: 'Ada_1' }) : server.reply(200, match.includes('PUT') ? user : { ...server.session(), user });
     if (part === 'all') await wait;
     return { ...answer, text: async () => { await wait; return answer.text(); }, json: async () => { await wait; return answer.json(); } };
   };
@@ -155,7 +156,7 @@ describe('an answer that comes late', () => {
     const letGo = hold('token?refresh_token', ADA);
     const connector = await start();
     server.codes.set('waits', ADA);
-    void openLink(connector, 'waits');
+    const waiting = openLink(connector, 'waits');
     await settle(2000);
     server.user = BOB;
     void signIn(connector);
@@ -163,6 +164,7 @@ describe('an answer that comes late', () => {
     await letGo();
     await settle(6000);
     expect(server.calls('token?pkce')).toEqual([]);
+    expect(await waiting).toBeNull(); // The window goes on showing Bob.
     expect((await connector.getIdentity()).id).toBe(BOB.id);
     expect(await afterRestart(connector)).toBe(BOB.id);
   });
@@ -284,6 +286,21 @@ describe('an answer that comes late', () => {
     await settle();
     await letProfileGo();
     expect((await connector.getIdentity()).id).toBe(ADA.id);
+    connector.stop();
+  });
+
+  it('a username that is saved late is not given to the next learner', async () => {
+    const connector = await start();
+    await act(() => signIn(connector));
+    const letGo = hold('set_username', null);
+    const saved = connector.account.setUsername('Ada_1');
+    await settle(1000);
+    await connector.account.signOut();
+    server.user = BOB;
+    await act(() => signIn(connector));
+    await letGo();
+    expect(await saved).toEqual({ ok: true, username: 'Ada_1' });
+    expect((await connector.getIdentity()).username).toBe('Bob');
     connector.stop();
   });
 
@@ -432,6 +449,36 @@ describe('without network', () => {
     expect((await connector.getIdentity()).id).toBe(ADA.id);
     expect(await stored()).toBe(true);
     connector.stop();
+  });
+
+  it('a tab that signed out before leaves the session alone when another tab signed in and renews it', async () => {
+    const realChannel = global.BroadcastChannel;
+    global.document = {}; // supabase-js talks to other tabs in a browser only.
+    const tabs = new Set();
+    global.BroadcastChannel = class {
+      constructor() { tabs.add(this); this.heard = []; }
+      addEventListener(_type, listener) { this.heard.push(listener); }
+      removeEventListener() {}
+      postMessage(data) { for (const tab of tabs) if (tab !== this) for (const listener of tab.heard) void listener({ data }); }
+      close() { tabs.delete(this); }
+    };
+    try {
+      const first = await start();
+      await act(() => signIn(first));
+      await first.account.signOut();
+      const second = await start();
+      server.expiresIn = 100;
+      await act(() => signIn(second));
+      server.requests.length = 0;
+      await settle(60 * 1000);
+      expect(server.calls('token?refresh_token')).not.toEqual([]);
+      expect(await stored()).toBe(true);
+      first.stop();
+      second.stop();
+    } finally {
+      global.BroadcastChannel = realChannel;
+      delete global.document;
+    }
   });
 
   it('Sign out does not wait for ever on a network that never answers', async () => {
