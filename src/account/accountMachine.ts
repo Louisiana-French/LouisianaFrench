@@ -230,9 +230,12 @@ function reduceSignedIn(view: SignedInView, event: AccountEvent): AccountView {
 }
 
 function reduceDelete(view: DeleteView, event: AccountEvent): AccountView {
+  // Also after a time limit: the account can be gone while Confirm shows a network failure.
+  if (event.type === 'deleteSettled' && event.result.ok) {
+    return event.result.appleRevoked === false ? { kind: 'accountDeleted', appleStaysLinked: true } : { kind: 'accountDeleted' };
+  }
   if (view.deletion.phase === 'deleting') {
-    if (event.type !== 'deleteSettled') return view;
-    if (event.result.ok) return event.result.appleRevoked === false ? { kind: 'accountDeleted', appleStaysLinked: true } : { kind: 'accountDeleted' };
+    if (event.type !== 'deleteSettled' || event.result.ok) return view;
     if (event.result.failure === 'notSignedIn') return initialView(null);
     if (event.result.failure === 'cancelled') return { ...view, deletion: { phase: 'confirm', typed: '' } };
     return {

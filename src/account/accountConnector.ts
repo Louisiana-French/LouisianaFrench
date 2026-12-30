@@ -422,8 +422,11 @@ export function createAccountConnector({
       return client && apple ? apple.onRevoked(listener) : () => {}
     },
     // Asks a learner with Apple to confirm on Apple's sheet. `required` asks even if this phone knows of no link.
-    async appleProof(required = false): Promise<AppleProof | 'cancelled'> {
-      const user = (await client?.auth.getSession())?.data?.session?.user
+    async appleProof(required = false): Promise<AppleProof | 'cancelled' | 'offline'> {
+      // Without network this renews a session that ran out, and can wait for ever.
+      const session = client ? await firstOf(client.auth.getSession(), timeoutMs) : null
+      if (session === 'timeout') return 'offline'
+      const user = session?.data?.session?.user
       const linked = user?.app_metadata?.provider === 'apple' || user?.identities?.some(({ provider }) => provider === 'apple')
       if (!linked && !required) return null
       try {

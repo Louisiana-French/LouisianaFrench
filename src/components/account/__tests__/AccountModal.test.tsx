@@ -890,6 +890,13 @@ describe('delete account with Apple', () => {
     expect(screen.getByText('Apple did not confirm this account. Use the Apple Account you signed in with here.')).toBeOnTheScreen();
   });
 
+  it('shows Account deleted when the server answers after the time limit', () => {
+    const waiting = settle({ type: 'deleteSettled', result: { ok: false, failure: 'network' } });
+    expect(waiting).toMatchObject({ kind: 'deleteAccount', deletion: { phase: 'confirm', failure: 'network' } });
+    expect(reduce(waiting, { type: 'deleteSettled', result: { ok: true, appleRevoked: false } })).toEqual({ kind: 'accountDeleted', appleStaysLinked: true });
+    expect(reduce(waiting, { type: 'deleteSettled', result: { ok: false, failure: 'unknown' } })).toBe(waiting);
+  });
+
   it('says how to finish by hand only when the server could not end the link with Apple', () => {
     const FINISH = /To finish, open Settings/;
     sheet(settle({ type: 'deleteSettled', result: { ok: true, appleRevoked: false } }));

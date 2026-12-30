@@ -29,7 +29,8 @@ export async function runAccountEffect(effect: Effect, connector: AccountConnect
     return
   }
   if (effect.run === 'deleteAccount') {
-    dispatch({ type: 'deleteSettled', result: await deleteAccount(connector, timeoutMs).catch(() => unknownDelete) })
+    const settle = (result: DeleteResult) => dispatch({ type: 'deleteSettled', result })
+    settle(await deleteAccount(connector, timeoutMs, settle).catch(() => unknownDelete))
     return
   }
   if (effect.run === 'signInWithProvider') {
@@ -55,12 +56,17 @@ export async function runAccountEffect(effect: Effect, connector: AccountConnect
 }
 
 // The time limit is for the server alone: the learner may take a while on Apple's sheet.
-async function deleteAccount(connector: AccountConnector, timeoutMs: number): Promise<DeleteResult> {
+async function deleteAccount(connector: AccountConnector, timeoutMs: number, onLate: (result: DeleteResult) => void): Promise<DeleteResult> {
   let proof = await connector.appleProof()
   for (let asked = 1; ; asked += 1) {
     if (proof === 'cancelled') return { ok: false, failure: 'cancelled' }
-    const result = await firstOf(connector.deleteAccount(proof).catch(() => unknownDelete), timeoutMs)
-    if (result === 'timeout') return { ok: false, failure: 'network' }
+    if (proof === 'offline') return { ok: false, failure: 'network' }
+    const work = connector.deleteAccount(proof).catch(() => unknownDelete)
+    const result = await firstOf(work, timeoutMs)
+    if (result === 'timeout') {
+      void work.then((late) => { if (late.ok) onLate(late) })
+      return { ok: false, failure: 'network' }
+    }
     if (result.ok || result.failure !== 'appleReauthRequired' || asked === 2) return result
     proof = await connector.appleProof(true)
   }
