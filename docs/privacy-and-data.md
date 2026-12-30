@@ -9,7 +9,7 @@ Louisiana Languages teaches Louisiana French and Kouri-Vini. This page says what
 You can use every Lesson without an account. Your lessons, Word mastery, reviews, XP, streak and chosen Language stay on your phone or tablet. We cannot see them. Uninstalling the app removes them.
 
 - **Voice practice.** The microphone is only for optional speech practice. Recordings stay on the device and are not sent to us.
-- **Age group.** When the app starts, it may ask the App Store or Google Play for your age group (under 13, 13 to 17, or 18 and over). The app does not store the answer and sends it to nobody.
+- **Age group.** When the app starts, it may ask the App Store or Google Play for your age group (under 13, 13 to 17, or 18 and over). The app does not store the answer, and it sends it to nobody.
 - **The leaderboard.** When you open it, the app asks our server for the board. No name or account goes with that request. As with any website, our server sees the internet address it came from.
 
 ## With an account

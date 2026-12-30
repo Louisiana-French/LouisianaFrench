@@ -80,7 +80,7 @@ export const ABOUT_TEXT = {
       {
         heading: 'Your age group',
         paragraphs: [
-          'When the app starts, it may ask the App Store or Google Play for your age group. We do not store the answer and send it to nobody.'
+          'When the app starts, it may ask the App Store or Google Play for your age group. We do not store the answer, and we send it to nobody.'
         ]
       },
       {
