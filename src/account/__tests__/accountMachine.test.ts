@@ -628,7 +628,7 @@ describe('signed in, sign out, and delete', () => {
     for (const view of [deleting(), confirmDelete('', 'network'), signedIn()]) expect(reduce(view, replaced)).toEqual(initialView(bob));
     expect(reduce(deleting(), { type: 'opened', identity: bob })).toEqual(initialView(bob));
     // The answer to the first learner's delete must not end the wait for the delete of the next.
-    const next = { ...deleting(), identity: bob };
+    const next: AccountView = { kind: 'deleteAccount', identity: bob, deletion: { phase: 'deleting' } };
     expect(reduce(next, replaced)).toBe(next);
   });
 
