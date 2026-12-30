@@ -117,6 +117,7 @@ supabase/
 | `20261226150000_reserved_usernames.sql` | A wider rule for reserved and rude words (`admin_1`, `Support_Team`), and no right for the app's roles to run the three helper functions. Usernames saved before it stay |
 | `20261230100000_xp_events.sql` | `public.xp_events` (one row per XP award, never changed after it is stored), its indexes and row level security, `record_xp`, the caps in `xp_caps`, and the board's time zone in `leaderboard_zone` |
 | `20261230110000_leaderboard_opt_in.sql` | `public.leaderboard_members` (who joined the public board, and when they first did) and `set_leaderboard_opt_in`, the only write path for it |
+| `20261230120000_leaderboard_read.sql` | The week functions (`leaderboard_week_start`, `leaderboard_week_bounds`) and `leaderboard`, the one read of the weekly board |
 
 What the app's roles may do with it. `anon` is a Guest, `authenticated` is a signed-in learner. Everything not listed is refused.
 
@@ -127,6 +128,7 @@ What the app's roles may do with it. `anon` is a Guest, `authenticated` is a sig
 | `leaderboard_members` | nothing | nothing |
 | `check_username`, `set_username` | nothing | call |
 | `record_xp`, `set_leaderboard_opt_in` | nothing | call |
+| `leaderboard` | call | call |
 
 `service_role` can read and write `profiles`. It has no right on `xp_events` or `leaderboard_members`, and cannot call the functions above. The other functions are helpers for these ones and for the tables' checks.
 
@@ -151,6 +153,27 @@ The caps are 250 XP per event, and 10,000 XP and 2,000 events per learner, Langu
 ### Joining the leaderboard
 
 Nobody is on the public board until they join. One choice covers both Languages. `set_leaderboard_opt_in(join)` answers `{ "ok": true, "optedIn": true }` or `{ "ok": true, "optedIn": false }`. It answers `{ "ok": false, "reason": ... }` and writes nothing when the learner has no username (`no_username`), `join` is null (`invalid`), or there is no user (`not_signed_in`). Leaving keeps the username, the XP and the first join date.
+
+### Reading the leaderboard
+
+`leaderboard(language, week_start)` returns one Language's board for one week. `week_start` is a Monday, or null for this week. A week runs from Monday 00:00 to the next Monday 00:00 in Central Time.
+
+```json
+{
+  "weekStart": "2026-12-28", "startsAt": "2026-12-28T06:00:00+00:00", "endsAt": "2027-01-04T06:00:00+00:00",
+  "language": "cajun", "rankedCount": 12,
+  "top": [{ "rank": 1, "username": "Ada_1", "xp": 900, "tied": false, "podium": 1, "activeWeek": true, "isMe": false }],
+  "around": [],
+  "me": { "state": "ranked", "rank": 11, "xp": 150, "tied": false, "gapToNext": 11, "nextRank": 10 }
+}
+```
+
+- Listed learners joined, have a username, and have XP that week. A Guest's answer says nothing about anyone else, and a signed-in learner's `me` is only about them.
+- `top` holds ranks 1 to 10, with every learner tied at 10th, up to 50 rows. `around` holds the two rows above and below a caller who is below `top`, without repeating a row of `top`. For a caller in `top` it is empty.
+- A learner is on the boards of the week they joined and later ones, never on a week that ended before they first joined. For such a week `me.state` is `not_joined`.
+- `podium` is 1, 2, 3 or null. `activeWeek` means 500 XP or more.
+- `me.state` is `guest`, `no_username` or `not_joined` (both with `xp`), `no_xp`, or `ranked`. `gapToNext` is the XP needed to pass the learner at `nextRank`, so one more than the difference. Both are null for the first.
+- A bad request answers `{ "error": "invalid_language" }`, or `{ "error": "invalid_week" }` when the date is not a Monday or is after this week.
 
 ### The `delete-account` function
 

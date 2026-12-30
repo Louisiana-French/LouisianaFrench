@@ -97,6 +97,7 @@ The pgTAP files are:
 - `tests/db/reserved_usernames.sql`: names that look like a reserved or rude word are refused, ordinary names that contain one are not, the app's roles cannot run the helper functions, and a username saved under the old rule stays.
 - `tests/db/xp_events.sql`: `record_xp` (repeats, time window, caps, bad input, two calls at once), who may read or write `xp_events`, the Central day across the clock changes, and that deleting an auth user removes their XP.
 - `tests/db/leaderboard_opt_in.sql`: `set_leaderboard_opt_in`, that a username is needed to join, that the first join date stays, and that no app role can read or write `leaderboard_members`.
+- `tests/db/leaderboard_read.sql`: the week functions across the clock changes, and `leaderboard`: who is listed, ties, the rows around the caller, each `me` state, bad input, and that no answer holds an id or an email.
 - `tests/db/delete_account_cascade.sql`: deleting an auth user removes their profile, keeps other profiles, and frees the username, and checks the profiles foreign key cascades. The old BIO-68 proof (`docs/evidence/BIO-68/cascade.txt`) moved here. It deletes straight from `auth.users`; the real Supabase delete path through `auth.identities` is not exercised.
 
 A pgTAP file fails when psql exits non-zero, when its output (stdout and stderr) has an indented or plain `not ok` line or a psql `ERROR:` line, or when the plan count is wrong. Pass `--without <migration-file>` to skip one migration, or `--skip-migrations` to skip them all.
