@@ -264,7 +264,7 @@ describe('HomeScreen', () => {
       left: 20,
       width: 236,
       backgroundColor: '#FFFFFF',
-      borderColor: '#2771CB'
+      borderColor: '#E2E8F0'
     });
     expect(screen.getByTestId('about-menu-section')).toHaveStyle({
       backgroundColor: '#FFFFFF'
@@ -310,8 +310,7 @@ describe('HomeScreen', () => {
       .toEqual(['Acknowledgements', 'Privacy', 'FAQ']);
     expect(screen.getByTestId('about-menu-support')).toBeOnTheScreen();
     expect(screen.queryByTestId('about-menu-leaf-support')).toBeNull();
-    expect(screen.queryByTestId('about-menu-account')).toBeNull();
-    expect(screen.queryByLabelText(/^Account/)).toBeNull();
+    expect(screen.getByTestId('about-menu-account')).toHaveTextContent(/Sign in or create one/);
     expect(screen.queryByText('Account settings')).toBeNull();
     expect(screen.queryByText('Why make this app')).toBeNull();
     expect(screen.queryByText('Remerciements')).toBeNull();
@@ -373,7 +372,7 @@ describe('HomeScreen', () => {
     await user.press(screen.getByLabelText('Louisiana French flag'));
     expect(await screen.findByText('Kouri-Vini')).toBeOnTheScreen();
     await user.press(screen.getByLabelText('About menu'));
-    expect(screen.getByTestId('home-about-menu')).toHaveStyle({ borderColor: '#08834C' });
+    expect(screen.getByTestId('about-menu-account-icon')).toHaveProp('color', '#08834C');
   });
 
   it.each([
@@ -1195,9 +1194,8 @@ describe('HomeScreen', () => {
   }
 
   function returnToForeground() {
-    const homeListeners = AppState.addEventListener.mock.calls.filter(([type]) => type === 'change');
-    expect(homeListeners).toHaveLength(1);
-    act(() => homeListeners[0][1]('active'));
+    const listeners = AppState.addEventListener.mock.calls.filter(([type]) => type === 'change');
+    act(() => { for (const [, listener] of listeners) listener('active'); });
   }
 
   // The Mar 14, 2027 US DST change makes Sun -> Mon 23 hours and Sat -> Mon 47 hours.

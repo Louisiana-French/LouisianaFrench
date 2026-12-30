@@ -17,7 +17,7 @@ The board of one Language for this week, Monday 00:00 to Sunday night in Central
 
 ## Driving it with lfv
 
-Preconditions: as in [Account](account.md), with `ACCOUNTS_RELEASED` set to `true` locally and never committed.
+Preconditions: as in [Account](account.md).
 
 - **Guest.** `$L tap id:home-leaderboard-control`. `id:leaderboard-guest-card` and `id:leaderboard-row-1-0` show, and there is no "Your week".
 - **Join.** `$L tap id:leaderboard-sign-in`, sign in as `learner@example.com`, `$L tap id:account-close`. `id:leaderboard-not-joined` shows. `$L tap id:leaderboard-join`: the sheet says "You'll appear as Ada_E2E". `$L key BACK` closes the sheet and stays on the board. Open it again and `$L tap id:leaderboard-join-confirm`. `id:leaderboard-your-week` shows 19th and 287 XP.

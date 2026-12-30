@@ -43,7 +43,7 @@ In the dashboard, sign-in methods are under Authentication → Sign In / Provide
 | Apple | Built, iOS only. It works once the Apple provider is on in Supabase | BIO-61, BIO-71, BIO-72, BIO-73 |
 | Facebook | Removed | BIO-61 |
 
-Account is still switched off (`ACCOUNTS_RELEASED = false` in `src/constants/accounts.js`): the Home menu has no Account row, and account links do nothing. Turning it on is BIO-75, the release decision for Identity.
+Account is on since 1.1.0 (`ACCOUNTS_RELEASED` in `src/constants/accounts.js`).
 
 On Prod, checked on Nov 30, 2026: email and Google are on, Apple and anonymous sign-in are off, and sign-up is open. Dev is the same: Google and email confirmation are on (Logan, Dec 2, 2026). Which Google OAuth client each project uses: **(Confirm: Logan or Westley)**.
 
@@ -167,7 +167,7 @@ Every award passes through `recordStudyAndXp` in `src/utils/storage.js`. After i
 
 The week comes from `centralWeekStart` in `src/leaderboard/centralWeek.ts`. It gives the same Mondays as `leaderboard_week_start` on the server.
 
-While accounts are switched off (`ACCOUNTS_RELEASED`), the log is written but nothing is sent, and no Supabase client starts.
+With accounts switched off, the log is written but nothing is sent, and no Supabase client starts.
 
 ### Joining the leaderboard
 
