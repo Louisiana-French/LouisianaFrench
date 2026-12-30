@@ -26,6 +26,12 @@ colors:
   kouri-subtitle: "#E7F5EE"
   kouri-plan: "#064E32"
   kouri-timer: "#D1FAE5"
+  podium-1: "#FDE68A"
+  podium-1-ring: "#A16207"
+  podium-2: "#E8EDF3"
+  podium-2-ring: "#64748B"
+  podium-3: "#F8D9BF"
+  podium-3-ring: "#B45309"
 typography:
   display:
     fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
