@@ -1,0 +1,54 @@
+Running on test
+ > Flow 6-board
+Run steps/open.yaml...
+  Launch app "com.louisianalanguages.app" with clear state... COMPLETED
+  Assert that id: language-select-scroll is visible... COMPLETED
+  Tap on "${LANGUAGE}"... COMPLETED
+  Assert that id: home-scroll is visible... COMPLETED
+  Tap on id: home-pelican... COMPLETED
+  Tap on id: about-menu-account... COMPLETED
+  Assert that id: account-modal is visible... COMPLETED
+Run steps/open.yaml... COMPLETED
+Tap on id: account-close... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot board-1-home... COMPLETED
+Tap on id: home-leaderboard-control... COMPLETED
+Assert that id: leaderboard-guest-card is visible... COMPLETED
+Take screenshot board-2-guest... COMPLETED
+Tap on id: leaderboard-sign-in... COMPLETED
+Tap on id: account-email... COMPLETED
+Input text learner@example.com... COMPLETED
+Scrolling DOWN until id: account-password is visible with speed 40, visibility percentage 100%, timeout 8000 ms, with centering disabled... COMPLETED
+Tap on id: account-password... COMPLETED
+Input text password1... COMPLETED
+Scrolling DOWN until id: account-submit is visible with speed 40, visibility percentage 100%, timeout 8000 ms, with centering disabled... COMPLETED
+Tap on id: account-submit... COMPLETED
+Assert that "Ada_E2E" is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot board-3-account-row... COMPLETED
+Tap on id: account-close... COMPLETED
+Assert that id: leaderboard-not-joined is visible... COMPLETED
+Tap on id: leaderboard-join... COMPLETED
+Assert that id: leaderboard-join-confirm is visible... COMPLETED
+Take screenshot board-4-join-sheet... COMPLETED
+Press back... COMPLETED
+Assert that id: leaderboard-not-joined is visible... COMPLETED
+Tap on id: leaderboard-join... COMPLETED
+Scrolling DOWN until id: leaderboard-join-confirm is visible with speed 40, visibility percentage 100%, timeout 8000 ms, with centering disabled... COMPLETED
+Tap on id: leaderboard-join-confirm... COMPLETED
+Assert that id: leaderboard-your-week is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot board-5-your-week... COMPLETED
+Scrolling DOWN until id: leaderboard-you-row is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+Take screenshot board-6-around-you... COMPLETED
+Tap on id: leaderboard-home... COMPLETED
+Tap on id: home-pelican... COMPLETED
+Tap on id: about-menu-account... COMPLETED
+Assert that id: account-leaderboard-leave is visible... COMPLETED
+Tap on id: account-leaderboard-leave... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot board-7-leave... COMPLETED
+Scrolling DOWN until id: leaderboard-leave-confirm is visible with speed 40, visibility percentage 100%, timeout 8000 ms, with centering disabled... COMPLETED
+Tap on id: leaderboard-leave-confirm... COMPLETED
+Assert that "Not on the board" is visible... COMPLETED
+Take screenshot board-8-left... COMPLETED
