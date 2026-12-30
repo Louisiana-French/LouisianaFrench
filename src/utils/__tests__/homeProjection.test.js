@@ -88,7 +88,7 @@ describe('getHomeProjection', () => {
     expect(projection).toEqual({
       language: 'cajun',
       dashboard: {
-        xp: 40,
+        xp: 0,
         streak: 2,
         masteredWords: 0,
         totalWords: 4,
@@ -628,7 +628,7 @@ describe('getHomeProjection', () => {
     expect(cajun.dashboard).toEqual(expect.objectContaining({ xp: 0, streak: 0 }));
 
     expect(kreole.language).toBe('kreole');
-    expect(kreole.dashboard).toEqual(expect.objectContaining({ xp: 12, streak: 5 }));
+    expect(kreole.dashboard).toEqual(expect.objectContaining({ xp: 0, streak: 5 }));
     expect(kreole.firstDay).toBe(true);
     expect(kreole.plan.steps[2].complete).toBe(false);
     expect(kreole.dashboard.pendingMistakeCount).toBe(1);

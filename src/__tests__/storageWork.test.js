@@ -138,7 +138,8 @@ const homeReads = [
   'lf_profile_cajun',
   'lf_profile_migrated',
   'lf_review_state x3',
-  'lf_word_progress x2'
+  'lf_word_progress x2',
+  'lf_xp_queue_v1'
 ];
 
 // thousandChars: thousands of characters read and written, for each entry of SAVED_CARDS.
