@@ -1,6 +1,6 @@
 # Backend
 
-The app's backend is Supabase. It holds Identity (Supabase Auth), one `profiles` table for usernames, and one Edge Function, `delete-account`. Lessons, the Catalog and Learner Progress do not use it. They stay on the device.
+The app's backend is Supabase. It holds Identity (Supabase Auth), a `profiles` table for usernames, an `xp_events` table for the weekly leaderboard, and one Edge Function, `delete-account`. Lessons, the Catalog and Learner Progress do not use it. They stay on the device. The app does not send XP to `xp_events` yet.
 
 This page answers two questions without opening the dashboard. Which Supabase project does this build talk to? How do I change its auth settings? Words such as Identity, Guest and Learner Progress are defined in [CONTEXT.md](../CONTEXT.md). How the app talks to Supabase is in [Identity connector](identity-connector.md). The decision to use Supabase Auth is [ADR 0005](adr/0005-supabase-auth-for-identity.md).
 
@@ -115,10 +115,36 @@ supabase/
 | `20261124032500_profiles_username.sql` | `public.profiles` (one row per user, created by a trigger on `auth.users`), the username rules and blocklist, and row level security |
 | `20261124120000_username_rpcs.sql` | `check_username` and `set_username`, the only write path for a username |
 | `20261226150000_reserved_usernames.sql` | A wider rule for reserved and rude words (`admin_1`, `Support_Team`), and no right for the app's roles to run the three helper functions. Usernames saved before it stay |
+| `20261230100000_xp_events.sql` | `public.xp_events` (one row per XP award, never changed after it is stored), its indexes and row level security, `record_xp`, the caps in `xp_caps`, and the board's time zone in `leaderboard_zone` |
+
+What the app's roles may do with it. `anon` is a Guest, `authenticated` is a signed-in learner. Everything not listed is refused.
+
+| Object | `anon` | `authenticated` |
+| --- | --- | --- |
+| `profiles` | nothing | read `id` and `username` of their own row |
+| `xp_events` | nothing | read their own rows |
+| `check_username`, `set_username` | nothing | call |
+| `record_xp` | nothing | call |
+
+`service_role` can read and write `profiles`. It has no right on `xp_events` and cannot call the functions above. The other functions are helpers for these ones and for the tables' checks.
 
 Apply migrations with `scripts/db/migrate.mjs`. Its [README](../scripts/db/README.md) covers setup, the `status`, `plan`, `apply` and `verify` commands, and the extra confirmation Prod needs. Run the migration tests against a local Postgres container with `npm run db:test`. Never run them against a hosted project.
 
 Which migrations are applied on Dev and on Prod today: run `node scripts/db/migrate.mjs status --env dev` (or `--env prod`).
+
+### XP events
+
+`record_xp(events)` takes an array of at most 100 `{ client_event_id, amount, language, earned_at }` and stores them for the caller. `earned_at` is a full ISO time with an offset, such as `2026-12-30T18:04:05.123Z`. It answers:
+
+```json
+{ "accepted": ["<id>"], "duplicate": ["<id>"], "rejected": [{ "client_event_id": "<id>", "reason": "stale" }] }
+```
+
+- `duplicate`: this learner already stored that id. Sending a batch again is safe.
+- `rejected`: not stored. `reason` is `invalid`, `future` (more than 5 minutes ahead), `stale` (more than 7 days old), `over_event_cap` or `over_daily_cap`. An event that would cross the daily cap is refused whole. An id comes back as it was sent, or as `null` when it was not text.
+- A refused call stores nothing and answers `{ "error": "invalid_batch" }` (not an array, or more than 100 events) or `{ "error": "not_signed_in" }` (no user, or the account was deleted).
+
+The caps are 250 XP per event, and 10,000 XP and 2,000 events per learner, Language and Central day. The reasons for these numbers are next to them in `xp_caps`. A Lesson that can give more than 250 XP needs a higher cap first. The caps are the only protection against cheating: a changed app can still send up to the daily cap every day.
 
 ### The `delete-account` function
 
@@ -127,7 +153,7 @@ A signed-in learner calls it to delete their own account.
 1. It accepts `POST` only, with `Authorization: Bearer <access token>`.
 2. It checks the token with Supabase Auth. The user id, and the Apple account if one is linked, come only from that check.
 3. For a learner with Apple, it first revokes the app's access to their Apple account (see below).
-4. It deletes the user with the Auth admin API. The `profiles` row and the identities go with it by cascade.
+4. It deletes the user with the Auth admin API. The `profiles` row, the `xp_events` rows and the identities go with it by cascade.
 5. A second call for a user who is already gone returns `{ ok: true }`.
 
 It returns `{ ok: true }` or `{ ok: false, failure: 'notSignedIn' | 'appleReauthRequired' | 'unknown' }`. The app keeps local lessons and Learner Progress, and the learner becomes a Guest.
