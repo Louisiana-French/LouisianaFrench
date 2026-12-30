@@ -29,12 +29,7 @@ export async function runAccountEffect(effect: Effect, connector: AccountConnect
     return
   }
   if (effect.run === 'deleteAccount') {
-    const work = connector.deleteAccount().catch(() => unknownDelete)
-    const result = await firstOf(work, timeoutMs)
-    dispatch({
-      type: 'deleteSettled',
-      result: result === 'timeout' ? { ok: false, failure: 'network' } : result
-    })
+    dispatch({ type: 'deleteSettled', result: await deleteAccount(connector, timeoutMs).catch(() => unknownDelete) })
     return
   }
   if (effect.run === 'signInWithProvider') {
@@ -57,6 +52,18 @@ export async function runAccountEffect(effect: Effect, connector: AccountConnect
   }
   if (mine && result.ok === true && 'identity' in result) connector.noteSuccess(mine)
   dispatch({ type: 'authSettled', result })
+}
+
+// The time limit is for the server alone: the learner may take a while on Apple's sheet.
+async function deleteAccount(connector: AccountConnector, timeoutMs: number): Promise<DeleteResult> {
+  let proof = await connector.appleProof()
+  for (let asked = 1; ; asked += 1) {
+    if (proof === 'cancelled') return { ok: false, failure: 'cancelled' }
+    const result = await firstOf(connector.deleteAccount(proof).catch(() => unknownDelete), timeoutMs)
+    if (result === 'timeout') return { ok: false, failure: 'network' }
+    if (result.ok || result.failure !== 'appleReauthRequired' || asked === 2) return result
+    proof = await connector.appleProof(true)
+  }
 }
 
 export function openAccount(identity: Identity | null, dispatch: Dispatch) {

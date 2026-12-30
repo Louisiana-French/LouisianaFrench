@@ -164,6 +164,8 @@ const DELETE = { // TBD-copy
   keep: 'Keep my account',
   network: 'The network failed. Try again.',
   unknown: 'Could not delete the account. Try again.',
+  appleReauthRequired: 'Apple did not confirm this account. Use the Apple Account you signed in with here.',
+  appleStaysLinked: 'To finish, open Settings → [your name] → Sign-In & Security → Sign in with Apple, choose Louisiana Languages, and tap Stop Using Apple ID.',
   gone: 'Your account is gone.\nYour lessons are still here.',
   doneTitle: 'Account deleted',
   done: "You're learning as a guest now.",
@@ -190,6 +192,7 @@ type Saved = Extract<AccountView, { kind: 'passwordSaved' }>;
 type NameSaved = Extract<AccountView, { kind: 'usernameSaved' }>;
 type SignedIn = Extract<AccountView, { kind: 'signedIn' }>;
 type DeleteAccount = Extract<AccountView, { kind: 'deleteAccount' }>;
+type Deleted = Extract<AccountView, { kind: 'accountDeleted' }>;
 
 type AccountHeading = { text: string; style: 'title' | 'eyebrow' };
 
@@ -781,12 +784,17 @@ export function DeleteBackLink({ onPress, accentColor }: { onPress: () => void; 
   );
 }
 
-export function AccountDeletedView({ onBack, accentColor }: { onBack: () => void; accentColor: string }) {
+export function AccountDeletedView({ view, onBack, accentColor }: { view: Deleted; onBack: () => void; accentColor: string }) {
   return (
     <View style={styles.stack}>
       <TBoySays text={DELETE.gone} accentColor={accentColor} />
       <Text style={[styles.title, styles.centered]}>{DELETE.doneTitle}</Text>
       <Text style={styles.centered}>{DELETE.done}</Text>
+      {view.appleStaysLinked ? (
+        <View style={[styles.callout, { backgroundColor: tint(accentColor, 0.08), borderColor: tint(accentColor, 0.3) }]} testID="account-apple-finish">
+          <Text>{DELETE.appleStaysLinked}</Text>
+        </View>
+      ) : null}
       <PrimaryButton label={DELETE.back} onPress={onBack} accentColor={accentColor} testID="account-deleted-back" />
     </View>
   );

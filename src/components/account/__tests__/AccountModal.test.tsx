@@ -7,7 +7,7 @@ import { Modal, StyleSheet } from 'react-native';
 import { readLearnerProgress, SEEDED_PROGRESS, resetDeviceAndSeedLearnerProgress } from '../../../test/fixtures/learnerProgress/learnerProgressOnDevice';
 
 import type { AccountConnector } from '../../../account/accountConnector';
-import type { AccountEvent, AccountView, AuthResult, Identity } from '../../../account/accountMachine';
+import { reduce, type AccountEvent, type AccountView, type AuthResult, type Identity } from '../../../account/accountMachine';
 import { useAccountMachine } from '../../../account/useAccountMachine';
 import { accentFor } from '../../../theme/languageAccent';
 import { AccountModal } from '../AccountModal';
@@ -28,6 +28,7 @@ function connector(signIn: AccountConnector['signIn']): AccountConnector {
     deleteAccount: async () => ({ ok: false, failure: 'unknown' }),
     consumeAuthUrl: async () => null,
     appleAvailable: async () => false,
+    appleProof: async () => null,
     setUsername: async () => ({ ok: false, reason: 'network' }),
     checkUsername: async () => ({ status: 'error' }),
     beginAttempt: () => 1,
@@ -792,7 +793,7 @@ describe('delete account', () => {
     expect(callout.backgroundColor).toBe(fill);
   });
 
-  it.each([['delete', true], ['DELETE ', true], ['DELETE', false]])('arms Delete for %j only when exact (disabled=%s)', (typed, disabled) => {
+  it.each([['delete', true], ['DELETE ', true], ['DELETE', false]])('arms Delete for %j only when exact (disabled=%s)', async (typed, disabled) => {
     const invoke = jest.fn(async () => ({ ok: true as const }));
     render(<Deleting account={withDelete(invoke)} />);
     openConfirm();
@@ -800,6 +801,7 @@ describe('delete account', () => {
     const button = screen.getByTestId('account-delete-confirm');
     expect(Boolean(button.props.accessibilityState.disabled)).toBe(disabled);
     fireEvent.press(button);
+    await act(async () => {});
     expect(invoke).toHaveBeenCalledTimes(disabled ? 0 : 1);
   });
 
@@ -811,6 +813,7 @@ describe('delete account', () => {
     fireEvent.changeText(screen.getByTestId('account-delete-input'), 'DELETE');
     fireEvent.press(screen.getByTestId('account-delete-confirm'));
     fireEvent.press(screen.getByTestId('account-delete-confirm'));
+    await act(async () => {});
     expect(invoke).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Deleting account…')).toBeOnTheScreen();
     expect(screen.getByTestId('account-delete-confirm').props.accessibilityState).toEqual({ disabled: true, busy: true });
@@ -866,6 +869,35 @@ describe('delete account', () => {
     fireEvent.changeText(screen.getByTestId('account-delete-input'), 'DELETE');
     fireEvent.press(screen.getByTestId('account-delete-confirm'));
     expect(await screen.findByText('Could not delete the account. Try again.')).toBeOnTheScreen();
+  });
+});
+
+describe('delete account with Apple', () => {
+  const appleLearner: Identity = { ...learner, provider: 'apple' };
+  const settle = (result: Parameters<typeof reduce>[1]) => reduce({ kind: 'deleteAccount', identity: appleLearner, deletion: { phase: 'deleting' } }, result);
+
+  it('goes back to Confirm without an error when Apple’s sheet is closed', () => {
+    sheet(settle({ type: 'deleteSettled', result: { ok: false, failure: 'cancelled' } }));
+    expect(screen.getByTestId('account-delete-keep')).toBeOnTheScreen();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByTestId('account-delete-input').props.value).toBe('');
+  });
+
+  it('says which Apple Account to use when Apple did not confirm it', () => {
+    sheet(settle({ type: 'deleteSettled', result: { ok: false, failure: 'appleReauthRequired' } }));
+    expect(screen.getByText('Apple did not confirm this account. Use the Apple Account you signed in with here.')).toBeOnTheScreen();
+  });
+
+  it('says how to finish by hand only when the server could not end the link with Apple', () => {
+    const FINISH = /To finish, open Settings/;
+    sheet(settle({ type: 'deleteSettled', result: { ok: true, appleRevoked: false } }));
+    expect(screen.getByText(FINISH)).toBeOnTheScreen();
+    for (const result of [{ ok: true, appleRevoked: true }, { ok: true }] as const) {
+      screen.unmount();
+      sheet(settle({ type: 'deleteSettled', result }));
+      expect(screen.getByText('Account deleted')).toBeOnTheScreen();
+      expect(screen.queryByText(FINISH)).toBeNull();
+    }
   });
 });
 

@@ -282,6 +282,47 @@ describe('runAccountEffect', () => {
   });
 });
 
+describe('delete with Apple', () => {
+  const REFUSED: DeleteResult = { ok: false, failure: 'appleReauthRequired' };
+  type Proof = Parameters<AccountConnector['deleteAccount']>[0] | 'cancelled';
+
+  async function run(proofs: Proof[], results: DeleteResult[], timeoutMs = 50, proofTakes = 0) {
+    const asked: (boolean | undefined)[] = [];
+    const sent: unknown[] = [];
+    const events: unknown[] = [];
+    await runAccountEffect({ run: 'deleteAccount' }, port({
+      appleProof: async (required) => {
+        asked.push(required);
+        await new Promise((resolve) => setTimeout(resolve, proofTakes));
+        return proofs[asked.length - 1] ?? null;
+      },
+      deleteAccount: async (proof) => { sent.push(proof); return results[sent.length - 1]; }
+    }), (event) => events.push(event), timeoutMs);
+    return { asked, sent, events };
+  }
+
+  it('sends nothing when the learner closes Apple’s sheet', async () => {
+    const { sent, events } = await run(['cancelled'], []);
+    expect(sent).toEqual([]);
+    expect(events).toEqual([{ type: 'deleteSettled', result: { ok: false, failure: 'cancelled' } }]);
+  });
+
+  it('asks Apple once more when the server refuses, then stops', async () => {
+    const second = await run([{ code: 'a' }, { code: 'b' }], [REFUSED, { ok: true, appleRevoked: true }]);
+    expect(second.asked).toEqual([undefined, true]);
+    expect(second.sent).toEqual([{ code: 'a' }, { code: 'b' }]);
+    expect(second.events).toEqual([{ type: 'deleteSettled', result: { ok: true, appleRevoked: true } }]);
+    const twice = await run([null, { code: 'b' }], [REFUSED, REFUSED]);
+    expect(twice.sent).toEqual([null, { code: 'b' }]);
+    expect(twice.events).toEqual([{ type: 'deleteSettled', result: REFUSED }]);
+  });
+
+  it('does not count the time on Apple’s sheet against the server', async () => {
+    const { events } = await run([{ code: 'a' }], [{ ok: true, appleRevoked: true }], 10, 40);
+    expect(events).toEqual([{ type: 'deleteSettled', result: { ok: true, appleRevoked: true } }]);
+  });
+});
+
 function port(overrides: Partial<AccountConnector>): AccountConnector {
   let attempt = 0;
   let succeeded = 0;
@@ -298,6 +339,7 @@ function port(overrides: Partial<AccountConnector>): AccountConnector {
     checkUsername: async () => ({ status: 'error' }),
     consumeAuthUrl: async () => null,
     appleAvailable: async () => false,
+    appleProof: async () => null,
     ...overrides,
     beginAttempt() {
       attempt += 1;

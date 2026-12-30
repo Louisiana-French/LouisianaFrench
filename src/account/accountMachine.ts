@@ -17,7 +17,7 @@ export type Submit =
   | { status: 'oauth'; provider: OAuthProvider }
   | { status: 'failed'; failure: SubmitFailure; provider?: OAuthProvider };
 export type Deletion =
-  | { phase: 'confirm'; typed: string; failure?: 'network' | 'unknown' }
+  | { phase: 'confirm'; typed: string; failure?: 'network' | 'unknown' | 'appleReauthRequired' }
   | { phase: 'deleting' };
 export type UsernameReply = 'available' | 'current' | 'taken' | 'invalid' | 'reserved' | 'error';
 export type UsernameAvailability =
@@ -40,14 +40,16 @@ export type AccountView =
   | { kind: 'usernameSaved'; identity: Identity & { username: string } }
   | { kind: 'signedIn'; identity: Identity; signingOut: boolean }
   | { kind: 'deleteAccount'; identity: Identity; deletion: Deletion }
-  | { kind: 'accountDeleted' };
+  | { kind: 'accountDeleted'; appleStaysLinked?: true };
 // The name typed at Create account that could not be saved, and why.
 type UnsavedUsername = { usernameFailed?: Extract<SetUsernameResult, { ok: false }>; requestedUsername?: string };
 export type AuthResult =
   | ({ ok: true; identity: Identity; profileRead?: boolean } & UnsavedUsername)
   | { ok: true; pending: 'confirmSignUp' | 'passwordReset' }
   | { ok: false; failure: AuthFailure };
-export type DeleteResult = { ok: true } | { ok: false; failure: 'network' | 'notSignedIn' | 'unknown' };
+export type DeleteResult =
+  | { ok: true; appleRevoked?: boolean }
+  | { ok: false; failure: 'network' | 'notSignedIn' | 'unknown' | 'appleReauthRequired' | 'cancelled' };
 export type AccountEvent =
   | ({ type: 'opened'; identity: Identity | null; profileRead?: boolean; passwordSaved?: never } & UnsavedUsername)
   | { type: 'opened'; identity: null; profileRead?: never; passwordSaved: true }
@@ -230,8 +232,9 @@ function reduceSignedIn(view: SignedInView, event: AccountEvent): AccountView {
 function reduceDelete(view: DeleteView, event: AccountEvent): AccountView {
   if (view.deletion.phase === 'deleting') {
     if (event.type !== 'deleteSettled') return view;
-    if (event.result.ok) return { kind: 'accountDeleted' };
+    if (event.result.ok) return event.result.appleRevoked === false ? { kind: 'accountDeleted', appleStaysLinked: true } : { kind: 'accountDeleted' };
     if (event.result.failure === 'notSignedIn') return initialView(null);
+    if (event.result.failure === 'cancelled') return { ...view, deletion: { phase: 'confirm', typed: '' } };
     return {
       kind: 'deleteAccount', identity: view.identity,
       deletion: { phase: 'confirm', typed: '', failure: event.result.failure }

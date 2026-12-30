@@ -86,6 +86,7 @@ export function AccountModal({ visible, view, dispatch, onClose, accentColor, ap
           ) : null}
           {view.kind === 'accountDeleted' ? (
             <AccountDeletedView
+              view={view}
               accentColor={accentColor}
               onBack={() => {
                 dispatch({ type: 'opened', identity: null });
