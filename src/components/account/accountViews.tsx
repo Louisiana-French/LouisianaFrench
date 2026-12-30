@@ -631,7 +631,9 @@ export function UsernameSavedView({ view, onContinue, accentColor }: { view: Nam
   );
 }
 
-export function SignedInView({ view, dispatch, accentColor, leaderboard }: { view: SignedIn; dispatch: Dispatch; accentColor: string; leaderboard?: LeaderboardChoice }) {
+type BoardProps = { leaderboard?: LeaderboardChoice; onLeavingBoard?: (leaving: boolean) => void };
+
+export function SignedInView({ view, dispatch, accentColor, leaderboard, onLeavingBoard }: { view: SignedIn; dispatch: Dispatch; accentColor: string } & BoardProps) {
   const { identity, signingOut } = view;
   const name = identity.username ?? SIGNED_IN.guest;
   const chooseUsername = () => dispatch({ type: 'usernameEntryChosen' });
@@ -657,7 +659,7 @@ export function SignedInView({ view, dispatch, accentColor, leaderboard }: { vie
           <PrimaryButton label={SIGNED_IN.setUsername} onPress={chooseUsername} accentColor={accentColor} disabled={signingOut} testID="account-username-entry" />
         </View>
       ) : null}
-      {leaderboard ? <LeaderboardRow accentColor={accentColor} disabled={signingOut} leaderboard={leaderboard} /> : null}
+      {leaderboard ? <LeaderboardRow key={identity.id} accentColor={accentColor} disabled={signingOut} leaderboard={leaderboard} onLeaving={onLeavingBoard} /> : null}
       <SecondaryButton
         label={SIGNED_IN.signOut}
         onPress={() => dispatch({ type: 'signOutRequested' })}

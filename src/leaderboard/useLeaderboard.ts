@@ -1,11 +1,13 @@
 import { useFocusEffect } from '@react-navigation/native';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { getNow } from '../utils/clock';
 import type { Board, Language, LeaderboardResult } from './leaderboardRpc';
 
 type Reader = { getLeaderboard(query: { language: Language }): Promise<LeaderboardResult> };
+const ASK_AGAIN_MS = 30 * 1000;
+
 type Shown = { of: string; board: Board | null; failed: boolean };
 
 // The board of one Language, read again on focus, when the app comes back, and when the week ends.
@@ -35,15 +37,14 @@ export function useLeaderboard(reader: Reader, language: Language, learner: stri
   }, [load]));
 
   const current = shown?.of === of ? shown : null;
-  const endsAt = current?.board?.endsAt;
-  useEffect(() => {
-    if (!endsAt) return undefined;
-    // One second late, so that the server has begun the new week. A timer can't wait for longer than 24 days.
-    const wait = Date.parse(endsAt) - getNow().getTime() + 1000;
-    if (wait <= 0) return undefined;
+  useFocusEffect(useCallback(() => {
+    if (!current?.board) return undefined;
+    // One second late, so that the server has begun the new week. On a phone whose clock is ahead, the
+    // old week comes back, and the board asks again every half minute.
+    const wait = Math.max(Date.parse(current.board.endsAt) - getNow().getTime() + 1000, ASK_AGAIN_MS);
     const timer = setTimeout(() => void load(), wait);
     return () => clearTimeout(timer);
-  }, [endsAt, load]);
+  }, [current, load]));
 
   return {
     board: current?.board ?? null,

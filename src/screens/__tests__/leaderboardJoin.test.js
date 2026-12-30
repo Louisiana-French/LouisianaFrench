@@ -3,18 +3,22 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, BackHandler } from 'react-native';
 
 import { createSupabaseIdentityConnector } from '../../identity/connector';
-import { installSupabase, settle } from '../../test/fakeSupabaseServer';
+import { installLinks, installSupabase, LINK, settle } from '../../test/fakeSupabaseServer';
+import { textOf } from '../../test/playApp';
 import { renderApp } from '../../test/renderApp';
 import { setupAppTests } from '../../test/setupAppTest';
 import { getNow } from '../../utils/clock';
 
 jest.mock('../../constants/accounts', () => ({ ACCOUNTS_RELEASED: true }));
+jest.mock('expo-web-browser', () => ({ openAuthSessionAsync: jest.fn(), dismissBrowser: jest.fn() }));
 jest.mock('expo-secure-store', () => require('../../test/fakeSupabaseServer').mockSecureStore());
 setupAppTests();
 jest.setTimeout(30000);
 
 let server;
+let links;
 beforeEach(() => {
+  links = installLinks();
   jest.setSystemTime(new Date('2026-12-30T18:00:00Z'));
   server = installSupabase();
   server.usernames = { u2: 'Bob' };
@@ -28,9 +32,10 @@ async function signIn() {
   expect(await connector.account.signIn('ada@example.com', 'long-enough-1')).toMatchObject({ ok: true });
   connector.stop();
 }
-async function open({ language = 'cajun', signedIn = true, username = 'Ada' } = {}) {
+async function open({ language = 'cajun', signedIn = true, username = 'Ada', override = null } = {}) {
   if (username) server.usernames.u1 = username;
   if (signedIn) await signIn();
+  server.override = override;
   renderApp({ initialRouteName: 'Leaderboard', initialParams: { language } });
   await settle();
 }
@@ -73,7 +78,7 @@ it.each(['cajun', 'kreole'])('a learner on the %s board sets a username, says ye
   expect(optIns()).toEqual([true]);
   expect(shows('leaderboard-join-sheet')).toBe(false);
   expect(screen.getByTestId('leaderboard-you-row').props.accessibilityLabel).toBe('2nd, Ada_L, you, 620 XP this week, Active week badge');
-  expect(screen.getByTestId('leaderboard-your-week')).toHaveTextContent(/2ndof 2 ranked.*80 XP to pass 1st/);
+  expect(screen.getByTestId('leaderboard-your-week')).toHaveTextContent(/2ndof 2 ranked.*81 XP to pass 1st/);
 });
 
 it('Skip for now goes back to the card and opens no sheet, now or for the next learner', async () => {
@@ -84,6 +89,56 @@ it('Skip for now goes back to the card and opens no sheet, now or for the next l
   expect(shows('leaderboard-join-sheet')).toBe(false);
   expect(screen.getByTestId('leaderboard-set-username')).toBeOnTheScreen();
   expect(optIns()).toEqual([]);
+  // A username that comes later, from another place, does not open the sheet by itself.
+  fireEvent.press(screen.getByTestId('leaderboard-home'));
+  await settle();
+  await press('home-leaderboard-control');
+  server.usernames.u1 = 'Ada';
+  await press('leaderboard-join');
+  await press('account-close');
+  expect(shows('leaderboard-join-sheet')).toBe(false);
+});
+
+it('the sheet of one learner does not open for the next', async () => {
+  await open();
+  await press('leaderboard-join');
+  expect(screen.getByTestId('leaderboard-join-sheet')).toBeOnTheScreen();
+  server.user = { ...server.user, id: 'u3', email: 'cleo@example.com' };
+  server.usernames.u3 = 'Cleo';
+  server.codes.set('next', server.user);
+  // An account link works only on the phone that asked for the email.
+  const asking = createSupabaseIdentityConnector();
+  await act(() => asking.account.sendReset('cleo@example.com'));
+  asking.stop();
+  await links.open(`${LINK}?code=next`);
+  expect(textOf('account-modal')).toMatch(/Cleo.*cleo@example.com/);
+  expect(shows('leaderboard-join-sheet')).toBe(false);
+  await press('account-close');
+  expect(shows('leaderboard-join-sheet')).toBe(false);
+  expect(screen.getByTestId('leaderboard-not-joined')).toBeOnTheScreen();
+});
+
+it('reads a username that could not be read at the start, so Join works', async () => {
+  await open({ override: (call) => (call.includes('profiles') ? server.reply(503, {}) : null) });
+  await settle(6000);
+  await press('leaderboard-join');
+  expect(shows('leaderboard-join-sheet')).toBe(false);
+  server.override = null;
+  await act(async () => { screen.getByTestId('leaderboard-scroll').props.refreshControl.props.onRefresh(); });
+  await settle();
+  expect(screen.getByTestId('leaderboard-join-sheet')).toHaveTextContent(/You'll appear as Ada/);
+  await press('leaderboard-join-confirm');
+  expect(screen.getByTestId('leaderboard-your-week')).toBeOnTheScreen();
+});
+
+it('shows no card while the app does not know yet who is here', async () => {
+  let answer;
+  await open({ override: (call) => (call.includes('profiles') ? new Promise((resolve) => { answer = resolve; }) : null) });
+  expect(screen.getByTestId('leaderboard-row-1-0')).toBeOnTheScreen();
+  expect(shows('leaderboard-not-joined')).toBe(false);
+  await act(async () => answer(server.reply(200, [{ username: 'Ada' }])));
+  await settle();
+  expect(screen.getByTestId('leaderboard-not-joined')).toBeOnTheScreen();
 });
 
 it('Change in the sheet goes to the username and comes back with the new one', async () => {

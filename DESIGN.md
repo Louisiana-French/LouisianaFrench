@@ -26,6 +26,12 @@ colors:
   kouri-subtitle: "#E7F5EE"
   kouri-plan: "#064E32"
   kouri-timer: "#D1FAE5"
+  podium-1: "#FDE68A"
+  podium-1-ring: "#A16207"
+  podium-2: "#E8EDF3"
+  podium-2-ring: "#64748B"
+  podium-3: "#F8D9BF"
+  podium-3-ring: "#B45309"
 typography:
   display:
     fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
@@ -229,7 +235,7 @@ The form language is rounded but disciplined: 18px cards, 16px compact tiles, 12
 - **Error text:** `#B91C1C` is the message under a field that failed, always shown with an icon.
 - **Error border:** A 2px danger border marks the field that failed.
 - **Disabled:** The control drops to 55% opacity, keeps its label, and exposes the disabled state.
-- **Modal:** The account card sits on an `rgba(16,42,67,0.45)` scrim, with radius 18, padding 18, and a max width of 420.
+- **Modal:** The account card sits on an `rgba(16,42,67,0.45)` scrim, with radius 18, padding 18, and a max width of 420. It never grows past the screen: the header with Close stays, and the rest scrolls. When the keyboard opens, the card moves above it. A tap beside the card puts the keyboard away first, and closes the card only when no keyboard is up.
 - **Secondary button:** White fill, a 1px field border, and ink title text, for Sign out, Back, and Keep my account.
 - **Link button:** Title text in the active Language accent, with no underline and at least a 44pt hit height.
 - **Destructive button:** Error text for the entry link, and solid danger with white text for the confirm action.

@@ -105,7 +105,10 @@ async function sendPending(sender: XpSender): Promise<boolean> {
 // All XP earned on this device since Monday 00:00 Central, sent or not, so it works for Guests and without network.
 export async function weeklyXp(language: Language, now: Date): Promise<number> {
   const weekStart = centralWeekStart(now).getTime();
-  const thisWeek = (await inTurn(readLog)).filter((event) => event.language === language && Date.parse(event.earnedAt) >= weekStart);
+  // XP earned while the phone's clock was ahead would count again each week until that day.
+  const thisWeek = (await inTurn(readLog)).filter(({ language: of, earnedAt }) => (
+    of === language && Date.parse(earnedAt) >= weekStart && Date.parse(earnedAt) <= now.getTime()
+  ));
   return thisWeek.reduce((sum, { amount }) => sum + amount, 0);
 }
 

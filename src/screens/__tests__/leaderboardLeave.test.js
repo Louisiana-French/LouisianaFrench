@@ -1,5 +1,6 @@
 // The real window, connector and supabase-js: leaving the board from Account.
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import { AccessibilityInfo } from 'react-native';
 
 import { createSupabaseIdentityConnector } from '../../identity/connector';
 import { installSupabase, settle } from '../../test/fakeSupabaseServer';
@@ -62,7 +63,7 @@ it('a failure says so, keeps the learner on the board, and can be tried again', 
   await press('account-leaderboard-leave');
   server.override = (call) => (call.includes('opt_in') ? server.reply(503, {}) : null);
   await press('leaderboard-leave-confirm');
-  expect(screen.getByTestId('leaderboard-leave-error')).toHaveTextContent(/still on the board/);
+  expect(screen.getByTestId('leaderboard-leave-error')).toHaveTextContent(/couldn't confirm/);
   expect(place()).toHaveTextContent('On the board');
   server.override = null;
   await press('leaderboard-leave-confirm');
@@ -79,9 +80,23 @@ it('while it waits, it is sent once and Stay is off', async () => {
   await press('leaderboard-leave-cancel');
   expect(optIns()).toEqual([false]);
   expect(screen.getByTestId('leaderboard-leave-confirm')).toBeBusy();
+  // The learner has to hear how it went.
+  expect(screen.queryByTestId('account-close')).toBeNull();
+  fireEvent.press(screen.getByTestId('account-backdrop', { includeHiddenElements: true }));
+  expect(screen.getByTestId('account-modal')).toBeOnTheScreen();
   await act(async () => answer(server.reply(200, { ok: true, optedIn: false })));
   await settle();
   expect(place()).toHaveTextContent('Not on the board');
+  expect(screen.getByTestId('account-close')).toBeOnTheScreen();
+});
+
+it('a screen reader starts at the question', async () => {
+  const focus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent').mockImplementation(() => {});
+  await openAccount();
+  focus.mockClear();
+  await press('account-leaderboard-leave');
+  expect(focus).toHaveBeenCalledTimes(1);
+  expect(focus).toHaveBeenCalledWith(expect.anything(), 'focus');
 });
 
 it('says when it could not check, and checks again', async () => {

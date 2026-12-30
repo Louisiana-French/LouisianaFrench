@@ -69,12 +69,13 @@ function Leaderboard({ route, navigation, account }: Props & { account: Account 
   const focused = useIsFocused();
   const { identity, leaderboard } = account;
   const { board, failed, refreshing, reload, refresh } = useLeaderboard(leaderboard, language, `${identity?.id} ${identity?.username}`);
-  const me = board?.me;
   const lessonId = useNextLesson(language, focused);
   // The learner who opened the Join sheet. The next learner on this phone does not find it open.
   const [joiner, setJoiner] = useState<string | null>(null);
   const learnerId = identity?.id ?? null;
   const username = identity?.username ?? null;
+  // Right after the app starts, the board can know the learner before the app does.
+  const me = board && (board.me.state === 'guest') === (learnerId === null) ? board.me : undefined;
   const joining = joiner !== null && joiner === learnerId && username !== null;
   // The sheet waits under the Account window. A learner who comes back without a username sees the card.
   const { windowOpen } = account;
@@ -101,6 +102,10 @@ function Leaderboard({ route, navigation, account }: Props & { account: Account 
     account.open(language, 'username');
   }
   const behind = joining ? 'no-hide-descendants' : 'auto';
+  // The server found a username that the app could not read when it started.
+  const { readUsernameAgain } = account;
+  const nameMissing = me !== undefined && me.state !== 'guest' && me.state !== 'no_username' && !username;
+  useEffect(() => { if (me && nameMissing) void readUsernameAgain(); }, [me, nameMissing, readUsernameAgain]);
   const placed = me?.state === 'ranked' || me?.state === 'no_xp';
 
   return (

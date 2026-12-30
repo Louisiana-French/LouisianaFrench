@@ -49,14 +49,15 @@ export function createIdentityConnector({ client, openBrowser, requests, stored 
   client?.auth.onAuthStateChange?.((event) => {
     if (event === 'SIGNED_OUT') announce(null);
     account.sessionChanged(event);
-    // An app that started without network could not read the username.
-    if (event === 'TOKEN_REFRESHED' && identity?.username === null) {
-      const { id } = identity;
-      void loadProfileUsername(client, id).then((username) => {
-        if (username && identity?.id === id) announce({ ...identity, username });
-      });
-    }
+    if (event === 'TOKEN_REFRESHED') void readUsernameAgain();
   });
+  // An app that started without network could not read the username.
+  async function readUsernameAgain() {
+    if (!identity || identity.username !== null) return;
+    const { id } = identity;
+    const username = await loadProfileUsername(client, id);
+    if (username && identity?.id === id && identity.username === null) announce({ ...identity, username });
+  }
   const found = client ? storedUser(client, stored) : Promise.resolve(null);
   const ready = found.then((user) => identityOf(client, user)).then((next) => {
     if (!announced) identity = next;
@@ -78,6 +79,7 @@ export function createIdentityConnector({ client, openBrowser, requests, stored 
       const answer = client ? await firstOf(client.auth.getSession(), SESSION_LIMIT_MS) : null;
       return answer === 'timeout' ? null : answer?.data?.session?.user?.id ?? null;
     },
+    readUsernameAgain,
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);

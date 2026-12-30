@@ -10,7 +10,8 @@ import { replaceLastRank } from './lastRank';
 import type { BoardMe, Language, LeaderboardResult } from './leaderboardRpc';
 import { lastXpSent } from './xpQueue';
 
-const SEND_LIMIT_MS = 3000;
+// A tile that comes later would move the button under the learner's finger.
+const LIMIT_MS = 3000;
 
 type Props = { language: Language; learnerId: string; leaderboard: { getLeaderboard(query: { language: Language }): Promise<LeaderboardResult> } };
 type Words = { title: string; body: string | null; label: string; join: boolean };
@@ -35,13 +36,17 @@ export function RankTile({ language, learnerId, leaderboard }: Props) {
   useEffect(() => {
     let live = true;
     async function read() {
-      if ((await firstOf(lastXpSent(), SEND_LIMIT_MS)) !== true) return;
+      if (!(await lastXpSent())) return null;
       const result = await leaderboard.getLeaderboard({ language });
-      if (!live || !result.ok) return;
-      const last = await replaceLastRank(learnerId, result.board);
-      if (live) setWords(wordsFor(result.board.me, last, theme.name));
+      return live && result.ok ? result.board : null;
     }
-    void read();
+    async function show() {
+      const board = await firstOf(read(), LIMIT_MS);
+      if (!live || !board || board === 'timeout') return;
+      const last = await replaceLastRank(learnerId, board);
+      if (live) setWords(wordsFor(board.me, last, theme.name));
+    }
+    void show();
     return () => { live = false; };
   }, [language, learnerId, leaderboard, theme.name]);
 

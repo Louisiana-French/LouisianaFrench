@@ -3,14 +3,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as WebBrowser from 'expo-web-browser';
-import { Platform } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 import App from '../../../App';
 import { createSupabaseIdentityConnector } from '../../identity/connector';
 import { installLinks, installSupabase, LINK, settle } from '../../test/fakeSupabaseServer';
 import { openHome, textOf } from '../../test/playApp';
 import { setupAppTests } from '../../test/setupAppTest';
-import { markLanguageSelected, recordStudyAndXp } from '../../utils/storage';
+import { markLanguageSelected, recordStudyAndXp, setDefaultLanguage } from '../../utils/storage';
 
 let mockReleased = true;
 jest.mock('../../constants/accounts', () => ({
@@ -82,6 +82,16 @@ it('a reset link that arrives over another screen opens the window there', async
   server.codes.set('good', server.user);
   await links.open(`${LINK}?code=good&type=recovery`);
   expect(windows()).toEqual([expect.stringContaining('Choose a new password')]);
+});
+
+it('a link opens the window in the color of the Language in use', async () => {
+  const links = installLinks();
+  await askForAnEmail();
+  await openHome({ language: 'kreole' });
+  await setDefaultLanguage('kreole');
+  server.codes.set('good', server.user);
+  await links.open(`${LINK}?code=good&type=signup`);
+  expect(StyleSheet.flatten(screen.getByText('Close').props.style).color).toBe('#08834C');
 });
 
 it('a confirm link that started the app is used once', async () => {

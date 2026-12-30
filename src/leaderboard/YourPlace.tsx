@@ -73,7 +73,7 @@ function invitation(me: Outside, theme: LanguageTheme, actions: JoinActions) {
       body: `Create a free account to appear on the ${theme.name} board. You can still look at the rankings without one.`
     };
   }
-  const counts = me.xp ? ` Your ${xpText(me.xp)} XP from this week counts as soon as you do.` : '';
+  const counts = me.xp ? ` Your ${xpText(me.xp)} XP from this week counts once you join.` : '';
   return me.state === 'no_username'
     ? { testID: 'leaderboard-set-username', title: 'Set a username to appear here', label: 'Set a username', act: actions.setUsername, body: `The board shows usernames only.${counts}` }
     : { testID: 'leaderboard-not-joined', title: "You're not on the board yet", label: 'Join the leaderboard', act: actions.join, body: `Join to see your rank.${counts}` };

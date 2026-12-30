@@ -1,4 +1,5 @@
 // The real Session Complete, XP queue, connector and supabase-js.
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 
 import { createSupabaseIdentityConnector } from '../../identity/connector';
@@ -21,7 +22,7 @@ beforeEach(() => {
   server.onBoard = new Set(['u1', 'u2', 'u3', 'u4']);
   server.override = countXp;
 });
-afterEach(async () => { await settle(20000); server.uninstall(); });
+afterEach(() => server.uninstall());
 
 // The server counts the XP it takes.
 function countXp(call, body) {
@@ -70,7 +71,7 @@ it.each([['cajun', 'Louisiana French'], ['kreole', 'Kouri-Vini']])('tells how fa
   expect(screen.getByTestId('home-stats')).toBeOnTheScreen();
 });
 
-it('compares with the rank seen on the board, never with another week or another learner', async () => {
+it('compares with the rank seen on the board, never with another week', async () => {
   const navigation = await start();
   await press('home-leaderboard-control');
   await press('leaderboard-home');
@@ -133,4 +134,23 @@ it.each([
   expect(tile()).toBeNull();
   await goHome();
   expect(screen.getByTestId('home-stats')).toBeOnTheScreen();
+  // The app gives up on that call, so the next test starts with nothing under way.
+  await settle(20000);
+});
+
+it('does not compare with the rank of the learner who used the phone before', async () => {
+  await AsyncStorage.setItem('lf_leaderboard_last_rank', JSON.stringify({ cajun: { learnerId: 'u9', weekStart: '2026-12-28', rank: 40 } }));
+  const navigation = await start();
+  await finish(navigation, { xp: 1 });
+  expect(tile()).toHaveTextContent(/^Now 4th this week/);
+});
+
+it('comes within three seconds or not at all, so it never moves the button late', async () => {
+  const navigation = await start();
+  let answer;
+  server.override = (call, body) => (call.endsWith('/leaderboard') ? new Promise((resolve) => { answer = () => resolve(null); }) : countXp(call, body));
+  await finish(navigation, { wait: 3500 });
+  await act(async () => answer());
+  await settle();
+  expect(tile()).toBeNull();
 });

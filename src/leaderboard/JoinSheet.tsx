@@ -1,10 +1,11 @@
 import { Feather } from '@expo/vector-icons';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { AccessibilityInfo, BackHandler, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { BackHandler, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LinkButton, PrimaryButton } from '../components/account/formControls';
 import type { LanguageTheme } from '../theme/languageTheme';
+import { focusOnShow } from '../utils/focusOnShow';
 import type { OptInResult } from './leaderboardRpc';
 
 // TBD-copy
@@ -42,10 +43,7 @@ export function JoinSheet({ username, theme, join, onJoined, onClose, onChangeUs
   const close = () => { if (!joining) onClose(); };
   const latestClose = useRef(close);
   useEffect(() => { latestClose.current = close; });
-  const title = useRef<ComponentRef<typeof Text>>(null);
   useEffect(() => {
-    // react-native-web has no such event.
-    if (title.current) AccessibilityInfo.sendAccessibilityEvent?.(title.current, 'focus');
     const back = BackHandler.addEventListener('hardwareBackPress', () => { latestClose.current(); return true; });
     return () => back.remove();
   }, []);
@@ -56,7 +54,7 @@ export function JoinSheet({ username, theme, join, onJoined, onClose, onChangeUs
       <View style={[styles.sheet, { paddingBottom: insets.bottom + 20 }]} testID="leaderboard-join-sheet">
         <ScrollView alwaysBounceVertical={false} contentContainerStyle={styles.content}>
           <Image accessible={false} resizeMode="contain" source={require('../../assets/images/mainscreen.png')} style={styles.pelican} />
-          <Text accessibilityRole="header" ref={title} style={styles.title}>Join the weekly leaderboard</Text>
+          <Text accessibilityRole="header" ref={focusOnShow} style={styles.title}>Join the weekly leaderboard</Text>
           <Text style={styles.lead}>
             {`Earn XP in lessons and reviews to climb the ${theme.name} board. It resets every Monday at 12:00 AM Central.`}
           </Text>

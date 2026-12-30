@@ -22,6 +22,7 @@ import { useAccount } from '../account/AccountProvider';
 import BugReportButton from '../components/BugReportButton';
 import HomeAboutMenu from '../components/HomeAboutMenu';
 import { ABOUT_TEXT } from '../data/aboutContent';
+import { nextCentralWeekStart } from '../leaderboard/centralWeek';
 import { registerTBoyTap } from '../utils/debugCatalogUnlock';
 import { getHomeProjection } from '../utils/homeProjection';
 import { onSavedLate } from '../utils/lateSave';
@@ -265,6 +266,16 @@ function CurrentUnit({ currentUnit, catalogComplete, hasLessons, firstDay, first
 
 
 
+// The XP on Home is this week's, and the week ends in Central Time wherever the phone is.
+function weekEnd(now) {
+  try {
+    return nextCentralWeekStart(now).getTime();
+  } catch {
+    return Infinity;
+  }
+}
+const dayAndWeek = () => `${getTodayKey()} ${weekEnd(getNow())}`;
+
 function DashboardControl({
   controlId,
   iconId,
@@ -360,7 +371,7 @@ export default function HomeScreen() {
     let midnightTimer;
     async function loadHome() {
       const load = ++latestLoad;
-      const day = getTodayKey();
+      const day = dayAndWeek();
       const needsInitialExpansion = initialExpansionLanguage.current !== language;
       try {
         const [loadedProjection, lastWorkedUnit] = await Promise.all([
@@ -385,12 +396,12 @@ export default function HomeScreen() {
       }
     }
     function loadIfNewDay() {
-      if (getTodayKey() !== shownDay) void loadHome();
+      if (dayAndWeek() !== shownDay) void loadHome();
     }
     function reloadAtMidnight() {
       const now = getNow();
-      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-      // One second past midnight, so the day key has already changed when the timer fires.
+      const midnight = Math.min(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1), weekEnd(now));
+      // One second past midnight, so the day or the week has already changed when the timer fires.
       midnightTimer = setTimeout(() => {
         loadIfNewDay();
         reloadAtMidnight();
@@ -562,7 +573,7 @@ export default function HomeScreen() {
                 accessibilityLabel={loadedProjection && !loadedProjection.firstDay
                   ? `${loadedProjection.dashboard.xp} XP this week, ${loadedProjection.dashboard.streak} day streak, ${loadedProjection.dashboard.masteryPercent}% mastered`
                   : undefined}
-                numberOfLines={1}
+                numberOfLines={2}
                 style={[styles.topSubtitle, { color: theme.subtitle }]}
               >
                 {loadedProjection

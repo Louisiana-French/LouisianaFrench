@@ -19,6 +19,7 @@ const AccountContext = createContext(null);
  *   identity: import('./accountMachine').Identity | null,
  *   leaderboard: ReturnType<typeof import('../leaderboard/leaderboardRpc').createLeaderboard>,
  *   windowOpen: boolean,
+ *   readUsernameAgain(): Promise<void>,
  *   open(language: import('../leaderboard/leaderboardRpc').Language, at?: 'create' | 'username'): void
  * }}
  */
@@ -102,6 +103,7 @@ function ReleasedAccount({ children }) {
     identity,
     leaderboard: connector.leaderboard,
     windowOpen: visible,
+    readUsernameAgain: connector.readUsernameAgain,
     // `at` goes past the first screen: to Create an account for a Guest, or to the username.
     open(language, at) {
       setAccentColor(accentFor(language));

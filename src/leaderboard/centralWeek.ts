@@ -22,3 +22,6 @@ export function centralWeekStart(date: Date): Date {
   if (centralClock(start) !== monday) throw new Error('This device cannot tell the time in Chicago');
   return start;
 }
+
+// 8 days on, then back to Monday, because a week with a clock change does not have 168 hours.
+export const nextCentralWeekStart = (date: Date) => centralWeekStart(new Date(centralWeekStart(date).getTime() + 8 * 24 * 60 * 60 * 1000));

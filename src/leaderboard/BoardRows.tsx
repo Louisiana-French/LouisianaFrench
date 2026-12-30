@@ -53,8 +53,9 @@ function Row({ row, at, theme }: { row: BoardRow; at: number; theme: LanguageThe
 export function BoardRows({ board, theme }: { board: Board; theme: LanguageTheme }) {
   const { top, around } = board;
   const [first] = around;
-  // The learner just below the top follows it directly, so a header would only break the list.
-  const apart = first && first.rank > top.length + 1;
+  // The learner just below the top follows it directly, so a header would only break the list. When the
+  // first of the five is in a tie, its rank does not tell whether others are left out before it.
+  const apart = first && (first.rank > top.length + 1 || (first.tied && around[2]?.isMe));
   return (
     <View style={styles.card} testID="leaderboard-board">
       <View style={styles.head}>
@@ -103,7 +104,7 @@ const styles = StyleSheet.create({
   circle: { alignItems: 'center', borderRadius: 999, justifyContent: 'center', minHeight: 32, minWidth: 32, paddingHorizontal: 4 },
   rank: { color: '#102A43', fontSize: 14, fontWeight: '900' },
   who: { flex: 1, gap: 2 },
-  nameLine: { alignItems: 'center', flexDirection: 'row', gap: 6 },
+  nameLine: { alignItems: 'center', columnGap: 6, flexDirection: 'row', flexWrap: 'wrap', rowGap: 2 },
   name: { color: '#102A43', flexShrink: 1, fontSize: 15, fontWeight: '800' },
   you: { borderRadius: 999, color: '#FFFFFF', fontSize: 11, fontWeight: '800', overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 2 },
   xp: { color: '#102A43', fontSize: 15, fontWeight: '800' },

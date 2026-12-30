@@ -184,3 +184,22 @@ it.each(['cajun', 'kreole'])('Ranks on the %s Home opens the board of that Langu
   expect(mockGetLeaderboard).toHaveBeenCalledWith({ language });
   expect(screen.getByTestId('leaderboard-screen')).toBeOnTheScreen();
 });
+
+it('asks again until the server begins the week, on a phone whose clock is ahead', async () => {
+  jest.setSystemTime(new Date('2027-01-04T05:59:50Z'));
+  await open(board());
+  mockGetLeaderboard.mockClear();
+  await act(() => jest.advanceTimersByTimeAsync(31 * 1000));
+  expect(mockGetLeaderboard).toHaveBeenCalledTimes(1);
+  mockGetLeaderboard.mockResolvedValue(board({ weekStart: '2027-01-04', endsAt: '2027-01-11T06:00:00Z', top: [] }));
+  await act(() => jest.advanceTimersByTimeAsync(31 * 1000));
+  expect(screen.getByTestId('leaderboard-week')).toHaveTextContent(/Jan 4–10/);
+  await act(() => jest.advanceTimersByTimeAsync(60 * 60 * 1000));
+  expect(mockGetLeaderboard).toHaveBeenCalledTimes(2);
+});
+
+it('says that others are left out when a tie begins the rows around the learner', async () => {
+  const tied = (username) => row(11, username, 470, { tied: true });
+  await open(board({ around: [tied('Remy'), row(13, 'Lou', 460), row(14, 'LoganD', 450, { isMe: true })] }));
+  expect(screen.getByTestId('leaderboard-around')).toHaveTextContent(/Ranks 11–14/);
+});
