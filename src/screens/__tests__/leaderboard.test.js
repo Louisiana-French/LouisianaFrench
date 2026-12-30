@@ -54,7 +54,7 @@ async function open(answer, language = 'cajun') {
   renderApp({ initialRouteName: 'Leaderboard', initialParams: { language } });
   await settle();
 }
-const rows = () => screen.getAllByTestId(/^leaderboard-(row|you)/).map((one) => one.props.accessibilityLabel);
+const rows = () => screen.getAllByTestId(/^leaderboard-(row-|you-row)/).map((one) => one.props.accessibilityLabel);
 const fill = (testID) => StyleSheet.flatten(within(screen.getByTestId(testID)).getAllByText(/^\d+$/)[0].parent.parent.props.style);
 
 it('shows the week, the time that is left and every row once', async () => {

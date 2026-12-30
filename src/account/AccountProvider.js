@@ -18,7 +18,8 @@ const AccountContext = createContext(null);
  * @returns {null | {
  *   identity: import('./accountMachine').Identity | null,
  *   leaderboard: ReturnType<typeof import('../leaderboard/leaderboardRpc').createLeaderboard>,
- *   open(language: import('../leaderboard/leaderboardRpc').Language): void
+ *   windowOpen: boolean,
+ *   open(language: import('../leaderboard/leaderboardRpc').Language, at?: 'create' | 'username'): void
  * }}
  */
 export const useAccount = () => useContext(AccountContext);
@@ -40,6 +41,8 @@ function ReleasedAccount({ children }) {
   const [accentColor, setAccentColor] = useState(accentFor('cajun'));
   const { view, dispatch } = useAccountMachine(connector.account, null);
   const recovering = useRef(false);
+  // A screen sent the learner to the username only. The window closes after it, saved or not.
+  const usernameOnly = useRef(false);
 
   useEffect(() => {
     let live = true;
@@ -79,7 +82,14 @@ function ReleasedAccount({ children }) {
   const learnerId = identity?.id;
   useEffect(() => startSendingXp(connector), [connector, learnerId]);
 
+  useEffect(() => {
+    if (!usernameOnly.current || (view.kind !== 'signedIn' && view.kind !== 'usernameSaved')) return;
+    usernameOnly.current = false;
+    setVisible(false);
+  }, [view.kind]);
+
   function close() {
+    usernameOnly.current = false;
     setVisible(false);
     if (recovering.current) {
       recovering.current = false;
@@ -91,9 +101,14 @@ function ReleasedAccount({ children }) {
   const account = {
     identity,
     leaderboard: connector.leaderboard,
-    open(language) {
+    windowOpen: visible,
+    // `at` goes past the first screen: to Create an account for a Guest, or to the username.
+    open(language, at) {
       setAccentColor(accentFor(language));
       dispatch({ type: 'opened', identity: asAccountIdentity(identity) });
+      if (at === 'create') dispatch({ type: 'navigated', to: 'create' });
+      if (at === 'username') dispatch({ type: 'usernameEntryChosen' });
+      usernameOnly.current = at === 'username';
       setVisible(true);
     }
   };

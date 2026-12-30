@@ -25,7 +25,8 @@ export type BoardRow = {
   rank: number; username: string; xp: number; tied: boolean; podium: 1 | 2 | 3 | null; activeWeek: boolean; isMe: boolean;
 };
 export type BoardMe =
-  | { state: 'guest' | 'no_xp' }
+  | { state: 'guest' }
+  | { state: 'no_xp' }
   | { state: 'no_username' | 'not_joined'; xp: number }
   | { state: 'ranked'; rank: number; xp: number; tied: boolean; gapToNext: number | null; nextRank: number | null };
 export type Board = {

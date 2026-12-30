@@ -10,14 +10,21 @@ import { useAccount } from '../account/AccountProvider';
 import { PrimaryButton } from '../components/account/formControls';
 import { BoardLegend, BoardRows } from '../leaderboard/BoardRows';
 import { resetText, weekDates } from '../leaderboard/boardText';
+import { JoinSheet } from '../leaderboard/JoinSheet';
 import type { Language } from '../leaderboard/leaderboardRpc';
 import { useLeaderboard } from '../leaderboard/useLeaderboard';
+import { JoinCard, YourWeek } from '../leaderboard/YourPlace';
 import { themeFor } from '../theme/languageTheme';
 import { getNow } from '../utils/clock';
+import { getHomeProjection } from '../utils/homeProjection';
+import { warn } from '../utils/warn';
 
 type Props = {
   route: { params: { language: Language } };
-  navigation: { popTo(screen: 'Home', params: { language: Language }): void };
+  navigation: {
+    popTo(screen: 'Home', params: { language: Language }): void;
+    navigate(screen: 'Lesson', params: { language: Language; lessonId: string }): void;
+  };
 };
 
 function ResetPill({ endsAt }: { endsAt: string }) {
@@ -34,6 +41,19 @@ function ResetPill({ endsAt }: { endsAt: string }) {
   );
 }
 
+// The Lesson that Home would continue with. Null when the Catalog is complete.
+function useNextLesson(language: Language, focused: boolean) {
+  const [lessonId, setLessonId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!focused) return undefined;
+    let live = true;
+    getHomeProjection(language).then(({ currentUnit }) => { if (live) setLessonId(currentUnit?.nextLesson.id ?? null); })
+      .catch(warn('The next Lesson could not load'));
+    return () => { live = false; };
+  }, [language, focused]);
+  return lessonId;
+}
+
 type Account = NonNullable<ReturnType<typeof useAccount>>;
 
 export default function LeaderboardScreen(props: Props) {
@@ -48,11 +68,27 @@ function Leaderboard({ route, navigation, account }: Props & { account: Account 
   const focused = useIsFocused();
   const { identity, leaderboard } = account;
   const { board, failed, refreshing, reload, refresh } = useLeaderboard(leaderboard, language, `${identity?.id} ${identity?.username}`);
+  const lessonId = useNextLesson(language, focused);
+  // The learner who opened the Join sheet. The next learner on this phone does not find it open.
+  const [joiner, setJoiner] = useState<string | null>(null);
+  const learnerId = identity?.id ?? null;
+  const username = identity?.username ?? null;
+  const joining = joiner !== null && joiner === learnerId && username !== null;
+  // The sheet waits under the Account window. A learner who comes back without a username sees the card.
+  const { windowOpen } = account;
+  useEffect(() => { if (!windowOpen && !username) setJoiner(null); }, [windowOpen, username]);
+  function chooseUsername() {
+    setJoiner(learnerId);
+    account.open(language, 'username');
+  }
+  const behind = joining ? 'no-hide-descendants' : 'auto';
+  const me = board?.me;
+  const placed = me?.state === 'ranked' || me?.state === 'no_xp';
 
   return (
     <View style={styles.screen} testID="leaderboard-screen">
       <StatusBar style={focused ? 'light' : 'dark'} />
-      <LinearGradient colors={theme.field} style={[styles.header, { paddingTop: insets.top + 16 }]}>
+      <LinearGradient accessibilityElementsHidden={joining} importantForAccessibility={behind} colors={theme.field} style={[styles.header, { paddingTop: insets.top + 16 }]}>
         <View style={styles.headerRow}>
           <Pressable
             accessibilityLabel="Back to Home" accessibilityRole="button" onPress={() => navigation.popTo('Home', { language })}
@@ -72,6 +108,7 @@ function Leaderboard({ route, navigation, account }: Props & { account: Account 
         {board ? <ResetPill endsAt={board.endsAt} /> : null}
       </LinearGradient>
       <ScrollView
+        accessibilityElementsHidden={joining} importantForAccessibility={behind}
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 14 }]}
         refreshControl={<RefreshControl onRefresh={() => void refresh()} refreshing={refreshing} tintColor={theme.accent} colors={[theme.accent]} />}
         testID="leaderboard-scroll"
@@ -83,6 +120,15 @@ function Leaderboard({ route, navigation, account }: Props & { account: Account 
             <PrimaryButton accentColor={theme.accent} label="Try again" onPress={() => void reload()} testID="leaderboard-retry" />
           </View>
         ) : null}
+        {board && placed && username ? (
+          <YourWeek board={board} me={me} onLesson={lessonId ? () => navigation.navigate('Lesson', { language, lessonId }) : null} theme={theme} username={username} />
+        ) : null}
+        {me && !placed ? (
+          <JoinCard
+            actions={{ create: () => account.open(language, 'create'), signIn: () => account.open(language), setUsername: chooseUsername, join: () => setJoiner(learnerId) }}
+            me={me} theme={theme}
+          />
+        ) : null}
         {!board && !failed ? <ActivityIndicator accessibilityLabel="Loading the board" color={theme.accent} size="large" style={styles.loading} testID="leaderboard-loading" /> : null}
         {board && !board.top.length ? (
           <View style={styles.card} testID="leaderboard-empty">
@@ -92,6 +138,12 @@ function Leaderboard({ route, navigation, account }: Props & { account: Account 
         ) : null}
         {board?.top.length ? <><BoardRows board={board} theme={theme} /><BoardLegend theme={theme} /></> : null}
       </ScrollView>
+      {joining ? (
+        <JoinSheet
+          join={() => leaderboard.setLeaderboardOptIn(true)} onChangeUsername={chooseUsername} onClose={() => setJoiner(null)}
+          onJoined={() => { setJoiner(null); void reload(); }} theme={theme} username={username}
+        />
+      ) : null}
     </View>
   );
 }
