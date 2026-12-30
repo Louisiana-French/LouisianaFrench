@@ -1220,6 +1220,11 @@ describe('account connector', () => {
       expect(await openConnector({ client: client(user(APPLE_FIRST)) }).appleProof()).toBe('unavailable');
     });
 
+    it('gives up when the session cannot be read, as without network', async () => {
+      const connector = openConnector({ timeoutMs: 10, client: client({ getSession: () => new Promise(() => {}) }) });
+      expect(await connector.appleProof()).toBe('offline');
+    });
+
     it('sends the code or the reason there is none, and passes on what the server says', async () => {
       const bodies: unknown[] = [];
       const signOut = jest.fn(async () => ({ error: null }));
