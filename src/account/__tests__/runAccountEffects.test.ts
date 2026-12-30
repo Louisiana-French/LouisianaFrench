@@ -201,7 +201,7 @@ function port(overrides: Partial<AccountConnector>): AccountConnector {
     checkUsername: async () => ({ status: 'error' }),
     consumeAuthUrl: async () => null,
     appleAvailable: async () => false,
-    renewed: () => {},
+    sessionChanged: () => {},
     bind() {},
     ...overrides
   };

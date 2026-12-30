@@ -21,7 +21,7 @@ function connector(signIn: AccountConnector['signIn']): AccountConnector {
     deleteAccount: async () => ({ ok: false, failure: 'unknown' }),
     consumeAuthUrl: async () => null,
     appleAvailable: async () => false,
-    renewed: () => {},
+    sessionChanged: () => {},
     setUsername: async () => ({ ok: false, reason: 'network' }),
     checkUsername: async () => ({ status: 'error' }),
     bind: () => {}
@@ -53,7 +53,7 @@ describe('useAccountMachine', () => {
       deleteAccount: async () => ({ ok: false as const, failure: 'unknown' as const }),
       consumeAuthUrl: async () => null,
       appleAvailable: async () => false,
-      renewed: () => {},
+      sessionChanged: () => {},
       setUsername: async () => ({ ok: false as const, reason: 'network' as const }),
       checkUsername: async () => ({ status: 'error' as const }),
       bind: () => {},
