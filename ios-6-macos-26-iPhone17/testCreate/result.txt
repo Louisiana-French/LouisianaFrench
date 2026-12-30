@@ -1,0 +1,12 @@
+account-username: fields on screen for assistive technology: 2 text, 1 secure, by id true
+account-username: keyboard 1, by id once focused true
+account-username: ends at 204, keyboard from 583
+account-email: fields on screen for assistive technology: 2 text, 1 secure, by id true
+account-email: keyboard 1, by id once focused true
+account-email: ends at 296, keyboard from 583
+account-password: fields on screen for assistive technology: 2 text, 1 secure, by id true
+account-password: keyboard 1, by id once focused true
+account-password: ends at 377, keyboard from 583
+account-submit: reachable true after 0 swipes, ends at 466, keyboard from 583
+exit 65
+/Users/runner/work/LouisianaFrench/LouisianaFrench/proj/Walk.swift:20: error: -[Walk.Walk testCreate] : XCTAssertTrue failed - not on screen: the address in the inbox screen

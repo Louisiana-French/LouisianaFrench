@@ -1,0 +1,4 @@
+account-create: reachable true after 3 swipes, ends at 823, keyboard from 874
+account-create-back: reachable true after 1 swipes, ends at 901, keyboard from 874
+exit 65
+/Users/runner/work/LouisianaFrench/LouisianaFrench/proj/Walk.swift:90: error: -[Walk.Walk testLargeText] : XCTAssertLessThanOrEqual failed: ("901.2412115463658") is greater than ("875.0")
