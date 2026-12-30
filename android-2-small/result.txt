@@ -1,0 +1,10 @@
+15
+Physical size: 768x1280
+1-email lost the emulator, again
+1-email passed
+2-create passed
+3-forgot lost the emulator, again
+3-forgot passed
+4-google passed
+5-week passed
+6-board passed
