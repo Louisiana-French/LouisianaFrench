@@ -47,6 +47,13 @@ final class Walk: XCTestCase {
     let l = text(language); need(l, language, 60); l.tap()
     need(id("home-scroll"), "Home", 60)
   }
+  // iOS offers to save the password over the app. A tap on the app then only closes the offer.
+  func noSaving() {
+    for owner in [app, XCUIApplication(bundleIdentifier: "com.apple.springboard")] {
+      let no = owner.buttons["Not Now"].firstMatch
+      if no.waitForExistence(timeout: 2) { note("iOS offered to save the password"); no.tap(); sleep(1); return }
+    }
+  }
   func openAccount() { tap("home-pelican"); tap("about-menu-account"); need(id("account-modal"), "the Account window"); sleep(1) }
 
   // Apple: the real button, with the test build's answer in place of Apple's sheet.
@@ -113,9 +120,9 @@ final class Walk: XCTestCase {
     let p = id("account-password"); p.tap(); p.press(forDuration: 1.2)
     if app.menuItems["Select All"].waitForExistence(timeout: 2) { app.menuItems["Select All"].tap() }
     slowly(p, "password1"); reach("account-submit"); id("account-submit").tap()
-    need(text("Ada_E2E"), "Signed in as Ada_E2E"); sleep(1); shot("6-signed-in")
+    need(text("Ada_E2E"), "Signed in as Ada_E2E"); noSaving(); shot("6-signed-in")
     tap("account-username-entry"); shot("7-change-username")
-    tap("account-username-skip"); sleep(1)
+    tap("account-close"); openAccount()
     reach("account-sign-out"); id("account-sign-out").tap(); sleep(1)
     if !id("account-email").exists { openAccount() }
     need(id("account-email"), "Sign in again"); shot("8-signed-out")
@@ -128,7 +135,7 @@ final class Walk: XCTestCase {
     type("account-username", "Newcomer"); visible("account-username"); sleep(1); shot("1-username-keyboard")
     type("account-email", "new@example.com"); visible("account-email"); shot("2-email-keyboard")
     type("account-password", "password1"); visible("account-password"); shot("3-password-keyboard")
-    reach("account-submit"); shot("4-submit-above-keyboard"); id("account-submit").tap(); sleep(2); shot("5-inbox")
+    reach("account-submit"); shot("4-submit-above-keyboard"); id("account-submit").tap(); sleep(1); noSaving(); shot("5-inbox")
     need(text("new@example.com"), "the address in the inbox screen")
   }
 
@@ -137,7 +144,7 @@ final class Walk: XCTestCase {
     app.open(URL(string: "com.westleysturhan.louisianafrench://auth/callback?code=learner@example.com&type=recovery")!)
     need(id("account-new-password"), "Set new password", 60); shot("1-new-password")
     type("account-new-password", "password2"); visible("account-new-password"); shot("2-new-password-keyboard")
-    reach("account-submit"); id("account-submit").tap(); sleep(2); shot("3-password-saved")
+    reach("account-submit"); id("account-submit").tap(); sleep(1); noSaving(); shot("3-password-saved")
   }
 
   // Dynamic Type at its largest: the window must still scroll to its last button.
@@ -154,7 +161,7 @@ final class Walk: XCTestCase {
     note("reset pill: \(id("leaderboard-reset-pill").exists), first row: \(id("leaderboard-row-1-0").label)")
     id("leaderboard-scroll").swipeUp(); sleep(1); shot("3-guest-end"); id("leaderboard-scroll").swipeDown(); sleep(1)
     tap("leaderboard-sign-in"); type("account-email", "learner@example.com"); type("account-password", "password1")
-    reach("account-submit"); id("account-submit").tap(); need(text("Ada_E2E"), "Signed in as Ada_E2E"); sleep(1); shot("4-account-row")
+    reach("account-submit"); id("account-submit").tap(); need(text("Ada_E2E"), "Signed in as Ada_E2E"); noSaving(); shot("4-account-row")
     tap("account-close"); need(id("leaderboard-not-joined"), "the card for a learner who has not joined"); shot("5-not-joined")
     tap("leaderboard-join"); need(id("leaderboard-join-confirm"), "the Join sheet"); shot("6-join-sheet")
     note("behind the sheet, assistive technology finds the first row: \(id("leaderboard-row-1-0").exists)")

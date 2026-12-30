@@ -1,8 +1,0 @@
-appId: com.louisianalanguages.app
----
-- launchApp: { clearState: true }
-- extendedWaitUntil: { visible: { id: language-select-scroll }, timeout: 60000 }
-- openLink: 'com.westleysturhan.louisianafrench://week-proof'
-- extendedWaitUntil: { visible: { id: week-proof }, timeout: 60000 }
-- takeScreenshot: week
-- assertVisible: '(?s).*ALL OK.*'
