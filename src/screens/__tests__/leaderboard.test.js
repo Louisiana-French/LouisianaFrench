@@ -168,6 +168,16 @@ it('does not show one learner’s board to the next, and drops an answer that co
   expect(screen.queryByTestId('leaderboard-error')).toBeNull();
 });
 
+it('lets a learner report a username, on a board with learners', async () => {
+  await open(board());
+  fireEvent.press(within(screen.getByTestId('leaderboard-report')).getByRole('button', { name: 'Report a bug' }));
+  await settle();
+  expect(screen.getByTestId('bug-report-sheet')).toBeOnTheScreen();
+  screen.unmount();
+  await open(board({ top: [], rankedCount: 0 }));
+  expect(screen.queryByTestId('leaderboard-report')).toBeNull();
+});
+
 it('goes back to Home in the same Language', async () => {
   await open(board(), 'kreole');
   fireEvent.press(screen.getByTestId('leaderboard-home'));

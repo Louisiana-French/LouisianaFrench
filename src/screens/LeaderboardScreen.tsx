@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAccount } from '../account/AccountProvider';
 import { PrimaryButton } from '../components/account/formControls';
+import BugReportButton from '../components/BugReportButton';
 import { BoardLegend, BoardRows } from '../leaderboard/BoardRows';
 import { resetText, weekDates } from '../leaderboard/boardText';
 import { JoinSheet } from '../leaderboard/JoinSheet';
@@ -160,6 +161,12 @@ function Leaderboard({ route, navigation, account }: Props & { account: Account 
           </View>
         ) : null}
         {board?.top.length ? <><BoardRows board={board} theme={theme} /><BoardLegend theme={theme} /></> : null}
+        {board?.top.length ? (
+          <View style={styles.report} testID="leaderboard-report">
+            <Text style={[styles.body, styles.reportText]}>See a username that does not belong here? Tell us.</Text>
+            <BugReportButton accentColor={theme.accentText} appearance="text" language={language} screenName="Leaderboard" />
+          </View>
+        ) : null}
       </ScrollView>
       {joining ? (
         <JoinSheet
@@ -184,6 +191,8 @@ const styles = StyleSheet.create({
   pillText: { color: '#FFFFFF', flexShrink: 1, fontSize: 12, fontWeight: '700' },
   content: { alignSelf: 'center', gap: 12, maxWidth: 600, padding: 14, width: '100%' },
   loading: { marginVertical: 48 },
+  report: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', paddingHorizontal: 4 },
+  reportText: { flexShrink: 1 },
   card: { backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderRadius: 18, borderWidth: 1, gap: 10, padding: 18 },
   cardTitle: { color: '#102A43', fontSize: 18, fontWeight: '900' },
   body: { color: '#475569', fontSize: 13, fontWeight: '600', lineHeight: 18 }
