@@ -93,6 +93,7 @@ export function createFakeAccount() {
       }
     },
     async rpc(fn, args) {
+      if (fn !== 'check_username' && fn !== 'set_username') return { data: null, error: { message: `no fake for ${fn}` } };
       const name = String(args.proposed ?? args.candidate);
       const taken = [...accounts.values()].some((found) => found.username === name && found !== current());
       if (fn === 'check_username') return { data: { status: taken ? 'taken' : 'available' }, error: null };

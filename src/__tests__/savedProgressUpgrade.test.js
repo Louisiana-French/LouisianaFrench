@@ -10,7 +10,6 @@ import { setupAppTests, setupUser } from '../test/setupAppTest';
 import {
   getLanguageDailyReviewLog,
   getLastWorkedUnit,
-  getLeaderboard,
   getLessonProgress,
   getPendingMistakes,
   getProfile,
@@ -129,7 +128,7 @@ describe.each(RELEASE_SNAPSHOTS.map((snapshot) => [snapshot.release, snapshot]))
 
       expect(await getLessonProgress()).toEqual(savedJson(snapshot, 'lf_lesson_progress'));
       expect(await getWordProgress()).toEqual(savedJson(snapshot, 'lf_word_progress'));
-      expect(await getLeaderboard()).toEqual(savedJson(snapshot, 'lf_leaderboard'));
+      expect(await AsyncStorage.getItem('lf_leaderboard')).toBe(snapshot.storage.lf_leaderboard ?? null);
       await expectStorageKeeps(snapshot, 'cajun');
       await expectStorageKeeps(snapshot, 'kreole');
     });

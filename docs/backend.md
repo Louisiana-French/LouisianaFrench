@@ -101,6 +101,8 @@ All calls go through `src/account/accountConnector.ts`. Only the public key is i
 - Sign out: `signOut({ scope: 'local' })`. It ends the session on this device only.
 - Delete account: `functions.invoke('delete-account')`, then a local sign-out. A learner with Apple confirms on Apple's sheet first, and the code from it goes with the call. If the server asks for a code and the app sent none, the app opens the sheet. If the server refuses the code, this phone has another Apple Account than the learner's. The app then says that it cannot confirm, as below. Where the phone cannot show the sheet, the app says so in the call and then tells the learner how to end the link with Apple by hand.
 
+The leaderboard calls go through `src/leaderboard/leaderboardRpc.ts`, which the Identity connector gives out as `leaderboard`: `recordXp`, `setLeaderboardOptIn` and `getLeaderboard`. That file is the one place that reads their answers. No screen uses them yet.
+
 ## The `supabase/` folder
 
 ```
@@ -150,6 +152,8 @@ Which migrations are applied on Dev and on Prod today: run `node scripts/db/migr
 - A refused call stores nothing and answers `{ "error": "invalid_batch" }` (not an array, or more than 100 events) or `{ "error": "not_signed_in" }` (no user, or the account was deleted).
 
 The caps are 250 XP per event, and 10,000 XP and 2,000 events per learner, Language and Central day. The reasons for these numbers are next to them in `xp_caps`. A Lesson that can give more than 250 XP needs a higher cap first. The caps are the only protection against cheating: a changed app can still send up to the daily cap every day.
+
+In the app, `recordXp(events)` returns the same three lists with `ok: true`. A reason that this version of the app does not know becomes `other`. When the call fails, takes more than 15 seconds, or brings back something unreadable, it returns `{ ok: false, reason: 'network' }`, and the same events can be sent again. A refused call returns its error as `reason`. The other two leaderboard calls fail in the same way.
 
 ### Joining the leaderboard
 
