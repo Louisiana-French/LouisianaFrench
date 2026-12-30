@@ -568,7 +568,7 @@ describe('signed in, sign out, and delete', () => {
     expect(reduce(short, { type: 'deleteConfirmed' })).toBe(short);
     const armed = step(confirmDelete('DELETE'), { type: 'deleteConfirmed' });
     expect(armed.next).toEqual(deleting());
-    expect(armed.effect).toEqual({ run: 'deleteAccount' });
+    expect(armed.effect).toEqual({ run: 'deleteAccount', id: ada.id });
     expect(canDismiss(confirmDelete('DELETE'))).toBe(true);
   });
 
@@ -605,6 +605,35 @@ describe('signed in, sign out, and delete', () => {
       password: '',
       submit: editing
     });
+  });
+
+  it('shows Account deleted when a delete works after the learner chose Keep my account', () => {
+    const kept: AccountView = { kind: 'signedIn', identity: ada, signingOut: false };
+    expect(reduce(kept, { type: 'deleteSettled', result: { ok: true, appleRevoked: false } })).toEqual({ kind: 'accountDeleted', appleStaysLinked: true });
+    expect(reduce(kept, { type: 'deleteSettled', result: { ok: false, failure: 'network' } })).toEqual(kept);
+  });
+
+  it('shows Account deleted from the username too, but not to a Guest or the next learner who signs in', () => {
+    const done: AccountEvent = { type: 'deleteSettled', result: { ok: true, appleRevoked: false } };
+    const username = reduce({ kind: 'signedIn', identity: ada, signingOut: false }, { type: 'usernameEntryChosen' });
+    expect(username.kind).toBe('username');
+    expect(reduce(username, done)).toEqual({ kind: 'accountDeleted', appleStaysLinked: true });
+    expect(reduce({ kind: 'usernameSaved', identity: { ...ada, username: 'Ada' } }, done)).toEqual({ kind: 'accountDeleted', appleStaysLinked: true });
+    expect(reduce(initialView(null), done)).toEqual(initialView(null));
+  });
+
+  it('shows the learner who signed in while another account was being deleted', () => {
+    const bob = { ...ada, id: 'bob', email: 'bob@example.com' };
+    const replaced: AccountEvent = { type: 'deleteSettled', result: { ok: false, failure: 'replaced', identity: bob } };
+    for (const view of [deleting(), confirmDelete('', 'network'), signedIn()]) expect(reduce(view, replaced)).toEqual(initialView(bob));
+    expect(reduce(deleting(), { type: 'opened', identity: bob })).toEqual(initialView(bob));
+    // The answer to the first learner's delete must not end the wait for the delete of the next.
+    const next: AccountView = { kind: 'deleteAccount', identity: bob, deletion: { phase: 'deleting' } };
+    expect(reduce(next, replaced)).toBe(next);
+  });
+
+  it('goes back to the empty question when the learner closes Apple’s sheet', () => {
+    expect(reduce(deleting(), { type: 'deleteSettled', result: { ok: false, failure: 'cancelled' } })).toEqual(confirmDelete(''));
   });
 
   it('keeps deleting through a session clear, then finishes at account deleted', () => {

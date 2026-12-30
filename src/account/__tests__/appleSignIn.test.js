@@ -50,6 +50,16 @@ describe('appleSignIn', () => {
     }]);
   });
 
+  it('asks for no detail when it only needs a code', async () => {
+    signInAsync.mockResolvedValue({ identityToken: 'apple-token', authorizationCode: 'code-1' });
+    expect(await appleSignIn.authorize()).toBe('code-1');
+    expect(signInAsync.mock.calls).toEqual([[{ requestedScopes: [] }]]);
+    signInAsync.mockRejectedValue(Object.assign(new Error('canceled'), { code: 'ERR_REQUEST_CANCELED' }));
+    expect(await appleSignIn.authorize()).toBeNull();
+    signInAsync.mockResolvedValue({ identityToken: 'apple-token', authorizationCode: null });
+    await expect(appleSignIn.authorize()).rejects.toThrow('no authorization code');
+  });
+
   it('returns null when the learner closes the sheet, and throws for anything else', async () => {
     signInAsync.mockRejectedValue(Object.assign(new Error('canceled'), { code: 'ERR_REQUEST_CANCELED' }));
     expect(await appleSignIn.signIn()).toBeNull();

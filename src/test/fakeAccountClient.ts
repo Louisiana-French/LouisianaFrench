@@ -88,7 +88,8 @@ export function createFakeAccount() {
         if (!found) return { data: { ok: false, failure: 'notSignedIn' }, error: null };
         accounts.delete(found.email);
         session = null;
-        return { data: { ok: true }, error: null };
+        // Nobody asks Apple here, so the account stays linked and the app says how to finish.
+        return { data: found.provider === 'apple' ? { ok: true, appleRevoked: false } : { ok: true }, error: null };
       }
     },
     async rpc(fn, args) {
@@ -112,7 +113,8 @@ export function createFakeAccount() {
   // Simulators have no Apple account to sign in with, so the fake answers for Apple's sheet.
   const apple: AppleSignIn = {
     available: async () => Platform.OS === 'ios',
-    signIn: async () => ({ token: APPLE_EMAIL, nonce: '' })
+    signIn: async () => ({ token: APPLE_EMAIL, nonce: '' }),
+    authorize: async () => 'e2e-code'
   };
   return { client, apple, openBrowser: async (url: string) => ({ url }) };
 }

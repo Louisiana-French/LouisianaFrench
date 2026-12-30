@@ -19,13 +19,16 @@ const LINK_ENDED = new Set([
 
 type User = {
   id?: string; email?: string; app_metadata?: { provider?: string }; user_metadata?: { requested_username?: unknown }
+  identities?: { provider?: string }[]
 }
 type AuthError = { code?: string; message?: string }
 type InvokeError = AuthError & {
   name?: string
   context?: { status?: number; json?: () => Promise<unknown> }
 }
-type DeleteBody = { ok: true } | { ok: false; failure: 'notSignedIn' | 'unknown' }
+type DeleteBody = { ok: true; appleRevoked?: boolean } | { ok: false; failure: 'notSignedIn' | 'unknown' | 'appleReauthRequired' }
+// What the server needs from a learner with Apple before it deletes. 'unavailable': this phone can't ask Apple.
+export type AppleProof = { code: string } | 'unavailable' | null
 type AuthCall = {
   data?: { session?: { user?: User | null } | null; user?: User | null; url?: string } | null
   error?: AuthError | null
@@ -59,7 +62,10 @@ export type AccountClient = {
   functions: {
     invoke(
       name: 'delete-account',
-      options: { method: 'POST'; headers: { Authorization: string } }
+      options: {
+        method: 'POST'; headers: { Authorization: string }
+        body?: { appleAuthorizationCode: string } | { appleReauth: 'unavailable' }
+      }
     ): Promise<{ data: DeleteBody | null; error: InvokeError | null }>
   }
   rpc?: (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message?: string } | null }>
@@ -136,9 +142,9 @@ async function readDeleteBody(error: InvokeError | null): Promise<DeleteBody | n
 
 function asDeleteBody(value: unknown): DeleteBody | null {
   if (!value || typeof value !== 'object') return null
-  const body = value as { ok?: unknown; failure?: unknown }
-  if (body.ok === true) return { ok: true }
-  if (body.ok === false && (body.failure === 'notSignedIn' || body.failure === 'unknown')) {
+  const body = value as { ok?: unknown; failure?: unknown; appleRevoked?: unknown }
+  if (body.ok === true) return typeof body.appleRevoked === 'boolean' ? { ok: true, appleRevoked: body.appleRevoked } : { ok: true }
+  if (body.ok === false && (body.failure === 'notSignedIn' || body.failure === 'unknown' || body.failure === 'appleReauthRequired')) {
     return { ok: false, failure: body.failure }
   }
   return null
@@ -167,19 +173,24 @@ function caught(work: Promise<AuthCall>): Promise<AuthCall> {
   return work.catch((error: unknown) => ({ error: isAuthError(error) ? error : { message: 'unknown' } }))
 }
 
-async function invokeDelete(client: AccountClient | null): Promise<DeleteResult> {
+const REPLACED: DeleteResult = { ok: false, failure: 'replaced', identity: null }
+
+async function invokeDelete(client: AccountClient | null, id: string, proof: AppleProof): Promise<DeleteResult> {
   if (!client) return { ok: false, failure: 'notSignedIn' }
   try {
     const session = await client.auth.getSession()
     const token = session.data?.session?.access_token
     // Without network there is no token once it has run out, but the learner is still signed in.
     if (!token) return { ok: false, failure: isNetwork(session.error) ? 'network' : 'notSignedIn' }
+    // The server deletes whoever the token belongs to, so it must belong to the learner who confirmed.
+    if (session.data?.session?.user?.id !== id) return REPLACED
     const invoked = await client.functions.invoke('delete-account', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${token}` }
+      headers: { Authorization: `Bearer ${token}` },
+      ...(proof ? { body: proof === 'unavailable' ? { appleReauth: proof } : { appleAuthorizationCode: proof.code } } : {})
     })
-    const body = invoked.data ?? await readDeleteBody(invoked.error)
-    if (body?.ok) return { ok: true }
+    const body = asDeleteBody(invoked.data) ?? await readDeleteBody(invoked.error)
+    if (body?.ok) return body
     if (body && !body.ok) return { ok: false, failure: body.failure }
     if (statusOf(invoked.error) === 401) return { ok: false, failure: 'notSignedIn' }
     if (isNetwork(invoked.error)) return { ok: false, failure: 'network' }
@@ -313,17 +324,34 @@ export function createAccountConnector({
     if (mine !== attempt || !credential) return { ok: false, failure: 'oauthCancelled' }
     return settleProvider(client.auth.signInWithIdToken({ provider: 'apple', ...credential }), mine, 'apple', credential.token)
   }
-  async function endLocalSession() {
+  // Without network, supabase-js can wait for ever for a session that ran out.
+  async function sessionUser() {
+    const session = client ? await firstOf(client.auth.getSession().catch(() => null), timeoutMs) : null
+    return session === 'timeout' ? null : session?.data?.session?.user ?? null
+  }
+  // `gone`: the server has nothing left to sign out, and someone else can sign in while it answers.
+  async function endLocalSession(gone = false) {
     sessionsEnded += 1
     signedOut = true
     const session = await stored?.read()
-    if (stored && (session?.expires_at ?? 0) * 1000 - Date.now() < RENEWAL_MARGIN_MS) {
+    if (stored && (gone || (session?.expires_at ?? 0) * 1000 - Date.now() < RENEWAL_MARGIN_MS)) {
       // supabase-js would renew it first. Without network it then keeps it, and the learner stays signed in here.
       await stored.forget().catch(() => undefined)
     } else if (client) {
       try { await client.auth.signOut({ scope: 'local' }) } catch { /* The learner still leaves this device. */ }
     }
     onIdentity(null)
+  }
+  async function settleDelete(result: DeleteResult, id: string, proof: AppleProof): Promise<DeleteResult> {
+    // Someone else can have signed in before a late answer. Their session stays, and the window shows them.
+    const next = await sessionUser()
+    if (client && next && next.id !== id) {
+      const opened = await signedIn(client, next, 'email')
+      return { ok: false, failure: 'replaced', identity: opened.ok && 'identity' in opened ? opened.identity : null }
+    }
+    if (result.ok || result.failure === 'notSignedIn') await endLocalSession(true)
+    // The account was gone already, so nobody told Apple to forget the sign-in that this confirmation renewed.
+    return result.ok && proof && result.appleRevoked === undefined ? { ok: true, appleRevoked: false } : result
   }
   return {
     async signIn(email: string, password: string): Promise<AuthResult> {
@@ -452,10 +480,25 @@ export function createAccountConnector({
       const result = announce(await signedIn(client, exchanged.data.session.user, link.kind === 'oauth' ? 'google' : 'email'), mine)
       return openedBy(result) ?? { type: 'linkFailed', failure: 'unknown' }
     },
-    async deleteAccount(): Promise<DeleteResult> {
-      const result = await invokeDelete(client)
-      if (result.ok || result.failure === 'notSignedIn') await endLocalSession()
-      return result
+    // Asks a learner with Apple to confirm on Apple's sheet. `required` asks even if this phone knows of no link.
+    async appleProof(required = false): Promise<AppleProof | 'cancelled' | 'offline'> {
+      // Without network this renews a session that ran out, and can wait for ever.
+      const session = client ? await firstOf(client.auth.getSession(), timeoutMs) : null
+      if (session === 'timeout') return 'offline'
+      const user = session?.data?.session?.user
+      const linked = user?.app_metadata?.provider === 'apple' || user?.identities?.some(({ provider }) => provider === 'apple')
+      if (!linked && !required) return null
+      try {
+        if (!apple || !(await apple.available())) return 'unavailable'
+        const code = await apple.authorize()
+        return code ? { code } : 'cancelled'
+      } catch {
+        // Trouble at Apple must not keep an account alive.
+        return 'unavailable'
+      }
+    },
+    async deleteAccount(id: string, proof: AppleProof = null): Promise<DeleteResult> {
+      return settleDelete(await invokeDelete(client, id, proof), id, proof)
     }
   }
 }

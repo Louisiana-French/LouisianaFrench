@@ -99,7 +99,7 @@ All calls go through `src/account/accountConnector.ts`. Only the public key is i
 - Google: `signInWithOAuth`, then `exchangeCodeForSession`.
 - Apple: Apple's own sheet on the phone (`expo-apple-authentication`), then `signInWithIdToken` with the raw nonce. The app asks for the email and never for the name.
 - Sign out: `signOut({ scope: 'local' })`. It ends the session on this device only.
-- Delete account: `functions.invoke('delete-account')`, then a local sign-out.
+- Delete account: `functions.invoke('delete-account')`, then a local sign-out. A learner with Apple confirms on Apple's sheet first, and the code from it goes with the call. If the server asks for a code and the app sent none, the app opens the sheet. If the server refuses the code, this phone has another Apple Account than the learner's. The app then says that it cannot confirm, as below. Where the phone cannot show the sheet, the app says so in the call and then tells the learner how to end the link with Apple by hand.
 
 ## The `supabase/` folder
 

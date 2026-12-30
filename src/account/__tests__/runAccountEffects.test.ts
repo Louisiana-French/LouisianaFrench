@@ -36,7 +36,7 @@ describe('runAccountEffect', () => {
     const deleted: unknown[] = [];
     const deleteOutcome = await Promise.race([
       runAccountEffect(
-        { run: 'deleteAccount' },
+        { run: 'deleteAccount', id: 'learner-1' },
         hanging,
         (event) => deleted.push(event),
         20
@@ -93,7 +93,7 @@ describe('runAccountEffect', () => {
   it('turns any delete error into deleteSettled, with unknown as the fallback', async () => {
     const thrown: unknown[] = [];
     await runAccountEffect(
-      { run: 'deleteAccount' },
+      { run: 'deleteAccount', id: 'learner-1' },
       port({
         deleteAccount: async () => {
           throw new Error('database');
@@ -187,6 +187,92 @@ describe('runAccountEffect', () => {
   });
 });
 
+describe('delete with Apple', () => {
+  const REFUSED: DeleteResult = { ok: false, failure: 'appleReauthRequired' };
+  type Proof = Parameters<AccountConnector['deleteAccount']>[1] | 'cancelled' | 'offline';
+
+  async function run(proofs: Proof[], results: DeleteResult[], timeoutMs = 50, proofTakes = 0) {
+    const asked: (boolean | undefined)[] = [];
+    const sent: unknown[] = [];
+    const events: unknown[] = [];
+    await runAccountEffect({ run: 'deleteAccount', id: 'learner-1' }, port({
+      appleProof: async (required) => {
+        asked.push(required);
+        await new Promise((resolve) => setTimeout(resolve, proofTakes));
+        return proofs[asked.length - 1] ?? null;
+      },
+      deleteAccount: async (_id, proof) => { sent.push(proof); return results[sent.length - 1]; }
+    }), (event) => events.push(event), timeoutMs);
+    return { asked, sent, events };
+  }
+
+  it('sends nothing when the learner closes Apple’s sheet', async () => {
+    const { sent, events } = await run(['cancelled'], []);
+    expect(sent).toEqual([]);
+    expect(events).toEqual([{ type: 'deleteSettled', result: { ok: false, failure: 'cancelled' } }]);
+  });
+
+  it('asks Apple when the server requires it, and goes without when this phone has another Apple Account', async () => {
+    const late = await run([null, { code: 'b' }], [REFUSED, { ok: true, appleRevoked: true }]);
+    expect(late.asked).toEqual([undefined, true]);
+    expect(late.sent).toEqual([null, { code: 'b' }]);
+    expect(late.events).toEqual([{ type: 'deleteSettled', result: { ok: true, appleRevoked: true } }]);
+    const other = await run([{ code: 'a' }], [REFUSED, { ok: true, appleRevoked: false }]);
+    expect(other.asked).toEqual([undefined]);
+    expect(other.sent).toEqual([{ code: 'a' }, 'unavailable']);
+    expect(other.events).toEqual([{ type: 'deleteSettled', result: { ok: true, appleRevoked: false } }]);
+    const never = await run([null, { code: 'b' }], [REFUSED, REFUSED, REFUSED]);
+    expect(never.sent).toEqual([null, { code: 'b' }, 'unavailable']);
+    expect(never.events).toEqual([{ type: 'deleteSettled', result: REFUSED }]);
+  });
+
+  it('stops with a network failure when the session cannot be read in time, and sends nothing', async () => {
+    const { sent, events } = await run(['offline'], []);
+    expect(sent).toEqual([]);
+    expect(events).toEqual([{ type: 'deleteSettled', result: { ok: false, failure: 'network' } }]);
+  });
+
+  it('tells the window when a delete that ran out of time worked after all', async () => {
+    let finish: (result: DeleteResult) => void = () => {};
+    const events: unknown[] = [];
+    await runAccountEffect({ run: 'deleteAccount', id: 'learner-1' }, port({
+      deleteAccount: () => new Promise((resolve) => { finish = resolve; })
+    }), (event) => events.push(event), 10);
+    expect(events).toEqual([{ type: 'deleteSettled', result: { ok: false, failure: 'network' } }]);
+    finish({ ok: true, appleRevoked: false });
+    await waitFor(() => events.length === 2);
+    expect(events[1]).toEqual({ type: 'deleteSettled', result: { ok: true, appleRevoked: false } });
+  });
+
+  it('tells the window when someone else signed in before a delete that ran out of time ended', async () => {
+    const replaced: DeleteResult = { ok: false, failure: 'replaced', identity: null };
+    let finish: (result: DeleteResult) => void = () => {};
+    const events: unknown[] = [];
+    await runAccountEffect({ run: 'deleteAccount', id: 'learner-1' }, port({
+      deleteAccount: () => new Promise((resolve) => { finish = resolve; })
+    }), (event) => events.push(event), 10);
+    finish(replaced);
+    await waitFor(() => events.length === 2);
+    expect(events[1]).toEqual({ type: 'deleteSettled', result: replaced });
+  });
+
+  it('keeps quiet about a delete that ran out of time and then failed', async () => {
+    let finish: (result: DeleteResult) => void = () => {};
+    const events: unknown[] = [];
+    await runAccountEffect({ run: 'deleteAccount', id: 'learner-1' }, port({
+      deleteAccount: () => new Promise((resolve) => { finish = resolve; })
+    }), (event) => events.push(event), 10);
+    finish({ ok: false, failure: 'unknown' });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(events).toHaveLength(1);
+  });
+
+  it('does not count the time on Apple’s sheet against the server', async () => {
+    const { events } = await run([{ code: 'a' }], [{ ok: true, appleRevoked: true }], 10, 40);
+    expect(events).toEqual([{ type: 'deleteSettled', result: { ok: true, appleRevoked: true } }]);
+  });
+});
+
 function port(overrides: Partial<AccountConnector>): AccountConnector {
   return {
     signIn: async () => ({ ok: false, failure: 'unknown' }),
@@ -201,8 +287,17 @@ function port(overrides: Partial<AccountConnector>): AccountConnector {
     checkUsername: async () => ({ status: 'error' }),
     consumeAuthUrl: async () => null,
     appleAvailable: async () => false,
+    appleProof: async () => null,
     sessionChanged: () => {},
     bind() {},
     ...overrides
   };
+}
+
+async function waitFor(ready: () => boolean) {
+  for (let i = 0; i < 40; i += 1) {
+    if (ready()) return;
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
+  throw new Error('timed out');
 }
