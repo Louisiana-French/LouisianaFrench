@@ -1,0 +1,60 @@
+Running on test
+ > Flow 1-email
+Run steps/open.yaml...
+  Launch app "com.louisianalanguages.app" with clear state... COMPLETED
+  Assert that id: language-select-scroll is visible... COMPLETED
+  Tap on "${LANGUAGE}"... COMPLETED
+  Assert that id: home-scroll is visible... COMPLETED
+  Tap on id: home-pelican... COMPLETED
+  Tap on id: about-menu-account... COMPLETED
+  Assert that id: account-modal is visible... COMPLETED
+Run steps/open.yaml... COMPLETED
+Assert that id: account-apple is not visible... COMPLETED
+Take screenshot email-1-sign-in... COMPLETED
+Tap on id: account-submit... COMPLETED
+Take screenshot email-2-empty... COMPLETED
+Tap on id: account-email... COMPLETED
+Input text learner@example.com... COMPLETED
+Take screenshot email-3-email-keyboard... COMPLETED
+Scrolling DOWN until id: account-password is visible with speed 40, visibility percentage 100%, timeout 8000 ms, with centering disabled... COMPLETED
+Tap on id: account-password... COMPLETED
+Input text wrong-one... COMPLETED
+Take screenshot email-4-password-keyboard... COMPLETED
+Scrolling DOWN until id: account-submit is visible with speed 40, visibility percentage 100%, timeout 8000 ms, with centering disabled... COMPLETED
+Take screenshot email-5-submit-above-keyboard... COMPLETED
+Tap on id: account-submit... COMPLETED
+Assert that "That email or password is not right." is visible... COMPLETED
+Take screenshot email-6-wrong... COMPLETED
+Scrolling UP until id: account-password is visible with speed 40, visibility percentage 100%, timeout 8000 ms, with centering disabled... COMPLETED
+Tap on id: account-password... COMPLETED
+Erase 20 characters... COMPLETED
+Input text password1... COMPLETED
+Tap on point (3%,12%)... COMPLETED
+Assert that id: account-modal is visible... COMPLETED
+Take screenshot email-7-tap-beside-keeps-window... COMPLETED
+Tap on id: account-submit... COMPLETED
+Assert that "Ada_E2E" is visible... COMPLETED
+Take screenshot email-8-signed-in... COMPLETED
+Tap on id: account-username-entry... COMPLETED
+Tap on id: account-username... COMPLETED
+Erase 20 characters... COMPLETED
+Input text Ada_Two... COMPLETED
+Assert that "Ada_Two is available." is visible... COMPLETED
+Take screenshot email-9-username... COMPLETED
+Scrolling DOWN until id: account-username-save is visible with speed 40, visibility percentage 100%, timeout 8000 ms, with centering disabled... COMPLETED
+Tap on id: account-username-save... COMPLETED
+Assert that "Username saved" is visible... COMPLETED
+Take screenshot email-10-username-saved... COMPLETED
+Tap on id: account-continue... COMPLETED
+Assert that "Ada_Two" is visible... COMPLETED
+Tap on id: account-delete... COMPLETED
+Take screenshot email-11-delete... COMPLETED
+Tap on id: account-delete-input... COMPLETED
+Input text DELETE... COMPLETED
+Take screenshot email-12-delete-keyboard... COMPLETED
+Scrolling DOWN until id: account-delete-confirm is visible with speed 40, visibility percentage 100%, timeout 8000 ms, with centering disabled... COMPLETED
+Tap on id: account-delete-confirm... COMPLETED
+Assert that "Account deleted" is visible... COMPLETED
+Take screenshot email-13-deleted... COMPLETED
+Tap on id: account-deleted-back... COMPLETED
+Assert that id: home-scroll is visible... COMPLETED
