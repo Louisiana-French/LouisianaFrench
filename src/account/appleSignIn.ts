@@ -8,6 +8,10 @@ export type AppleSignIn = {
   signIn(): Promise<{ token: string; nonce: string } | null>
   // A code that works once and lets the server end the app's access to the Apple account. Null as above.
   authorize(): Promise<string | null>
+  // Whether the learner stopped this app from using the Apple account.
+  stopped(appleId: string): Promise<boolean>
+  // Calls back when the learner stops the app in iOS Settings. Returns how to stop listening.
+  onRevoked(listener: () => void): () => void
 }
 
 export const appleSignIn: AppleSignIn = {
@@ -30,6 +34,15 @@ export const appleSignIn: AppleSignIn = {
     if (!credential) return null
     if (!credential.authorizationCode) throw new Error('Apple sent no authorization code')
     return credential.authorizationCode
+  },
+  async stopped(appleId) {
+    // NOT_FOUND is no answer: expo-apple-authentication also gives it when the question itself failed.
+    return await Apple.getCredentialStateAsync(appleId) === Apple.AppleAuthenticationCredentialState.REVOKED
+  },
+  onRevoked(listener) {
+    if (Platform.OS !== 'ios') return () => {}
+    const subscription = Apple.addRevokeListener(listener)
+    return () => subscription.remove()
   }
 }
 

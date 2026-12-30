@@ -20,6 +20,8 @@ const GOOGLE = {
   provider: 'google' as const
 };
 
+const LINK_KEPT = { stopped: async () => false, onRevoked: () => () => {} };
+
 describe('account connector', () => {
   it('requires the redirect address', () => {
     const options = { client: null };
@@ -162,7 +164,7 @@ describe('account connector', () => {
           },
           ...auth
         }),
-        apple: { available: async () => true, signIn, authorize: async () => 'code' },
+        apple: { available: async () => true, signIn, authorize: async () => 'code', ...LINK_KEPT },
         onIdentity: (next) => announced.push(next)
       });
       return { connector, sent, announced };
@@ -225,7 +227,7 @@ describe('account connector', () => {
       const waits = () => new Promise(() => {});
       const connector = openConnector({
         client: client({ signInWithIdToken: waits, signInWithPassword: waits }),
-        apple: { available: async () => true, signIn: async () => credential, authorize: async () => null },
+        apple: { available: async () => true, signIn: async () => credential, authorize: async () => null, stopped: async () => false, onRevoked: () => () => {} },
         requests: { stop: jest.fn(), refuse }
       });
       void connector.signInWithProvider('apple');
@@ -236,11 +238,11 @@ describe('account connector', () => {
     });
 
     it('is available only with a client and where iOS offers it', async () => {
-      const at = (available: boolean) => openConnector({ client: client({}), apple: { available: async () => available, signIn: async () => null, authorize: async () => null } });
+      const at = (available: boolean) => openConnector({ client: client({}), apple: { available: async () => available, signIn: async () => null, authorize: async () => null, ...LINK_KEPT } });
       expect(await at(true).appleAvailable()).toBe(true);
       expect(await at(false).appleAvailable()).toBe(false);
       expect(await openConnector({ client: client({}) }).appleAvailable()).toBe(false);
-      const offline = openConnector({ client: null, apple: { available: async () => true, signIn: async () => credential, authorize: async () => null } });
+      const offline = openConnector({ client: null, apple: { available: async () => true, signIn: async () => credential, authorize: async () => null, ...LINK_KEPT } });
       expect(await offline.appleAvailable()).toBe(false);
       expect(await offline.signInWithProvider('apple')).toEqual({ ok: false, failure: 'unavailable' });
     });
@@ -1184,7 +1186,7 @@ describe('account connector', () => {
     function asking(who: Record<string, unknown>, authorize: () => Promise<string | null>, available = true) {
       const asked = jest.fn(authorize);
       const connector = openConnector({
-        client: client(user(who)), apple: { available: async () => available, signIn: async () => null, authorize: asked }
+        client: client(user(who)), apple: { available: async () => available, signIn: async () => null, authorize: asked, ...LINK_KEPT }
       });
       return { connector, asked };
     }
@@ -1231,6 +1233,75 @@ describe('account connector', () => {
       expect(await connector.deleteAccount('learner-1', null)).toEqual({ ok: false, failure: 'appleReauthRequired' });
       expect(signOut).toHaveBeenCalledTimes(2);
       expect(bodies).toEqual([{ appleAuthorizationCode: 'the-code' }, { appleReauth: 'unavailable' }, undefined]);
+    });
+  });
+
+  describe('when the learner stops the app in iOS Settings', () => {
+    const APPLE = { id: 'apple-sub', provider: 'apple' };
+    const EMAIL = { id: 'learner-1', provider: 'email' };
+
+    async function check(identities: object[] | undefined, stopped: () => Promise<boolean>, { available = true, then = identities, began = [{ method: 'oauth' }] as unknown[] } = {}) {
+      const signOut = jest.fn(async (_scope: { scope: string }) => ({ error: null }));
+      const announced: unknown[] = [];
+      let reads = 0;
+      const asked = jest.fn((_appleId: string) => stopped());
+      const connector = openConnector({
+        client: client({
+          signOut,
+          mfa: { getAuthenticatorAssuranceLevel: async () => ({ data: { currentAuthenticationMethods: began } }) },
+          getSession: async () => {
+            const now = (reads += 1) === 1 ? identities : then;
+            return { data: { session: now ? { access_token: 't', user: { id: 'learner-1', identities: now } } : null } };
+          }
+        }),
+        apple: { available: async () => available, signIn: async () => null, authorize: async () => null, onRevoked: () => () => {}, stopped: asked },
+        onIdentity: (next) => announced.push(next)
+      });
+      return { ended: await connector.checkAppleLink(), signOuts: signOut.mock.calls, announced, asked: asked.mock.calls };
+    }
+
+    it('signs out on this phone alone, for the Apple account in the session', async () => {
+      expect(await check([APPLE], async () => true)).toEqual({ ended: true, signOuts: [[{ scope: 'local' }]], announced: [null], asked: [['apple-sub']] });
+    });
+
+    it('keeps the learner signed in otherwise', async () => {
+      const kept = { ended: false, signOuts: [], announced: [], asked: [['apple-sub']] };
+      expect(await check([APPLE], async () => false)).toEqual(kept);
+      expect(await check([APPLE], async () => { throw new Error('simulator'); })).toEqual(kept);
+      expect(await check([APPLE], async () => true, { then: [{ ...APPLE, id: 'someone-else' }] })).toEqual(kept);
+      expect(await check([APPLE], async () => true, { then: [] })).toEqual(kept);
+    });
+
+    it('leaves the sign-out to an account delete that has no answer yet', async () => {
+      let answer: (value: unknown) => void = () => {};
+      const signOut = jest.fn(async () => ({ error: null }));
+      const connector = openConnector({
+        client: client({
+          signOut,
+          mfa: { getAuthenticatorAssuranceLevel: async () => ({ data: { currentAuthenticationMethods: ['oauth'] } }) },
+          getSession: async () => ({ data: { session: { access_token: 't', user: { id: 'learner-1', identities: [APPLE] } } } })
+        }, { functions: { invoke: () => new Promise((resolve) => { answer = resolve; }) } as never }),
+        apple: { available: async () => true, signIn: async () => null, authorize: async () => null, onRevoked: () => () => {}, stopped: async () => true }
+      });
+      const deleting = connector.deleteAccount('learner-1');
+      await act(async () => {});
+      expect(await connector.checkAppleLink()).toBe(false);
+      expect(signOut).not.toHaveBeenCalled();
+      answer({ data: null, error: { name: 'FunctionsHttpError', context: { status: 500, json: async () => ({}) } } });
+      expect(await deleting).toMatchObject({ ok: false });
+      expect(await connector.checkAppleLink()).toBe(true);
+    });
+
+    it('asks nothing for a Guest, for a learner with another way in, or off iOS', async () => {
+      const nothing = { ended: false, signOuts: [], announced: [], asked: [] };
+      expect(await check(undefined, async () => true)).toEqual(nothing);
+      expect(await check([EMAIL], async () => true)).toEqual(nothing);
+      expect(await check([EMAIL, APPLE], async () => true)).toEqual(nothing);
+      expect(await check([APPLE, EMAIL], async () => true)).toEqual(nothing);
+      expect(await check([APPLE], async () => true, { available: false })).toEqual(nothing);
+      // Signed in with a password, or through a link in an email.
+      expect(await check([APPLE], async () => true, { began: [{ method: 'password' }] })).toEqual(nothing);
+      expect(await check([APPLE], async () => true, { began: ['otp'] })).toEqual(nothing);
     });
   });
 

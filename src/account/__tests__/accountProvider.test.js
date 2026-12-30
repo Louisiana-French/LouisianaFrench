@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as Apple from 'expo-apple-authentication';
 import * as WebBrowser from 'expo-web-browser';
 import { Buffer } from 'node:buffer';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import App from '../../../App';
 import { createSupabaseIdentityConnector } from '../../identity/connector';
@@ -18,9 +18,6 @@ jest.mock('../../constants/accounts', () => ({
   get ACCOUNTS_RELEASED() { return mockReleased; }
 }));
 jest.mock('expo-secure-store', () => require('../../test/fakeSupabaseServer').mockSecureStore());
-jest.mock('expo-apple-authentication', () => ({
-  ...jest.requireActual('expo-apple-authentication'), isAvailableAsync: jest.fn(async () => false), signInAsync: jest.fn()
-}));
 jest.mock('expo-web-browser', () => ({ openAuthSessionAsync: jest.fn(), dismissBrowser: jest.fn() }));
 jest.mock('@supabase/supabase-js', () => {
   const actual = jest.requireActual('@supabase/supabase-js');
@@ -159,6 +156,81 @@ describe('Apple', () => {
     expect(screen.getByText('Signed in with Apple')).toBeOnTheScreen();
   });
 
+  describe('stopped in iOS Settings', () => {
+    const REVOKED = 0;
+    async function openWithApple(began = 'oauth') {
+      server.began = began;
+      server.user = { ...server.user, app_metadata: { provider: 'apple' }, identities: [{ id: 'apple-sub', provider: 'apple' }] };
+      Apple.isAvailableAsync.mockResolvedValue(true);
+      Apple.getCredentialStateAsync.mockReset().mockResolvedValue(1);
+      const earlier = createSupabaseIdentityConnector();
+      await earlier.account.signIn('ada@example.com', 'long-enough-1');
+      earlier.stop();
+      const stopped = jest.fn();
+      Apple.addRevokeListener.mockReturnValue({ remove: stopped });
+      const listening = new Set();
+      jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
+        listening.add(listener);
+        return { remove: () => listening.delete(listener) };
+      });
+      await openSignIn();
+      expect(windows()).toEqual([expect.stringContaining('Ada')]);
+      fireEvent.press(screen.getByTestId('account-close'));
+      const change = (state) => act(async () => { for (const listener of [...listening]) listener(state); });
+      return { change, stopped, reopen: async () => {
+        await settle();
+        fireEvent.press(screen.getByTestId('home-pelican'));
+        fireEvent.press(screen.getByTestId('about-menu-account'));
+        await settle();
+        return windows();
+      } };
+    }
+    const guest = [expect.stringContaining('Create an account')];
+
+    it('the learner is a guest when the app comes back to the front', async () => {
+      const { change, reopen } = await openWithApple();
+      Apple.getCredentialStateAsync.mockResolvedValue(REVOKED);
+      await change('background');
+      expect(Apple.getCredentialStateAsync).toHaveBeenCalledTimes(1);
+      await change('active');
+      expect(await reopen()).toEqual(guest);
+    });
+
+    it('an open Account window goes back to Sign in', async () => {
+      const { change, reopen } = await openWithApple();
+      await reopen();
+      Apple.getCredentialStateAsync.mockResolvedValue(REVOKED);
+      await change('active');
+      await settle();
+      expect(windows()).toEqual(guest);
+    });
+
+    it('a learner who came back with a new password stays signed in', async () => {
+      const { change, reopen } = await openWithApple('password');
+      Apple.getCredentialStateAsync.mockResolvedValue(REVOKED);
+      await change('active');
+      expect(await reopen()).toEqual([expect.stringContaining('Ada')]);
+      expect(Apple.getCredentialStateAsync).not.toHaveBeenCalled();
+    });
+
+    it('stops listening when the app closes', async () => {
+      const { change, stopped } = await openWithApple();
+      screen.unmount();
+      expect(stopped).toHaveBeenCalledTimes(1);
+      Apple.getCredentialStateAsync.mockClear();
+      await change('active');
+      await settle();
+      expect(Apple.getCredentialStateAsync).not.toHaveBeenCalled();
+    });
+
+    it('the learner is a guest as soon as iOS tells the app', async () => {
+      const { reopen } = await openWithApple();
+      Apple.getCredentialStateAsync.mockResolvedValue(REVOKED);
+      await act(async () => Apple.addRevokeListener.mock.lastCall[0]());
+      expect(await reopen()).toEqual(guest);
+    });
+  });
+
   it('shows no button on Android', async () => {
     const os = Platform.OS;
     Platform.OS = 'android';
@@ -261,6 +333,23 @@ describe('deleting an account', () => {
     await links.open(`${LINK}?code=bob&type=recovery`);
     await answer({ ok: false, failure: 'unknown' }, 500);
     expect(windows()).toEqual([expect.stringContaining('bob@example.com')]);
+  });
+
+  it('says so, and keeps saying so, when Apple reports the end of the link before the answer', async () => {
+    server.user = { ...server.user, app_metadata: { provider: 'apple' }, identities: [{ id: 'apple-sub', provider: 'apple' }] };
+    server.began = 'oauth';
+    Apple.isAvailableAsync.mockResolvedValue(true);
+    Apple.signInAsync.mockResolvedValue({ authorizationCode: 'code' });
+    Apple.getCredentialStateAsync.mockReset().mockResolvedValue(1);
+    Apple.addRevokeListener.mockReturnValue({ remove() {} });
+    await confirmDelete();
+    Apple.getCredentialStateAsync.mockResolvedValue(0);
+    const tell = async () => { await act(async () => Apple.addRevokeListener.mock.lastCall[0]()); await settle(); };
+    await tell();
+    expect(windows()).toEqual([expect.stringContaining('Delete your account?')]);
+    await answer({ ok: true, appleRevoked: true });
+    await tell();
+    expect(windows()).toEqual([expect.stringContaining('Account deleted')]);
   });
 
   it('is told at the next look, when it worked after the window closed', async () => {

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { Linking } from 'react-native';
+import { AppState, Linking } from 'react-native';
 
 import { ACCOUNTS_RELEASED } from '../constants/accounts';
 import { createSupabaseIdentityConnector } from '../identity/connector';
@@ -40,6 +40,13 @@ function ReleasedAccount({ children }) {
     connector.account.appleAvailable().then((available) => live && setAppleAvailable(available)).catch(warn('Apple sign-in could not be checked'));
     const unsubscribe = connector.subscribe(rememberIdentity);
 
+    const checkApple = () => {
+      connector.account.checkAppleLink().then((ended) => ended && live && dispatch({ type: 'opened', identity: null })).catch(warn('The link with Apple could not be checked'));
+    };
+    checkApple();
+    const foreground = AppState.addEventListener('change', (state) => state === 'active' && checkApple());
+    const stopApple = connector.account.onAppleRevoked(checkApple);
+
     async function openLink(url) {
       const event = await connector.account.consumeAuthUrl(url);
       if (!live || !event) return;
@@ -58,6 +65,8 @@ function ReleasedAccount({ children }) {
       live = false;
       unsubscribe();
       linking.remove();
+      foreground.remove();
+      stopApple();
       connector.stop();
     };
   }, [connector, dispatch]);

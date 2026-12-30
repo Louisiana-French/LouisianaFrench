@@ -5,7 +5,9 @@ import { Platform } from 'react-native';
 import { appleSignIn } from '../appleSignIn';
 
 jest.mock('expo-apple-authentication', () => ({
-  AppleAuthenticationScope: { FULL_NAME: 0, EMAIL: 1 }, isAvailableAsync: jest.fn(), signInAsync: jest.fn()
+  AppleAuthenticationScope: { FULL_NAME: 0, EMAIL: 1 }, isAvailableAsync: jest.fn(), signInAsync: jest.fn(),
+  AppleAuthenticationCredentialState: { REVOKED: 0, AUTHORIZED: 1, NOT_FOUND: 2, TRANSFERRED: 3 },
+  getCredentialStateAsync: jest.fn(), addRevokeListener: jest.fn()
 }));
 jest.mock('expo-crypto', () => {
   const node = jest.requireActual('node:crypto');
@@ -58,6 +60,26 @@ describe('appleSignIn', () => {
     expect(await appleSignIn.authorize()).toBeNull();
     signInAsync.mockResolvedValue({ identityToken: 'apple-token', authorizationCode: null });
     await expect(appleSignIn.authorize()).rejects.toThrow('no authorization code');
+  });
+
+  it('says stopped only when Apple says revoked', async () => {
+    for (const [state, stopped] of [[0, true], [1, false], [2, false], [3, false]]) {
+      Apple.getCredentialStateAsync.mockResolvedValue(state);
+      expect(await appleSignIn.stopped('apple-sub')).toBe(stopped);
+    }
+    expect(Apple.getCredentialStateAsync).toHaveBeenLastCalledWith('apple-sub');
+  });
+
+  it('listens for a stop in iOS Settings, on iOS alone', () => {
+    const remove = jest.fn();
+    Apple.addRevokeListener.mockReturnValue({ remove });
+    const listener = () => {};
+    appleSignIn.onRevoked(listener)();
+    expect(Apple.addRevokeListener).toHaveBeenCalledWith(listener);
+    expect(remove).toHaveBeenCalledTimes(1);
+    Platform.OS = 'android';
+    appleSignIn.onRevoked(listener)();
+    expect(Apple.addRevokeListener).toHaveBeenCalledTimes(1);
   });
 
   it('returns null when the learner closes the sheet, and throws for anything else', async () => {

@@ -19,7 +19,7 @@ const LINK_ENDED = new Set([
 
 type User = {
   id?: string; email?: string; app_metadata?: { provider?: string }; user_metadata?: { requested_username?: unknown }
-  identities?: { provider?: string }[]
+  identities?: { id?: string; provider?: string }[]
 }
 type AuthError = { code?: string; message?: string }
 type InvokeError = AuthError & {
@@ -58,6 +58,10 @@ export type AccountClient = {
       data?: { session?: { access_token?: string; user?: User | null } | null } | null; error?: AuthError | null
     }>
     signOut(input: { scope: 'local' }): Promise<{ error?: AuthError | null }>
+    mfa?: {
+      // How this session began. supabase-js reads it from the access token on the phone.
+      getAuthenticatorAssuranceLevel(): Promise<{ data: { currentAuthenticationMethods: ({ method: string } | string)[] } | null }>
+    }
   }
   functions: {
     invoke(
@@ -249,6 +253,7 @@ export function createAccountConnector({
   let signedOutThrough = 0
   let sessionsEnded = 0
   let oauthInFlight = false
+  let deletesOpen = 0
   let onLate: (event: AccountEvent) => void = () => {}
   // How to give up each request that can still change the session, by attempt.
   const waiting = new Map<number, () => void>()
@@ -480,6 +485,26 @@ export function createAccountConnector({
       const result = announce(await signedIn(client, exchanged.data.session.user, link.kind === 'oauth' ? 'google' : 'email'), mine)
       return openedBy(result) ?? { type: 'linkFailed', failure: 'unknown' }
     },
+    // Signs out on this phone when the learner stopped the app from using their Apple account. True when it did.
+    async checkAppleLink(): Promise<boolean> {
+      if (!client || !apple) return false
+      const identities = async () => (await client.auth.getSession())?.data?.session?.user?.identities ?? []
+      const [link, ...others] = await identities()
+      // Someone with another way in keeps it: Apple would say the same again after each new sign-in.
+      if (link?.provider !== 'apple' || !link.id || others.length || !(await apple.available())) return false
+      // A password that came through Forgot password is a way in too, but Supabase may not list it.
+      const began = (await client.auth.mfa?.getAuthenticatorAssuranceLevel())?.data?.currentAuthenticationMethods ?? []
+      if (!began.some((way) => (typeof way === 'string' ? way : way.method) === 'oauth')) return false
+      if (!(await apple.stopped(link.id).catch(() => false))) return false
+      // Deleting the account makes Apple say stopped too. That answer tells the learner more than a sign-out.
+      // Someone else can also have signed in meanwhile.
+      if ((await identities())[0]?.id !== link.id || deletesOpen) return false
+      await endLocalSession()
+      return true
+    },
+    onAppleRevoked(listener: () => void): () => void {
+      return client && apple ? apple.onRevoked(listener) : () => {}
+    },
     // Asks a learner with Apple to confirm on Apple's sheet. `required` asks even if this phone knows of no link.
     async appleProof(required = false): Promise<AppleProof | 'cancelled' | 'offline'> {
       // Without network this renews a session that ran out, and can wait for ever.
@@ -498,7 +523,12 @@ export function createAccountConnector({
       }
     },
     async deleteAccount(id: string, proof: AppleProof = null): Promise<DeleteResult> {
-      return settleDelete(await invokeDelete(client, id, proof), id, proof)
+      deletesOpen += 1
+      try {
+        return await settleDelete(await invokeDelete(client, id, proof), id, proof)
+      } finally {
+        deletesOpen -= 1
+      }
     }
   }
 }
