@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as Apple from 'expo-apple-authentication';
 import * as WebBrowser from 'expo-web-browser';
+import { Buffer } from 'node:buffer';
 import { Platform } from 'react-native';
 
 import App from '../../../App';
@@ -212,5 +213,56 @@ describe('the real App', () => {
     expect(windows()).toEqual([]);
     expect(createClient).not.toHaveBeenCalled();
     expect(server.requests).toEqual([]);
+  });
+});
+
+describe('deleting an account', () => {
+  let links;
+  let answer;
+  async function confirmDelete() {
+    links = installLinks();
+    await askForAnEmail();
+    await openHome();
+    await press('home-pelican');
+    await press('about-menu-account');
+    fireEvent.changeText(screen.getByTestId('account-email'), 'ada@example.com');
+    fireEvent.changeText(screen.getByTestId('account-password'), 'long-enough-1');
+    await press('account-submit');
+    server.override = (call) => (call.includes('delete-account') ? new Promise((resolve) => { answer = (body) => resolve(server.reply(200, body)); }) : null);
+    await press('account-delete');
+    fireEvent.changeText(screen.getByTestId('account-delete-input'), 'DELETE');
+    await press('account-delete-confirm');
+  }
+  const press = async (testID) => { fireEvent.press(screen.getByTestId(testID)); await settle(); };
+  const deletes = () => server.calls('delete-account').map(({ auth }) => JSON.parse(Buffer.from(auth.split('.')[1], 'base64url')).sub);
+
+  it('never offers the next learner’s account, when they sign in with a link meanwhile', async () => {
+    await confirmDelete();
+    server.user = { ...server.user, id: 'u2', email: 'bob@example.com' };
+    server.usernames.u2 = 'Bob';
+    server.codes.set('bob', server.user);
+    await links.open(`${LINK}?code=bob&type=signup`);
+    expect(windows()).toEqual([expect.stringContaining('Delete your account?')]);
+    await act(async () => answer({ ok: true }));
+    await settle();
+    expect(windows()).toEqual([expect.stringMatching(/Bob.*bob@example.com/)]);
+    expect(deletes()).toEqual(['u1']);
+  });
+
+  it('is told at the next look, when it worked after the window closed', async () => {
+    await confirmDelete();
+    await settle(16000);
+    expect(windows()).toEqual([expect.stringContaining('Delete your account?')]);
+    await press('account-close');
+    await act(async () => answer({ ok: true }));
+    await settle();
+    expect(windows()).toEqual([]);
+    await press('home-pelican');
+    await press('about-menu-account');
+    expect(windows()).toEqual([expect.stringContaining('Account deleted')]);
+    await press('account-deleted-back');
+    await press('home-pelican');
+    await press('about-menu-account');
+    expect(windows()).toEqual([expect.stringContaining('Create an account')]);
   });
 });

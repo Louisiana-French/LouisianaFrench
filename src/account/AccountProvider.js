@@ -65,7 +65,8 @@ function ReleasedAccount({ children }) {
   const account = {
     identity,
     open() {
-      dispatch({ type: 'opened', identity: asAccountIdentity(identity) });
+      // An account can be deleted after the window closed. The learner still has to see it.
+      if (view.kind !== 'accountDeleted') dispatch({ type: 'opened', identity: asAccountIdentity(identity) });
       setVisible(true);
     },
     window: {

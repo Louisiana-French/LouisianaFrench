@@ -114,12 +114,12 @@ describe('fake account client', () => {
   it('signs out, and deletes the signed-in account for good', async () => {
     const connector = fake();
     const a = connector.account;
-    await a.signIn('learner@example.com', 'password1');
+    const { identity: { id } } = await a.signIn('learner@example.com', 'password1');
     await a.signOut();
     expect(await connector.getIdentity()).toBeNull();
-    expect(await a.deleteAccount()).toEqual({ ok: false, failure: 'notSignedIn' });
+    expect(await a.deleteAccount(id)).toEqual({ ok: false, failure: 'notSignedIn' });
     await a.signIn('learner@example.com', 'password1');
-    expect(await a.deleteAccount()).toEqual({ ok: true });
+    expect(await a.deleteAccount(id)).toEqual({ ok: true });
     expect(await connector.getIdentity()).toBeNull();
     expect(await a.signIn('learner@example.com', 'password1')).toEqual({ ok: false, failure: 'wrongCredentials' });
   });

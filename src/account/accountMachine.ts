@@ -49,7 +49,9 @@ export type AuthResult =
   | { ok: false; failure: AuthFailure };
 export type DeleteResult =
   | { ok: true; appleRevoked?: boolean }
-  | { ok: false; failure: 'network' | 'notSignedIn' | 'unknown' | 'appleReauthRequired' | 'cancelled' };
+  | { ok: false; failure: 'network' | 'notSignedIn' | 'unknown' | 'appleReauthRequired' | 'cancelled'; identity?: never }
+  // Another learner signed in meanwhile. Nothing of theirs was deleted.
+  | { ok: false; failure: 'replaced'; identity: Identity | null };
 export type AccountEvent =
   | ({ type: 'opened'; identity: Identity | null; profileRead?: boolean; passwordSaved?: never } & UnsavedUsername)
   | { type: 'opened'; identity: null; profileRead?: never; passwordSaved: true }
@@ -78,7 +80,7 @@ export type Effect =
   | { run: 'sendConfirm'; email: string }
   | { run: 'updatePassword'; password: string }
   | { run: 'signOut' }
-  | { run: 'deleteAccount' }
+  | { run: 'deleteAccount'; id: string }
   | { run: 'checkUsername'; value: string }
   | { run: 'setUsername'; name: string };
 
@@ -150,6 +152,8 @@ export function reduce(view: AccountView, event: AccountEvent): AccountView {
   }
   if (event.type === 'recoveryLinkOpened') return { kind: 'setNewPassword', password: '', submit: EDITING };
   if (event.type === 'linkFailed') return applyLinkFailure(view, event.failure, event.resend);
+  const deleted = SHOWS_LEARNER.has(view.kind) ? afterDelete(event) : null;
+  if (deleted) return deleted;
   switch (view.kind) {
     case 'signIn':
     case 'create':
@@ -187,7 +191,7 @@ export function effectFor(prev: AccountView, next: AccountView): Effect | null {
     return { run: 'signOut' };
   }
   if (next.kind === 'deleteAccount' && next.deletion.phase === 'deleting' && !(prev.kind === 'deleteAccount' && prev.deletion.phase === 'deleting')) {
-    return { run: 'deleteAccount' };
+    return { run: 'deleteAccount', id: next.identity.id };
   }
   const check = checking(next);
   if (check && check !== checking(prev)) return { run: 'checkUsername', value: check };
@@ -214,6 +218,7 @@ function reduceForm(view: FormView, event: AccountEvent): AccountView {
   return view;
 }
 
+const SHOWS_LEARNER = new Set<AccountView['kind']>(['signedIn', 'deleteAccount', 'username', 'usernameSaved']);
 // Also after a time limit: the account can be gone while the window still shows it.
 function afterDelete(event: AccountEvent): AccountView | null {
   if (event.type !== 'deleteSettled' || !event.result.ok) return null;
@@ -221,8 +226,6 @@ function afterDelete(event: AccountEvent): AccountView | null {
 }
 
 function reduceSignedIn(view: SignedInView, event: AccountEvent): AccountView {
-  const deleted = afterDelete(event);
-  if (deleted) return deleted;
   if (event.type === 'signOutRequested') return view.signingOut ? view : { ...view, signingOut: true };
   if (event.type === 'signedOut') return view.signingOut ? initialView(null) : view;
   if (event.type === 'usernameEntryChosen') {
@@ -238,11 +241,10 @@ function reduceSignedIn(view: SignedInView, event: AccountEvent): AccountView {
 }
 
 function reduceDelete(view: DeleteView, event: AccountEvent): AccountView {
-  const deleted = afterDelete(event);
-  if (deleted) return deleted;
   if (view.deletion.phase === 'deleting') {
     if (event.type !== 'deleteSettled' || event.result.ok) return view;
     if (event.result.failure === 'notSignedIn') return initialView(null);
+    if (event.result.failure === 'replaced') return initialView(event.result.identity);
     if (event.result.failure === 'cancelled') return { ...view, deletion: { phase: 'confirm', typed: '' } };
     return {
       kind: 'deleteAccount', identity: view.identity,
