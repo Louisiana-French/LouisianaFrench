@@ -10,7 +10,7 @@ export function accountDeps(): DeleteAccountDeps {
     },
     db: {
       async deleteCallerRows() {
-        // public.profiles, public.xp_events and auth.identities cascade from auth.users.
+        // The app's tables in public and auth.identities cascade from auth.users.
       }
     }
   }
