@@ -22,5 +22,6 @@ Write to louisianafrenchsupport@gmail.com from the email address of the account,
 
 - Lessons, reviews, XP and your streak on your phone or tablet. Uninstall the app to remove them.
 - Technical records, such as internet addresses, for at most 7 days.
+- The confirmation and password emails we sent you, at the service that sends them (Resend), for at most 37 days after they were sent.
 
 See also the [privacy policy](privacy-and-data.md).

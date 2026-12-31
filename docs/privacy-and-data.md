@@ -35,7 +35,7 @@ Your lessons, reviews and streak still stay on your device. They do not move to 
 
 - **Supabase** runs our server and database.
 - **Google** and **Apple**, if you choose to sign in with them. They tell us who you are. They do not see your lessons.
-- <!-- TBD: the name of the service that sends the account emails --> A mail service sends the confirmation and password emails.
+- **Resend** sends the confirmation and password emails. It gets your email address and the text of the email.
 - **Google Play** and the **App Store**, for the download and the age group.
 
 We show no ads, use no analytics and sell nothing.
@@ -50,7 +50,7 @@ Children can use the app without an account. We then keep nothing about them on 
 
 ## How long we keep it, and how to delete it
 
-We keep account information until you delete the account. See [Delete your account](delete-account.md). Your sign-in, username, XP and leaderboard choice are then deleted from our database at once. Technical records and safety copies go away on their own, at the latest <!-- TBD: 1 day on Supabase Free, 7 days on Pro --> 7 days later.
+We keep account information until you delete the account. See [Delete your account](delete-account.md). Your sign-in, username, XP and leaderboard choice are then deleted from our database at once. Technical records and safety copies go away on their own, at the latest <!-- TBD: 1 day on Supabase Free, 7 days on Pro --> 7 days later. Resend keeps the emails it sent for 30 days, and its safety copies for 7 more days, also after you delete the account.
 
 ## Changes
 
