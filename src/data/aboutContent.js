@@ -60,7 +60,8 @@ export const ABOUT_TEXT = {
         paragraphs: [
           'We keep your email address, your username, and how you sign in: email, Google or Apple. A password is stored in a scrambled form that nobody can read. Google or Apple tells us who you are, and never your password. With Google, that includes the name and picture of your Google account, which the app does not use or show.',
           'We also keep the XP you earn, with its Language and time. It counts for the weekly leaderboard. The first time you sign in on this device, the XP you earned this week as a guest is added.',
-          'Our server is run by Supabase. It also sees technical details, such as your internet address, to keep accounts safe.'
+          'Our server is run by Supabase. It also sees technical details, such as your internet address, to keep accounts safe.',
+          'Resend sends our confirmation and password emails. It keeps each email for up to 37 days, also if you delete the account.'
         ]
       },
       {

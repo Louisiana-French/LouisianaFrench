@@ -68,11 +68,17 @@ These rules were decided in BIO-61 (Nov 21, 2026).
 - **Minimum password length is 8.** The app shows "At least 8 characters." under the field and does not send a shorter new password from Create account or Set new password. Supabase must enforce the same minimum, because the app is not the only way to reach it. **Not set yet** (Logan, Dec 2, 2026), so Supabase's default applies. Set it to 8 on Dev and Prod under Authentication → Sign In / Providers → Email.
 - **Email confirmation is on.** Create account sends a confirmation email and shows "Check your inbox". The learner stays a Guest until they open the link. It is on in both projects (Prod checked on Nov 30, 2026; Dev confirmed by Logan, Dec 2, 2026).
 - Other password rules (required character types, leaked password check): **(Confirm: Logan or Westley)**.
-- Email sender: Supabase's default sender (Logan, Dec 2, 2026). Supabase limits its default sender for anything beyond testing, so set up custom SMTP before launch and check Supabase's current limits when you do. Email templates: **(Confirm: Logan or Westley)**.
+- Email sender: Resend, through custom SMTP (Logan, Dec 31, 2026). **Not set yet**: both projects still use Supabase's default sender, which only sends to the members of the Supabase team. Set it on Dev first, then Prod, under Authentication → Notifications → Email → SMTP Settings:
+  - Host `smtp.resend.com`, port `465`, username `resend`. The password is a Resend API key that can only send. Keep the key out of the repo.
+  - The sender address is on `louisianalanguages.app`, which must be verified in Resend first. The sender name is `Louisiana Languages`.
+  - With custom SMTP, Supabase starts at 30 emails an hour. Change it under Authentication → Rate Limits. Resend's free plan stops at 100 emails a day and 3,000 a month (checked Dec 31, 2026).
+  - Leave Resend's open tracking and click tracking off. The privacy policy says that we use no analytics, and click tracking rewrites the links.
+  - Resend keeps each sent email for 30 days and its backups for 7 more ([Resend](https://resend.com/security/gdpr), checked Dec 31, 2026). A deleted account does not remove them. The privacy policy says so.
+- Email templates: **(Confirm: Logan or Westley)**.
 
 ### Redirect URLs
 
-The app's URL scheme is `com.westleysturhan.louisianafrench` (`scheme` in `app.json`). Every auth link returns to this URL:
+The app's URL scheme is `com.westleysturhan.louisianafrench` (`scheme` in `app.json`). The Google link and the password link return to this URL. The confirm link does so only if the project's Site URL is set to it:
 
 ```
 com.westleysturhan.louisianafrench://auth/callback

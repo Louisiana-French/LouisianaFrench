@@ -18,6 +18,7 @@ Not declared:
 - Audio: recordings stay on the device.
 - Bug reports: they meet all four points of Apple's "optional disclosure". They are rare, optional, not used for ads or tracking, and the learner types their name and sends each one.
 - Age group: asked on the device, not stored and not sent.
+- Emails sent to the account address: Resend keeps them for 30 days, and its backups for 7 more. The address is declared above as Contact Info → Email Address.
 - Internet address and type of device: in Supabase's technical records for at most 7 days, to keep accounts safe. Apple lets you leave out an address that is not retained. These are, for some days, so **check this point with the legal advice (BIO-225)**: the matching type would be Diagnostics → Other Diagnostic Data.
 
 Other fields: Privacy Policy URL (required), and User Privacy Choices URL → the account deletion page (optional).
@@ -31,7 +32,7 @@ Other fields: Privacy Policy URL (required), and User Privacy Choices URL → th
 
 ## Google Play: Data safety
 
-- Collects or shares required user data: **Yes, collects**. Shares: **No** (Supabase works for us, and Google and Apple sign-in are started by the learner).
+- Collects or shares required user data: **Yes, collects**. Shares: **No** (Supabase and Resend, which sends the account emails, work for us, and Google and Apple sign-in are started by the learner).
 - Encrypted in transit: **Yes**.
 - A way to ask for deletion: **Yes**. Account deletion URL → the account deletion page. It works without the app.
 
