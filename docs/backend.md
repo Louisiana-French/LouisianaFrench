@@ -78,7 +78,7 @@ These rules were decided in BIO-61 (Nov 21, 2026).
 
 ### Redirect URLs
 
-The app's URL scheme is `com.westleysturhan.louisianafrench` (`scheme` in `app.json`). Every auth link returns to this URL:
+The app's URL scheme is `com.westleysturhan.louisianafrench` (`scheme` in `app.json`). The Google link and the password link return to this URL. The confirm link does so only if the project's Site URL is set to it:
 
 ```
 com.westleysturhan.louisianafrench://auth/callback
