@@ -29,6 +29,7 @@ See [Development](docs/development.md) for prerequisites, simulators, and phone 
 - [Catalog](docs/catalog.md): updating lessons, the Audio manifest, and Word Audio
 - [Releasing](docs/releasing.md): EAS builds for TestFlight and Google Play, then the release to everyone
 - [Backend](docs/backend.md): the Supabase projects, auth settings, migrations, and the delete-account function
+- [Privacy policy](docs/privacy-and-data.md) and [how to delete an account](docs/delete-account.md): public pages, linked from both stores
 - [Architecture decisions](docs/adr/): accepted decisions
 - Feature notes: [Activity outcome](docs/activity-outcome.md), [Lesson Activity layout](docs/lesson-activity-layout.md), [Lesson Audio](docs/lesson-audio.md), [Identity connector](docs/identity-connector.md)
 
