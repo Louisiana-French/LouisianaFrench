@@ -1,6 +1,6 @@
 # Backend
 
-The app's backend is Supabase. It holds Identity (Supabase Auth), a `profiles` table for usernames, the `xp_events` and `leaderboard_members` tables for the weekly leaderboard, and one Edge Function, `delete-account`. Lessons, the Catalog and Learner Progress do not use it. They stay on the device. Once accounts are released, the app also sends a copy of each XP award to `xp_events` for the leaderboard.
+The app's backend is Supabase. It holds Identity (Supabase Auth), a `profiles` table for usernames, the `xp_events` and `leaderboard_members` tables for the weekly leaderboard, and one Edge Function, `delete-account`. Lessons, the Catalog and Learner Progress do not use it. They stay on the device. The app also sends a copy of each XP award to `xp_events` for the leaderboard.
 
 This page answers two questions without opening the dashboard. Which Supabase project does this build talk to? How do I change its auth settings? Words such as Identity, Guest and Learner Progress are defined in [CONTEXT.md](../CONTEXT.md). How the app talks to Supabase is in [Identity connector](identity-connector.md). The decision to use Supabase Auth is [ADR 0005](adr/0005-supabase-auth-for-identity.md).
 
@@ -21,7 +21,7 @@ Logan owns the dashboard (confirmed Dec 2, 2026). Who else has access: **(Confir
 
 ### Which project a build talks to
 
-`EXPO_PUBLIC_SUPABASE_URL` picks the project. `EXPO_PUBLIC_SUPABASE_ANON_KEY` is that project's public key. Once accounts are released, `src/identity/connector.js` reads both when the app starts. If either is missing, the app still runs, but sign-in reports that Account is unavailable.
+`EXPO_PUBLIC_SUPABASE_URL` picks the project. `EXPO_PUBLIC_SUPABASE_ANON_KEY` is that project's public key. `src/identity/connector.js` reads both when the app starts. If either is missing, the app still runs, but sign-in reports that Account is unavailable.
 
 - A release build takes both values from its EAS environment (`production` or `preview`). The release tool reads `EXPO_PUBLIC_SUPABASE_URL` from that environment and stops if the host does not match `scripts/release/config.js`. See [Releasing](releasing.md#rules-the-tool-enforces).
 - A local build takes them from your local environment. Use Dev for local work. See [Environment variables](development.md#environment-variables).
@@ -47,7 +47,7 @@ Supabase can also write each sign-in, sign-up and deletion to a table in the dat
 | Apple | Built, iOS only. It works once the Apple provider is on in Supabase | BIO-61, BIO-71, BIO-72, BIO-73 |
 | Facebook | Removed | BIO-61 |
 
-Account is still switched off (`ACCOUNTS_RELEASED = false` in `src/constants/accounts.js`): the Home menu has no Account row, and account links do nothing. Turning it on is BIO-75, the release decision for Identity.
+Account is on since 1.1.0 (`ACCOUNTS_RELEASED` in `src/constants/accounts.js`).
 
 On Prod, checked on Nov 30, 2026: email and Google are on, Apple and anonymous sign-in are off, and sign-up is open. Dev is the same: Google and email confirmation are on (Logan, Dec 2, 2026). Which Google OAuth client each project uses: **(Confirm: Logan or Westley)**.
 
@@ -171,7 +171,7 @@ Every award passes through `recordStudyAndXp` in `src/utils/storage.js`. After i
 
 The week comes from `centralWeekStart` in `src/leaderboard/centralWeek.ts`. It gives the same Mondays as `leaderboard_week_start` on the server.
 
-While accounts are switched off (`ACCOUNTS_RELEASED`), the log is written but nothing is sent, and no Supabase client starts.
+With accounts switched off, the log is written but nothing is sent, and no Supabase client starts.
 
 ### Joining the leaderboard
 

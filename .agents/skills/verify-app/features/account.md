@@ -12,14 +12,14 @@ The Account modal: Sign in, Create account, Forgot password, Continue with Googl
 
 ## How to get to it (user POV)
 
-- Home: tap the pelican (`id:home-pelican`), then the Account row (`id:about-menu-account`). On `main` that row is hidden (`ACCOUNTS_RELEASED = false` in `src/constants/accounts.js`). Set it to `true` locally before `$L up`, never commit that, and say so in the evidence README.
+- Home: tap the pelican (`id:home-pelican`), then the Account row (`id:about-menu-account`).
 
 ## Driving it with lfv
 
 Preconditions:
 
 - `$L up` without `LFV_SUPABASE`, so the line `lfv: account client = fake` was printed.
-- Home with Louisiana French chosen, and the Account row visible (see above).
+- Home with Louisiana French chosen.
 - To prove no call leaves the emulator, turn its network off after `up`: `adb -s emulator-5580 shell svc wifi disable` and `svc data disable`. Metro keeps working over `adb reverse`.
 
 Fake accounts:
